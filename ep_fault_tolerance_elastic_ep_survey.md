@@ -4,7 +4,7 @@
 
 **一段话版本**：EP 的每一步都要等所有 rank 的数据到齐，所以一个 rank 挂了，其余的都会卡死。通信库的解法是给 kernel 的等待加超时，超时后把对端在本地 mask 里屏蔽掉，之后跳过它。但超时只能说明“我没等到”，不能说明“它死了”，所以还需要一个独立的信号来确认，并让所有幸存者达成一致；这一步各家差别最大。计划内的扩缩容用的是同一个 mask，只是由框架来改。RAS 负责观测和诊断，可以提供那个独立的信号，但目前没有哪一家把它接进容错。
 
-**怎么读**：第 1 节交代背景、概念和结论。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL（第 3 节的 NCCL 部分只讨论 NCCL EP），最后用一小节列出通信库留给调用方的部分（第 4 节的最后一小节是 MORI 在途的 RAS RFC）。框架（vLLM / SGLang）自己的实现不展开。第 5 节是对 MORI 的建议。第 6 节是各通信库在推进的 RFC、issue、PR 和评论要点。版本和对比对象见附录 A。
+**怎么读**：第 1 节交代背景、概念和结论。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL（第 2、4 节讲 NCCL 本体，第 3 节讲 NCCL EP），最后用一小节列出通信库留给调用方的部分（第 4 节的最后一小节是 MORI 在途的 RAS RFC）。框架（vLLM / SGLang）自己的实现不展开。第 5 节是对 MORI 的建议。第 6 节是各通信库在推进的 RFC、issue、PR 和评论要点。版本和对比对象见附录 A。
 
 ---
 
@@ -24,7 +24,7 @@ MoE 模型做 expert parallelism（EP）时，expert 分散在多个 rank 上（
 
 | 词 | 含义 |
 |---|---|
-| 通信库 | 实现 dispatch / combine 的库：Mooncake EP、NIXL EP、MORI EP。NCCL 本体不是 EP 库，作为参照；它的 EP 实现 NCCL EP 在另一个仓库，见 3.1 |
+| 通信库 | 实现 dispatch / combine 的库：Mooncake EP、NIXL EP、NCCL EP、MORI EP。NCCL 本体不是 EP 库，第 2、4 节拿它作参照 |
 | 框架 | 调用通信库的推理引擎：vLLM、SGLang |
 | 进程组（PG） | `torch.distributed` 的后端，负责 `all_reduce` 这类集合通信，也记录组里有哪些 rank |
 | EPLB | 框架里的 expert 负载均衡。它带冗余 expert，成员变化后靠它把 expert 重新摆到还在的 rank 上 |
@@ -72,7 +72,7 @@ RAS 不用 mask，它只观测。
 
 - **mask 是每个 rank 各自的本地状态**，不会自动同步。rank 0 屏蔽了 rank 3，rank 1 不一定知道。让所有 rank 的 mask 一致是框架或上层的事。
 - **屏蔽后结果是不完整的**。被丢掉的 token 没有 expert 处理，通信库不会报错，调用方要自己查 mask 才知道。
-- **各家叫法和极性不同**。NIXL 叫 mask，1 表示屏蔽；Mooncake 叫 `active_ranks`，1 表示活跃，含义相反但是同一个东西。
+- **各家叫法和极性不同**。NIXL 叫 mask，1 表示屏蔽；Mooncake 叫 `active_ranks`，1 表示活跃，含义相反但是同一个东西。NCCL EP 的极性和 Mooncake 相同。
 
 NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模式有 mask，但只用于容错，见 3.1。
 
@@ -112,21 +112,21 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 | 重合点 | 涉及 | 说明 |
 |---|---|---|
 | mask | FT + Elastic | 屏蔽一个死掉的 rank 等于一次被动缩容；对预留槽位解除屏蔽等于加入。Mooncake 和 NIXL 都是同一个 mask 兼做两件事 |
-| 故障 rank 重新加入 | FT + Elastic | 没有哪一家为它单独做机制，都是走扩容路径（NIXL 的断开再连接、Mooncake PG 的 `join_group`、NCCL 的 `ncclCommGrow`）。例外是 NCCL EP 的 `ncclEpMaskClean`，但它只能让同一个 communicator 里原来的进程回来 |
+| 故障 rank 重新加入 | FT + Elastic | 换了进程的 rank 重新加入，各家都走扩容路径（NIXL 的断开再连接、Mooncake PG 的 `join_group`、NCCL 的 `ncclCommGrow`）。只有 NCCL EP 的 `ncclEpMaskClean` 是单独的机制，但它只能让原来的进程回来 |
 | 判定对端是否真的死了 | FT + RAS | kernel 超时只能说明“我等不到”，不能说明“它死了”。确认需要第二个独立信号。Mooncake PG 在库内做了（超时后探活，加协调者心跳），NIXL 没有，留给调用方 |
 
-NCCL 是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障恢复手段也是缩容手段。它的 RAS 则完全独立，不参与前两者。
+NCCL 本体是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障恢复手段也是缩容手段。它的 RAS 则完全独立，不参与前两者。
 
 ### 1.6 结论
 
-每个主题一条，最后一条是 ROCm 上的现状。社区里在推进的条目见第 6 节。
+每个主题一组，最后一组是 ROCm 上的现状。社区里在推进的条目见第 6 节。
 
 1. **Fault Tolerance**
    - 通信库要做的事：等待有界、把故障暴露出来、能跳过故障 rank。Mooncake EP 和 NIXL EP 做法基本一致：kernel 接收侧超时后写本地 mask，本次调用照常返回。NCCL EP 的 LL 模式也是这个做法，另外多一个主机可读的错误标志。
-   - 遗留的问题：kernel 的 mask 是单边判定，会误判慢 rank。已有的解法：Mooncake PG 超时后先探活再标记，并由协调者统一改成员；NIXL 留给调用方，调用方要自己用带外心跳之类的第二信号确认；NCCL 完全交给应用。
+   - 遗留的问题：kernel 的 mask 是单边判定，会误判慢 rank。已有的解法：Mooncake PG 超时后先探活再标记，并由协调者统一改成员；NIXL 留给调用方，调用方要自己用带外心跳之类的第二信号确认，NCCL EP 也是这样；NCCL 本体完全交给应用。
 2. **Elastic EP**
    - Mooncake 和 NIXL 用同一组接口做到不重建：按最大规模预留、`connect_ranks` / `disconnect_ranks`、mask。差别在于 Mooncake 额外有一个进程组层（`mooncake-pg`）管理成员和集合通信，NIXL 只有 dispatch/combine。
-   - NCCL 每次成员变化都新建 communicator，是三家里最重的。NCCL EP 能用 mask 屏蔽和恢复已有的 rank，但加入新 rank 仍要 `ncclCommGrow` 加重建 EP group；弹性在它的 v0.4 路线图里，还没有设计。
+   - NCCL 本体每次成员变化都新建 communicator，太重，不适合在线扩缩容。NCCL EP 能用 mask 屏蔽和恢复已有的 rank，但加入新 rank 仍要 `ncclCommGrow` 加重建 EP group；弹性在它的 v0.4 路线图里，还没有设计。
 3. **RAS**
    - NCCL 的 RAS 纯观测，不触发任何恢复。Mooncake PG 的心跳和协调者会直接改成员，观测和动作合一。NIXL EP 没有任何存活探测。
 4. **ROCm**
@@ -166,7 +166,7 @@ NCCL 是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障
 
 ![谁来确认 rank 真的死了](ep_ft_judge.svg)
 
-### 2.1 NCCL
+### 2.1 NCCL 本体
 
 ![NCCL 的故障处理](ep_ft_nccl.svg)
 
@@ -274,7 +274,7 @@ Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。�
 
 ![成员变化的两种模型](ep_elastic_models.svg)
 
-成员变化有三种：缩容、扩容、故障 rank 重新加入。下表是图中“通信库的对比”的文字版：
+成员变化有三种：缩容、扩容、故障 rank 重新加入。下表是第一张图中“通信库的对比”的文字版：
 
 | | 缩容 | 扩容 | 故障 rank 重新加入 | 是否重建数据面 |
 |---|---|---|---|---|
@@ -414,7 +414,7 @@ Mooncake 的 EP 库另有一套旧的调用方式（legacy，SGLang 的 Mooncake
 
 ### 3.3 留给调用方的部分
 
-两个库提供的是预留、连接、断开、改 mask 这几个动作。下面这些事由调用方负责：
+Mooncake 和 NIXL 提供的是预留、连接、断开、改 mask 这几个动作。下面这些事由调用方负责：
 
 - **什么时候扩缩、扩缩谁**：库没有策略，由框架或更外层的编排器决定。
 - **提交点的一致**：所有 rank 都连好之后才能一起解除屏蔽，这段时间调用方要挡住 forward。Mooncake 还要求调用方把 connect / disconnect 串行化。
@@ -701,7 +701,7 @@ NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 commu
 
 EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier 计数在 rank 可进出后失效（#1189）、信令区按当前而不是最大 expert 数分配（#1451）、连接时重建了 kernel 正在用的内存视图（#2138）、断开后每个 peer 残留约 1 GiB 映射（#2552）。
 
-### 6.4 NCCL 和 DeepEP
+### 6.4 NCCL、NCCL EP 和 DeepEP
 
 | 条目 | 状态 | 主题 | 内容 | 评论要点 |
 |---|---|---|---|---|
@@ -725,7 +725,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - kernel 侧的有界等待加屏蔽是前提。应用层救不了一个挂在 all2all 里的 kernel（vLLM #72156 对后端的要求就是这个意思）。
 - 恢复和伸缩共用一套机制。故障恢复是缩容加扩容。
 - 计划内的离开应当主动宣告，不要等超时（SGLang #33111 的 `deactivate_ranks`）。
-- 成员变化后保住 CUDA graph 是硬需求，两个库都为它做了专门的改动。
+- 成员变化后保住 CUDA graph 是硬需求，Mooncake 和 NIXL 都为它做了专门的改动。
 - 三家 EP 库（Mooncake EP、NIXL EP、NCCL EP）的容错都是 kernel 超时加本地 mask，都不在库里做幸存者一致。
 
 **分歧**
@@ -735,8 +735,8 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 
 **空白**
 
-- DeepEP V2 风格的 EP 路径上，非计划的 rank 失败没有任何一家合入了处理：Mooncake 是两个 12 月才开的 PR，NIXL v2 写明不支持，DeepEP 是两天前的请求。已合入的容错都在 DeepEP 低延迟协议这一支（Mooncake EP `Buffer`、NIXL EP v1）。
-- 故障路径的测试很薄。两个库各有故障注入测试，但在框架的 CI 里 Mooncake 和 NIXL 的故障用例都被跳过或禁用。
+- DeepEP V2 风格的 EP 路径上，非计划的 rank 失败没有任何一家合入了处理：Mooncake 是两个 12 月才开的 PR，NIXL v2 写明不支持，DeepEP 是两天前的请求。已合入的容错都在低延迟这一支（Mooncake EP `Buffer`、NIXL EP v1、NCCL EP 的 LL 模式）。
+- 故障路径的测试很薄。Mooncake 和 NIXL 各有故障注入测试，但在框架的 CI 里 Mooncake 和 NIXL 的故障用例都被跳过或禁用。
 - 超时的分层没有定论：kernel 超时和上层的各种超时互相牵连（vLLM #69792），冷启动的 JIT 超过 30 秒会误判。
 - 针对 EP 健康的观测几乎没有。NCCL 的路线图只扩展 RAS 进度计数器，Mooncake 和 NIXL 没有相关条目。没有哪个项目把 RAS 的判定接进容错。
 

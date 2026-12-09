@@ -79,16 +79,18 @@
 <text x="1212.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">缩容</text>
 <text x="1371.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">故障 rank 重新加入</text>
 <rect x="40" y="730" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
-<text x="64" y="767.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">NCCL</text>
+<text x="64" y="767.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">NCCL EP</text>
 <text x="258.0" y="757.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
-<text x="258.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">communicator 不可变</text>
-<text x="417.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">每次变更</text>
-<text x="417.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">全部重建</text>
+<text x="258.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 数随 communicator</text>
+<text x="417.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">屏蔽和恢复不重建</text>
+<text x="417.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">加入新 rank 全部重建</text>
 <text x="735.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclCommGrow</text>
-<text x="735.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">父 comm 需静默</text>
-<text x="1053.0" y="766.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">新 comm 建好后</text>
-<text x="1212.0" y="766.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclCommShrink</text>
-<text x="1371.0" y="766.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">走 Grow</text>
+<text x="735.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">+ 新建 EP group</text>
+<text x="1053.0" y="766.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">新 EP group 建好后</text>
+<text x="1212.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">MaskUpdate 屏蔽</text>
+<text x="1212.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">连接不释放</text>
+<text x="1371.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">原进程 MaskClean</text>
+<text x="1371.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">换进程走 Grow</text>
 <rect x="40" y="802" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
 <text x="64" y="839.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">Mooncake EP</text>
 <text x="258.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">按容量预留</text>

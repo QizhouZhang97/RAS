@@ -112,7 +112,7 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 | 重合点 | 涉及 | 说明 |
 |---|---|---|
 | mask | FT + Elastic | 屏蔽一个死掉的 rank 等于一次被动缩容；对预留槽位解除屏蔽等于加入。Mooncake 和 NIXL 都是同一个 mask 兼做两件事 |
-| 故障 rank 重新加入 | FT + Elastic | 没有哪一家为它单独做机制，都是走扩容路径（NIXL 的断开再连接、Mooncake PG 的 `join_group`、NCCL 的 `ncclCommGrow`） |
+| 故障 rank 重新加入 | FT + Elastic | 没有哪一家为它单独做机制，都是走扩容路径（NIXL 的断开再连接、Mooncake PG 的 `join_group`、NCCL 的 `ncclCommGrow`）。例外是 NCCL EP 的 `ncclEpMaskClean`，但它只能让同一个 communicator 里原来的进程回来 |
 | 判定对端是否真的死了 | FT + RAS | kernel 超时只能说明“我等不到”，不能说明“它死了”。确认需要第二个独立信号。Mooncake PG 在库内做了（超时后探活，加协调者心跳），NIXL 没有，留给调用方 |
 
 NCCL 是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障恢复手段也是缩容手段。它的 RAS 则完全独立，不参与前两者。
@@ -122,10 +122,11 @@ NCCL 是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障
 每个主题一条，最后一条是 ROCm 上的现状。社区里在推进的条目见第 6 节。
 
 1. **Fault Tolerance**
-   - 通信库要做的事：等待有界、把故障暴露出来、能跳过故障 rank。Mooncake EP 和 NIXL EP 做法基本一致：kernel 接收侧超时后写本地 mask，本次调用照常返回。
+   - 通信库要做的事：等待有界、把故障暴露出来、能跳过故障 rank。Mooncake EP 和 NIXL EP 做法基本一致：kernel 接收侧超时后写本地 mask，本次调用照常返回。NCCL EP 的 LL 模式也是这个做法，另外多一个主机可读的错误标志。
    - 遗留的问题：kernel 的 mask 是单边判定，会误判慢 rank。已有的解法：Mooncake PG 超时后先探活再标记，并由协调者统一改成员；NIXL 留给调用方，调用方要自己用带外心跳之类的第二信号确认；NCCL 完全交给应用。
 2. **Elastic EP**
    - Mooncake 和 NIXL 用同一组接口做到不重建：按最大规模预留、`connect_ranks` / `disconnect_ranks`、mask。差别在于 Mooncake 额外有一个进程组层（`mooncake-pg`）管理成员和集合通信，NIXL 只有 dispatch/combine。
+   - NCCL 每次成员变化都新建 communicator，是三家里最重的。NCCL EP 能用 mask 屏蔽和恢复已有的 rank，但加入新 rank 仍要 `ncclCommGrow` 加重建 EP group；弹性在它的 v0.4 路线图里，还没有设计。
 3. **RAS**
    - NCCL 的 RAS 纯观测，不触发任何恢复。Mooncake PG 的心跳和协调者会直接改成员，观测和动作合一。NIXL EP 没有任何存活探测。
 4. **ROCm**
@@ -151,13 +152,15 @@ NCCL 是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障
 
 下表是图中“通信库的对比”的文字版，按环节列出各家在通信库这一侧的做法：
 
-| 环节 | NCCL | Mooncake EP | NIXL EP |
-|---|---|---|---|
-| 让 kernel 不无限等 | 主机置 abort 标志 | kernel 接收侧超时 | kernel 接收侧超时 |
-| 把故障告知上层 | 轮询 `ncclCommGetAsyncError` | 读 `active_ranks` / mask | 轮询 `query_mask_buffer` |
-| 判定谁死了 | 应用 | PG：超时后探活，协调者裁决 | 无（各 rank 自判） |
-| 幸存者一致 | 应用 | PG 协调者（rank 0） | 调用方 |
-| 这一步怎么办 | 集合通信失败 | 静默丢 token | 静默丢 token |
+| 环节 | NCCL 本体 | NCCL EP（LL 模式） | Mooncake EP | NIXL EP |
+|---|---|---|---|---|
+| 让 kernel 不无限等 | 主机置 abort 标志 | kernel 超时，默认约 100 秒 | kernel 接收侧超时 | kernel 接收侧超时 |
+| 把故障告知上层 | 轮询 `ncclCommGetAsyncError` | 轮询 `ncclEpGetAsyncError`，再用 `ncclEpMaskQuery` 查是谁 | 读 `active_ranks` / mask | 轮询 `query_mask_buffer` |
+| 判定谁死了 | 应用 | 无（各 rank 自判） | PG：超时后探活，协调者裁决 | 无（各 rank 自判） |
+| 幸存者一致 | 应用 | 调用方 | PG 协调者（rank 0） | 调用方 |
+| 这一步怎么办 | 集合通信失败 | 跳过被屏蔽的 rank，结果不完整 | 静默丢 token | 静默丢 token |
+
+图里没有 NCCL EP 这一列，它的细节见 3.1 末尾。
 
 “判定谁死了”这一步各家差别最大，下图把几种做法并排列出，其中框架的两格是“留给调用方”时调用方怎么补的例子。通信库的细节见 2.1 和 2.2：
 
@@ -278,6 +281,7 @@ Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。�
 | NCCL | `ncclCommShrink` | `ncclCommGrow` | 走 grow | 是，每次新建 communicator |
 | Mooncake | `disconnect_ranks`；PG `deactivate_ranks` | `connect_ranks`；PG `join_group` + `recover_ranks` | PG `join_group`，支持原地重新加入 | 否 |
 | NIXL | `disconnect_ranks` | `connect_ranks` | 断开后用同一 rank 号重新连接 | 否 |
+| NCCL EP | `ncclEpMaskUpdate` 屏蔽，连接不释放 | 没有，要 `ncclCommGrow` 加新建 EP group | 原进程：`ncclEpMaskClean`；换了进程：走 grow | 屏蔽和恢复不重建；加入新 rank 要重建 |
 
 ### 3.1 NCCL：communicator 不可变，变化即新建
 
@@ -574,6 +578,7 @@ NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心�
 | Fault Tolerance | 加世代号；去掉对全员 `recover()` 的依赖 | 5.2(2)(3) |
 | Fault Tolerance | 超时和静默期成体系，启动和预热期不判故障 | 5.2(4) |
 | Fault Tolerance | 补跨节点路径 | 5.2(5) |
+| Fault Tolerance | 超时置 mask 时同时置一个主机可读的错误标志 | 5.2(7) |
 | Fault Tolerance | 先接 vLLM：路径最短，vLLM #72104 已在做 | 5.2(6) |
 | Elastic EP | 对齐 Mooncake / NIXL 共用的接口，走 NIXL 的形态，自己不做进程组层，可搭配 Mooncake PG | 5.3(1)(2) |
 | Elastic EP | 按最大规模预留对称内存，kernel 按最大宽度构建 | 5.3(3)(4) |
@@ -603,6 +608,7 @@ NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心�
 |---|---|
 | Mooncake EP elastic 模式 | 默认 30 s |
 | NIXL EP | 默认 30 s；NIXL 的 CI 用 10 s |
+| NCCL EP | 默认约 100 s，可用 `ncclEpGroupSetTimeout` 在运行时改 |
 | SGLang 给 Mooncake 的 `timeout_us` | 10 s，首次执行不设 |
 | Mooncake PG 集合通信超时 | 默认 10 s，之后探活 |
 | Mooncake PG 协调者心跳超时 | 30 s |
@@ -622,6 +628,8 @@ NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心�
 
 **(6) 接入 vLLM 的路径最短，且已经有人在做。** vLLM issue #72156 列出了后端要满足的三个条件：设备侧等待有界、超时后屏蔽 rank、实现四个 manager 方法。草稿 PR #72104 给 MoRI 的 manager 加了这些方法并加入 `FT_BACKEND_SET`，依赖 #1134。它的端到端测试期望 75 秒内发现故障；peer 等待超时取 `--cpu-distributed-timeout-seconds`（默认 30 秒），而首次 JIT 编译可能超过 30 秒造成误判，这一点需要和 (4) 一起解决。
 
+**(7) 超时置 mask 时同时置一个主机可读的错误标志。** NCCL EP 的 kernel 在屏蔽一个 rank 时会写一个 pinned 的主机标志，调用方用 `ncclEpGetAsyncError` 读它，不需要 GPU 同步（`include/nccl_ep.h:1261-1273`）。Mooncake 和 NIXL 要调用方每步把 mask 拷回主机才知道有没有变化。#1134 可以照 NCCL EP 的做法加一个，框架每步的检查就只是一次主机内存读。
+
 ### 5.3 Elastic EP
 
 **(1) 对齐 Mooncake / NIXL 共用的那组接口。** 两个库和两个框架已经收敛到同一组：
@@ -637,6 +645,8 @@ NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心�
 **(2) 走 NIXL 的形态，MORI 自己不做进程组层。** Mooncake 的重新加入和成员协调依赖它自己的进程组后端，MORI 没有对应的层，补一个的工作量和耦合都很大。NIXL 的形态（只做 dispatch / combine，成员协调留给调用方）与 MORI 现状更接近。代价是判定要靠框架或 RAS，见 5.2(1) 和 5.4。
 
 不自己做，不等于用不上。SGLang 的扩容是 Mooncake PG 加 NIXL EP 的组合，MORI EP 可以站在 NIXL EP 的位置上。前提是 Mooncake PG 能在 ROCm 上跑，这正是 Mooncake #5202 在做的事（把 `mooncake-pg` 移植到 HIP，并把 active-rank 查询接口稳定下来给外部的 EP dispatcher 用），目前只有原型，没有 PR。
+
+NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 communicator 上，所以扩容绕不开 grow 和重建 EP group（见 3.1 末尾）。MORI EP 没有这个约束。
 
 **(3) 最连续的实现方案**：按最大 `worldSize` 预留对称内存，对未加入的 rank 预置 mask，加入时清 mask。需要验证进程重启后对称内存的重新映射（shmem 堆、跨设备 barrier 对象）。NIXL 在重连时清零该 rank 的 barrier 计数，Mooncake 在提交时清零，MORI 的握手计数也需要一个按 rank 清零的入口，而不是 #1134 那种全员 `recover()`。
 
@@ -733,6 +743,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - 恢复和伸缩共用一套机制。故障恢复是缩容加扩容。
 - 计划内的离开应当主动宣告，不要等超时（SGLang #33111 的 `deactivate_ranks`）。
 - 成员变化后保住 CUDA graph 是硬需求，两个库都为它做了专门的改动。
+- 三家 EP 库（Mooncake EP、NIXL EP、NCCL EP）的容错都是 kernel 超时加本地 mask，都不在库里做幸存者一致。
 
 **分歧**
 
@@ -774,6 +785,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
   - `disconnect_ranks` 的文档说只能断开末尾的 rank（`buffer.py:493`），代码实际允许任意顺序（`nixl_ep.cpp:543`），以哪个为准不确定。
 - 2.3 和 3.3 的“留给调用方”是从 vLLM 和 SGLang 的接入代码归纳的，两个框架的代码只读了结构和关键片段。
 - SGLang 扩容博客（2026-10-21）经摘要工具获取，引用的数字（eager 与 graph 的吞吐）和“惰性建连”“不能回滚”两点应以原文为准。
+- NCCL EP：只读了头文件、API 文档和 mask 相关的主机侧实现（`ncclEpMaskUpdate`、`ncclEpMaskClean`）。kernel 里超时和跳过的具体行为、HT 模式下超时的后果都没读。“没有预留空位和 connect / disconnect 接口”是按头文件和关键词搜索得出的。
 - NCCL shrink/grow 的实际耗时：代码和博客都没有数字。
 - NVIDIA 博客和 release notes 经摘要工具获取，版本号（Shrink 2.27.3、Revoke 2.28.7、Grow 2.29.2）应以原页面为准。
 - 第 6 节：带 ✓ 的条目的状态、日期、标题用 GitHub API 核对过；其余条目的状态来自页面摘要或搜索列表。所有评论要点都来自摘要工具对页面的概括，长讨论串的后半部分可能没读到。第 6 节里的性能数字是 PR 作者自报的，没有复现。

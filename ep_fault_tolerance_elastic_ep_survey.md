@@ -129,13 +129,12 @@ NCCL 本体是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是
 | **FT 故障确认** | 完全交给应用 | 留给调用方 | PG 超时后先探活再标记，由协调者统一改成员 | 留给调用方，要自己用带外心跳之类的第二信号确认 |
 | **Elastic EP** | 每次成员变化都新建 communicator，太重，不适合在线扩缩容 | 能用 mask 屏蔽和恢复已有的 rank；加入新 rank 要 `ncclCommGrow` 加重建 EP group。弹性在 v0.4 路线图里，还没有设计 | 不重建：按最大规模预留、`connect_ranks` / `disconnect_ranks`、mask。另有进程组层 `mooncake-pg` 管成员和集合通信 | 不重建，接口和 Mooncake 相同。只有 dispatch / combine，没有进程组层 |
 | **RAS** | 纯观测，不触发任何恢复 | 库内没有 | PG 的心跳和协调者直接改成员，观测和动作合一 | 没有任何存活探测 |
-| **ROCm** | 不支持（AMD 对应的是 RCCL） | 不支持 | EP kernel 不支持 | EP kernel 不支持 |
 
 表里有三点要补充：
 
 - **mask 是单边判定**。三家 EP 库的 kernel 超时都只说明“我没等到”，会误判慢 rank，所以“FT 故障确认”这一步不能省。
 - **NCCL EP 一列来自头文件和文档**，kernel 没读，见第 7 节。
-- **ROCm**：表里四个库都不支持，ROCm 上的 EP 数据面只有 MORI EP。它的容错在途（PR #1134，只覆盖节点内），RAS 在途（RFC #811），还没有不重建的扩缩容接口。vLLM 的扩缩容测试已经在 MI355X 上进了 CI（#63134），但其中 NIXL 只用来传 EPLB 的 expert 权重，不是 NIXL EP；用到 NIXL EP 的那个用例在 ROCm 上是跳过的。通过的用例用的是哪个 all2all 后端，没有核对。EP 容错在 ROCm 上还没有可用的后端。详见 6.5。
+- **ROCm**：表里四个库的 EP kernel 都不支持 ROCm，ROCm 上的 EP 数据面只有 MORI EP。它的容错在途（PR #1134，只覆盖节点内），RAS 在途（RFC #811），还没有不重建的扩缩容接口。vLLM 的扩缩容测试已经在 MI355X 上进了 CI（#63134），但其中 NIXL 只用来传 EPLB 的 expert 权重，不是 NIXL EP；用到 NIXL EP 的那个用例在 ROCm 上是跳过的。通过的用例用的是哪个 all2all 后端，没有核对。EP 容错在 ROCm 上还没有可用的后端。详见 6.5。
 
 ---
 

@@ -96,5 +96,5 @@
 <text x="1063.9" y="586" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">代价</text>
 <text x="1063.9" y="606" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">没有独立心跳；空闲时不进</text>
 <text x="1063.9" y="624" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">集合通信，就发现不了故障</text>
-<text x="40" y="690" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">共同点：没有哪一家把 kernel 的 mask 直接当结论。MORI #1134 目前只有 mask，没有第二信号，处在 NIXL 的位置。</text>
+<text x="40" y="690" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">共同点：从超时到剔除之间都隔着一步裁决，只是由谁来做不同。MORI #1134 目前只有 mask，没有第二信号，处在 NIXL 的位置。</text>
 </svg>

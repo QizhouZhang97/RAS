@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1510" height="680" viewBox="0 0 1510 680" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1510" height="680" fill="#ffffff"/>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">存活探测的三种结构：只观测、观测即动作、库里没有</text>
+<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">虚线箭头是带外的心跳或保活，实线箭头是会改变数据面的动作。</text>
+<rect x="40" y="110" width="460" height="500" rx="12" fill="#f5f3ff"/>
+<rect x="40" y="110" width="6" height="500" rx="3" fill="#7c3aed"/>
+<text x="64" y="144" font-size="17" fill="#7c3aed" text-anchor="start" font-weight="bold">NCCL RAS</text>
+<text x="64" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">只观测，不触发任何恢复</text>
+<rect x="100" y="194" width="110" height="40" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="155.0" y="218.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">进程 0</text>
+<rect x="330" y="194" width="110" height="40" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="385.0" y="218.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">进程 1</text>
+<rect x="330" y="294" width="110" height="40" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="385.0" y="318.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">进程 2</text>
+<rect x="100" y="294" width="110" height="40" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="155.0" y="318.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">进程 3</text>
+<line x1="214" y1="214" x2="326" y2="214" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a7c3aed)"/>
+<line x1="385" y1="238" x2="385" y2="290" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a7c3aed)"/>
+<line x1="326" y1="314" x2="214" y2="314" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a7c3aed)"/>
+<line x1="155" y1="290" x2="155" y2="238" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a7c3aed)"/>
+<text x="270" y="259.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">带外 TCP 保活环</text>
+<text x="270" y="277.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">间隔 1 s</text>
+<rect x="70" y="378" width="190" height="52" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="165.0" y="399.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclras 客户端</text>
+<text x="165.0" y="417.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">localhost:28028</text>
+<rect x="302" y="378" width="168" height="52" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="386.0" y="408.68" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">应用 / 框架</text>
+<line x1="155" y1="338" x2="155" y2="374" stroke="#7c3aed" stroke-width="2" marker-end="url(#a7c3aed)"/>
+<path d="M378 349L392 363M392 349L378 363" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+<text x="400" y="361" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">没有进程内接口</text>
+<text x="64" y="474" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">判定时间：5 s 告警，20 s 判卡死，60 s 判死亡</text>
+<text x="64" y="498" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">判死后只广播事件给 ncclras 客户端</text>
+<text x="64" y="522" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">GPU 进度计数器（2.32 起，默认关）：</text>
+<text x="64" y="546" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">5 s 没前进只打一条日志</text>
+<rect x="525" y="110" width="460" height="500" rx="12" fill="#ecfdf5"/>
+<rect x="525" y="110" width="6" height="500" rx="3" fill="#059669"/>
+<text x="549" y="144" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">Mooncake PG</text>
+<text x="549" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">观测和动作合在协调者里</text>
+<rect x="655" y="194" width="200" height="44" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="755.0" y="220.86" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">协调者（rank 0）</text>
+<rect x="549" y="294" width="104" height="40" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="601.0" y="318.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 1</text>
+<rect x="673" y="294" width="104" height="40" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="725.0" y="318.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 2</text>
+<rect x="857" y="294" width="104" height="40" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="909.0" y="318.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3 失联</text>
+<line x1="601" y1="290" x2="695" y2="242" stroke="#059669" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a059669)"/>
+<line x1="725" y1="290" x2="740" y2="242" stroke="#059669" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a059669)"/>
+<text x="549" y="270" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">心跳 1 s</text>
+<line x1="817" y1="238" x2="817" y2="374" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
+<text x="827" y="270" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">摘除成员</text>
+<rect x="555" y="378" width="400" height="52" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="755.0" y="399.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">更新 active_ranks 及其设备镜像</text>
+<text x="755.0" y="417.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">EP kernel 和集合通信从此跳过 rank 3</text>
+<text x="549" y="474" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">集合通信超时 10 s 后先探活，不是 Alive 才上报</text>
+<text x="549" y="498" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">心跳 30 s 没到，该 rank 置为离线</text>
+<text x="549" y="522" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">协调者在 30 s 窗口内汇总各方上报，再统一摘除</text>
+<text x="549" y="546" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">协调者固定在 rank 0，不是高可用的</text>
+<rect x="1010" y="110" width="460" height="500" rx="12" fill="#eff6ff"/>
+<rect x="1010" y="110" width="6" height="500" rx="3" fill="#2563eb"/>
+<text x="1034" y="144" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">NIXL EP，加 SGLang 的补充</text>
+<text x="1034" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">库里没有，框架在外面补</text>
+<rect x="1040" y="194" width="400" height="56" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="1240.0" y="217.75" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">NIXL EP：没有心跳，没有探活</text>
+<text x="1240.0" y="235.25" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">只有每个来源的等待周期统计</text>
+<rect x="1040" y="294" width="104" height="40" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="1092.0" y="318.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 0</text>
+<line x1="1092" y1="338" x2="1092" y2="374" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a2563eb)"/>
+<rect x="1188" y="294" width="104" height="40" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="1240.0" y="318.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 1</text>
+<line x1="1240" y1="338" x2="1240" y2="374" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a2563eb)"/>
+<rect x="1336" y="294" width="104" height="40" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="1388.0" y="318.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 2</text>
+<line x1="1388" y1="338" x2="1388" y2="374" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a2563eb)"/>
+<text x="1034" y="276" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">SGLang 在框架里做的：</text>
+<text x="1102" y="360" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">递增计数</text>
+<rect x="1040" y="378" width="400" height="52" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="1240.0" y="408.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">TCP store：每个 rank 一个心跳计数</text>
+<text x="1034" y="474" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 把某个 rank 标进 mask 之后才去读心跳</text>
+<text x="1034" y="498" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">心跳 10 s 没变才剔除，还在变就保留</text>
+<text x="1034" y="522" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">被标记的达到半数时一个都不剔</text>
+<text x="1034" y="546" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只在 NIXL 路径上用；Mooncake 路径靠 PG</text>
+<text x="40" y="650" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">NCCL 的判定应用拿不到；Mooncake PG 判定即摘除，但协调者是单点；NIXL 没有存活探测，SGLang 只好在框架里补。</text>
+</svg>

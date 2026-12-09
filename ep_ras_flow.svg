@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1510" height="1244" viewBox="0 0 1510 1244" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1510" height="1244" fill="#ffffff"/>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">RAS：从证据到诊断的过程</text>
+<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">RAS 一直在后台运行，走独立的带外链路，不在数据通路上。①–⑥ 只观测不动手，⑦ 是它和 Fault Tolerance 的交点。</text>
+<rect x="40" y="150" width="1430" height="150" rx="12" fill="#ecfdf5"/>
+<rect x="40" y="150" width="6" height="150" rx="3" fill="#059669"/>
+<text x="64" y="223.0" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">数据面</text>
+<text x="64" y="245.0" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">EP kernel / 传输层</text>
+<rect x="40" y="320" width="1430" height="150" rx="12" fill="#f5f3ff"/>
+<rect x="40" y="320" width="6" height="150" rx="3" fill="#7c3aed"/>
+<text x="64" y="393.0" font-size="17" fill="#7c3aed" text-anchor="start" font-weight="bold">RAS 运行时</text>
+<text x="64" y="415.0" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">每进程一个线程，带外</text>
+<rect x="40" y="490" width="1430" height="150" rx="12" fill="#eff6ff"/>
+<rect x="40" y="490" width="6" height="150" rx="3" fill="#2563eb"/>
+<text x="64" y="563.0" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">使用方</text>
+<text x="64" y="585.0" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">运维 / 框架 / FT</text>
+<rect x="186" y="358.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="186" cy="358.0" r="13" fill="#7c3aed"/>
+<text x="186" y="363.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="258.0" y="391.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">带外心跳</text>
+<text x="258.0" y="409.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">与各 peer 互相保活</text>
+<rect x="345" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<circle cx="345" cy="188.0" r="13" fill="#059669"/>
+<text x="345" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="417.0" y="230.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">数据面留下痕迹</text>
+<rect x="504" y="358.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="504" cy="358.0" r="13" fill="#7c3aed"/>
+<text x="504" y="363.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="576.0" y="400.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">汇总证据</text>
+<rect x="663" y="358.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="663" cy="358.0" r="13" fill="#7c3aed"/>
+<text x="663" y="363.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="735.0" y="391.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">判断健康状态</text>
+<text x="735.0" y="409.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">多种证据组合</text>
+<rect x="822" y="358.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="822" cy="358.0" r="13" fill="#7c3aed"/>
+<text x="822" y="363.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="894.0" y="391.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">诊断：根因</text>
+<text x="894.0" y="409.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">和影响范围</text>
+<rect x="981" y="528.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="981" cy="528.0" r="13" fill="#2563eb"/>
+<text x="981" y="533.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<text x="1053.0" y="561.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">上报：状态查询</text>
+<text x="1053.0" y="579.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">事件流、监控指标</text>
+<rect x="1140" y="528.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="1140" cy="528.0" r="13" fill="#2563eb"/>
+<text x="1140" y="533.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+<text x="1212.0" y="561.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">给 FT 当第二信号</text>
+<text x="1212.0" y="579.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">或驱动恢复</text>
+<line x1="330" y1="395.0" x2="500" y2="395.0" stroke="#7c3aed" stroke-width="2" marker-end="url(#a7c3aed)"/>
+<line x1="439.0" y1="262.0" x2="548.0" y2="354.0" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
+<line x1="648" y1="395.0" x2="659" y2="395.0" stroke="#7c3aed" stroke-width="2" marker-end="url(#a7c3aed)"/>
+<line x1="807" y1="395.0" x2="818" y2="395.0" stroke="#7c3aed" stroke-width="2" marker-end="url(#a7c3aed)"/>
+<line x1="916.0" y1="432.0" x2="1025.0" y2="524.0" stroke="#7c3aed" stroke-width="2" marker-end="url(#a7c3aed)"/>
+<line x1="1125" y1="565.0" x2="1136" y2="565.0" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a2563eb)"/>
+<text x="508" y="209.0" font-size="12.5" fill="#059669" text-anchor="start" font-weight="normal">kernel 累加的进度计数</text>
+<text x="508" y="229.0" font-size="12.5" fill="#059669" text-anchor="start" font-weight="normal">传输层错误（重试耗尽、QP 出错）</text>
+<text x="508" y="249.0" font-size="12.5" fill="#059669" text-anchor="start" font-weight="normal">EP 等待超时（即 FT 的 mask）</text>
+<text x="985" y="379.0" font-size="12.5" fill="#7c3aed" text-anchor="start" font-weight="normal">不凭单一信号下结论：</text>
+<text x="985" y="399.0" font-size="12.5" fill="#7c3aed" text-anchor="start" font-weight="normal">心跳停了可能只是带外网络断了</text>
+<text x="985" y="419.0" font-size="12.5" fill="#7c3aed" text-anchor="start" font-weight="normal">进度停了可能只是在等别的 rank</text>
+<text x="1291" y="569.0" font-size="12.5" fill="#2563eb" text-anchor="start" font-weight="normal">各家差别最大的一步</text>
+<text x="40" y="690" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">通信库的对比</text>
+<circle cx="258.0" cy="685" r="11" fill="#7c3aed"/>
+<text x="258.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="258.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">心跳</text>
+<circle cx="417.0" cy="685" r="11" fill="#059669"/>
+<text x="417.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="417.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">数据面进度观测</text>
+<circle cx="735.0" cy="685" r="11" fill="#7c3aed"/>
+<text x="735.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="735.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">判定时间</text>
+<circle cx="894.0" cy="685" r="11" fill="#7c3aed"/>
+<text x="894.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="894.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">诊断能力</text>
+<circle cx="1053.0" cy="685" r="11" fill="#2563eb"/>
+<text x="1053.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<text x="1053.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">上报方式</text>
+<circle cx="1212.0" cy="685" r="11" fill="#2563eb"/>
+<text x="1212.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+<text x="1212.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">是否驱动动作</text>
+<rect x="40" y="730" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="767.0" font-size="15.5" fill="#7c3aed" text-anchor="start" font-weight="bold">NCCL RAS</text>
+<text x="258.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">带外 TCP 保活环</text>
+<text x="258.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">间隔 1 s</text>
+<text x="417.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">GPU 进度计数器</text>
+<text x="417.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">默认关闭</text>
+<text x="735.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">20 s 判卡死</text>
+<text x="735.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">60 s 判死亡</text>
+<text x="894.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">配置一致性检查</text>
+<text x="894.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">不给出根因</text>
+<text x="1053.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclras 客户端</text>
+<text x="1053.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">localhost:28028</text>
+<text x="1212.0" y="757.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">否</text>
+<text x="1212.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">应用拿不到结果</text>
+<rect x="40" y="802" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="839.0" font-size="15.5" fill="#7c3aed" text-anchor="start" font-weight="bold">Mooncake PG</text>
+<text x="258.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">agent 到协调者</text>
+<text x="258.0" y="848.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">间隔 1 s</text>
+<text x="417.0" y="838.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="735.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信 10 s 后探活</text>
+<text x="735.0" y="848.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">心跳 30 s 判离线</text>
+<text x="894.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">无根因</text>
+<text x="894.0" y="848.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">只有链路事件</text>
+<text x="1053.0" y="838.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">上报给协调者</text>
+<text x="1212.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">是</text>
+<text x="1212.0" y="848.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">协调者直接摘除成员</text>
+<rect x="40" y="874" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="911.0" font-size="15.5" fill="#7c3aed" text-anchor="start" font-weight="bold">NIXL EP</text>
+<text x="258.0" y="910.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="417.0" y="901.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">每个来源的</text>
+<text x="417.0" y="920.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">等待周期统计</text>
+<text x="735.0" y="910.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="894.0" y="910.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">超时时 printf</text>
+<text x="1053.0" y="910.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="1212.0" y="910.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">否</text>
+<text x="40" y="990" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">框架自己做的部分</text>
+<circle cx="258.0" cy="985" r="11" fill="#7c3aed"/>
+<text x="258.0" y="989.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="258.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">心跳</text>
+<circle cx="894.0" cy="985" r="11" fill="#7c3aed"/>
+<text x="894.0" y="989.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="894.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">诊断能力</text>
+<circle cx="1053.0" cy="985" r="11" fill="#2563eb"/>
+<text x="1053.0" y="989.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<text x="1053.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">健康状态上报</text>
+<circle cx="1212.0" cy="985" r="11" fill="#2563eb"/>
+<text x="1212.0" y="989.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+<text x="1212.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">是否用于 FT 判定</text>
+<rect x="40" y="1030" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="1067.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">vLLM</text>
+<text x="258.0" y="1066.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="894.0" y="1066.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="1053.0" y="1057.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">引擎健康状态机</text>
+<text x="1053.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">推给客户端</text>
+<text x="1212.0" y="1057.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">否</text>
+<text x="1212.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">交给外部编排器</text>
+<rect x="40" y="1102" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="1139.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">SGLang</text>
+<text x="258.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">TCP store 上的</text>
+<text x="258.0" y="1148.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">心跳计数</text>
+<text x="894.0" y="1138.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="1053.0" y="1138.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">日志</text>
+<text x="1212.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">是，仅 NIXL 路径</text>
+<text x="1212.0" y="1148.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">用心跳确认 mask</text>
+<text x="40" y="1204" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">NCCL 止步于 ⑥，所以应用用不上 RAS 的判定；Mooncake 把 ⑦ 做进了库里，但协调者是单点；NIXL 没有 RAS，SGLang 只好自己补心跳。</text>
+</svg>

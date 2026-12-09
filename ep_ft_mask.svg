@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="694" viewBox="0 0 1400 694" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1400" height="694" fill="#ffffff"/>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">kernel 超时加本地 mask：Mooncake EP 和 NIXL EP 的做法</text>
+<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">每个 rank 等对端数据超时后，只改自己的 mask，不通知别人。下面是同一机制在两种情况下的结果。</text>
+<rect x="40" y="110" width="650" height="350" rx="12" fill="#fef2f2"/>
+<rect x="40" y="110" width="6" height="350" rx="3" fill="#dc2626"/>
+<text x="64" y="144" font-size="17" fill="#dc2626" text-anchor="start" font-weight="bold">情况一：rank 3 真的死了</text>
+<text x="64" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">三个幸存者各自等到超时（默认 30 s）</text>
+<rect x="79.25" y="190" width="120" height="48" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="139.25" y="218.86" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 0</text>
+<rect x="82.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="95.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="111.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="124.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="140.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="153.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="169.75" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="182.75" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="139.25" y="320" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">屏蔽了 rank 3</text>
+<rect x="229.75" y="190" width="120" height="48" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="289.75" y="218.86" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 1</text>
+<rect x="233.25" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="246.25" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="262.25" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="275.25" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="291.25" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="304.25" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="320.25" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="333.25" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="289.75" y="320" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">屏蔽了 rank 3</text>
+<rect x="380.25" y="190" width="120" height="48" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="440.25" y="218.86" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 2</text>
+<rect x="383.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="396.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="412.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="425.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="441.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="454.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="470.75" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="483.75" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="440.25" y="320" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">屏蔽了 rank 3</text>
+<rect x="530.75" y="190" width="120" height="48" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="590.75" y="209.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3</text>
+<text x="590.75" y="227.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">已退出</text>
+<text x="590.75" y="292" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">进程已不在</text>
+<text x="590.75" y="320" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal"></text>
+<text x="64" y="260" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">各自的 mask（下标 0–3）</text>
+<text x="64" y="366" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">结果一致，但没有人协调，是各自碰巧得出同一结论。</text>
+<text x="64" y="390" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">超时的那次调用照常返回：输出只含幸存 expert 的加权和，</text>
+<text x="64" y="414" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">不重新归一化，没有错误码。之后的调用跳过 rank 3。</text>
+<rect x="710" y="110" width="650" height="350" rx="12" fill="#fffbeb"/>
+<rect x="710" y="110" width="6" height="350" rx="3" fill="#d97706"/>
+<text x="734" y="144" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">情况二：rank 3 只是卡了几十秒</text>
+<text x="734" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 醒来后继续跑，它也等不到别人</text>
+<rect x="749.25" y="190" width="120" height="48" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="809.25" y="218.86" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 0</text>
+<rect x="752.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="765.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="781.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="794.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="810.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="823.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="839.75" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="852.75" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="809.25" y="320" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">屏蔽了 rank 3</text>
+<rect x="899.75" y="190" width="120" height="48" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="959.75" y="218.86" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 1</text>
+<rect x="903.25" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="916.25" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="932.25" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="945.25" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="961.25" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="974.25" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="990.25" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="1003.25" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="959.75" y="320" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">屏蔽了 rank 3</text>
+<rect x="1050.25" y="190" width="120" height="48" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1110.25" y="218.86" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 2</text>
+<rect x="1053.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="1066.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="1082.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="1095.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="1111.75" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="1124.75" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="1140.75" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="1153.75" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="1110.25" y="320" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">屏蔽了 rank 3</text>
+<rect x="1200.75" y="190" width="120" height="48" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="1260.75" y="209.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3</text>
+<text x="1260.75" y="227.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">卡住后醒来</text>
+<rect x="1204.25" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="1217.25" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1233.25" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="1246.25" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1262.25" y="270" width="26" height="26" rx="5" fill="#dc2626"/>
+<text x="1275.25" y="288" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1291.25" y="270" width="26" height="26" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="1304.25" y="288" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="1260.75" y="320" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">屏蔽了 0、1、2</text>
+<text x="734" y="260" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">各自的 mask（下标 0–3）</text>
+<text x="734" y="366" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">双方互相屏蔽，一组分裂成 {0,1,2} 和 {3}。</text>
+<text x="734" y="390" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">两边都继续算，结果都不完整，也都不报错。</text>
+<text x="734" y="414" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">所以 mask 只能当嫌疑，剔除前要有第二信号确认。</text>
+<text x="40" y="504" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">对已屏蔽 rank 的行为（两个库一致）</text>
+<rect x="40.0" y="522" width="254.4" height="92" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1"/>
+<text x="167.2" y="548" font-size="13.5" fill="#059669" text-anchor="middle" font-weight="bold">dispatch 发送</text>
+<text x="167.2" y="577.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">跳过 token 写入</text>
+<text x="167.2" y="595.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">和计数信号</text>
+<rect x="306.4" y="522" width="254.4" height="92" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1"/>
+<text x="433.59999999999997" y="548" font-size="13.5" fill="#059669" text-anchor="middle" font-weight="bold">dispatch 接收</text>
+<text x="433.59999999999997" y="577.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">不等待</text>
+<text x="433.59999999999997" y="595.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">按 0 个 token 处理</text>
+<rect x="572.8" y="522" width="254.4" height="92" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1"/>
+<text x="700.0" y="548" font-size="13.5" fill="#059669" text-anchor="middle" font-weight="bold">combine 发送</text>
+<text x="700.0" y="577.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">跳过数据</text>
+<text x="700.0" y="595.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">和完成标志</text>
+<rect x="839.1999999999999" y="522" width="254.4" height="92" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1"/>
+<text x="966.4" y="548" font-size="13.5" fill="#059669" text-anchor="middle" font-weight="bold">combine 接收</text>
+<text x="966.4" y="577.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">不等待，归约时</text>
+<text x="966.4" y="595.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">跳过它的 top-k 项</text>
+<rect x="1105.6" y="522" width="254.4" height="92" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1"/>
+<text x="1232.8" y="548" font-size="13.5" fill="#059669" text-anchor="middle" font-weight="bold">barrier</text>
+<text x="1232.8" y="577.75" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">跳过已屏蔽的 rank</text>
+<text x="1232.8" y="595.25" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">超时则屏蔽对端</text>
+<text x="40" y="642" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">图中 1 表示屏蔽，是 NIXL 的极性；Mooncake 用 active_ranks，1 表示活跃，含义相反。</text>
+<text x="40" y="664" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">两个库的 mask 都只存在于本 rank，库本身不在 rank 之间同步它。</text>
+</svg>

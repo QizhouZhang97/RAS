@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1510" height="726" viewBox="0 0 1510 726" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1510" height="726" fill="#ffffff"/>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">各库的分层，以及三个主题落在哪一层</text>
+<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">虚线格表示库里没有这一层，要由调用方补。最右一列标出每一层和哪个主题有关。NCCL 不是 EP 库，作为参照。</text>
+<rect x="200" y="110" width="262" height="42" rx="8" fill="#1f2937"/>
+<text x="331.0" y="137" font-size="15.5" fill="#ffffff" text-anchor="middle" font-weight="bold">NCCL（参照）</text>
+<rect x="474" y="110" width="262" height="42" rx="8" fill="#1f2937"/>
+<text x="605.0" y="137" font-size="15.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Mooncake</text>
+<rect x="748" y="110" width="262" height="42" rx="8" fill="#1f2937"/>
+<text x="879.0" y="137" font-size="15.5" fill="#ffffff" text-anchor="middle" font-weight="bold">NIXL</text>
+<rect x="1022" y="110" width="262" height="42" rx="8" fill="#1f2937"/>
+<text x="1153.0" y="137" font-size="15.5" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI（现状）</text>
+<rect x="1296" y="110" width="174" height="42" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
+<text x="1383.0" y="137" font-size="15.5" fill="#1f2937" text-anchor="middle" font-weight="bold">涉及的主题</text>
+<rect x="40" y="166" width="148" height="86" rx="10" fill="#eff6ff"/>
+<rect x="40" y="166" width="6" height="86" rx="3" fill="#2563eb"/>
+<text x="60" y="207.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">使用方</text>
+<text x="60" y="227.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">谁在调用</text>
+<rect x="200" y="166" width="262" height="86" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="331.0" y="203.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">PyTorch 等应用</text>
+<text x="331.0" y="225.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">直接调用集合通信</text>
+<rect x="474" y="166" width="262" height="86" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="605.0" y="203.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">SGLang：PG 加 legacy Buffer</text>
+<text x="605.0" y="225.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">vLLM：elastic Buffer，不经过 PG</text>
+<rect x="748" y="166" width="262" height="86" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="879.0" y="203.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">vLLM 和 SGLang</text>
+<text x="879.0" y="225.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">都直接用 nixl_ep.Buffer</text>
+<rect x="1022" y="166" width="262" height="86" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="1153.0" y="203.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">vLLM 的 MoRI manager</text>
+<text x="1153.0" y="225.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">容错方法在 vLLM #72104（草稿）</text>
+<rect x="1296" y="166" width="174" height="86" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="1318" y="176" width="130" height="21" rx="10.5" fill="#dc2626"/>
+<text x="1383.0" y="191" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Fault Tolerance</text>
+<rect x="1318" y="202" width="130" height="21" rx="10.5" fill="#d97706"/>
+<text x="1383.0" y="217" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Elastic EP</text>
+<text x="1383.0" y="243" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">发现、决策、修复</text>
+<rect x="40" y="264" width="148" height="86" rx="10" fill="#fffbeb"/>
+<rect x="40" y="264" width="6" height="86" rx="3" fill="#d97706"/>
+<text x="60" y="305.0" font-size="15.5" fill="#d97706" text-anchor="start" font-weight="bold">成员与一致性</text>
+<text x="60" y="325.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">谁在组里，谁说了算</text>
+<rect x="200" y="264" width="262" height="86" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="331.0" y="301.0" font-size="13.5" fill="#6b7280" text-anchor="middle" font-weight="bold">没有，由应用负责</text>
+<text x="331.0" y="323.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">Shrink / Grow / Revoke 只是工具</text>
+<rect x="474" y="264" width="262" height="86" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="605.0" y="301.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">mooncake-pg</text>
+<text x="605.0" y="323.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">协调者（rank 0）、join_group</text>
+<rect x="748" y="264" width="262" height="86" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="879.0" y="301.0" font-size="13.5" fill="#6b7280" text-anchor="middle" font-weight="bold">没有，由调用方负责</text>
+<text x="879.0" y="323.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">SGLang 自己在 TCP store 上表决</text>
+<rect x="1022" y="264" width="262" height="86" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1153.0" y="312.0" font-size="13.5" fill="#6b7280" text-anchor="middle" font-weight="bold">没有，由调用方负责</text>
+<rect x="1296" y="264" width="174" height="86" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="1318" y="274" width="130" height="21" rx="10.5" fill="#d97706"/>
+<text x="1383.0" y="289" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Elastic EP</text>
+<rect x="1318" y="300" width="130" height="21" rx="10.5" fill="#dc2626"/>
+<text x="1383.0" y="315" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Fault Tolerance</text>
+<text x="1383.0" y="341" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">谁在组里，幸存者一致</text>
+<rect x="40" y="362" width="148" height="86" rx="10" fill="#ecfdf5"/>
+<rect x="40" y="362" width="6" height="86" rx="3" fill="#059669"/>
+<text x="60" y="403.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">数据面</text>
+<text x="60" y="423.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">GPU kernel</text>
+<rect x="200" y="362" width="262" height="86" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="331.0" y="399.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">集合通信 kernel</text>
+<text x="331.0" y="421.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">没有超时，靠 abort 标志退出</text>
+<rect x="474" y="362" width="262" height="86" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="605.0" y="399.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">mooncake-ep 的 Buffer</text>
+<text x="605.0" y="421.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时加 active_ranks</text>
+<rect x="748" y="362" width="262" height="86" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="879.0" y="399.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">nixl_ep.Buffer</text>
+<text x="879.0" y="421.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时加 mask</text>
+<rect x="1022" y="362" width="262" height="86" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1153.0" y="399.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">MORI EP（v1、v2 flydsl）</text>
+<text x="1153.0" y="421.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">#1134：超时加 mask，仅节点内</text>
+<rect x="1296" y="362" width="174" height="86" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="1318" y="372" width="130" height="21" rx="10.5" fill="#dc2626"/>
+<text x="1383.0" y="387" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Fault Tolerance</text>
+<rect x="1318" y="398" width="130" height="21" rx="10.5" fill="#d97706"/>
+<text x="1383.0" y="413" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Elastic EP</text>
+<text x="1383.0" y="439" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">超时和 mask</text>
+<rect x="40" y="460" width="148" height="86" rx="10" fill="#f9fafb"/>
+<rect x="40" y="460" width="6" height="86" rx="3" fill="#6b7280"/>
+<text x="60" y="501.0" font-size="15.5" fill="#1f2937" text-anchor="start" font-weight="bold">传输</text>
+<text x="60" y="521.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">数据怎么走</text>
+<rect x="200" y="460" width="262" height="86" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<text x="331.0" y="497.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">proxy 线程</text>
+<text x="331.0" y="519.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">IB 或 socket</text>
+<rect x="474" y="460" width="262" height="86" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<text x="605.0" y="497.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">节点间 IBGDA</text>
+<text x="605.0" y="519.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">节点内 CUDA-IPC / NVLink</text>
+<rect x="748" y="460" width="262" height="86" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<text x="879.0" y="497.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">NIXL 设备 API，经 UCX</text>
+<text x="879.0" y="519.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">NVLink 直接读写，或 RDMA</text>
+<rect x="1022" y="460" width="262" height="86" rx="10" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+<text x="1153.0" y="497.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">对称内存（shmem）</text>
+<text x="1153.0" y="519.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">跨节点 RDMA</text>
+<rect x="1296" y="460" width="174" height="86" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="1318" y="482" width="130" height="21" rx="10.5" fill="#d97706"/>
+<text x="1383.0" y="497" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Elastic EP</text>
+<text x="1383.0" y="537" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">连接和断开 peer</text>
+<rect x="40" y="558" width="148" height="86" rx="10" fill="#f5f3ff"/>
+<rect x="40" y="558" width="6" height="86" rx="3" fill="#7c3aed"/>
+<text x="60" y="599.0" font-size="15.5" fill="#7c3aed" text-anchor="start" font-weight="bold">存活探测</text>
+<text x="60" y="619.0" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">带外，不走数据面</text>
+<rect x="200" y="558" width="262" height="86" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="331.0" y="595.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">RAS：带外 TCP 保活环</text>
+<text x="331.0" y="617.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">只观测，应用拿不到结果</text>
+<rect x="474" y="558" width="262" height="86" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="605.0" y="595.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">PG：到协调者的心跳，加探活</text>
+<text x="605.0" y="617.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">直接驱动摘除成员</text>
+<rect x="748" y="558" width="262" height="86" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="879.0" y="595.0" font-size="13.5" fill="#6b7280" text-anchor="middle" font-weight="bold">没有</text>
+<text x="879.0" y="617.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">SGLang 自己补 TCP store 心跳</text>
+<rect x="1022" y="558" width="262" height="86" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1153.0" y="606.0" font-size="13.5" fill="#6b7280" text-anchor="middle" font-weight="bold">RFC #811，进行中</text>
+<rect x="1296" y="558" width="174" height="86" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<rect x="1318" y="568" width="130" height="21" rx="10.5" fill="#7c3aed"/>
+<text x="1383.0" y="583" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">RAS</text>
+<rect x="1318" y="594" width="130" height="21" rx="10.5" fill="#dc2626"/>
+<text x="1383.0" y="609" font-size="11.5" fill="#ffffff" text-anchor="middle" font-weight="bold">Fault Tolerance</text>
+<text x="1383.0" y="635" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">RAS 给 FT 当第二信号</text>
+<text x="40" y="674" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">三个主题不是三层：Fault Tolerance 和 Elastic EP 都横跨框架、成员管理和数据面，共用数据面里的 mask；RAS 只在存活探测这一层。</text>
+<text x="40" y="696" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">Mooncake 把成员管理和存活探测都做在库里（PG）；NIXL 和 MORI 只有数据面，其余留给调用方。</text>
+</svg>

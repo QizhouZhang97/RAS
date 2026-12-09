@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1510" height="1244" viewBox="0 0 1510 1244" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1510" height="1244" fill="#ffffff"/>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">Elastic EP：运行时加入一个新 rank 的过程</text>
+<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">以扩容为例。现有 rank 在 ①–⑤ 期间照常服务，只有提交点 ⑤ 短暂阻塞 forward。时间从左到右。</text>
+<rect x="40" y="150" width="1430" height="150" rx="12" fill="#eff6ff"/>
+<rect x="40" y="150" width="6" height="150" rx="3" fill="#2563eb"/>
+<text x="64" y="223.0" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">框架</text>
+<text x="64" y="245.0" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">vLLM / SGLang</text>
+<rect x="40" y="320" width="1430" height="150" rx="12" fill="#ecfdf5"/>
+<rect x="40" y="320" width="6" height="150" rx="3" fill="#059669"/>
+<text x="64" y="393.0" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">EP 通信库</text>
+<text x="64" y="415.0" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">现有 rank 上</text>
+<rect x="40" y="490" width="1430" height="150" rx="12" fill="#fffbeb"/>
+<rect x="40" y="490" width="6" height="150" rx="3" fill="#d97706"/>
+<text x="64" y="563.0" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">新 rank</text>
+<text x="64" y="585.0" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">加入方</text>
+<rect x="186" y="358.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<circle cx="186" cy="358.0" r="13" fill="#059669"/>
+<text x="186" y="363.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="258.0" y="391.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">启动时按最大</text>
+<text x="258.0" y="409.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 数预留</text>
+<rect x="345" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="345" cy="188.0" r="13" fill="#2563eb"/>
+<text x="345" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="417.0" y="230.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">收到扩容请求</text>
+<rect x="504" y="528.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<circle cx="504" cy="528.0" r="13" fill="#d97706"/>
+<text x="504" y="533.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="576.0" y="561.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">启动，加载权重</text>
+<text x="576.0" y="579.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">发布端点元数据</text>
+<rect x="663" y="358.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<circle cx="663" cy="358.0" r="13" fill="#059669"/>
+<text x="663" y="363.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="735.0" y="391.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">连接新 rank</text>
+<text x="735.0" y="409.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">但保持屏蔽</text>
+<rect x="822" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="822" cy="188.0" r="13" fill="#2563eb"/>
+<text x="822" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="894.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">提交点：全员就绪</text>
+<text x="894.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">短暂阻塞 forward</text>
+<rect x="981" y="358.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<circle cx="981" cy="358.0" r="13" fill="#059669"/>
+<text x="981" y="363.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<text x="1053.0" y="391.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">解除屏蔽</text>
+<text x="1053.0" y="409.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">新 rank 生效</text>
+<rect x="1140" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="1140" cy="188.0" r="13" fill="#2563eb"/>
+<text x="1140" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+<text x="1212.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">重排 expert</text>
+<text x="1212.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">到新 rank（EPLB）</text>
+<rect x="1299" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="1299" cy="188.0" r="13" fill="#2563eb"/>
+<text x="1299" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
+<text x="1371.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">在新宽度下</text>
+<text x="1371.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">继续服务</text>
+<line x1="439.0" y1="262.0" x2="548.0" y2="524.0" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
+<line x1="604.0" y1="528.0" x2="713.0" y2="436.0" stroke="#d97706" stroke-width="2" marker-end="url(#ad97706)"/>
+<line x1="763.0" y1="358.0" x2="872.0" y2="266.0" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
+<line x1="916.0" y1="262.0" x2="1025.0" y2="354.0" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
+<line x1="1081.0" y1="358.0" x2="1190.0" y2="266.0" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
+<line x1="1284" y1="225.0" x2="1295" y2="225.0" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
+<text x="194" y="457.0" font-size="12.5" fill="#059669" text-anchor="start" font-weight="normal">空槽位预先屏蔽</text>
+<text x="818" y="389.0" font-size="12.5" fill="#059669" text-anchor="start" font-weight="normal">connect_ranks(</text>
+<text x="818" y="409.0" font-size="12.5" fill="#059669" text-anchor="start" font-weight="normal">  activate=False)</text>
+<text x="1136" y="389.0" font-size="12.5" fill="#059669" text-anchor="start" font-weight="normal">update_mask_buffer(</text>
+<text x="1136" y="409.0" font-size="12.5" fill="#059669" text-anchor="start" font-weight="normal">  rank, False)</text>
+<text x="683" y="559.0" font-size="12.5" fill="#d97706" text-anchor="start" font-weight="normal">不重建 buffer，不重编译 kernel；</text>
+<text x="683" y="579.0" font-size="12.5" fill="#d97706" text-anchor="start" font-weight="normal">现有 rank 的数据面在整个过程中不中断</text>
+<text x="40" y="690" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">通信库的对比</text>
+<circle cx="258.0" cy="685" r="11" fill="#059669"/>
+<text x="258.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="258.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">预留容量</text>
+<text x="417.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">成员变更时的数据面</text>
+<circle cx="735.0" cy="685" r="11" fill="#059669"/>
+<text x="735.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="735.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">加入新 rank</text>
+<circle cx="1053.0" cy="685" r="11" fill="#059669"/>
+<text x="1053.0" y="689.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<text x="1053.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">何时生效</text>
+<text x="1212.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">缩容</text>
+<text x="1371.0" y="714" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">故障 rank 重新加入</text>
+<rect x="40" y="730" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="767.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">NCCL</text>
+<text x="258.0" y="757.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="258.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">communicator 不可变</text>
+<text x="417.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">每次变更</text>
+<text x="417.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">全部重建</text>
+<text x="735.0" y="757.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclCommGrow</text>
+<text x="735.0" y="776.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">父 comm 需静默</text>
+<text x="1053.0" y="766.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">新 comm 建好后</text>
+<text x="1212.0" y="766.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclCommShrink</text>
+<text x="1371.0" y="766.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">走 Grow</text>
+<rect x="40" y="802" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="839.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">Mooncake EP</text>
+<text x="258.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">按容量预留</text>
+<text x="258.0" y="848.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">QP 预先建好</text>
+<text x="417.0" y="838.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">不重建</text>
+<text x="735.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">connect_ranks</text>
+<text x="735.0" y="848.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">activate=False</text>
+<text x="1053.0" y="838.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">update_mask 时提交</text>
+<text x="1212.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">disconnect_ranks</text>
+<text x="1212.0" y="848.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">PG deactivate_ranks</text>
+<text x="1371.0" y="829.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">PG join_group</text>
+<text x="1371.0" y="848.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">+ recover_ranks</text>
+<rect x="40" y="874" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="911.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">NIXL EP</text>
+<text x="258.0" y="901.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">按 max_num_ranks</text>
+<text x="258.0" y="920.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">空槽位初始屏蔽</text>
+<text x="417.0" y="901.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">不重建</text>
+<text x="417.0" y="920.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">可保留 CUDA graph</text>
+<text x="735.0" y="901.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">connect_ranks</text>
+<text x="735.0" y="920.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">activate=False</text>
+<text x="1053.0" y="910.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">update_mask 时提交</text>
+<text x="1212.0" y="901.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">disconnect_ranks</text>
+<text x="1212.0" y="920.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">隐式屏蔽</text>
+<text x="1371.0" y="901.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">断开后</text>
+<text x="1371.0" y="920.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">用同一 rank 号重连</text>
+<text x="40" y="990" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">框架的对比</text>
+<circle cx="417.0" cy="985" r="11" fill="#2563eb"/>
+<text x="417.0" y="989.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="417.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">入口</text>
+<circle cx="894.0" cy="985" r="11" fill="#2563eb"/>
+<text x="894.0" y="989.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="894.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">提交点</text>
+<text x="1053.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">能保留 kernel 和 graph 的后端</text>
+<circle cx="1212.0" cy="985" r="11" fill="#2563eb"/>
+<text x="1212.0" y="989.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+<text x="1212.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">expert 布局</text>
+<text x="1371.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">故障 rank 重新加入</text>
+<rect x="40" y="1030" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="1067.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">vLLM</text>
+<text x="417.0" y="1057.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">POST</text>
+<text x="417.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">/scale_elastic_ep</text>
+<text x="894.0" y="1057.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">提交阶段</text>
+<text x="894.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">阻塞 forward</text>
+<text x="1053.0" y="1057.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">nixl_ep</text>
+<text x="1053.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">mooncake_ep</text>
+<text x="1212.0" y="1057.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">要求 EPLB</text>
+<text x="1212.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">重排并传输权重</text>
+<text x="1371.0" y="1066.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">走扩容</text>
+<rect x="40" y="1102" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
+<text x="64" y="1139.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">SGLang</text>
+<text x="417.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">POST</text>
+<text x="417.0" y="1148.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">/scale_elastic_ep</text>
+<text x="894.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">TCP store 上表决</text>
+<text x="894.0" y="1148.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">超时回退到旧宽度</text>
+<text x="1053.0" y="1138.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">仅 NIXL</text>
+<text x="1212.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">EPLB</text>
+<text x="1212.0" y="1148.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">确定性规则修复映射</text>
+<text x="1371.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">仅 Mooncake</text>
+<text x="1371.0" y="1148.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">recover 加入模式</text>
+<text x="40" y="1204" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">三个要点：按最大规模预留、先连接后激活、靠 mask 而不是重建来改变成员。缩容是反向过程；故障 rank 重新加入走的也是扩容路径。</text>
+</svg>

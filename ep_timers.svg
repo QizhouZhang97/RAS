@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="852" viewBox="0 0 1400 852" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1400" height="852" fill="#ffffff"/>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">各家的超时和判定时间，放在同一条时间轴上</text>
+<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">单位是秒。每个点是一个超时或判定阈值，颜色表示它属于哪一类。</text>
+<line x1="350.0" y1="144" x2="350.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="350.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<line x1="470.0" y1="144" x2="470.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="470.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">10</text>
+<line x1="590.0" y1="144" x2="590.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="590.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">20</text>
+<line x1="710.0" y1="144" x2="710.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="710.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">30</text>
+<line x1="830.0" y1="144" x2="830.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="830.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">40</text>
+<line x1="950.0" y1="144" x2="950.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="950.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">50</text>
+<line x1="1070.0" y1="144" x2="1070.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1070.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">60</text>
+<line x1="1190.0" y1="144" x2="1190.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1190.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">70</text>
+<line x1="1310.0" y1="144" x2="1310.0" y2="666" stroke="#e5e7eb" stroke-width="1"/>
+<text x="1310.0" y="136" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">80</text>
+<text x="1324" y="136" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">秒</text>
+<circle cx="52" cy="170.0" r="6" fill="#059669"/>
+<text x="66" y="175.0" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">kernel 等待超时</text>
+<text x="332" y="207.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">Mooncake EP（elastic 模式）</text>
+<line x1="350.0" y1="203.0" x2="710.0" y2="203.0" stroke="#059669" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="710.0" cy="203.0" r="7" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="723.0" y="194.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">30 s，默认</text>
+<text x="332" y="245.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">NIXL EP</text>
+<line x1="350.0" y1="241.0" x2="710.0" y2="241.0" stroke="#059669" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="470.0" cy="241.0" r="7" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="483.0" y="232.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">10 s，NIXL 的 CI</text>
+<circle cx="710.0" cy="241.0" r="7" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="723.0" y="232.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">30 s，默认</text>
+<text x="332" y="283.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">SGLang 传给 Mooncake 的值</text>
+<line x1="350.0" y1="279.0" x2="470.0" y2="279.0" stroke="#059669" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="470.0" cy="279.0" r="7" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+<text x="483.0" y="270.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">10 s，首次执行不设</text>
+<circle cx="52" cy="318.0" r="6" fill="#7c3aed"/>
+<text x="66" y="323.0" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">存活判定</text>
+<text x="332" y="355.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">NCCL RAS</text>
+<line x1="350.0" y1="351.0" x2="1070.0" y2="351.0" stroke="#7c3aed" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="410.0" cy="351.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="423.0" y="342.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">5 s 告警</text>
+<circle cx="590.0" cy="351.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="603.0" y="342.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">20 s 判卡死</text>
+<circle cx="1070.0" cy="351.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="1083.0" y="342.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">60 s 判死亡</text>
+<text x="332" y="393.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">Mooncake PG</text>
+<line x1="350.0" y1="389.0" x2="710.0" y2="389.0" stroke="#7c3aed" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="470.0" cy="389.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="483.0" y="380.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">10 s 集合通信超时后探活</text>
+<circle cx="710.0" cy="389.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="723.0" y="380.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">30 s 心跳判离线</text>
+<text x="332" y="431.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">SGLang 心跳（NIXL 路径）</text>
+<line x1="350.0" y1="427.0" x2="470.0" y2="427.0" stroke="#7c3aed" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="470.0" cy="427.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="483.0" y="418.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">10 s 判停</text>
+<text x="332" y="469.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">MORI RAS（RFC #811）</text>
+<line x1="350.0" y1="465.0" x2="1070.0" y2="465.0" stroke="#7c3aed" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="590.0" cy="465.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="603.0" y="456.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">20 s 链路超时</text>
+<circle cx="1070.0" cy="465.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="1083.0" y="456.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">60 s 判死亡</text>
+<circle cx="52" cy="504.0" r="6" fill="#d97706"/>
+<text x="66" y="509.0" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">传输层</text>
+<text x="332" y="541.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">NCCL IB 重试耗尽</text>
+<line x1="350.0" y1="537.0" x2="710.0" y2="537.0" stroke="#d97706" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="710.0" cy="537.0" r="7" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+<text x="723.0" y="528.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">约 30 s</text>
+<circle cx="52" cy="576.0" r="6" fill="#2563eb"/>
+<text x="66" y="581.0" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">框架</text>
+<text x="332" y="613.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">SGLang 成员变化后的静默期</text>
+<line x1="350.0" y1="609.0" x2="710.0" y2="609.0" stroke="#2563eb" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="710.0" cy="609.0" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="723.0" y="600.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">30 s 内不读 mask</text>
+<text x="332" y="651.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">vLLM 端到端测试的发现期限</text>
+<line x1="350.0" y1="647.0" x2="1250.0" y2="647.0" stroke="#2563eb" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="1250.0" cy="647.0" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="1263.0" y="638.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">75 s 内</text>
+<text x="40" y="700" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">能读出什么</text>
+<text x="40" y="730" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 超时默认 30 s，而 NCCL RAS 和 MORI RAS 要 60 s 才判死：kernel 置 mask 时，RAS 还没有结论。</text>
+<text x="40" y="754" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">Mooncake PG 的探活和 SGLang 的心跳判停都是 10 s 量级，短于 kernel 默认的 30 s。</text>
+<text x="40" y="778" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">vLLM 的测试给了 75 s；kernel 超时取 30 s 时，首次 JIT 编译若超过 30 s 会被误判成故障。</text>
+<text x="40" y="822" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">数值来自各库的默认值、文档和测试代码，没有实测。</text>
+</svg>

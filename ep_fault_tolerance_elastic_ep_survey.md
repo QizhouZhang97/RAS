@@ -329,7 +329,71 @@ NCCL 走另一条路：communicator 不可变，每次成员变化都新建一�
 
 两者的 elastic 接口同名同参。Mooncake 没有在文档里声明与 NIXL 兼容，但它对未实现的参数报的错是 “Mooncake EP does not implement NIXL round_scale” 和 “...the NIXL LogFMT combine format”（`python/mooncake/mooncake_ep_buffer.py:960, 1266`），说明这套接口是照着 NIXL 的签名做的。
 
-**接口**
+**API 长什么样**
+
+下面三段是按源码里的函数签名拼出来的示意，展示调用顺序，不是可以直接运行的例子。省略了与成员变化无关的参数。
+
+第一段是两个库共用的 elastic 接口，以 8 个槽位、先启动 4 个 rank、再加入 rank 4 为例。把 `nixl_ep.Buffer(...)` 换成 `mooncake` 的 `Buffer.create_elastic(...)`，后面的调用一样（签名见 `nixl_ep/buffer.py:50-57, 182-195, 372-497` 和 `mooncake_ep_buffer.py:157-165, 246-450, 944-956`）。
+
+```python
+# ---- 每个 rank 启动时 ----
+buf = nixl_ep.Buffer(rank=my_rank, tcp_store_group=store, timeout_ms=30_000)
+buf.update_memory_buffers(num_ranks=8,              # 按最大规模预留，之后不能再改
+                          num_experts_per_rank=E,
+                          num_rdma_bytes=nbytes)
+buf.connect_ranks([0, 1, 2, 3])                     # 连上当前已有的 rank；没连的槽位默认是屏蔽的
+
+# ---- 每一层 MoE ----
+recv_x, recv_count, handle, event, hook = buf.dispatch(
+    x, topk_idx, num_max_dispatch_tokens_per_rank,
+    num_experts=8 * E)                              # 可以一直按容量宽度跑，缺席的 rank 由 mask 遮住
+out, event, hook = buf.combine(expert_out, topk_idx, topk_weights, handle)
+
+# ---- 扩容：rank 4 加入（现有 rank 上执行）----
+buf.connect_ranks([4], activate=False)              # 连上但保持屏蔽，不向它发 token
+# ……等所有 rank 都连好，由调用方挡住 forward……
+buf.update_mask_buffer(4, False)                    # 提交：解除屏蔽，从下一次 dispatch 起生效
+
+# ---- 缩容：rank 4 离开 ----
+buf.update_mask_buffer(4, True)                     # 先屏蔽
+buf.disconnect_ranks([4])                           # 再断开（NIXL 的 disconnect 本身也会隐式屏蔽）
+
+# ---- 查询 mask（Fault Tolerance 用的也是它）----
+status = torch.zeros(8, dtype=torch.int)
+buf.query_mask_buffer(status)                       # 1 表示屏蔽，0 表示参与
+buf.clean_mask_buffer()                             # 复位：已连接的解除屏蔽，未连接的屏蔽
+```
+
+第二段是 Mooncake 的 legacy 接口。它没有 connect / disconnect，成员状态和超时都由调用方每次传进去（`mooncake_ep_buffer.py:1013-1024, 1308-1319`）：
+
+```python
+buf = Buffer(group, num_ep_buffer_bytes)            # 依附于一个 Mooncake 进程组
+active_ranks = get_active_ranks(group)              # 进程组维护的张量，1 表示活跃
+
+recv = buf.dispatch(x, topk_idx, active_ranks,      # kernel 超时后会直接把这个张量里的对应位清 0
+                    num_max_dispatch_tokens_per_rank, num_experts,
+                    timeout_us=10_000_000)
+out, event, hook = buf.combine(expert_out, topk_idx, topk_weights,
+                               active_ranks, timeout_us, handle)
+buf.update_ep_member()                              # 进程组成员变化后调用
+```
+
+第三段是 Mooncake PG 管成员的接口，都是 `mooncake.pg` 模块里的函数，第一个参数是进程组后端（`mooncake-pg/torch/src/pg_py.cpp:307-315`）：
+
+```python
+from mooncake.pg import (get_active_ranks, get_peer_state, extend_group_size_to,
+                         join_group, recover_ranks, activate_ranks, deactivate_ranks)
+
+get_active_ranks(pg)            # 当前成员张量
+get_peer_state(pg, [4])         # 这些 rank 是否已经准备好被激活
+join_group(pg)                  # 新 rank 或重启的 rank 调用：发布端点，等待被激活
+recover_ranks(pg, [4])          # 现有 rank 调用：向协调者提议激活（和 activate_ranks 是同一个实现）
+deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
+```
+
+三段的关系：第一段的 mask 由调用方显式改；第二段的 `active_ranks` 由第三段的进程组维护。SGLang 的扩容是第三段（Mooncake PG）配第一段（NIXL EP）。
+
+**接口对照**
 
 | | Mooncake `Buffer`（elastic 模式） | NIXL `nixl_ep.Buffer` |
 |---|---|---|

@@ -311,9 +311,16 @@ Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。�
 
 **API 长什么样**
 
-下面三段是按源码里的函数签名拼出来的示意，展示调用顺序，不是可以直接运行的例子。省略了与成员变化无关的参数。
+接口分两层，对应 1.4 图里的两层：
 
-第一段是两个库共用的 elastic 接口，以 8 个槽位、先启动 4 个 rank、再加入 rank 4 为例。把 `nixl_ep.Buffer(...)` 换成 `mooncake` 的 `Buffer.create_elastic(...)`，后面的调用一样（签名见 `nixl_ep/buffer.py:50-57, 182-195, 372-497` 和 `mooncake_ep_buffer.py:157-165, 246-450, 944-956`）。
+| 层 | 管什么 | NIXL | Mooncake |
+|---|---|---|---|
+| EP 库（数据面） | dispatch / combine，连接和断开 peer，mask | `nixl_ep.Buffer` | `mooncake-ep` 的 `Buffer`，接口和 NIXL 同名 |
+| 进程组（成员） | 谁在组里，谁能加入，谁被摘除 | 没有 | `mooncake.pg` |
+
+下面两段代码各对应一层。它们是按源码里的函数签名拼出来的示意，展示调用顺序，不是可以直接运行的例子，省略了与成员变化无关的参数。
+
+**第一层：EP 库。** 两个库共用同一套接口，以 8 个槽位、先启动 4 个 rank、再加入 rank 4 为例。把 `nixl_ep.Buffer(...)` 换成 `mooncake` 的 `Buffer.create_elastic(...)`，后面的调用一样（签名见 `nixl_ep/buffer.py:50-57, 182-195, 372-497` 和 `mooncake_ep_buffer.py:157-165, 246-450, 944-956`）。
 
 ```python
 # ---- 每个 rank 启动时 ----
@@ -344,21 +351,7 @@ buf.query_mask_buffer(status)                       # 1 表示屏蔽，0 表示�
 buf.clean_mask_buffer()                             # 复位：已连接的解除屏蔽，未连接的屏蔽
 ```
 
-第二段是 Mooncake 的 legacy 接口。它没有 connect / disconnect，成员状态和超时都由调用方每次传进去（`mooncake_ep_buffer.py:1013-1024, 1308-1319`）：
-
-```python
-buf = Buffer(group, num_ep_buffer_bytes)            # 依附于一个 Mooncake 进程组
-active_ranks = get_active_ranks(group)              # 进程组维护的张量，1 表示活跃
-
-recv = buf.dispatch(x, topk_idx, active_ranks,      # kernel 超时后会直接把这个张量里的对应位清 0
-                    num_max_dispatch_tokens_per_rank, num_experts,
-                    timeout_us=10_000_000)
-out, event, hook = buf.combine(expert_out, topk_idx, topk_weights,
-                               active_ranks, timeout_us, handle)
-buf.update_ep_member()                              # 进程组成员变化后调用
-```
-
-第三段是 Mooncake PG 管成员的接口，都是 `mooncake.pg` 模块里的函数，第一个参数是进程组后端（`mooncake-pg/torch/src/pg_py.cpp:307-315`）：
+**第二层：进程组。** 只有 Mooncake 有，都是 `mooncake.pg` 模块里的函数，第一个参数是进程组后端（`mooncake-pg/torch/src/pg_py.cpp:307-315`）：
 
 ```python
 from mooncake.pg import (get_active_ranks, get_peer_state, extend_group_size_to,
@@ -371,7 +364,7 @@ recover_ranks(pg, [4])          # 现有 rank 调用：向协调者提议激活�
 deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 ```
 
-三段的关系：第一段的 mask 由调用方显式改；第二段的 `active_ranks` 由第三段的进程组维护。SGLang 的扩容是第三段（Mooncake PG）配第一段（NIXL EP）。
+两层怎么配合：进程组决定“rank 4 现在算不算成员”，调用方据此去调 EP 库的 `connect_ranks` / `update_mask_buffer`。只用第一层也可以，这时成员由调用方自己管。SGLang 的扩容是第二层用 Mooncake PG、第一层用 NIXL EP。
 
 **接口对照**
 
@@ -384,7 +377,7 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 | mask | `update_mask_buffer` / `query_mask_buffer` / `clean_mask_buffer` | 同 |
 | 其它 | `barrier()`、`set_tcp_store_group` | `barrier()` |
 
-Mooncake 还保留一套 legacy 接口（SGLang 用的）：`Buffer(group, num_ep_buffer_bytes)` 依附于进程组，每次调用传 `active_ranks` 和 `timeout_us`，成员变化后调 `update_ep_member()`。
+Mooncake 的 EP 库另有一套旧的调用方式（legacy，SGLang 的 Mooncake 路径在用）：`Buffer(group, num_ep_buffer_bytes)` 依附于进程组，没有 connect / disconnect，每次 `dispatch` / `combine` 都传入进程组维护的 `active_ranks` 和 `timeout_us`，成员变化后调 `update_ep_member()`。它和上面的 elastic 接口是同一个库的两种用法。
 
 **内部做法**
 

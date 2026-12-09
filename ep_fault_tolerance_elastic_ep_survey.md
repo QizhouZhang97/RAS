@@ -101,7 +101,9 @@ NCCL 没有 mask，成员一变就新建 communicator。
 - **每个进程一个 Agent**：每 1 秒向协调者发心跳，并上报本地看到的链路成败。
 - **故障判定**：集合通信等某个 peer 超过 10 秒后先探活，确认不在了才记为失败并上报。协调者等 30 秒收齐各方报告，算出两两连通的健康集合，再统一摘除不在集合里的成员。
 
-也就是说，成员管理、幸存者一致、存活探测这三件事，Mooncake 在库里做完了；NIXL 没有这一层，都留给框架。
+也就是说，成员管理、幸存者一致、存活探测这三件事，Mooncake 在 PG 里做完了；NIXL 没有这一层，留给调用方。
+
+“留给调用方”不等于框架要自己从头实现。进程组层和 EP 库可以分开搭配：SGLang 的运行时扩容用的就是 Mooncake PG 管成员、NIXL EP 做数据面（启动参数 `--elastic-ep-backend mooncake --moe-a2a-backend nixl`）。
 
 ### 1.5 三个主题的重合点
 
@@ -267,10 +269,22 @@ Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。�
 
 图的结构和 2.0 的图相同：上面是 ①–⑧ 的流程，中间是各通信库在相关步骤上的做法。图最下面的框架对比本文不展开。
 
+先说为什么需要它。负载变化时给一个 MoE 部署加容量，有三种办法：
+
+| 办法 | 增量 | 现有服务 |
+|---|---|---|
+| 再起一个完整副本 | 一整份模型的 GPU | 不受影响 |
+| 重启成更宽的 EP 组 | 只加需要的 rank | 停服，重新加载模型 |
+| Elastic EP | 只加需要的 rank | 新 rank 准备期间照常服务，只在提交点短暂阻塞 |
+
+[SGLang 扩容博客](https://www.lmsys.org/blog/2026-10-21-elastic-ep-scaling-nixl)在 8×H100 上测得，Elastic EP 从发出扩容请求到新宽度下完成第一个请求，比重启快 5.3–8.2 倍。
+
+故障恢复是意外的成员变化，扩容是计划内的成员变化，所以扩容复用的是故障恢复那套机制。
+
 以扩容为例。Mooncake EP 和 NIXL EP 走的是图中这条路，三件事让现有 rank 的数据面不中断：
 
 - **按最大规模预留（①）**：启动时就按最大 rank 数分配 buffer 和 kernel 的循环上界，空槽位预先屏蔽。之后加入 rank 不需要重建 buffer，也不需要重编译 kernel。
-- **先连接后激活（④ 和 ⑥ 分开）**：新 rank 先以屏蔽状态连进来，现有 rank 不向它发 token。等所有 rank 都连好，再在提交点 ⑤ 一起解除屏蔽。这样不会出现一部分 rank 认为它已加入、另一部分认为没有的中间状态。
+- **先连接后激活（④ 和 ⑥ 分开）**：新 rank 先以屏蔽状态连进来，现有 rank 不向它发 token。等所有 rank 都连好，再在提交点 ⑤ 一起解除屏蔽。这样不会出现一部分 rank 认为它已加入、另一部分认为没有的中间状态。可以把它理解成两个宽度：“待定宽度”在连接时就变了，“生效宽度”到提交点才变，调度器只看生效宽度。
 - **成员变化靠 mask 表达**：缩容是反向过程（先屏蔽再断开）；故障 rank 重新加入走的也是这条路。这里用的 mask 和 Fault Tolerance 用的是同一个，所以两个主题在通信库里共用一套接口。
 
 NCCL 走另一条路：communicator 不可变，每次成员变化都新建一个。下图把两种模型放在一起：
@@ -343,7 +357,9 @@ Mooncake 还保留一套 legacy 接口（SGLang 用的）：`Buffer(group, num_e
 
 **CUDA graph 能否保留**
 
-成员变化后要想不重新捕获 graph，kernel 的输入位置和形状就不能变。两个库都做到了这一点。
+成员变化后如果 graph 用不了，只能退回 eager 执行。[SGLang 扩容博客](https://www.lmsys.org/blog/2026-10-21-elastic-ep-scaling-nixl)给出的对比是：扩容后 eager 约 370 tok/s，用 graph 约 1200 tok/s，差 3 倍多。
+
+要想不重新捕获 graph，kernel 的输入位置和形状就不能变。两个库都做到了这一点。
 
 - NIXL：kernel 是预编译的，成员变化不重编译。与成员相关的输入都在固定的设备指针后面（mask、内存视图表、按最大容量的布局）。dispatch 的宽度可以取当前活跃上界到容量之间的任意值，通过 `num_experts` 参数给定（`nixl_ep.cpp:236-256`）。
 - Mooncake：elastic 模式同样有 `num_experts` 选择每次调用的 rank 上界（`mooncake_ep_buffer.cpp:746-755`）。
@@ -359,7 +375,7 @@ Mooncake 还保留一套 legacy 接口（SGLang 用的）：`Buffer(group, num_e
 | 状态再同步 | PG 负责 | dispatch / combine 标志不需要再同步（每次调用清理下一个 buffer） |
 | 已知问题 | 协调者单点 | 测试在断开后 sleep 5 秒，以避开元数据失效和重新加入之间的竞争（`tests/elastic/elastic.py:570-572, 617`） |
 
-**一句话的差别**：两者的 EP 数据面接口相同。Mooncake 多一个进程组层，把成员、集合通信、重新加入都管了，接入方必须用它的进程组；NIXL 只有 dispatch / combine，成员协调全部留给调用方，但也因此耦合更少。
+**一句话的差别**：两者的 EP 数据面接口相同。Mooncake 多一个进程组层，把成员、集合通信、重新加入都管了；NIXL 只有 dispatch / combine，成员协调留给调用方，耦合更少。调用方可以自己做成员协调，也可以给 NIXL EP 配一个进程组层，SGLang 的扩容就是 Mooncake PG 加 NIXL EP。
 
 ### 3.3 留给调用方的部分
 
@@ -371,7 +387,12 @@ Mooncake 还保留一套 legacy 接口（SGLang 用的）：`Buffer(group, num_e
 - **新 rank 的预热**：新 rank 可以先把所有远端 rank 屏蔽，自己单独跑一次 forward 来捕获 CUDA graph，再加入。
 - **故障 rank 重新加入**：NIXL 只提供断开再连接，谁来发起、何时算恢复完成由调用方定；Mooncake 这一步在 PG 里做完了。
 
-按最大规模预留是有代价的：vLLM #54985 报告，复用 CUDA graph 后 24 张 GB200 上的扩容停顿从 40.3 秒降到 1.0 秒，但 dispatch buffer 按最大容量分配，某些 expert 实现的 decode 吞吐下降 13–77%（PR 作者自报，未复现）。
+这套做法的代价和限制：
+
+- **预留占显存**：上限定得越高，现有 GPU 上预留的通信 buffer 越多，留给 KV cache 的显存越少。
+- **按最大容量跑会变慢**：vLLM #54985 报告，复用 CUDA graph 后 24 张 GB200 上的扩容停顿从 40.3 秒降到 1.0 秒，但 dispatch buffer 按最大容量分配，某些 expert 实现的 decode 吞吐下降 13–77%（PR 作者自报，未复现）。
+- **第一次变宽的 dispatch 较慢**：博客说 NIXL 的新连接是惰性完成的，第一次按新宽度 dispatch 时才付建连成本。这一点没有在代码里核对。
+- **不能回滚**：SGLang 的实现里，新 rank 进入进程组之后不支持自动回滚，收尾阶段失败可能要整体重启。
 
 ---
 
@@ -591,7 +612,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 | Fault Tolerance | 超时和静默期成体系，启动和预热期不判故障 | 6.2(4) |
 | Fault Tolerance | 补跨节点路径 | 6.2(5) |
 | Fault Tolerance | 先接 vLLM：路径最短，vLLM #72104 已在做 | 6.2(6) |
-| Elastic EP | 对齐 Mooncake / NIXL 共用的接口，走 NIXL 的形态，不补进程组层 | 6.3(1)(2) |
+| Elastic EP | 对齐 Mooncake / NIXL 共用的接口，走 NIXL 的形态，自己不做进程组层，可搭配 Mooncake PG | 6.3(1)(2) |
 | Elastic EP | 按最大规模预留对称内存，kernel 按最大宽度构建 | 6.3(3)(4) |
 | Elastic EP | expert 布局修复留给框架 | 6.3(5) |
 | RAS | 由 RAS 提供第二信号，并给出进程内查询接口 | 6.4(1)(2) |
@@ -650,7 +671,9 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 
 #1134 已有 mask 读写，缺的是连接/断开、按最大规模预留、以及按容量宽度运行。对齐之后 vLLM 侧几乎可以照搬 `nixl_ep` 和 `mooncake_ep` 的 manager。
 
-**(2) 走 NIXL 的形态，不走 Mooncake PG 的形态。** Mooncake 的重新加入和成员协调依赖它自己的进程组后端，MORI 没有对应的层，补一个的工作量和耦合都很大。NIXL 的形态（只做 dispatch / combine，成员协调留给调用方）与 MORI 现状更接近。代价是判定要靠框架或 RAS，见 6.2(1) 和 6.4。
+**(2) 走 NIXL 的形态，MORI 自己不做进程组层。** Mooncake 的重新加入和成员协调依赖它自己的进程组后端，MORI 没有对应的层，补一个的工作量和耦合都很大。NIXL 的形态（只做 dispatch / combine，成员协调留给调用方）与 MORI 现状更接近。代价是判定要靠框架或 RAS，见 6.2(1) 和 6.4。
+
+不自己做，不等于用不上。SGLang 的扩容是 Mooncake PG 加 NIXL EP 的组合，MORI EP 可以站在 NIXL EP 的位置上。前提是 Mooncake PG 能在 ROCm 上跑，这正是 Mooncake #5202 在做的事（把 `mooncake-pg` 移植到 HIP，并把 active-rank 查询接口稳定下来给外部的 EP dispatcher 用），目前只有原型，没有 PR。
 
 **(3) 最连续的实现方案**：按最大 `worldSize` 预留对称内存，对未加入的 rank 预置 mask，加入时清 mask。需要验证进程重启后对称内存的重新映射（shmem 堆、跨设备 barrier 对象）。NIXL 在重连时清零该 rank 的 barrier 计数，Mooncake 在提交时清零，MORI 的握手计数也需要一个按 rank 清零的入口，而不是 #1134 那种全员 `recover()`。
 
@@ -689,6 +712,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
   - 发送侧向已死 RDMA peer 持续 `nixlPut` 时的行为未核实；发送侧没有超时，返回值异常会触发设备断言并 trap（`nixl_ep_ll.cu:202, 270`）。
   - `disconnect_ranks` 的文档说只能断开末尾的 rank（`buffer.py:493`），代码实际允许任意顺序（`nixl_ep.cpp:543`），以哪个为准不确定。
 - 2.3 和 3.3 的“留给调用方”是从 vLLM 和 SGLang 的接入代码归纳的，两个框架的代码只读了结构和关键片段。
+- SGLang 扩容博客（2026-10-21）经摘要工具获取，引用的数字（5.3–8.2 倍、eager 与 graph 的吞吐）和“惰性建连”“不能回滚”两点应以原文为准。
 - NCCL shrink/grow 的实际耗时：代码和博客都没有数字。
 - NVIDIA 博客和 release notes 经摘要工具获取，版本号（Shrink 2.27.3、Revoke 2.28.7、Grow 2.29.2）应以原页面为准。
 - 第 5 节：带 ✓ 的条目的状态、日期、标题用 GitHub API 核对过；其余条目的状态来自页面摘要或搜索列表。所有评论要点都来自摘要工具对页面的概括，长讨论串的后半部分可能没读到。第 5 节里的性能数字是 PR 作者自报的，没有复现。
@@ -703,6 +727,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - DeepEP：https://github.com/deepseek-ai/DeepEP （`091d508`）
 - Mooncake：https://github.com/kvcache-ai/Mooncake （`08c4b64`；`docs/source/design/mooncake-ep.md`、`mooncake-backend-pg.md`）
 - NIXL：https://github.com/ai-dynamo/nixl （`e91ddbc`；`examples/device/ep/`、`runtime/ep/README.md`）
+- SGLang Elastic EP 扩容博客：https://www.lmsys.org/blog/2026-10-21-elastic-ep-scaling-nixl
 - vLLM ROCm EP 容错需求：https://github.com/vllm-project/vllm/issues/72156
 - NIXL EP 路线图：https://github.com/ai-dynamo/nixl/issues/2383
 - NCCL 路线图：https://github.com/NVIDIA/nccl/issues/2486

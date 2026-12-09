@@ -1,4 +1,4 @@
-# Fault Tolerance、Elastic EP、RAS 调研：NCCL、Mooncake、NIXL 的做法及对 MORI 的启示
+# EP 通信库的 Fault Tolerance、Elastic EP、RAS 调研
 
 日期：2026-12-08
 

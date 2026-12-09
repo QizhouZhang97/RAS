@@ -74,7 +74,7 @@ RAS 不用 mask，它只观测。
 
 - **mask 是每个 rank 各自的本地状态**，不会自动同步。rank 0 屏蔽了 rank 3，rank 1 不一定知道。让所有 rank 的 mask 一致是框架或上层的事。
 - **屏蔽后结果是不完整的**。被丢掉的 token 没有 expert 处理，通信库不会报错，调用方要自己查 mask 才知道。
-- **各家叫法和极性不同**。NIXL 叫 mask，1 表示屏蔽；Mooncake 叫 `active_ranks`，1 表示活跃，含义相反但是同一个东西。NCCL EP 的极性和 Mooncake 相同。
+- **各家叫法不同，1 和 0 的含义也相反**。NIXL 叫 mask，1 表示屏蔽；Mooncake 叫 `active_ranks`，1 表示活跃；NCCL EP 和 Mooncake 一样，1 表示活跃。存的是同一个信息，只是取值方向相反：同样是 rank 3 被屏蔽，NIXL 里是 `[0, 0, 0, 1]`，Mooncake 和 NCCL EP 里是 `[1, 1, 1, 0]`。本文的例子统一用 NIXL 的写法，1 表示屏蔽。
 
 NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模式有 mask，但只用于容错，见 2.1。
 
@@ -224,7 +224,7 @@ NCCL 本体是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是
 | 超时如何给定 | legacy：每次调用传 `timeout_us`，`-1` 表示永远等；elastic：`create_elastic(timeout_ms=30000)`，不接受负值 | `Buffer(timeout_ms=30_000)`，构造时定，之后无 setter |
 | 是否编进 kernel | 否，运行时参数 | 否，运行时参数 |
 | 超时后 | 写 `active_ranks[src] = 0`，不打印，不 trap | `printf` 警告，然后 `atomicExch(mask_buffer_ptr + src, 1)`，不 trap |
-| mask 的极性和归属 | `active_ranks`，1 表示活跃；legacy 模式下张量由调用方持有 | mask，1 表示屏蔽；库内私有分配 |
+| mask 的取值含义和归属 | `active_ranks`，1 表示活跃；legacy 模式下张量由调用方持有 | mask，1 表示屏蔽；库内私有分配 |
 | mask 是否传播 | 否，每个 rank 本地 | 否，每个 rank 本地 |
 
 Mooncake elastic 模式的 mask API 只是同一个 `active_ranks` 数组取反后的视图（`mooncake_ep_kernel.cu:347`）。

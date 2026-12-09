@@ -4,7 +4,7 @@
 
 **一段话版本**：EP 的每一步都要等所有 rank 的数据到齐，所以一个 rank 挂了，其余的都会卡死。通信库的解法是给 kernel 的等待加超时，超时后把对端在本地 mask 里屏蔽掉，之后跳过它。但超时只能说明“我没等到”，不能说明“它死了”，所以还需要一个独立的信号来确认，并让所有幸存者达成一致；这一步各家差别最大。计划内的扩缩容用的是同一个 mask，只是由框架来改。RAS 负责观测和诊断，可以提供那个独立的信号，但目前没有哪一家把它接进容错。
 
-**怎么读**：第 1 节交代背景、概念和结论。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL、框架（vLLM / SGLang）。第 5 节是各项目在推进的 RFC、issue、PR 和评论要点。第 6 节是对 MORI 的建议。版本和对比对象见附录 A。
+**怎么读**：第 1 节交代背景、概念和结论。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL，最后用一小节列出通信库留给调用方的部分。框架（vLLM / SGLang）自己的实现不展开。第 5 节是各通信库在推进的 RFC、issue、PR 和评论要点。第 6 节是对 MORI 的建议。版本和对比对象见附录 A。
 
 ---
 
@@ -111,25 +111,24 @@ NCCL 没有 mask，成员一变就新建 communicator。
 |---|---|---|
 | mask | FT + Elastic | 屏蔽一个死掉的 rank 等于一次被动缩容；对预留槽位解除屏蔽等于加入。Mooncake 和 NIXL 都是同一个 mask 兼做两件事 |
 | 故障 rank 重新加入 | FT + Elastic | 没有哪一家为它单独做机制，都是走扩容路径（NIXL 的断开再连接、Mooncake PG 的 `join_group`、NCCL 的 `ncclCommGrow`） |
-| 判定对端是否真的死了 | FT + RAS | kernel 超时只能说明“我等不到”，不能说明“它死了”。确认需要第二个独立信号。Mooncake PG 在库内做了（超时后探活，加协调者心跳），NIXL 没有，SGLang 在框架里补了一个 |
+| 判定对端是否真的死了 | FT + RAS | kernel 超时只能说明“我等不到”，不能说明“它死了”。确认需要第二个独立信号。Mooncake PG 在库内做了（超时后探活，加协调者心跳），NIXL 没有，留给调用方 |
 
 NCCL 是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障恢复手段也是缩容手段。它的 RAS 则完全独立，不参与前两者。
 
 ### 1.6 结论
 
-每个主题一条，最后一条是框架侧的现状。社区里在推进的条目见第 5 节。
+每个主题一条，最后一条是 ROCm 上的现状。社区里在推进的条目见第 5 节。
 
 1. **Fault Tolerance**
    - 通信库要做的事：等待有界、把故障暴露出来、能跳过故障 rank。Mooncake EP 和 NIXL EP 做法基本一致：kernel 接收侧超时后写本地 mask，本次调用照常返回。
-   - 遗留的问题：kernel 的 mask 是单边判定，会误判慢 rank。已有四种解法：Mooncake PG 超时后先探活再标记，并由协调者统一改成员；SGLang 对 NIXL 用带外心跳确认；vLLM 取并集后停服并投票；NCCL 完全交给应用。
+   - 遗留的问题：kernel 的 mask 是单边判定，会误判慢 rank。已有的解法：Mooncake PG 超时后先探活再标记，并由协调者统一改成员；NIXL 留给调用方，调用方要自己用带外心跳之类的第二信号确认；NCCL 完全交给应用。
 2. **Elastic EP**
    - Mooncake 和 NIXL 用同一组接口做到不重建：按最大规模预留、`connect_ranks` / `disconnect_ranks`、mask。差别在于 Mooncake 额外有一个进程组层（`mooncake-pg`）管理成员和集合通信，NIXL 只有 dispatch/combine。
 3. **RAS**
    - NCCL 的 RAS 纯观测，不触发任何恢复。Mooncake PG 的心跳和协调者会直接改成员，观测和动作合一。NIXL EP 没有任何存活探测。
-4. **框架侧的现状**
-   - vLLM 的容错后端白名单是 `deepep_low_latency`、`nixl_ep`、`mooncake_ep`；SGLang 的 elastic 后端只接受 `mooncake` 和 `nixl`。Mooncake EP 和 NIXL EP 都不支持 ROCm。
-   - 两个框架都把决策放在引擎外：引擎负责发现、上报和执行，外部编排器决定剔除谁、何时扩缩。
-   - ROCm 上 Elastic EP 的扩缩容已进 vLLM 的 CI；EP 容错还没有任何 ROCm 后端能通过端到端测试，在途的是 vLLM #72156 / #72104 加 MORI #1134。详见 5.6。
+4. **ROCm**
+   - Mooncake EP 和 NIXL EP 的 EP kernel 都不支持 ROCm。
+   - EP 容错在 ROCm 上还没有可用的后端，在途的是 MORI #1134。详见 5.5。
 
 ---
 
@@ -139,7 +138,7 @@ NCCL 是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障
 
 ![EP 通信的 Fault Tolerance 流程](ep_ft_flow.svg)
 
-图分三块，上下对齐到同一组步骤：上面是 ①–⑧ 的流程，中间是各通信库在相关步骤上的做法，下面是 vLLM 和 SGLang 在 ④–⑧ 的做法。
+图分三块，上下对齐到同一组步骤：上面是 ①–⑧ 的流程，中间是各通信库在相关步骤上的做法。图最下面的框架对比本文不展开。
 
 以 rank 3 挂掉为例。分工只有一条线：①–③ 是通信库的事，④–⑧ 是框架的事。
 
@@ -158,7 +157,7 @@ NCCL 是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障
 | 幸存者一致 | 应用 | PG 协调者（rank 0） | 调用方 |
 | 这一步怎么办 | 集合通信失败 | 静默丢 token | 静默丢 token |
 
-“判定谁死了”这一步各家差别最大，下图把四种做法并排列出。通信库一侧的细节见 2.1 和 2.2，框架补的部分见 2.3 和 2.4：
+“判定谁死了”这一步各家差别最大，下图把几种做法并排列出，其中框架的两格是“留给调用方”时调用方怎么补的例子。通信库的细节见 2.1 和 2.2：
 
 ![谁来确认 rank 真的死了](ep_ft_judge.svg)
 
@@ -241,64 +240,22 @@ Mooncake PG 的协调者不是高可用的，固定在 rank 0（`docs/source/des
 - Mooncake：不支持 HIP，`update_memory_buffers` 显式拒绝 `torch.version.hip`（`python/mooncake/mooncake_ep_buffer.py:265-275`）；elastic `Buffer` 只支持 CUDA 和 XPU；不支持 zero-copy combine。支持的后端是 CUDA、MUSA、MACA、Intel XPU。
 - NIXL：只支持 CUDA，要求 SM90+；hidden size 是编译期固定列表；top-k 不超过 16；只有两个 buffer，最多同时持有两个 kernel 的结果；UCX 错误处理是关闭的（`ucx_error_handling_mode = "none"`，`nixl_ep.cpp:981`）。
 
-### 2.3 vLLM
+### 2.3 留给调用方的部分
 
-跟踪 RFC 是 [#27866](https://github.com/vllm-project/vllm/issues/27866)，下面描述的实现来自 #43637、#44428、#46370、#50265（见 5.1）。
+Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。下面这些事通信库不做，调用方必须自己补：
 
-**后端契约**（`vllm/distributed/device_communicators/base_device_communicator.py:111-141`）：`query_active_mask()`、`query_fault()`、`clean_buffers()`、`update_mask()`。
+| 调用方要做的事 | 原因 |
+|---|---|
+| 每步之后查 mask | 库不返回错误码，不查就不知道这一步的结果不完整 |
+| 用第二信号确认对端真的死了 | mask 是单边判定。停顿的两侧会互相标记对方，只凭 mask 剔除会把一组 rank 拆成两半 |
+| 让所有幸存者的 mask 一致 | mask 不传播，各 rank 看到的可能不同 |
+| 清 buffer | 撞上死 peer 或超时的 dispatch / combine 会在 RDMA buffer 里留下写了一半或过期的 token |
+| 建连和预热期间不判故障 | 各 rank 启动不齐会触发超时；NIXL 在建连期间置的标记是锁存的，成员变化后要先清一次再读 |
+| 重排 expert，重做这一步 | 库只丢 token，不补结果 |
 
-- 白名单 `FT_BACKEND_SET = {"deepep_low_latency", "nixl_ep", "mooncake_ep"}`，其它后端启动时报错（`vllm/v1/worker/sentinel/gpu_worker_sentinel.py:48, 92-96`）。其中 `deepep_low_latency` 依赖的 mask API 在 DeepEP 上游已不存在。
-- `MoriAll2AllManager`、`MoriEPv2All2AllManager`、`DeepEPV2All2AllManager` 都没实现这四个方法（`all2all.py:968, 1123, 1222`）。
-- vLLM 对 Mooncake 用的是 elastic 模式（`Buffer.create_elastic` 加 mask API），不经过 `mooncake-pg`（`mooncake_ep.py:55-100`）。所以 Mooncake PG 的探活和协调者在 vLLM 里没有被用到。
-- `clean_buffers()` 的注释说明了为什么要清 RDMA buffer：撞上死 peer 或超时的 dispatch/combine 会留下写了一半或过期的 token。
+第二信号这一项有个容易忽略的地方：Mooncake 的探活和协调者在 `mooncake-pg` 里，不在 `mooncake-ep` 里。调用方如果只用 `mooncake-ep` 的 elastic 模式而不用它的进程组，拿到的保护和 NIXL 一样，只有 kernel 超时。
 
-**发现**：每步算 `query_fault()`，为真则抛 `RuntimeError("Fault detected in EP all2all communication...")`（`vllm/v1/worker/gpu/async_utils.py:148, 251-257`）。
-
-**处理流程**（`vllm/v1/fault_tolerance/engine_core_sentinel.py`）：
-
-1. `on_fault`：清掉可能被写脏的 KV block；在跑的请求按策略抢占重算或中止；状态置 DIAGNOSING（`:142-195`）。
-2. `_query_mask`：对所有 worker 的 mask 取并集，“A rank is excluded if any worker suspects it”（`:296-307`）。状态变 UNHEALTHY。
-3. 等外部通过 `POST /v1/fault_tolerance/apply` 下发 `retry` 或 `scale_down`（`vllm/v1/fault_tolerance/utils.py:10`）。vLLM 不自己决定剔除谁。
-4. `_recover_and_vote`：重建引擎组，下发命令，幸存引擎在重建的 DP 组上 `all_reduce(MIN)` 投票，一起提交或一起失败（`:469-511`）。
-
-**worker 侧**（`gpu_worker_sentinel.py`）：
-
-- `retry`：`clean_buffers()`，重建各 gloo 组，再对累计死亡集合重放 `update_mask(rank, True)`（`:134-187`）。
-- `scale_down`：要求 EPLB 且 `num_redundant_experts > 0`；先 `retry`，再重新分配 expert 布局并从磁盘加载缺失的 expert（`:189-281`）。
-
-**防误判**：CPU 侧 gloo 超时要进入稳态后才启用，因为各 rank 启动不齐会误触发（`vllm/config/parallel.py:871-880`）。
-
-**在途的改动**（见 5.1）：`--all2all-timeout-seconds` 统一设置 kernel 超时（#69792，接近合入）；缩容恢复之后补回容量（#68379，草稿）；ROCm 走 MoRI 的容错（#72104，草稿）。
-
-### 2.4 SGLang
-
-SGLang 的容错只在 `mooncake` 和 `nixl` 两个 elastic 后端上（`python/sglang/srt/arg_groups/fields/exec_.py:1118-1122`）。两条路径的差别正好对应 2.2 里两个库的差别。
-
-下面是 main 上已有的行为。另有一个独立的容错框架在评审中（PR #40078，watchdog 心跳加 `/v1/fault_tolerance/*` 接口，形态接近 vLLM 的 sentinel），尚未合入，见 5.2。
-
-**Mooncake 路径：依赖库**
-
-- 同一个 `active_ranks` 张量既交给 Mooncake 的进程组后端，也随每次 `dispatch/combine(..., active_ranks, timeout_us)` 传入。`timeout_us` 为 10 秒，首次执行传 -1（`layers/moe/token_dispatcher/mooncake.py:165-166, 234-285`）。
-- 判定和成员变更由 Mooncake PG 完成，SGLang 只读结果。
-
-**NIXL 路径：框架自己补判定**（`layers/moe/token_dispatcher/nixl.py:103-198`）
-
-- forward 之后由主机轮询传输层的 mask，间隔 1 秒。
-- 被标记的 rank 只是嫌疑。再读 TCP store 上的心跳计数，心跳 10 秒没变才剔除；心跳还在就保留。注释：“Both sides of a stall mark each other, so a mark alone would partition the cohort.”
-- 被标记的 rank 达到半数时一个都不剔除，认为是本 rank 自己的传输有问题。
-- 成员宽度变化后 30 秒内不读 mask，到点先清一次，因为建连期间的标记是锁存的。
-- 本 rank 自己停顿超过 10 秒则丢弃已有的心跳观测。
-- 这条路径只会把 rank 从活跃集合里清掉，不会自动加回来；重新接纳要走伸缩路径。
-
-**发现故障后怎么处理这一步**（两条路径相同；`elastic_ep/elastic_ep.py:1391-1417`，`model_executor/model_runner.py:2160-2164, 2872-2880`）：
-
-- 每次 forward 后比较 `active_ranks` 和上次快照，有变化就 `eplb_manager.rebalance()` 并重跑这次 forward。
-- 发现被清掉的是自己的 bit 则不参与，等待恢复。
-
-**一致性**：
-
-- 全员表决走 TCP store 而不是设备上的 `all_reduce(MIN)`，后者会把已离开的槽位读成反对票。超时让整轮中止并递增 epoch（`elastic_ep.py:1133-1180`）。
-- barrier 带 cycle id，失败后重置并让所有 rank 重新读取（`:701-727`）。
+上表各项是从 vLLM 和 SGLang 接入这两个库的代码里归纳的（`vllm/distributed/device_communicators/base_device_communicator.py:111-141`，`sglang/srt/layers/moe/token_dispatcher/nixl.py:103-198`）。框架自己的恢复流程本文不展开。
 
 ---
 
@@ -308,7 +265,7 @@ SGLang 的容错只在 `mooncake` 和 `nixl` 两个 elastic 后端上（`python/
 
 ![Elastic EP 流程](ep_elastic_flow.svg)
 
-图的结构和 2.0 的图相同：上面是 ①–⑧ 的流程，中间是各通信库在相关步骤上的做法，下面是 vLLM 和 SGLang 的做法。
+图的结构和 2.0 的图相同：上面是 ①–⑧ 的流程，中间是各通信库在相关步骤上的做法。图最下面的框架对比本文不展开。
 
 以扩容为例。Mooncake EP 和 NIXL EP 走的是图中这条路，三件事让现有 rank 的数据面不中断：
 
@@ -386,10 +343,10 @@ Mooncake 还保留一套 legacy 接口（SGLang 用的）：`Buffer(group, num_e
 
 **CUDA graph 能否保留**
 
-成员变化后要想不重新捕获 graph，kernel 的输入位置和形状就不能变。两个库都做到了这一点，但框架的开放程度不同：vLLM 对两者都保留 graph（见 3.3），SGLang 只对 NIXL 开放。
+成员变化后要想不重新捕获 graph，kernel 的输入位置和形状就不能变。两个库都做到了这一点。
 
 - NIXL：kernel 是预编译的，成员变化不重编译。与成员相关的输入都在固定的设备指针后面（mask、内存视图表、按最大容量的布局）。dispatch 的宽度可以取当前活跃上界到容量之间的任意值，通过 `num_experts` 参数给定（`nixl_ep.cpp:236-256`）。
-- Mooncake：elastic 模式同样有 `num_experts` 选择每次调用的 rank 上界（`mooncake_ep_buffer.cpp:746-755`）。但 SGLang 的 `--elastic-ep-reuse-cuda-graph` 只接受 NIXL（`sglang/.../arg_groups/parallel_hook.py:681-696`）。
+- Mooncake：elastic 模式同样有 `num_experts` 选择每次调用的 rank 上界（`mooncake_ep_buffer.cpp:746-755`）。
 
 **故障 rank 重新加入**
 
@@ -404,27 +361,17 @@ Mooncake 还保留一套 legacy 接口（SGLang 用的）：`Buffer(group, num_e
 
 **一句话的差别**：两者的 EP 数据面接口相同。Mooncake 多一个进程组层，把成员、集合通信、重新加入都管了，接入方必须用它的进程组；NIXL 只有 dispatch / combine，成员协调全部留给调用方，但也因此耦合更少。
 
-### 3.3 vLLM
+### 3.3 留给调用方的部分
 
-- 入口 `POST /scale_elastic_ep`。要求 EPLB，不支持 PP（`vllm/config/parallel.py:1232-1245`）。
-- 状态机分现有引擎和新引擎两侧，扩容和缩容各有一个会阻塞 forward 的提交阶段（`vllm/distributed/elastic_ep/elastic_state.py:35-58`）。
-- 只有 `nixl_ep` 和 `mooncake_ep` 能在成员变化时保留 MoE kernel 和 CUDA graph（`elastic_execute.py:71-77`）。其它后端要重建。
-- 对这两个后端的用法完全相同（`mooncake_ep.py:55-160`，`all2all.py:441-590`）：
-  - buffer 按 `elastic_ep_max_dp_size` 对应的最大 rank 数分配。
-  - `stage_ep_size()`：扩容时先 `connect_ranks(..., activate=False)`。
-  - `commit_ep_size()`：缩容在这里才 `disconnect_ranks`；扩容在这里解除屏蔽。
-  - 预热时 `mask_remote_ranks()` 把所有远端 rank 临时屏蔽，本 rank 单独跑 dummy forward 重新捕获 CUDA graph。
+两个库提供的是预留、连接、断开、改 mask 这几个动作。下面这些事由调用方负责：
 
-### 3.4 SGLang
+- **什么时候扩缩、扩缩谁**：库没有策略，由框架或更外层的编排器决定。
+- **提交点的一致**：所有 rank 都连好之后才能一起解除屏蔽，这段时间调用方要挡住 forward。Mooncake 还要求调用方把 connect / disconnect 串行化。
+- **expert 布局**：成员变化后 expert 怎么重新分布，库不介入，靠框架的 EPLB。
+- **新 rank 的预热**：新 rank 可以先把所有远端 rank 屏蔽，自己单独跑一次 forward 来捕获 CUDA graph，再加入。
+- **故障 rank 重新加入**：NIXL 只提供断开再连接，谁来发起、何时算恢复完成由调用方定；Mooncake 这一步在 PG 里做完了。
 
-- **状态**：`active_ranks` 按 `--max-ep-size` 预留，预留槽位在对应 rank 加入前保持非活跃（`elastic_ep/elastic_ep.py:134-170`）。
-- **扩容**：新 rank 以 `--elastic-ep-join-mode scale` 加 `--elastic-ep-join-rank-offset` 追加在末尾。等待加入有 `--elastic-ep-scale-timeout`，超时则回退到已协调好的宽度（`model_executor/model_runner.py:2718-2730, 2792-2800`）。
-- **缩容**：独立状态机（`elastic_ep/scale_down_*.py`）。幸存者各自按确定性规则修复 expert 映射，不交换映射（`elastic_ep/expert_map_repair.py:1-2`）。
-- **故障 rank 重新加入**：只有 Mooncake 后端支持，“nixl only reports the fault”（`model_runner.py:2770-2783`）。走的是 Mooncake PG 的 `join_group` / `get_peer_state` / `recover_ranks`，之后刷新 EP 成员、从健康 rank 广播 expert 位置、重置 barrier（`elastic_ep.py:1210-1325`，`model_runner.py:2901-2916`）。NIXL 库本身支持断开后重连，但 SGLang 没有用它做故障恢复。
-- **a2a 后端的限制**：扩容目前要求 a2a 是 NIXL、进程组是 Mooncake。让 Mooncake EP 也能扩容的 PR #47859 在评审中，合入后它仍不支持缩容和 recover（见 5.2）。
-- **CUDA graph 复用**：只有 NIXL 支持（`arg_groups/parallel_hook.py:681-696`，`nixl.py:250-275, 384-390`）。
-- **限制**：PP 必须为 1；运行时伸缩不支持 `--enable-elastic-expert-backup`、Ray 和多 tokenizer worker（`parallel_hook.py:622, 753-765`）。
-- **效果**（LMSYS 博客，2026-03，讲的是故障恢复）：256 个冗余 expert 时可容忍最多 16 个 rank 故障，恢复约 6-7 秒，对比整体重启 2-3 分钟。
+按最大规模预留是有代价的：vLLM #54985 报告，复用 CUDA graph 后 24 张 GB200 上的扩容停顿从 40.3 秒降到 1.0 秒，但 dispatch buffer 按最大容量分配，某些 expert 实现的 decode 吞吐下降 13–77%（PR 作者自报，未复现）。
 
 ---
 
@@ -434,14 +381,14 @@ Mooncake 还保留一套 legacy 接口（SGLang 用的）：`Buffer(group, num_e
 
 ![RAS 流程](ep_ras_flow.svg)
 
-图的结构和 2.0 的图相同：上面是 ①–⑦ 的流程，中间是各通信库的做法，下面是框架自己做的部分。
+图的结构和 2.0 的图相同：上面是 ①–⑦ 的流程，中间是各通信库的做法。图最下面的框架部分本文不展开。
 
 RAS 在后台持续运行，走独立的带外链路，不在数据通路上。
 
 - **证据有两个来源（①②）**：带外心跳说明对端进程和带外网络还在；数据面留下的痕迹（kernel 的进度计数、传输层错误、EP 等待超时）说明数据通路是否在前进。
 - **判断要组合多种证据（③–⑤）**：单一信号会误判。心跳停了可能只是带外网络断了，进度停了可能只是在等别的 rank。
 - **①–⑥ 只观测，不改变数据面的行为**。⑦ 是 RAS 和 Fault Tolerance 的交点：RAS 的判定可以当作 2.0 图里步骤 ⑤ 要的第二信号。
-- **各家差别最大的是 ⑦**：NCCL 止步于 ⑥，应用拿不到 RAS 的判定；Mooncake PG 的协调者直接据此摘除成员，但协调者是单点；NIXL EP 没有 RAS，SGLang 在框架里自己补了心跳。
+- **各家差别最大的是 ⑦**：NCCL 止步于 ⑥，应用拿不到 RAS 的判定；Mooncake PG 的协调者直接据此摘除成员，但协调者是单点；NIXL EP 没有 RAS，存活判断留给调用方。
 
 下表是图中“通信库的对比”的文字版：
 
@@ -524,80 +471,31 @@ node042:12345 NCCL DIAG RAS diagnostics completed in 12.3 ms across 8 RAS peers
 
 Mooncake PG 的这一套不叫 RAS，但承担了存活判定的职责，并且直接驱动成员变更。它没有根因诊断，也不区分进程退出、链路故障和 GPU 卡死。
 
-### 4.3 框架侧
-
-- **SGLang**：每个 rank 在 TCP store 上递增心跳计数（`elastic_ep/elastic_ep.py:1100-1130`），只在 NIXL 路径的故障判定里被读取。这是为了补 NIXL 没有存活探测的缺口；Mooncake 路径不需要它。
-- **vLLM**：引擎有健康状态机（HEALTHY / DIAGNOSING / UNHEALTHY / DEAD）并推给客户端（`vllm/v1/fault_tolerance/engine_core_sentinel.py:142-195, 280-295`），`query_mask` 可供外部查询。没有独立的心跳。
-
-两个框架都没有根因诊断。
-
-在途的条目（见 5.1、5.2）：vLLM 有 GPU 故障分类（#66650 / #71460，含 ROCm 实现）和按 rank 的健康指标（#55915），都未合入；SGLang 的 #40078 带一个每节点的 watchdog 心跳，未合入。
+NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心跳。
 
 ---
 
 ## 5. 社区动态：在推进的 RFC、issue 和 PR
 
-本节只列 2026-12-08 仍在推进的条目（open 且近期有更新，或近期已合入），每个项目末尾单列已关闭或被取代的条目，避免引用到过时的讨论。
+本节只列 2026-12-08 仍在推进的条目（open 且近期有更新，或近期已合入）。
 
 状态和日期：带 ✓ 的条目当天用 GitHub API 核对过。评论要点来自页面摘要，不是逐字引用，引用前应回原页面核对。
 
-### 5.1 vLLM
+### 5.1 框架侧和通信库直接有关的条目
 
-**主线**：容错由 fangyuchu 的 sentinel 方案落地，Elastic EP 由 itayalroy 以 `nixl_ep` 为第一后端推进。两者都把决策交给外部编排器。
+框架自己的容错和弹性设计不在本文范围内，这里只列对通信库提出要求、或暴露通信库问题的条目。
 
-| 条目 | 状态 | 主题 | 内容 | 评论要点 |
-|---|---|---|---|---|
-| RFC [#27866](https://github.com/vllm-project/vllm/issues/27866) Internal Process-level Fault Tolerance ✓ | open，2026-11-06 重新打开并挂上 PR 清单 | FT | 当前的跟踪 RFC。定义 pause / retry / scale_down 和 `/fault_tolerance/status`、`/apply`。三个里程碑：暂停并上报、靠缩容隔离、生产加固 | 前两个里程碑已通过 #44428、#46370 合入 |
-| PR [#43637](https://github.com/vllm-project/vllm/pull/43637)、[#44428](https://github.com/vllm-project/vllm/pull/44428)、[#46370](https://github.com/vllm-project/vllm/pull/46370) ✓、[#50265](https://github.com/vllm-project/vllm/pull/50265) | 已合入（2026-06 至 2026-11） | FT | 依次是：查 mask 发现故障并阻止错误输出；sentinel 框架；靠缩容恢复；恢复后续跑未完成的请求 | #43637 上有人要求支持 DeepEP V2，作者答复 V2 后端本身没有容错。#46370 报告发现约 30 秒，恢复约 1 秒 |
-| PR [#69792](https://github.com/vllm-project/vllm/pull/69792) `--all2all-timeout-seconds` ✓ | open，两个批准 | FT | 统一设置 all2all kernel 超时。对 `nixl_ep` 是屏蔽对端，对 `deepep_v2` 是 trap | 接近合入 |
-| PR [#68379](https://github.com/vllm-project/vllm/pull/68379) Fault tolerant scale up ✓ | open，草稿 | FT + Elastic | 缩容恢复之后把容量补回来，也就是故障 rank 重新加入的那一半 | 尚未做 GPU 测试 |
-| PR [#65200](https://github.com/vllm-project/vllm/pull/65200) Pause healthy engines | open，已批准 | FT | 空闲的部署不会进入集合通信，幸存者一直显示健康并拒绝恢复指令。让编排器能主动暂停 | 对应 issue [#64249](https://github.com/vllm-project/vllm/issues/64249) |
-| PR [#72487](https://github.com/vllm-project/vllm/pull/72487)、[#72690](https://github.com/vllm-project/vllm/pull/72690) | open，草稿（12 月 7–8 日） | FT | 恢复表决的超时与 Gloo 超时解耦；给 `/apply` 加 epoch，拒绝过期编排器的指令 | — |
-| RFC [#20323](https://github.com/vllm-project/vllm/issues/20323) Elastic Expert Parallelism ✓ | open，2026-06 之后无更新 | Elastic | Elastic EP 的总跟踪。里程碑 1、2 已交付，里程碑 3（多节点、TP>1）部分完成 | 没有勾选清单，进度要看 PR |
-| PR [#54985](https://github.com/vllm-project/vllm/pull/54985)、[#47288](https://github.com/vllm-project/vllm/pull/47288)、[#43202](https://github.com/vllm-project/vllm/pull/43202) | 已合入（2026-07 至 2026-10） | Elastic | 成员变化时复用 CUDA graph；准备阶段改异步；不依赖 Ray 的 external-LB 模式 | #54985：24 张 GB200 上扩容停顿从 40.3 秒降到 1.0 秒；代价是按最大容量分配 dispatch buffer，某些 expert 实现的 decode 吞吐掉 13–77% |
-| RFC [#42515](https://github.com/vllm-project/vllm/issues/42515) External Elastic EP Scaling ✓ | open，讨论最活跃 | Elastic | 给外部编排器（K8s）用的扩缩容契约 | julienmancuso 列出 K8s 的需求：operation id 和阶段状态、新 rank 的启动约定、可安全删除的状态、重试语义、摘除非末尾的 rank。tzulingk 指出 rank 0 挂了就无法继续 |
-| PR [#62082](https://github.com/vllm-project/vllm/pull/62082)、[#62973](https://github.com/vllm-project/vllm/pull/62973) | open | Elastic | #42515 的实现：非阻塞调用加 operation id；外部 rank 从共享启动模板引导 | — |
-| RFC [#66650](https://github.com/vllm-project/vllm/issues/66650) ✓ 和 PR [#71460](https://github.com/vllm-project/vllm/pull/71460) | open | RAS | 在容错状态里给 GPU 故障分类，不可恢复的 CUDA 错误直接标记为 dead。PR 同时实现了 CUDA 和 ROCm（HIP 错误码加 AMD SMI ECC） | 维护者要求把和加速器相关的逻辑放进 `WorkerSentinel` 子类 |
-| PR [#55915](https://github.com/vllm-project/vllm/pull/55915) | open，一个批准 | RAS | 按 rank 的健康指标 `vllm:engine_healthy`，让路由层能摘掉不健康的 rank | 等代码所有者三个月 |
-| Issue [#72156](https://github.com/vllm-project/vllm/issues/72156) ROCm EP 容错 ✓ | open，2026-12-06 提出 | FT，ROCm | 注入故障的端到端测试在 AMD 上跑不了，因为它依赖 `nixl_ep`。后端需要三样：设备侧等待有界（测试期望 75 秒内发现）、超时后屏蔽 rank、四个 manager 方法 | 给出两条路径：A 走 MoRI，B 走 ROCm 的 DeepEP 分支。Rohan138 于 12 月 7 日认领路径 A |
-| PR [#72104](https://github.com/vllm-project/vllm/pull/72104) ✓ | open，草稿 | FT，ROCm | 给 MoRI 的 manager 加容错方法并加入 `FT_BACKEND_SET`。peer 等待超时取 `--cpu-distributed-timeout-seconds`（默认 30 秒） | 依赖 [ROCm/mori#1134](https://github.com/ROCm/mori/pull/1134)，还没有人评审 |
-| PR [#63134](https://github.com/vllm-project/vllm/pull/63134) | 已合入（2026-12-05） | Elastic，ROCm | Elastic EP 扩缩容在 MI355X 上通过并进了 CI | 需要 NIXL 1.6.0 |
-| RFC [#69590](https://github.com/vllm-project/vllm/issues/69590) Fault Tolerance for RL Workloads | open，活跃 | FT | 发现、安全重试、摘除、快速重启。最后一个里程碑是大规模 EP 的原地缩容恢复，明确要覆盖 CUDA、ROCm、Ascend | — |
+| 条目 | 状态 | 和通信库的关系 |
+|---|---|---|
+| vLLM Issue [#72156](https://github.com/vllm-project/vllm/issues/72156) ROCm EP 容错 ✓ | open，2026-12-06 提出 | 列出后端要满足的三个条件：设备侧等待有界（测试期望 75 秒内发现）、超时后屏蔽 rank、四个 manager 方法（查 mask、查故障、清 buffer、改 mask）。给出两条路径：走 MoRI，或走 ROCm 的 DeepEP 分支 |
+| vLLM PR [#72104](https://github.com/vllm-project/vllm/pull/72104) ✓ | open，草稿 | 给 MoRI 的 manager 加上这四个方法。依赖 [ROCm/mori#1134](https://github.com/ROCm/mori/pull/1134)，还没有人评审 |
+| vLLM PR [#69792](https://github.com/vllm-project/vllm/pull/69792) ✓ | open，两个批准 | 统一设置 all2all kernel 超时。同一个超时在不同库上后果不同：`nixl_ep` 是屏蔽对端，`deepep_v2` 是 trap |
+| vLLM PR [#63134](https://github.com/vllm-project/vllm/pull/63134) | 已合入（2026-12-05） | Elastic EP 扩缩容在 MI355X 上进了 CI，需要 NIXL 1.6.0 |
+| vLLM RFC [#42515](https://github.com/vllm-project/vllm/issues/42515) ✓、SGLang RFC [#35376](https://github.com/sgl-project/sglang/issues/35376) ✓ | open | 面向外部编排器（K8s）的扩缩容契约。对通信库的含义：扩缩容的发起方在引擎之外，库只需要提供机制 |
+| SGLang PR [#47859](https://github.com/sgl-project/sglang/pull/47859) ✓ | open，评审中 | 让 Mooncake EP 也能做扩容。评审指出缩容和 recover 在这条路径上会挂住，所以改成显式拒绝 |
+| SGLang PR [#54375](https://github.com/sgl-project/sglang/pull/54375) | 已合入（2026-12-08） | 把 NIXL EP 和扩容测试注册进 CI，但跳过了已知不稳定的 NIXL / Mooncake 故障用例 |
 
-**已关闭或被取代**（不要再引用）：
-
-- RFC [#27774](https://github.com/vllm-project/vllm/issues/27774) Fault-Tolerant EP ✓：2026-03 关闭，未实施。它按延迟判断 expert 是否健康，评审认为这只能发现慢 rank，分不清慢和故障。
-- RFC #27908、#30112、#39760、#39942、#40567：都是 stale 关闭，没有合入的 PR。其中 #40567 想用 TCPStore 心跳替代集合通信，被批评为层次错位和引入单点。
-- PR #28296、#34833、#38534：第一版 sentinel 实现，关闭未合入，被简化后的 #44428 取代。
-- PR [#41438](https://github.com/vllm-project/vllm/pull/41438)：另一套架构（hook 加注册表加 supervisor），草稿，自 2026-05 起停滞。
-
-### 5.2 SGLang
-
-**主线**：Mooncake 进程组管成员，all2all 传输（Mooncake EP 或 NIXL EP）负责屏蔽死掉的 peer，再加上感知弹性的 EPLB 和重跑 forward。扩容、缩容、graph 复用都先在 NIXL 路径上做出来。
-
-| 条目 | 状态 | 主题 | 内容 | 评论要点 |
-|---|---|---|---|---|
-| PR [#40078](https://github.com/sgl-project/sglang/pull/40078) fault-tolerance framework (1/N) ✓ | open，12 月 8 日仍在更新，无批准 | FT + RAS | RFC [#22344](https://github.com/sgl-project/sglang/issues/22344) 的实现：每节点一个 watchdog 发心跳和退出报告，中心 FT manager，`GET /v1/fault_tolerance/status`、`POST /v1/fault_tolerance/apply`（retry / scale_down）。要求两个后端都用 Mooncake | ch-wan 于 11 月 25 日提了六个阻塞问题，例如 watchdog 租约过期后进程被永久标死、缩容指令发给已死的 DP。作者称 12 月 2 日全部修复 |
-| RFC [#35376](https://github.com/sgl-project/sglang/issues/35376) Orchestrator-facing Elastic EP lifecycle contract ✓ | open，12 月 2 日有更新 | Elastic + FT | 给 K8s reconciler 用的契约：操作 id 和状态、主进程死亡时的行为、拒绝过期的加入者、把引导 / 成员提交 / 可服务分成三个里程碑、区分计划内退役和意外丢失、上报可安全终止 | 提出方来自 Dynamo。里程碑 1 是固定槽位的替换恢复，明确不含自动故障检测。12 月 2 日请维护者确认，未见答复 |
-| PR [#39834](https://github.com/sgl-project/sglang/pull/39834) orchestrator-safe scale-up bootstrap ✓ | open，已被 zackyoray 批准 | Elastic | #35376 的第一步：操作和运行时标识、拓扑 token、拒绝未授权的加入者 | 等代码所有者 |
-| PR [#33111](https://github.com/sgl-project/sglang/pull/33111) 运行时缩容 ✓ | 已合入（2026-11-27），89 条评论 | Elastic | 退役的 rank 调 Mooncake 的 `deactivate_ranks` 主动宣告离开，重配置从 11–12 秒降到 2 秒以内。GB200 上 32→16 rank：重启 101 秒，重建 graph 11.4 秒，复用 graph 0.74 秒 | ch-wan 找出多个分布式一致性的问题，例如表决超时会让 cohort 分裂、从没发过心跳的 rank 让心跳检查失效。缩容期间故障检测被关闭 |
-| PR [#45560](https://github.com/sgl-project/sglang/pull/45560) 扩容期间不停服并复用 graph ✓ | open，无批准 | Elastic | 现有 rank 在新 rank 准备期间继续服务。EP32→EP40 最长输出间隙从 36.21 秒降到 1.37 秒 | — |
-| PR [#47859](https://github.com/sgl-project/sglang/pull/47859) Mooncake a2a 的扩容 ✓ | open，评审中 | Elastic | 目前扩容要求 a2a 是 NIXL，这个 PR 让 Mooncake EP 也能扩容 | ShangmingCai 指出缩容和 recover 会挂住，所以改成显式拒绝。合入后 Mooncake a2a 只有扩容 |
-| 已合入的扩容系列 [#30164](https://github.com/sgl-project/sglang/pull/30164)、[#30553](https://github.com/sgl-project/sglang/pull/30553)、[#33723](https://github.com/sgl-project/sglang/pull/33723)、[#33728](https://github.com/sgl-project/sglang/pull/33728) | 已合入（2026-07 至 2026-10） | Elastic | `/scale_elastic_ep`、扩容后重开 EPLB、重新捕获 decode graph、按 DP-attention 副本粒度扩缩 | 对应 RFC [#22788](https://github.com/sgl-project/sglang/issues/22788)（已关闭，已实现） |
-| PR [#15771](https://github.com/sgl-project/sglang/pull/15771)、[#31744](https://github.com/sgl-project/sglang/pull/31744) 故障 rank 重新加入 | 已合入（2026-04、2026-07） | FT + Elastic | 重启的进程重新加入，健康 rank 不停服 | #15771 评审了四个月 |
-| 路线图 [#42473](https://github.com/sgl-project/sglang/issues/42473) 2026 Q4 ✓ | open | 全部 | EP 一栏：统一 MoE 后端、扩展弹性伸缩和恢复、MoonEP 生产支持。容错一栏讲的是权重缓存和快速重启，不是 rank 级容错 | AMD 一栏只有 MoRI-EP 的硬件适配，没有容错或弹性 |
-| PR [#54375](https://github.com/sgl-project/sglang/pull/54375) | 已合入（2026-12-08） | 测试 | 把 NIXL EP 和扩容测试注册进 CI | 跳过了已知不稳定的 NIXL / Mooncake 故障用例；Mooncake 故障测试在 CI 里是禁用的 |
-
-**已关闭或被取代**：
-
-- PR [#8961](https://github.com/sgl-project/sglang/pull/8961)：最初的概念验证，从未合入，拆成了后来的 1/N 到 6/N 系列。原参考里引用的是它。
-- PR #11837（Elastic EP 支持 DeepEP 后端）：放弃。
-- PR #22872（异步的 active-rank 快照）：stale 关闭。
-- RFC #22344：被机器人关闭，但实现在 #40078 继续。
-
-**AMD / MORI**：SGLang 里没有任何关于 MORI 或 ROCm 的容错或弹性的 issue 或 PR。AMD 路线图 [#46462](https://github.com/sgl-project/sglang/issues/46462) 和 MoRI 跟踪 issue [#44206](https://github.com/sgl-project/sglang/issues/44206) 都不含这类条目。
-
-### 5.3 Mooncake
+### 5.2 Mooncake
 
 | 条目 | 状态 | 主题 | 内容 | 评论要点 |
 |---|---|---|---|---|
@@ -611,7 +509,7 @@ Mooncake PG 的这一套不叫 RAS，但承担了存活判定的职责，并且�
 
 **已关闭或被取代**：PR #2182（外部贡献的 PG rank 容错，关闭未合入）；RFC #3007（末尾 rank 的优雅移除，并入 #2454）。
 
-### 5.4 NIXL
+### 5.3 NIXL
 
 | 条目 | 状态 | 主题 | 内容 | 评论要点 |
 |---|---|---|---|---|
@@ -625,7 +523,7 @@ Mooncake PG 的这一套不叫 RAS，但承担了存活判定的职责，并且�
 
 EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier 计数在 rank 可进出后失效（#1189）、信令区按当前而不是最大 expert 数分配（#1451）、连接时重建了 kernel 正在用的内存视图（#2138）、断开后每个 peer 残留约 1 GiB 映射（#2552）。
 
-### 5.5 NCCL 和 DeepEP
+### 5.4 NCCL 和 DeepEP
 
 | 条目 | 状态 | 主题 | 内容 | 评论要点 |
 |---|---|---|---|---|
@@ -639,28 +537,27 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 
 版本线索（release notes）：RAS 2.24.3；`ncclCommShrink` 2.27.3；`ncclCommRevoke` 2.28.7；`ncclCommGrow` 2.29.2；IB 端口恢复 2.30.3；GIN 阻塞调用的设备侧超时 2.31.2；GPU 进度计数器 2.32.3。
 
-### 5.6 讨论里的共识、分歧和空白
+### 5.5 讨论里的共识、分歧和空白
 
 **共识**
 
-- 策略在引擎外。vLLM 和 SGLang 的在途设计都是引擎提供机制（发现、上报、执行 retry / scale_down），由外部编排器决定剔除谁、何时扩缩。扩缩容接口的调用方是 K8s 上的 reconciler，两边都有面向编排器的契约 RFC（vLLM #42515、SGLang #35376），SGLang 那份的提出者也在 vLLM 那份里列了 K8s 的需求。
-- kernel 侧的有界等待加屏蔽是前提。应用层救不了一个挂在 all2all 里的 kernel（vLLM #27774 的评论、#72156 的需求都是这个意思）。
+- 策略在通信库之外。库提供机制（发现、屏蔽、连接、断开），由框架和外部编排器决定剔除谁、何时扩缩。
+- kernel 侧的有界等待加屏蔽是前提。应用层救不了一个挂在 all2all 里的 kernel（vLLM #72156 对后端的要求就是这个意思）。
 - 恢复和伸缩共用一套机制。故障恢复是缩容加扩容。
 - 计划内的离开应当主动宣告，不要等超时（SGLang #33111 的 `deactivate_ranks`）。
-- 成员变化后保住 CUDA graph 是硬需求，两个库和两个框架都为它做了专门的改动。
+- 成员变化后保住 CUDA graph 是硬需求，两个库都为它做了专门的改动。
 
 **分歧**
 
-- 故障后默认暂停还是降级继续。SGLang #22344 和 #40078 默认暂停并等指令；有评论者希望 kernel 能屏蔽时就继续降级服务。目前的折中是一个策略开关。
-- 谁来协调。vLLM 合入的是 rank 0 上的临时 TCPStore，rank 0 是单点，这一点被承认但没解决。Mooncake PG 的协调者同样固定在 rank 0。
-- 用什么判定故障。按延迟的启发式和应用层的 TCPStore 心跳在 vLLM 的评审里都被否定；SGLang 的 NIXL 路径却正是用 TCPStore 心跳。
+- 谁来协调。Mooncake PG 的协调者固定在 rank 0，是单点；框架侧自己做协调的方案同样落在 rank 0 上，这一点被承认但没解决。
+- 用什么判定故障。应用层的 TCPStore 心跳在 vLLM 的评审里被否定（层次错位、引入单点），SGLang 给 NIXL 补的第二信号却正是它。
 
 **空白**
 
 - DeepEP V2 风格的 EP 路径上，非计划的 rank 失败没有任何一家合入了处理：Mooncake 是两个 12 月才开的 PR，NIXL v2 写明不支持，DeepEP 是两天前的请求。已合入的容错都在 DeepEP 低延迟协议这一支（Mooncake EP `Buffer`、NIXL EP v1）。
-- 故障路径的测试很薄。SGLang 的 Mooncake 故障测试被禁用，NIXL 故障用例被跳过。
-- 超时的分层没有定论：Gloo 超时、all2all kernel 超时、恢复表决超时互相牵连（vLLM #69792、#72487、#67293），冷启动的 JIT 超过 30 秒会误判。
-- 针对 EP 健康的观测几乎没有。vLLM 有两个未合入的 PR（GPU 故障分类、按 rank 的健康指标），SGLang 没有，NCCL 的路线图只扩展 RAS 进度计数器。没有哪个项目把 RAS 的判定接进容错。
+- 故障路径的测试很薄。两个库各有故障注入测试，但在框架的 CI 里 Mooncake 和 NIXL 的故障用例都被跳过或禁用。
+- 超时的分层没有定论：kernel 超时和上层的各种超时互相牵连（vLLM #69792），冷启动的 JIT 超过 30 秒会误判。
+- 针对 EP 健康的观测几乎没有。NCCL 的路线图只扩展 RAS 进度计数器，Mooncake 和 NIXL 没有相关条目。没有哪个项目把 RAS 的判定接进容错。
 
 **和 ROCm 相关的在途条目**
 
@@ -791,10 +688,10 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
   - NIXL core 和 UCX 内部的端点 / QP 创建与拆除未跟踪；`invalidateRemoteMD` 是否立即销毁 QP 未核实。
   - 发送侧向已死 RDMA peer 持续 `nixlPut` 时的行为未核实；发送侧没有超时，返回值异常会触发设备断言并 trap（`nixl_ep_ll.cu:202, 270`）。
   - `disconnect_ranks` 的文档说只能断开末尾的 rank（`buffer.py:493`），代码实际允许任意顺序（`nixl_ep.cpp:543`），以哪个为准不确定。
-- SGLang 的缩容状态机和 vLLM 的 `external_elastic_ep.py`、`elastic_execute.py` 只读了结构和关键片段。
+- 2.3 和 3.3 的“留给调用方”是从 vLLM 和 SGLang 的接入代码归纳的，两个框架的代码只读了结构和关键片段。
 - NCCL shrink/grow 的实际耗时：代码和博客都没有数字。
 - NVIDIA 博客和 release notes 经摘要工具获取，版本号（Shrink 2.27.3、Revoke 2.28.7、Grow 2.29.2）应以原页面为准。
-- 第 5 节：带 ✓ 的 28 个条目的状态、日期、标题用 GitHub API 核对过；其余条目的状态来自页面摘要或搜索列表。所有评论要点都来自摘要工具对页面的概括，长讨论串（例如 SGLang #33111、vLLM #54985）的后半部分可能没读到。第 5 节里的性能数字是 PR 作者自报的，没有复现。
+- 第 5 节：带 ✓ 的条目的状态、日期、标题用 GitHub API 核对过；其余条目的状态来自页面摘要或搜索列表。所有评论要点都来自摘要工具对页面的概括，长讨论串的后半部分可能没读到。第 5 节里的性能数字是 PR 作者自报的，没有复现。
 - 第 5 节没有覆盖：各 RFC 链接的外部设计文档（Google Doc、GitLab），Dynamo 仓库的设计提案（ai-dynamo/dynamo#13121），以及 ROCm/DeepEP 分支上的 issue。
 - “EP 动态加入和剔除”对应的 issue 未在 ROCm/mori 公开搜索中找到。
 
@@ -806,13 +703,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - DeepEP：https://github.com/deepseek-ai/DeepEP （`091d508`）
 - Mooncake：https://github.com/kvcache-ai/Mooncake （`08c4b64`；`docs/source/design/mooncake-ep.md`、`mooncake-backend-pg.md`）
 - NIXL：https://github.com/ai-dynamo/nixl （`e91ddbc`；`examples/device/ep/`、`runtime/ep/README.md`）
-- vLLM 容错跟踪 RFC：https://github.com/vllm-project/vllm/issues/27866 （早先引用的 #27774 已关闭且被取代）
-- vLLM Elastic EP 跟踪 RFC：https://github.com/vllm-project/vllm/issues/20323
 - vLLM ROCm EP 容错需求：https://github.com/vllm-project/vllm/issues/72156
-- vLLM Elastic EP 博客：https://vllm.ai/blog/2026-05-14-elastic-expert-parallelism
-- SGLang Elastic EP 博客：https://www.lmsys.org/blog/2026-03-25-eep-partial-failure-tolerance/
-- SGLang Elastic EP 最初的 PR（未合入，已拆分）：https://github.com/sgl-project/sglang/pull/8961
-- SGLang 2026 Q4 路线图：https://github.com/sgl-project/sglang/issues/42473
 - NIXL EP 路线图：https://github.com/ai-dynamo/nixl/issues/2383
 - NCCL 路线图：https://github.com/NVIDIA/nccl/issues/2486
 - 其余 issue、RFC、PR 的链接见第 5 节。

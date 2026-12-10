@@ -95,19 +95,17 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 
 ![各库的分层](ep_layers.svg)
 
-图的每一行是一层，每一列是一个库。最右一列标出这一层和哪个主题有关。
+竖着看一列，就是一家库有哪几层：
 
-三个主题不是三层，它们和层的关系是：
-
-| 主题 | 落在哪几层 | 在这些层里做什么 |
+| 层 | 管什么 | 和哪个主题有关 |
 |---|---|---|
-| Fault Tolerance | 数据面、成员与一致性、使用方，并用到存活探测 | 数据面：kernel 超时后置 mask。存活探测：确认对端真的死了。成员与一致性：让幸存者达成一致。使用方：重排 expert，重做这一步 |
-| Elastic EP | 使用方、成员与一致性、数据面、传输 | 使用方：决定扩缩。成员与一致性：谁在组里。数据面：预留槽位，用 mask 表达成员。传输：连接和断开 peer |
-| RAS | 运行在存活探测这一层 | 观测、判断、上报；会读取数据面留下的痕迹（进度计数、超时），但不改数据面；判定结果可以给 Fault Tolerance 当第二信号 |
+| 成员管理层 | 谁在组里，确认谁死了，让幸存者一致 | Fault Tolerance、Elastic EP |
+| EP 数据面 | dispatch / combine 的 kernel，超时，mask，连接和断开 peer | Fault Tolerance、Elastic EP |
+| 带外观测 | 心跳、进度计数；不在数据通路上，只读不改 | RAS，判定结果可以给 Fault Tolerance 当第二信号 |
 
-所以 Fault Tolerance 和 Elastic EP 是两条贯穿多层的纵线，在数据面共用同一个 mask；RAS 是最下面单独的一层，只读上面几层留下的证据，不改变它们的行为。
+三个主题不是三层：Fault Tolerance 和 Elastic EP 都同时用到上面两层，在数据面共用同一个 mask；RAS 是旁路的一层。
 
-各家的差别也能从图里读出来：Mooncake 的成员管理、一致性和存活探测都在它的进程组层（PG）里；NIXL 和 MORI 只有数据面，这些都留给调用方。
+各家的差别：Mooncake 三层都有，成员管理和存活探测都在它的进程组层（PG）里；NIXL 和 MORI 只有数据面，其余留给调用方。图里 NCCL 一列，数据面是 NCCL EP，带外观测是 NCCL 本体的 RAS。
 
 **Mooncake PG 是什么**。后面多次提到它，这里先交代。`mooncake-pg` 是一个 `torch.distributed` 后端，定位相当于“会处理成员变化的 NCCL”；它不是 EP 库，EP 库是 `mooncake-ep`。
 

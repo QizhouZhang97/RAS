@@ -256,7 +256,17 @@ Mooncake PG 的协调者不是高可用的，固定在 rank 0（`docs/source/des
 
 ![Elastic EP 流程](ep_elastic_flow.svg)
 
-扩容请求来自框架之外：运维或外部编排器（例如 K8s）向框架发 HTTP 请求（`POST /scale_elastic_ep`），框架收到后再去调通信库。图里的流程是 Mooncake EP 和 NIXL EP 的做法。NCCL EP 目前做不到这个流程：它建在不可变的 NCCL communicator 上，加入新 rank 要新建 communicator 和 EP group，见 3.1。下图把“新建”和“预留加 mask”两种模型放在一起：
+**谁发起扩容。** 两个框架都只提供一个 HTTP 接口 `POST /scale_elastic_ep`（带目标规模），自己没有自动扩缩的逻辑，要有人或外部系统来调：
+
+| | 谁调接口 | 谁拉起新 rank 的进程 | 状态 |
+|---|---|---|---|
+| vLLM，Ray 路径 | 运维或脚本（示例 `examples/ray_serving/elastic_ep/scale.py`） | vLLM 自己，经 Ray 创建 placement group 和 actor（`vllm/v1/engine/utils.py:962`） | 已合入，要求 `--data-parallel-backend ray` |
+| vLLM，外部路径 | 外部编排器，对每个旧 rank 调接口 | 外部编排器 | RFC [#42515](https://github.com/vllm-project/vllm/issues/42515)，代码里已有 `external_elastic_ep.py`；RFC 没有点名具体的编排器 |
+| SGLang | 运维或外部编排器 | 外部拉起，新 rank 启动后自己加入 | 扩容已合入；由 Kubernetes 编排的方案是 Dynamo 在设计（RFC [#35376](https://github.com/sgl-project/sglang/issues/35376)，Dynamo DEP #13121），未合入 |
+
+也就是说，目前真正在用的调度器只有 Ray（vLLM 用它拉起新 rank），Kubernetes 一侧两家都还在定接口。
+
+图里的流程是 Mooncake EP 和 NIXL EP 的做法。NCCL EP 目前做不到这个流程：它建在不可变的 NCCL communicator 上，加入新 rank 要新建 communicator 和 EP group，见 3.1。下图把“新建”和“预留加 mask”两种模型放在一起：
 
 ![成员变化的两种模型](ep_elastic_models.svg)
 
@@ -752,6 +762,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - 所有结论来自读代码，没有编译或运行任何一个库。
 - 1.3 末尾的 expert 修复是 2026-12-10 重新克隆两个框架后读的（vLLM `a7969e7`，SGLang `c00c79d`），读了映射修复和权重重载的函数，没有运行。SGLang 的故障路径和计划内缩容路径用的是不同的函数，冗余不够时的报错只在缩容路径的代码里确认了；备份服务的实现没读。
 - 框架（vLLM、SGLang）的其余做法出现在图的“框架的对比”一栏、2.0、5.2(6)、5.2(8) 里。两个框架的代码只读了结构和关键片段，这些说法的可靠程度低于通信库部分。
+- 3.0 的“谁发起扩容”读了 vLLM 的接口、Ray 拉起新 rank 的函数和两个 RFC 的正文；vLLM 外部路径的代码和 SGLang 新 rank 的加入流程没有逐行读，SGLang 一行主要依据 RFC #35376 的描述。
 - vLLM #63134 通过的 MI355X 用例用的是哪个 all2all 后端，没有核对；只确认了不是 NIXL EP。
 - MORI RFC #811 的正文已读完；评论里的分期计划只读了 P4-E 和 P7/P8，其余各阶段的完整规格未读。
 - MORI PR #1134 的 v2 flydsl kernel diff 和测试文件未读。

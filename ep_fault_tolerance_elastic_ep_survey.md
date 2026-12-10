@@ -120,19 +120,27 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 
 ### 1.5 结论
 
-每行是一个主题，每列是一个库。Fault Tolerance（FT）分成两行：“超时处理”是 kernel 等不到对端时怎么退出，“故障确认”是谁来确认对端真的死了并让幸存者达成一致。社区里在推进的条目见第 6 节。
+按主题和库列出三方的分工：kernel 是 GPU 上的 dispatch / combine，host 是库在主机侧的部分，框架是调用库的 vLLM / SGLang（对 NCCL 本体是应用）。
 
-| | NCCL 本体 | NCCL EP | Mooncake | NIXL EP |
+| 主题 | 库 | kernel 做什么 | host 做什么 | 框架需要做什么 |
 |---|---|---|---|---|
-| **FT 超时处理** | kernel 没有超时，靠主机置 abort 标志退出，集合通信失败 | 仅 LL 模式：超时后写本地 mask，本次调用照常返回；另有一个主机可读的错误标志 | 接收侧超时后写本地 mask，本次调用照常返回 | 同 Mooncake |
-| **FT 故障确认** | 完全交给应用 | 留给调用方 | PG 超时后先探活再标记，由协调者统一改成员 | 留给调用方，要自己用带外心跳之类的第二信号确认 |
-| **Elastic EP** | 每次成员变化都新建 communicator，太重，不适合在线扩缩容 | 能用 mask 屏蔽和恢复已有的 rank；加入新 rank 要 `ncclCommGrow` 加重建 EP group。弹性在 v0.4 路线图里，还没有设计 | 不重建：按最大规模预留、`connect_ranks` / `disconnect_ranks`、mask。另有进程组层 `mooncake-pg` 管成员和集合通信 | 不重建，接口和 Mooncake 相同。只有 dispatch / combine，没有进程组层 |
-| **RAS** | 纯观测，不触发任何恢复 | 库内没有 | PG 的心跳和协调者直接改成员，观测和动作合一 | 没有任何存活探测 |
+| **Fault Tolerance** | NCCL 本体 | 没有超时；等待时定期查 abort 标志，置位后退出 | 传输出错时记下错误，不置 abort 标志 | 轮询错误；自己判断谁死了并通知所有幸存者；全体调 `ncclCommShrink` |
+| | NCCL EP | 等对端超时（默认约 100 秒）后屏蔽它并跳过，置一个主机可读的错误标志 | 提供查询、修改、清除 mask 的接口；不判存活，不做一致 | 轮询错误标志；确认故障；让幸存者一致；重排 expert；重做这一步 |
+| | Mooncake | 接收侧超时（默认 30 秒）后写本地 mask，照常返回，之后跳过 | PG：超时后先探活，协调者汇总后统一摘除成员 | 用 PG 时：发现成员变化后重排 expert、重做这一步。不用 PG 时同 NIXL |
+| | NIXL EP | 同 Mooncake；发送侧没有超时 | 只提供 mask 的查询和修改接口 | 每步查 mask；用带外心跳确认故障；让幸存者一致；清 buffer；重排 expert；重做这一步 |
+| **Elastic EP** | NCCL 本体 | 不参与 | `ncclCommShrink` / `ncclCommGrow` 新建 communicator，重建全部连接 | 先让通信静默，全体一起调用，销毁旧的 communicator |
+| | NCCL EP | 跳过被屏蔽的 rank | 能屏蔽和恢复已有的 rank；加入新 rank 要新建 communicator 和 EP group | 决定扩缩；加入新 rank 时负责重建 |
+| | Mooncake | 按最大 rank 数运行，跳过被屏蔽的槽位，成员变化不重编译 | 按最大规模预留；连接、断开、改 mask；PG 管谁在组里 | 决定扩缩谁；全员连好后挡住 forward 再一起解除屏蔽；重排 expert |
+| | NIXL EP | 同 Mooncake | 按最大规模预留；连接、断开、改 mask；没有进程组层 | 同 Mooncake，另外要自己管谁在组里，或搭配 Mooncake PG |
+| **RAS** | NCCL 本体 | 可选：写进度计数器（默认关） | 带外心跳，60 秒判死，只上报给 `ncclras` 客户端，不触发恢复 | 拿不到判定结果，除非自己去连 RAS 的端口 |
+| | NCCL EP | 无 | 库内没有 | 自己做存活探测 |
+| | Mooncake | 无 | PG：每秒心跳，30 秒判离线，可直接摘除成员 | 不用另做；协调者固定在 rank 0，是单点 |
+| | NIXL EP | 只累计等待时间，超时时打印 | 无 | 自己补带外心跳 |
 
 表里有两点要补充：
 
-- **mask 是单边判定**。三家 EP 库的 kernel 超时都只说明“我没等到”，会误判慢 rank，所以“FT 故障确认”这一步不能省。
-- **NCCL EP 一列来自头文件和文档**，kernel 没读，见第 7 节。
+- **mask 是单边判定**。三家 EP 库的 kernel 超时都只说明“我没等到”，会误判慢 rank，所以“确认故障”这一步不能省：要么 host 做（Mooncake PG），要么框架做。
+- **NCCL EP 的几行来自头文件和文档**，kernel 没读，见第 7 节。
 
 ---
 

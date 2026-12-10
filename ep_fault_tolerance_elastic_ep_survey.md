@@ -256,7 +256,7 @@ Mooncake PG 的协调者不是高可用的，固定在 rank 0（`docs/source/des
 
 ![Elastic EP 流程](ep_elastic_flow.svg)
 
-图里的流程是 Mooncake EP 和 NIXL EP 的做法。NCCL EP 目前做不到这个流程：它建在不可变的 NCCL communicator 上，加入新 rank 要新建 communicator 和 EP group，见 3.1。下图把“新建”和“预留加 mask”两种模型放在一起：
+扩容请求来自框架之外：运维或外部编排器（例如 K8s）向框架发 HTTP 请求（`POST /scale_elastic_ep`），框架收到后再去调通信库。图里的流程是 Mooncake EP 和 NIXL EP 的做法。NCCL EP 目前做不到这个流程：它建在不可变的 NCCL communicator 上，加入新 rank 要新建 communicator 和 EP group，见 3.1。下图把“新建”和“预留加 mask”两种模型放在一起：
 
 ![成员变化的两种模型](ep_elastic_models.svg)
 

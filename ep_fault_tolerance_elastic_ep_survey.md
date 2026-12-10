@@ -45,7 +45,9 @@ RAS 是 Reliability, Availability, Serviceability 的缩写。广义的 RAS 包�
 
 Fault Tolerance 和 Elastic EP 都建立在 mask 上，先说明它是什么。
 
-![mask 是什么](ep_mask_concept.svg)
+![同一个 mask 的两种用法](ep_mask_concept.svg)
+
+图的左右两栏是同一个 mask 的两种用法：左边是 Fault Tolerance，kernel 等超时后自己把故障 rank 屏蔽；右边是 Elastic EP，框架按计划把预留的空位解除屏蔽。下半部分的表列出两者的区别。
 
 mask 是 EP 通信库里的一个数组，每个 rank 一位，表示“这个 rank 现在要不要参与通信”。dispatch 和 combine 的 kernel 每次都会查它：
 

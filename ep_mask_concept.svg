@@ -1,70 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs><rect width="1100" height="640" fill="#ffffff"/>
-<text x="40" y="52" font-size="22" fill="#1f2937" text-anchor="start" font-weight="bold">mask 是什么：每个 rank 一位，决定 kernel 要不要和它通信</text>
-<text x="40" y="80" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">以 4 个 rank 为例，看 rank 0 的 dispatch / combine kernel 怎么做。1 表示屏蔽。</text>
-<rect x="40" y="104" width="500" height="316" rx="12" fill="#ecfdf5"/>
-<rect x="40" y="104" width="6" height="316" rx="3" fill="#059669"/>
-<text x="64" y="136" font-size="16.5" fill="#059669" text-anchor="start" font-weight="bold">正常：都不屏蔽</text>
-<text x="64" y="185" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">rank 0 上的 mask</text>
-<text x="234" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
-<rect x="208" y="166" width="52" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="234" y="188" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
-<text x="296" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
-<rect x="270" y="166" width="52" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="296" y="188" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
-<text x="358" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
-<rect x="332" y="166" width="52" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="358" y="188" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
-<text x="420" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
-<rect x="394" y="166" width="52" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="420" y="188" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
-<rect x="220" y="226" width="140" height="42" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
-<text x="290" y="252" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 0 的 kernel</text>
-<rect x="70" y="330" width="110" height="40" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="125" y="355" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 1</text>
-<line x1="250" y1="268" x2="125" y2="326" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
-<rect x="235" y="330" width="110" height="40" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="290" y="355" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 2</text>
-<line x1="290" y1="268" x2="290" y2="326" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
-<rect x="400" y="330" width="110" height="40" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="455" y="355" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3</text>
-<line x1="330" y1="268" x2="455" y2="326" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
-<text x="290" y="402" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">向 rank 1、2、3 发 token，并等它们回数据</text>
-<rect x="560" y="104" width="500" height="316" rx="12" fill="#fef2f2"/>
-<rect x="560" y="104" width="6" height="316" rx="3" fill="#dc2626"/>
-<text x="584" y="136" font-size="16.5" fill="#dc2626" text-anchor="start" font-weight="bold">rank 3 被屏蔽</text>
-<text x="584" y="185" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">rank 0 上的 mask</text>
-<text x="754" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
-<rect x="728" y="166" width="52" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="754" y="188" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
-<text x="816" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
-<rect x="790" y="166" width="52" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="816" y="188" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
-<text x="878" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
-<rect x="852" y="166" width="52" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="878" y="188" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
-<text x="940" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
-<rect x="914" y="166" width="52" height="32" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-<text x="940" y="188" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
-<rect x="740" y="226" width="140" height="42" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
-<text x="810" y="252" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 0 的 kernel</text>
-<rect x="590" y="330" width="110" height="40" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="645" y="355" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 1</text>
-<line x1="770" y1="268" x2="645" y2="326" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
-<rect x="755" y="330" width="110" height="40" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="810" y="355" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 2</text>
-<line x1="810" y1="268" x2="810" y2="326" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
-<rect x="920" y="330" width="110" height="40" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="975" y="355" font-size="13.5" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
-<line x1="850" y1="268" x2="975" y2="326" stroke="#d1d5db" stroke-width="2" stroke-dasharray="6 5"/>
-<circle cx="912.5" cy="297" r="11" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
-<path d="M907.5 292L917.5 302M917.5 292L907.5 302" stroke="#dc2626" stroke-width="2.2"/>
-<text x="810" y="402" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：不发、不等，当它不存在；rank 1、2 照常</text>
-<text x="40" y="462" font-size="16.5" fill="#1f2937" text-anchor="start" font-weight="bold">谁来把这一位改成 1，决定了它属于哪个主题</text>
-<rect x="40" y="480" width="500" height="78" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="62" y="512" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">kernel 自己改  →  Fault Tolerance</text>
-<text x="62" y="538" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">等某个 rank 的数据等超时了，把它屏蔽，避免一直卡住</text>
-<rect x="560" y="480" width="500" height="78" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-<text x="582" y="512" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">框架改  →  Elastic EP</text>
-<text x="582" y="538" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">计划内的加入和移除：空位先屏蔽，新 rank 准备好再解除</text>
-<text x="40" y="596" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">注意：mask 是每个 rank 各自的本地状态，不会自动同步；屏蔽后发给该 rank 的 token 被丢掉，结果不完整，通信库不报错。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="812" viewBox="0 0 1100 812" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker></defs><rect width="1100" height="812" fill="#ffffff"/>
+<text x="40" y="52" font-size="22" fill="#1f2937" text-anchor="start" font-weight="bold">同一个 mask，两种用法：Fault Tolerance 和 Elastic EP</text>
+<text x="40" y="80" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">mask 每个 rank 一位，1 表示屏蔽：kernel 不向它发 token，也不等它的数据。下面是 rank 0 上的 mask，以 4 个 rank 为例。</text>
+<rect x="40" y="104" width="500" height="340" rx="12" fill="#fef2f2"/>
+<rect x="40" y="104" width="6" height="340" rx="3" fill="#dc2626"/>
+<text x="64" y="136" font-size="16.5" fill="#dc2626" text-anchor="start" font-weight="bold">Fault Tolerance：kernel 被迫屏蔽</text>
+<text x="64" y="158" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">意外发生，事后补救</text>
+<text x="326" y="180" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<text x="384" y="180" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<text x="442" y="180" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<text x="500" y="180" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
+<text x="64" y="204" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">① 正常运行</text>
+<text x="64" y="223" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">4 个 rank 都在通信</text>
+<rect x="302" y="190" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="326" y="212" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="360" y="190" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="384" y="212" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="418" y="190" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="442" y="212" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="476" y="190" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="500" y="212" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<text x="64" y="304" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">② kernel 等 rank 3 超时</text>
+<text x="64" y="323" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">等不到数据，默认约 30 秒</text>
+<rect x="302" y="290" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="326" y="312" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="360" y="290" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="384" y="312" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="418" y="290" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="442" y="312" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="476" y="290" width="48" height="32" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="500" y="312" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">0</text>
+<text x="64" y="404" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">③ rank 3 被屏蔽</text>
+<text x="64" y="423" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">之后不发、不等，当它不存在</text>
+<rect x="302" y="390" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="326" y="412" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="360" y="390" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="384" y="412" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="418" y="390" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="442" y="412" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="476" y="390" width="48" height="32" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="500" y="412" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
+<line x1="500" y1="228" x2="500" y2="283" stroke="#dc2626" stroke-width="2" marker-end="url(#adc2626)"/>
+<text x="486" y="260.5" font-size="13" fill="#dc2626" text-anchor="end" font-weight="bold">rank 3 意外挂了，事先没人知道</text>
+<line x1="500" y1="328" x2="500" y2="383" stroke="#dc2626" stroke-width="2" marker-end="url(#adc2626)"/>
+<text x="486" y="360.5" font-size="13" fill="#dc2626" text-anchor="end" font-weight="bold">kernel 自己把这一位改成 1</text>
+<rect x="560" y="104" width="500" height="340" rx="12" fill="#eff6ff"/>
+<rect x="560" y="104" width="6" height="340" rx="3" fill="#2563eb"/>
+<text x="584" y="136" font-size="16.5" fill="#2563eb" text-anchor="start" font-weight="bold">Elastic EP：框架按计划解除屏蔽</text>
+<text x="584" y="158" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">事先安排，选好时机</text>
+<text x="846" y="180" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<text x="904" y="180" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<text x="962" y="180" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<text x="1020" y="180" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
+<text x="584" y="204" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">① 启动时预留空位</text>
+<text x="584" y="223" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">按 4 个槽位建，rank 3 还没来</text>
+<rect x="822" y="190" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="846" y="212" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="880" y="190" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="904" y="212" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="938" y="190" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="962" y="212" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="996" y="190" width="48" height="32" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="1020" y="212" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
+<text x="584" y="304" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">② 框架等全员就绪</text>
+<text x="584" y="323" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">所有 rank 都连上了 rank 3</text>
+<rect x="822" y="290" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="846" y="312" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="880" y="290" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="904" y="312" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="938" y="290" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="962" y="312" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="996" y="290" width="48" height="32" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="1020" y="312" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
+<text x="584" y="404" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">③ rank 3 加入</text>
+<text x="584" y="423" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">从下一次 dispatch 起收发 token</text>
+<rect x="822" y="390" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="846" y="412" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="880" y="390" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="904" y="412" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="938" y="390" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="962" y="412" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<rect x="996" y="390" width="48" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="1020" y="412" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
+<line x1="1020" y1="228" x2="1020" y2="283" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
+<text x="1006" y="260.5" font-size="13" fill="#2563eb" text-anchor="end" font-weight="bold">新 rank 3 启动、连接，仍屏蔽</text>
+<line x1="1020" y1="328" x2="1020" y2="383" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
+<text x="1006" y="360.5" font-size="13" fill="#2563eb" text-anchor="end" font-weight="bold">框架在所有 rank 上一起改成 0</text>
+<text x="40" y="484" font-size="16.5" fill="#1f2937" text-anchor="start" font-weight="bold">区别在哪</text>
+<rect x="210" y="500" width="425" height="34" rx="0" fill="#fef2f2"/>
+<rect x="635" y="500" width="425" height="34" rx="0" fill="#eff6ff"/>
+<text x="226" y="522" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">Fault Tolerance</text>
+<text x="651" y="522" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">Elastic EP</text>
+<line x1="40" y1="534" x2="1060" y2="534" stroke="#d1d5db" stroke-width="1"/>
+<text x="44" y="557" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">谁改 mask</text>
+<text x="226" y="557" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 自己</text>
+<text x="651" y="557" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">框架</text>
+<line x1="40" y1="570" x2="1060" y2="570" stroke="#d1d5db" stroke-width="1"/>
+<text x="44" y="593" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">什么时候改</text>
+<text x="226" y="593" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">等超时之后，被动</text>
+<text x="651" y="593" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">计划内，框架主动选时机</text>
+<line x1="40" y1="606" x2="1060" y2="606" stroke="#d1d5db" stroke-width="1"/>
+<text x="44" y="629" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">往哪个方向改</text>
+<text x="226" y="629" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">只会 0 → 1（屏蔽）</text>
+<text x="651" y="629" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">加入是 1 → 0，移除是 0 → 1</text>
+<line x1="40" y1="642" x2="1060" y2="642" stroke="#d1d5db" stroke-width="1"/>
+<text x="44" y="665" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">各 rank 的 mask</text>
+<text x="226" y="665" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">各改各的，可能不一致</text>
+<text x="651" y="665" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">在提交点一起改，保持一致</text>
+<line x1="40" y1="678" x2="1060" y2="678" stroke="#d1d5db" stroke-width="1"/>
+<text x="44" y="701" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">正在跑的这一步</text>
+<text x="226" y="701" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">结果不完整，要重做</text>
+<text x="651" y="701" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">不受影响：改之前先挡住 forward</text>
+<line x1="40" y1="714" x2="1060" y2="714" stroke="#d1d5db" stroke-width="1"/>
+<text x="44" y="737" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">改完之后框架要做</text>
+<text x="226" y="737" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">确认它真的死了，让幸存者的 mask 一致</text>
+<text x="651" y="737" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">把 expert 重排到新的成员上</text>
+<line x1="40" y1="750" x2="1060" y2="750" stroke="#d1d5db" stroke-width="1"/>
+<text x="40" y="782" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">共同点：是同一个数组，kernel 只看这一位，不关心是谁改的。</text>
+<text x="40" y="802" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">所以故障屏蔽等于一次被动缩容，故障 rank 回来走的是扩容路径。</text>
 </svg>

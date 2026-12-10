@@ -466,29 +466,12 @@ RAS 在后台持续运行，走独立的带外链路，不在数据通路上。
 
 | 功能 | 版本 | 用法 | 给出什么 | 备注 |
 |---|---|---|---|---|
-| 状态查询 | 2.24 | `ncclras` | 作业概览；按 communicator 分组的状态和错误（见下表） | |
+| 状态查询 | 2.24 | `ncclras` | 作业概览，以及按 communicator 分组的状态和错误：<br>`DEAD`：进程被判死<br>`INCOMPLETE`：有 rank 没交数据<br>`MISMATCH`：各 rank 做过的集合操作次数不一致，即有 rank 落后或卡住<br>`ERROR`：有 rank 报了初始化错误或异步错误 | |
 | JSON 输出 | 2.28.7 | `-f json` | 同样的数据，机器可读：每个 rank 每种操作的次数、状态、是否不响应、是否被判死 | 只是原始数据，分析留给使用方 |
 | 监控模式 | 2.29 | `-m` | 保持连接，事件发生时推送一行；分 `lifecycle`（加入、离开、死亡）和 `trace`（连接、超时、重试）两组 | |
 | 控制命令 | 2.31 | `CONTROL PROFILER_MASK` | 运行中对整个作业开关 profiler 事件 | 目前只有这一条，和容错无关 |
-| 诊断 | — | `ncclras -D`，或启动时 `NCCL_RUN_RAS_DIAGNOSTICS=1` | 各 rank 的配置和硬件状态是否一致，共 12 项，每项报 `[OK]` 或 `[INFO]` | 不跑数据通路，查不出“配置都对但数据不通” |
+| 诊断 | — | `ncclras -D`，或启动时 `NCCL_RUN_RAS_DIAGNOSTICS=1` | 各 rank 的配置和硬件状态是否一致，共 12 项，每项报 `[OK]` 或 `[INFO]`：<br>GPU：型号、CUDA 驱动版本、NVIDIA 驱动版本、ECC 错误、Xid 事件、NVLink 状态<br>网络和主机：网卡、rank 之间的路径类型、PCI 配置、IOMMU、ATS<br>软件：NCCL 环境变量 | 不跑数据通路，查不出“配置都对但数据不通” |
 | GPU 进度计数器 | 2.32.3 | `NCCL_PROGRESS_COUNTERS`，默认关 | kernel 的完成计数，主机线程每秒从 GPU 内存拷一份；GPU 挂死时主机侧还能看到停在哪 | 还没有接进状态查询和判死 |
-
-状态查询报的四种错误：
-
-| 输出里的词 | 含义 |
-|---|---|
-| `DEAD` | 进程被判死 |
-| `INCOMPLETE` | 有 rank 没交数据 |
-| `MISMATCH` | 各 rank 做过的集合操作次数不一致，即有 rank 落后或卡住 |
-| `ERROR` | 有 rank 报了初始化错误或异步错误 |
-
-诊断的 12 项：
-
-| 类别 | 检查项 |
-|---|---|
-| GPU | 型号、CUDA 驱动版本、NVIDIA 驱动版本、ECC 错误、Xid 事件、NVLink 状态 |
-| 网络和主机 | 网卡、rank 之间的路径类型、PCI 配置、IOMMU、ATS |
-| 软件 | NCCL 环境变量 |
 
 **判死规则**（时间统一乘 `NCCL_RAS_TIMEOUT_FACTOR`）
 

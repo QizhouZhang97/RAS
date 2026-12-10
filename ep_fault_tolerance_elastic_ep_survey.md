@@ -501,43 +501,6 @@ RAS 在后台持续运行，走独立的带外链路，不在数据通路上。
 | 没有进程内 API | 没有回调或查询接口（`src/include/ras.h:22-25`）；应用要拿判定结果，只能自己去连 `localhost:28028` |
 | 不给根因 | 回答的是“谁不见了”“谁落后了”“配置是否一致” |
 
-**输出长什么样**（节选自手册，`[...]` 是我省略的部分）
-
-状态查询（`ncclras`）。一个进程失联 60 秒后被判死：
-
-```
-Group     Comms     Nodes     Ranks     Ranks     Ranks    Status  Errors
-    #  in group  per comm  per node  per comm  in group
-    0         1         4       7-8        32        32   RUNNING  INCOMPLETE
-
-Errors
-======
-
-DEAD
-  1 job process is considered dead (unreachable via the RAS network)
-  Process 3487984 on node 172.16.64.213 managing GPU 5
-
-#0-0 (cf264af53edbe986) INCOMPLETE
-  Missing communicator data from 1 rank
-  The missing rank: 21
-```
-
-监控模式（`ncclras -m`）：
-
-```
-[2025-12-19 13:07:07] PEER_DEAD: Process 1524345 on node 172.16.64.245 managing GPU 1
-```
-
-诊断（`ncclras -D`）：
-
-```
-node042:12345 NCCL DIAG === RAS Diagnostics ===
-node042:12345 NCCL DIAG [OK]   ECC: no uncorrected volatile errors across 8 ranks in comm 0x1234
-node042:12345 NCCL DIAG [OK]   Xid/SXid: no events requiring immediate attention across 2 hosts
-[...]
-node042:12345 NCCL DIAG RAS diagnostics completed in 12.3 ms across 8 RAS peers
-```
-
 ### 4.2 Mooncake PG：协调者看链路矩阵，直接摘人
 
 Mooncake 没有叫 RAS 的模块，承担这个职责的是 PG 的控制面。EP 库自己不参与，只靠数据面超时。

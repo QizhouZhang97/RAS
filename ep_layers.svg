@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="580" viewBox="0 0 1120 580" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><rect width="1120" height="580" fill="#ffffff"/>
 <text x="40" y="52" font-size="22" fill="#1f2937" text-anchor="start" font-weight="bold">各库有哪几层：库里做了什么，留给框架什么</text>
 <text x="40" y="80" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">每列是一家库，每行是一层。实线格是库里有；虚线格是库里没有，要调用方自己补。</text>
-<text x="360.0" y="124" font-size="15.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Mooncake</text>
-<text x="566.0" y="124" font-size="15.5" fill="#1f2937" text-anchor="middle" font-weight="bold">NIXL</text>
-<text x="772.0" y="124" font-size="15.5" fill="#1f2937" text-anchor="middle" font-weight="bold">NCCL</text>
-<text x="978.0" y="124" font-size="15.5" fill="#1f2937" text-anchor="middle" font-weight="bold">MORI</text>
-<rect x="262" y="138" width="814" height="52" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-<text x="669.0" y="169" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">框架（vLLM / SGLang）：调用下面的库；库里没有的那一层由它来补</text>
+<text x="394.0" y="124" font-size="15.5" fill="#1f2937" text-anchor="middle" font-weight="bold">Mooncake</text>
+<text x="670.0" y="124" font-size="15.5" fill="#1f2937" text-anchor="middle" font-weight="bold">NIXL</text>
+<text x="946.0" y="124" font-size="15.5" fill="#1f2937" text-anchor="middle" font-weight="bold">NCCL</text>
+<rect x="262" y="138" width="816" height="52" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="670.0" y="169" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">框架（vLLM / SGLang）：调用下面的库；库里没有的那一层由它来补</text>
 <text x="40" y="162" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">使用方</text>
 <text x="40" y="181" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">决定扩缩、重排 expert、重做</text>
 <text x="40" y="232" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">成员管理层</text>
@@ -15,58 +14,47 @@
 <text x="104.0" y="276.5" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="bold">Fault Tolerance</text>
 <rect x="174.0" y="262" width="90.0" height="20" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
 <text x="219.0" y="276.5" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="bold">Elastic EP</text>
-<rect x="262" y="206" width="196" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="360.0" y="242" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">mooncake-pg</text>
-<text x="360.0" y="265" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">协调者、心跳、探活</text>
-<rect x="468" y="206" width="196" height="84" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="566.0" y="242" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">没有</text>
-<text x="566.0" y="265" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">框架补，或搭配 mooncake-pg</text>
-<rect x="674" y="206" width="196" height="84" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="772.0" y="242" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">没有</text>
-<text x="772.0" y="265" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">应用自己做</text>
-<rect x="880" y="206" width="196" height="84" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="978.0" y="242" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">没有</text>
-<text x="978.0" y="265" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">框架补</text>
+<rect x="262" y="206" width="264" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="394.0" y="242" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">mooncake-pg</text>
+<text x="394.0" y="265" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">协调者、心跳、探活</text>
+<rect x="538" y="206" width="264" height="84" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="670.0" y="242" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">没有</text>
+<text x="670.0" y="265" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">框架补，或搭配 mooncake-pg</text>
+<rect x="814" y="206" width="264" height="84" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="946.0" y="242" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">没有</text>
+<text x="946.0" y="265" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">应用自己做</text>
 <text x="40" y="328" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">EP 数据面</text>
 <text x="40" y="348" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">dispatch / combine，超时，mask</text>
 <rect x="40" y="358" width="128.0" height="20" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
 <text x="104.0" y="372.5" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="bold">Fault Tolerance</text>
 <rect x="174.0" y="358" width="90.0" height="20" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
 <text x="219.0" y="372.5" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="bold">Elastic EP</text>
-<rect x="262" y="302" width="196" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="360.0" y="338" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">mooncake-ep</text>
-<text x="360.0" y="361" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时 + mask</text>
-<rect x="468" y="302" width="196" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="566.0" y="338" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">nixl_ep</text>
-<text x="566.0" y="361" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时 + mask</text>
-<rect x="674" y="302" width="196" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="772.0" y="338" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">NCCL EP（LL 模式）</text>
-<text x="772.0" y="361" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时 + mask</text>
-<rect x="880" y="302" width="196" height="84" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-<text x="978.0" y="338" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">MORI EP</text>
-<text x="978.0" y="361" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">超时和 mask 在途（#1134）</text>
-<line x1="40" y1="402" x2="1076" y2="402" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="4 5"/>
+<rect x="262" y="302" width="264" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="394.0" y="338" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">mooncake-ep</text>
+<text x="394.0" y="361" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时 + mask</text>
+<rect x="538" y="302" width="264" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="670.0" y="338" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">nixl_ep</text>
+<text x="670.0" y="361" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时 + mask</text>
+<rect x="814" y="302" width="264" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="946.0" y="338" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">NCCL EP（LL 模式）</text>
+<text x="946.0" y="361" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时 + mask</text>
+<line x1="40" y1="402" x2="1078" y2="402" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="4 5"/>
 <text x="40" y="444" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">带外观测</text>
 <text x="40" y="464" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">心跳、进度；不在数据通路上</text>
 <rect x="40" y="474" width="36.8" height="20" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
 <text x="58.4" y="488.5" font-size="11.5" fill="#7c3aed" text-anchor="middle" font-weight="bold">RAS</text>
-<rect x="262" y="418" width="196" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="360.0" y="454" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">PG 的心跳</text>
-<text x="360.0" y="477" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">直接驱动摘除成员</text>
-<rect x="468" y="418" width="196" height="84" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="566.0" y="454" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">没有</text>
-<text x="566.0" y="477" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">框架补心跳</text>
-<rect x="674" y="418" width="196" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
-<text x="772.0" y="454" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">NCCL RAS</text>
-<text x="772.0" y="477" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">只观测，应用拿不到结果</text>
-<rect x="880" y="418" width="196" height="84" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
-<text x="978.0" y="454" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">MORI RAS</text>
-<text x="978.0" y="477" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">在途（RFC #811）</text>
+<rect x="262" y="418" width="264" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="394.0" y="454" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">PG 的心跳</text>
+<text x="394.0" y="477" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">直接驱动摘除成员</text>
+<rect x="538" y="418" width="264" height="84" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="670.0" y="454" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">没有</text>
+<text x="670.0" y="477" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">框架补心跳</text>
+<rect x="814" y="418" width="264" height="84" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="946.0" y="454" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">NCCL RAS</text>
+<text x="946.0" y="477" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">只观测，应用拿不到结果</text>
 <rect x="40" y="524" width="26" height="16" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
 <text x="74" y="537" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">库里有</text>
-<rect x="129" y="524" width="26" height="16" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
-<text x="163" y="537" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">在途</text>
-<rect x="205" y="524" width="26" height="16" rx="4" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="239" y="537" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">库里没有，留给调用方</text>
-<text x="40" y="564" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">读法：竖着看一列。Mooncake 三层都有；NIXL 和 MORI 只有数据面，成员管理和观测留给框架。</text>
+<rect x="129" y="524" width="26" height="16" rx="4" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="163" y="537" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">库里没有，留给调用方</text>
+<text x="40" y="564" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">读法：竖着看一列。Mooncake 三层都有；NIXL 只有数据面，成员管理和观测留给框架。</text>
 </svg>

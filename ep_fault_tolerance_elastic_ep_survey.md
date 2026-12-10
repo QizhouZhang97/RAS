@@ -105,7 +105,7 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 
 三个主题不是三层：Fault Tolerance 和 Elastic EP 都同时用到上面两层，在数据面共用同一个 mask；RAS 是旁路的一层。
 
-各家的差别：Mooncake 三层都有，成员管理和存活探测都在它的进程组层（PG）里；NIXL 和 MORI 只有数据面，其余留给调用方。图里 NCCL 一列，数据面是 NCCL EP，带外观测是 NCCL 本体的 RAS。
+各家的差别：Mooncake 三层都有，成员管理和存活探测都在它的进程组层（PG）里；NIXL 只有数据面，其余留给调用方。图里 NCCL 一列，数据面是 NCCL EP，带外观测是 NCCL 本体的 RAS。
 
 **Mooncake PG 是什么**。后面多次提到它，这里先交代。`mooncake-pg` 是一个 `torch.distributed` 后端，定位相当于“会处理成员变化的 NCCL”；它不是 EP 库，EP 库是 `mooncake-ep`。
 

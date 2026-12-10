@@ -233,7 +233,7 @@ Mooncake PG 的协调者不是高可用的，固定在 rank 0（`docs/source/des
 
 ### 2.3 留给调用方的部分
 
-Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。下面这些事通信库不做，调用方必须自己补：
+三家 EP 库的 kernel 都只做到“超时、置 mask、返回”。下面这些事通信库不做，调用方必须自己补（NCCL EP 同样适用；Mooncake 配上 PG 时，第二信号和一致性由 PG 承担）：
 
 | 调用方要做的事 | 原因 |
 |---|---|
@@ -246,7 +246,7 @@ Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。�
 
 第二信号这一项有个容易忽略的地方：Mooncake 的探活和协调者在 `mooncake-pg` 里，不在 `mooncake-ep` 里。调用方如果只用 `mooncake-ep` 的 elastic 模式而不用它的进程组，拿到的保护和 NIXL 一样，只有 kernel 超时。
 
-上表各项是从 vLLM 和 SGLang 接入这两个库的代码里归纳的（`vllm/distributed/device_communicators/base_device_communicator.py:111-141`，`sglang/srt/layers/moe/token_dispatcher/nixl.py:103-198`）。框架自己的恢复流程本文不展开。
+上表各项是从 vLLM 和 SGLang 接入 Mooncake EP 和 NIXL EP 的代码里归纳的（`vllm/distributed/device_communicators/base_device_communicator.py:111-141`，`sglang/srt/layers/moe/token_dispatcher/nixl.py:103-198`）。框架自己的恢复流程本文不展开。
 
 ---
 
@@ -270,7 +270,7 @@ Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。�
 
 ### 3.1 NCCL EP
 
-NCCL EP 是 NVIDIA 自己的 EP 库，建在 NCCL communicator 之上，代码在 `NVIDIA/nccl-extensions` 的 `nccl_ep/`（NCCL 主仓库的 `contrib/nccl_ep` 只剩一个指路的 README）。本节只讨论它。
+NCCL EP 是 NVIDIA 自己的 EP 库，建在 NCCL communicator 之上，代码在 `NVIDIA/nccl-extensions` 的 `nccl_ep/`（NCCL 主仓库的 `contrib/nccl_ep` 只剩一个指路的 README）。
 
 **结论：NCCL EP 目前没有 Elastic EP。** 它有 mask，但只覆盖容错；能屏蔽和恢复已有的 rank，不能加入新 rank。
 
@@ -451,7 +451,7 @@ RAS 在后台持续运行，走独立的带外链路，不在数据通路上。
   | peer 判定死亡 | 60 s |
 
 - 判定死亡后广播 `RAS_BC_DEADPEER`，更新死亡列表，向 `ncclras` 客户端发 `PEER_DEAD` 事件（`src/ras/rasnet.cc:246-262`，`src/ras/peers.cc:807-826`）。
-- **不触发任何恢复**：`src/ras/` 下没有代码写 abort 标志或 `asyncResult`，也没有进程内回调或查询 API（`src/include/ras.h:22-25`）。应用拿不到 RAS 的判定结果，除非自己去连 `localhost:28028`。
+- **不触发任何恢复**：`src/ras/` 下没有代码去中止 kernel 或向应用报错，也没有进程内回调或查询 API（`src/include/ras.h:22-25`）。应用拿不到 RAS 的判定结果，除非自己去连 `localhost:28028`。
 - **进度计数器**（2.32 新增，默认关）：kernel 把每通道完成计数写进 GPU 内存，每 GPU 一个主机线程用 DMA 拷到主机镜像，1 秒轮询，5 秒判陈旧。陈旧时只打 INFO 日志（`src/ras/progress_monitor.cc:25-27, 144-151`）。
 - **诊断**是配置和硬件状态的一致性检查（GPU 型号、驱动版本、ECC、Xid、NVLink、环境变量、PCI 配置），不走 NCCL 的数据通路。可以在 communicator 初始化时跑（`NCCL_RUN_RAS_DIAGNOSTICS=1`，默认关），也可以运行中用 `ncclras -D` 按需触发。
 
@@ -797,7 +797,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 
 | 项目 | 版本 | 路径 |
 |---|---|---|
-| NCCL | v2.32.7 | `/apps/qizzhang/nccl/` |
+| NCCL（只用于第 4 节的 RAS 和 3.1 的 `ncclCommGrow`） | v2.32.7 | `/apps/qizzhang/nccl/` |
 | NCCL EP | nccl-extensions main `4a78a91`（2026-12-08） | `/tmp/qizzhang_survey/nccl-extensions` |
 | Mooncake | main `08c4b64`（2026-12-08） | `/tmp/qizzhang_survey/Mooncake` |
 | NIXL | main `e91ddbc`（2026-12-08） | `/tmp/qizzhang_survey/nixl` |

@@ -91,17 +91,16 @@
 <text x="1212.0" y="649.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
 <text x="1212.0" y="674" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">给框架的修复接口</text>
 <rect x="40" y="690" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
-<text x="64" y="727.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">NCCL</text>
-<text x="417.0" y="717.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">无超时</text>
-<text x="417.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">靠主机置 abort 标志</text>
-<text x="576.0" y="717.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 退出</text>
-<text x="576.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信失败</text>
-<text x="735.0" y="717.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">应用轮询</text>
-<text x="735.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">GetAsyncError</text>
-<text x="894.0" y="717.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
-<text x="894.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">RAS 只观测</text>
-<text x="1212.0" y="717.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclCommShrink</text>
-<text x="1212.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">新建 communicator</text>
+<text x="64" y="727.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">NCCL EP</text>
+<text x="417.0" y="717.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">有界，默认约 100 s</text>
+<text x="417.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">仅 LL 模式</text>
+<text x="576.0" y="717.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">置 mask 位</text>
+<text x="576.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">照常返回</text>
+<text x="735.0" y="717.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclEpGetAsyncError</text>
+<text x="735.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">再查 ncclEpMaskQuery</text>
+<text x="894.0" y="726.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="1212.0" y="717.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclEpMaskUpdate</text>
+<text x="1212.0" y="736.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">ncclEpMaskClean</text>
 <rect x="40" y="762" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
 <text x="64" y="799.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">Mooncake EP</text>
 <text x="417.0" y="789.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">有界，默认 30 s</text>

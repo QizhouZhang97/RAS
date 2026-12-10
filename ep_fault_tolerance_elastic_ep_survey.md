@@ -4,7 +4,7 @@
 
 **一段话版本**：EP 的每一步都要等所有 rank 的数据到齐，所以一个 rank 挂了，其余的都会卡死。通信库的解法是给 kernel 的等待加超时，超时后把对端在本地 mask 里屏蔽掉，之后跳过它。但超时只能说明“我没等到”，不能说明“它死了”，所以还需要一个独立的信号来确认，并让所有幸存者达成一致；这一步各家差别最大。计划内的扩缩容用的是同一个 mask，只是由框架来改。RAS 负责观测和诊断，可以提供那个独立的信号，但目前没有哪一家把它接进容错。
 
-**怎么读**：第 1 节交代背景、概念和结论，其中 1.3 末尾说明 rank 被屏蔽后丢掉的 expert 怎么补回来。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL（第 2 节讲 NCCL 本体和 NCCL EP 的容错，第 3 节讲 NCCL EP 的弹性，第 4 节讲 NCCL 本体的 RAS），最后用一小节列出通信库留给调用方的部分（第 4 节的最后一小节是 MORI 在途的 RAS RFC）。框架（vLLM / SGLang）自己的实现正文不展开，只在图的“框架的对比”一栏和少数几处提到；这些内容来自读框架的接入代码，核对程度见第 7 节。第 5 节是对 MORI 的建议。第 6 节是各通信库在推进的 RFC、issue、PR 和评论要点。版本和对比对象见附录 A。
+**怎么读**：第 1 节交代背景、概念和结论，其中 1.3 末尾说明 rank 被屏蔽后丢掉的 expert 怎么补回来。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL（第 2、3 节讲 NCCL EP，第 4 节讲 NCCL 本体的 RAS），最后用一小节列出通信库留给调用方的部分（第 4 节的最后一小节是 MORI 在途的 RAS RFC）。框架（vLLM / SGLang）自己的实现正文不展开，只在图的“框架的对比”一栏和少数几处提到；这些内容来自读框架的接入代码，核对程度见第 7 节。第 5 节是对 MORI 的建议。第 6 节是各通信库在推进的 RFC、issue、PR 和评论要点。版本和对比对象见附录 A。
 
 ---
 
@@ -24,7 +24,7 @@ MoE 模型做 expert parallelism（EP）时，expert 分散在多个 rank 上（
 
 | 词 | 含义 |
 |---|---|
-| 通信库 | 实现 dispatch / combine 的库：Mooncake EP、NIXL EP、NCCL EP、MORI EP。NCCL 本体不是 EP 库，第 2、4 节拿它作参照 |
+| 通信库 | 实现 dispatch / combine 的库：Mooncake EP、NIXL EP、NCCL EP、MORI EP。NCCL 本体不是 EP 库，Fault Tolerance 和 Elastic EP 不拿它对比，只在第 4 节 RAS 作参照 |
 | 框架 | 调用通信库的推理引擎：vLLM、SGLang |
 | 进程组（PG） | `torch.distributed` 的后端，负责 `all_reduce` 这类集合通信，也记录组里有哪些 rank |
 | EPLB | 框架里的 expert 负载均衡。它带冗余 expert，成员变化后靠它把 expert 重新摆到还在的 rank 上，见 1.3 末尾 |
@@ -71,7 +71,7 @@ mask:   0  0  0  1      1 表示屏蔽
 - **屏蔽后结果是不完整的**。被丢掉的 token 没有 expert 处理，通信库不会报错，调用方要自己查 mask 才知道。
 - **各家叫法不同，1 和 0 的含义也相反**。NIXL 叫 mask，1 表示屏蔽；Mooncake 叫 `active_ranks`，1 表示活跃；NCCL EP 和 Mooncake 一样，1 表示活跃。存的是同一个信息，只是取值方向相反：同样是 rank 3 被屏蔽，NIXL 里是 `[0, 0, 0, 1]`，Mooncake 和 NCCL EP 里是 `[1, 1, 1, 0]`。本文的例子统一用 NIXL 的写法，1 表示屏蔽。
 
-NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模式有 mask，但只用于容错，见 2.1。
+NCCL EP 的 LL 模式有 mask，但只用于容错，见 2.1。
 
 **屏蔽之后：丢掉的 expert 怎么补回来**
 
@@ -105,7 +105,7 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 
 三个主题不是三层：Fault Tolerance 和 Elastic EP 都同时用到上面两层，在数据面共用同一个 mask；RAS 是旁路的一层。
 
-各家的差别：Mooncake 三层都有，成员管理和存活探测都在它的进程组层（PG）里；NIXL 只有数据面，其余留给调用方。图里 NCCL 一列，数据面是 NCCL EP，带外观测是 NCCL 本体的 RAS。
+各家的差别：Mooncake 三层都有，成员管理和存活探测都在它的进程组层（PG）里；NIXL 只有数据面，其余留给调用方。图里 NCCL 一列，成员管理和数据面指 NCCL EP，带外观测指 NCCL 本体的 RAS。
 
 **Mooncake PG 是什么**。后面多次提到它，这里先交代。`mooncake-pg` 是一个 `torch.distributed` 后端，定位相当于“会处理成员变化的 NCCL”；它不是 EP 库，EP 库是 `mooncake-ep`。
 
@@ -120,19 +120,17 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 
 ### 1.5 结论
 
-按主题和库列出三方的分工：kernel 是 GPU 上的 dispatch / combine，host 是库在主机侧的部分，框架是调用库的 vLLM / SGLang（对 NCCL 本体是应用）。
+按主题和库列出三方的分工：kernel 是 GPU 上的 dispatch / combine，host 是库在主机侧的部分，框架是调用库的 vLLM / SGLang。Fault Tolerance 和 Elastic EP 只比三家 EP 库；RAS 多列一行 NCCL 本体作参照。
 
 | 主题 | 库 | kernel 做什么 | host 做什么 | 框架需要做什么 |
 |---|---|---|---|---|
-| **Fault Tolerance** | NCCL 本体 | 没有超时；等待时定期查 abort 标志，置位后退出 | 传输出错时记下错误，不置 abort 标志 | 轮询错误；自己判断谁死了并通知所有幸存者；全体调 `ncclCommShrink` |
-| | NCCL EP | 等对端超时（默认约 100 秒）后屏蔽它并跳过，置一个主机可读的错误标志 | 提供查询、修改、清除 mask 的接口；不判存活，不做一致 | 轮询错误标志；确认故障；让幸存者一致；重排 expert；重做这一步 |
+| **Fault Tolerance** | NCCL EP | 等对端超时（默认约 100 秒）后屏蔽它并跳过，置一个主机可读的错误标志 | 提供查询、修改、清除 mask 的接口；不判存活，不做一致 | 轮询错误标志；确认故障；让幸存者一致；重排 expert；重做这一步 |
 | | Mooncake | 接收侧超时（默认 30 秒）后写本地 mask，照常返回，之后跳过 | PG：超时后先探活，协调者汇总后统一摘除成员 | 用 PG 时：发现成员变化后重排 expert、重做这一步。不用 PG 时同 NIXL |
 | | NIXL EP | 同 Mooncake；发送侧没有超时 | 只提供 mask 的查询和修改接口 | 每步查 mask；用带外心跳确认故障；让幸存者一致；清 buffer；重排 expert；重做这一步 |
-| **Elastic EP** | NCCL 本体 | 不参与 | `ncclCommShrink` / `ncclCommGrow` 新建 communicator，重建全部连接 | 先让通信静默，全体一起调用，销毁旧的 communicator |
-| | NCCL EP | 跳过被屏蔽的 rank | 能屏蔽和恢复已有的 rank；加入新 rank 要新建 communicator 和 EP group | 决定扩缩；加入新 rank 时负责重建 |
+| **Elastic EP** | NCCL EP | 跳过被屏蔽的 rank | 能屏蔽和恢复已有的 rank；加入新 rank 要新建 communicator 和 EP group | 决定扩缩；加入新 rank 时负责重建 |
 | | Mooncake | 按最大 rank 数运行，跳过被屏蔽的槽位，成员变化不重编译 | 按最大规模预留；连接、断开、改 mask；PG 管谁在组里 | 决定扩缩谁；全员连好后挡住 forward 再一起解除屏蔽；重排 expert |
 | | NIXL EP | 同 Mooncake | 按最大规模预留；连接、断开、改 mask；没有进程组层 | 同 Mooncake，另外要自己管谁在组里，或搭配 Mooncake PG |
-| **RAS** | NCCL 本体 | 可选：写进度计数器（默认关） | 带外心跳，60 秒判死，只上报给 `ncclras` 客户端，不触发恢复 | 拿不到判定结果，除非自己去连 RAS 的端口 |
+| **RAS** | NCCL 本体（参照） | 可选：写进度计数器（默认关） | 带外心跳，60 秒判死，只上报给 `ncclras` 客户端，不触发恢复 | 拿不到判定结果，除非自己去连 RAS 的端口 |
 | | NCCL EP | 无 | 库内没有 | 自己做存活探测 |
 | | Mooncake | 无 | PG：每秒心跳，30 秒判离线，可直接摘除成员 | 不用另做；协调者固定在 rank 0，是单点 |
 | | NIXL EP | 只累计等待时间，超时时打印 | 无 | 自己补带外心跳 |
@@ -161,52 +159,21 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 
 下表是图中“通信库的对比”的文字版，按环节列出各家在通信库这一侧的做法：
 
-| 环节 | NCCL 本体 | NCCL EP（LL 模式） | Mooncake EP | NIXL EP |
-|---|---|---|---|---|
-| 让 kernel 不无限等 | 主机置 abort 标志 | kernel 超时，默认约 100 秒 | kernel 接收侧超时 | kernel 接收侧超时 |
-| 把故障告知上层 | 轮询 `ncclCommGetAsyncError` | 轮询 `ncclEpGetAsyncError`，再用 `ncclEpMaskQuery` 查是谁 | 读 `active_ranks` / mask | 轮询 `query_mask_buffer` |
-| 判定谁死了 | 应用 | 无（各 rank 自判） | PG：超时后探活，协调者裁决 | 无（各 rank 自判） |
-| 幸存者一致 | 应用 | 调用方 | PG 协调者（rank 0） | 调用方 |
-| 这一步怎么办 | 集合通信失败 | 跳过被屏蔽的 rank，结果不完整 | 静默丢 token | 静默丢 token |
-
-图里没有 NCCL EP 这一列，它的细节见 2.1 末尾。
+| 环节 | NCCL EP（LL 模式） | Mooncake EP | NIXL EP |
+|---|---|---|---|
+| 让 kernel 不无限等 | kernel 超时，默认约 100 秒 | kernel 接收侧超时 | kernel 接收侧超时 |
+| 把故障告知上层 | 轮询 `ncclEpGetAsyncError`，再用 `ncclEpMaskQuery` 查是谁 | 读 `active_ranks` / mask | 轮询 `query_mask_buffer` |
+| 判定谁死了 | 无（各 rank 自判） | PG：超时后探活，协调者裁决 | 无（各 rank 自判） |
+| 幸存者一致 | 调用方 | PG 协调者（rank 0） | 调用方 |
+| 这一步怎么办 | 跳过被屏蔽的 rank，结果不完整 | 静默丢 token | 静默丢 token |
 
 “判定谁死了”这一步各家差别最大，下图把几种做法并排列出，其中框架的两格是“留给调用方”时调用方怎么补的例子。两个框架补法不同：SGLang 在框架里用带外心跳确认；vLLM 自己不确认，发现 mask 变化就暂停服务，把各 worker 的 mask 取并集后交给外部编排器决定。通信库的细节见 2.1 和 2.2：
 
 ![谁来确认 rank 真的死了](ep_ft_judge.svg)
 
-### 2.1 NCCL 本体和 NCCL EP
+### 2.1 NCCL EP
 
-先讲 NCCL 本体，NCCL EP 的容错在本小节末尾。
-
-![NCCL 的故障处理](ep_ft_nccl.svg)
-
-**kernel 内没有超时，靠主机置位的 abort 标志退出。**
-
-- 标志有两份：`abortFlag`（主机内存）和 `abortFlagDev`（host-pinned，指针传给 kernel）（`src/include/comm.h:715-719`，`src/init.cc:3008`）。
-- 每个等待对端的循环调用 `checkAbort`，每 10000 次自旋读一次（`src/device/primitives.h:16, 154-164`）：
-
-  ```c
-  if (++spins < NCCL_SPINS_BEFORE_CHECK_ABORT) return 0;
-  spins = 0;
-  int abort = *ncclShmem.comm.abortFlag;
-  if (abort) { ncclShmem.aborted = abort; ... }
-  ```
-
-- abort 后拷贝长度强制为 0，主循环退出（`src/device/prims_simple.h:232`，`src/device/common.h:481`）。
-- proxy 线程遇到传输错误只写 `asyncResult`，不置 abort 标志（`src/proxy.cc:983-987`）。所以 kernel 会一直自旋到应用轮询到错误并调用 abort 或 shrink。
-- 例外：较新的 device API（GIN、LSA barrier）有可选的调用方传入的 `timeoutCycles`，超时返回 `ncclTimeout`（`src/include/nccl_device/impl/gin__funcs.h:85-103`）。
-
-**故障发现全靠应用轮询。**
-
-- `ncclCommGetAsyncError` 是唯一的错误通道（`src/init.cc:4085-4110`）。
-- IB 上对端死亡要等 RC 重试耗尽：`NCCL_IB_TIMEOUT=20`、`NCCL_IB_RETRY_CNT=7`，文档给出约 30 秒（`src/transport/net_ib/connect.cc:26-34`）。
-- IB 端口级 failover（`NCCL_IB_RESILIENCY_PORT_FAILOVER`，默认关）只处理链路故障，不处理 peer 死亡（`src/transport/net_ib/p2p_resiliency.cc:13-50`）。
-- 用户手册的示例依赖应用自己实现的 `checkTimeout()` 和 `reportErrorGlobally()`（`docs/userguide/source/usage/communicators.rst:484-512`）。
-
-**恢复**：全体幸存者以相同的排除列表调用 `ncclCommShrink(..., NCCL_SHRINK_ABORT)`，得到新 communicator。shrink 的机制见 3.1 末尾。
-
-**NCCL EP 的容错（仅 LL 模式）。** NCCL EP 是 NVIDIA 自己的 EP 库，建在 NCCL communicator 之上（介绍见 3.1）。它另有一套 kernel 内超时加 mask 的容错，做法和 2.2 的两家相同。以下来自头文件、API 文档和主机侧实现，kernel 没读：
+NCCL EP 是 NVIDIA 自己的 EP 库，建在 NCCL communicator 之上（介绍见 3.1）。它只在 LL 模式下有容错：kernel 内超时加 mask，做法和 2.2 的两家相同。以下来自头文件、API 文档和主机侧实现，kernel 没读：
 
 - 建组时设 `enable_mask=1`。kernel 等对端超时后把该 rank 置为 masked 并跳过，同时置一个主机可读的错误标志（`include/nccl_ep.h:301-307`）。
 - 超时由 `timeout_ns` 给出，默认约 100 秒，可用 `ncclEpGroupSetTimeout` 在运行时改。
@@ -303,24 +270,18 @@ Mooncake EP 和 NIXL EP 的 kernel 只做到“超时、置 mask、返回”。�
 
 ### 3.1 NCCL EP
 
-NCCL EP 是 NVIDIA 自己的 EP 库，建在 NCCL communicator 之上，代码在 `NVIDIA/nccl-extensions` 的 `nccl_ep/`（NCCL 主仓库的 `contrib/nccl_ep` 只剩一个指路的 README）。本节只讨论它。NCCL 本体的 `ncclCommShrink` / `ncclCommGrow` 每次都新建 communicator，太重，不适合在线服务的扩缩容，只在本节末尾作为底层机制简述。
+NCCL EP 是 NVIDIA 自己的 EP 库，建在 NCCL communicator 之上，代码在 `NVIDIA/nccl-extensions` 的 `nccl_ep/`（NCCL 主仓库的 `contrib/nccl_ep` 只剩一个指路的 README）。本节只讨论它。
 
 **结论：NCCL EP 目前没有 Elastic EP。** 它有 mask，但只覆盖容错；能屏蔽和恢复已有的 rank，不能加入新 rank。
 
-- **mask（仅 LL 模式）**：容错用的 mask、超时和接口见 2.1 末尾。这里只看它能不能用来改成员。
+- **mask（仅 LL 模式）**：容错用的 mask、超时和接口见 2.1。这里只看它能不能用来改成员。
 - **能做的：屏蔽和恢复已有的 rank。** `ncclEpMaskUpdate` 是一次本地的主机到设备拷贝（`nccl_ep.cc:9433-9443`），框架可以用它主动屏蔽一个 rank，相当于轻量缩容，但连接和 buffer 不释放。`ncclEpMaskClean` 让被屏蔽的 rank 回到同一个 communicator，它是集体调用，带跨 rank 的 barrier，并重置 RDMA 缓冲区（`nccl_ep.cc:9445-9514`）。这两步都不重建 communicator。
 - **不能做的：扩容和换 rank。** EP group 从一个已有的 communicator 创建（`ncclEpCreateGroup(ep_group, comm, config)`），rank 数就是 communicator 的 rank 数。没有“按最大规模预留空位”的参数，也没有 `connect_ranks` / `disconnect_ranks` 这类接口。头文件写明：`ncclEpMaskClean` 只用于让同一个 communicator 里延迟的 rank 回来，替换 rank 需要新的 communicator（例如 `ncclCommGrow`）和新的 EP group（`include/nccl_ep.h:1248-1250`）。
 - **在途**：NCCL EP v0.4 路线图里有一条 “Elastic expert parallelism”，内容是支持通信组的增长和收缩，以及在 GPU 资源变化时重新映射 expert（nccl-extensions [#41](https://github.com/NVIDIA/nccl-extensions/issues/41)，2026-11-17，没有给日期和设计）。另有一个未合入的 PR [#33](https://github.com/NVIDIA/nccl-extensions/pull/33)（`nccl_ft`）给普通集合通信加超时和 active-rank mask，用 `ft_converge` 协商幸存集合、`ft_rejoin` 让卡住但还活着的 rank 回来，都不重建 communicator。它不是 EP 库，也不处理新进程加入。
 
 注意：NCCL EP 文档里的 “elastic buffer” 指 GPU 加 CPU 混合的接收缓冲区，和扩缩容无关。
 
-**底层：NCCL 本体的 shrink / grow。** NCCL EP 要加入新 rank 时只能走这条路，所以简述它重在哪：
-
-- communicator 不可变。`ncclCommShrink`（2.27.3）和 `ncclCommGrow`（2.29.2）都返回一个新的 communicator，旧的要销毁。
-- 传输层全部重建。grow 时所有 rank（包括没变的）都跑一遍完整的 `initTransportsRank`；shrink 重建 comm 结构、bootstrap 环、拓扑、通道和全部传输连接（`src/init.cc:2320, 3832-4025`）。
-- 要先静默，而且是集体调用。父 communicator 上不能有未完成的操作（`NCCL_SHRINK_ABORT` 模式除外）；shrink 不做协商，每个幸存者必须传入相同的排除列表（`docs/userguide/source/api/comms.rst:127-134`）。
-- 新建 communicator 之后，EP group 也要重新创建。
-- 没有耗时数据，“重”是从重建范围推出来的。NCCL 维护者自己把 shrink 定位成计划内缩容的手段，面向成员很少变的训练场景。
+**加入新 rank 为什么重。** NCCL 的 communicator 不可变，`ncclCommGrow` 返回一个新的 communicator，所有 rank（包括没变的）的传输连接都要重建（`src/init.cc:2320, 3832-4025`），之后 EP group 也要重新创建。没有耗时数据，“重”是从重建范围推出来的。
 
 ### 3.2 Mooncake 与 NIXL
 
@@ -620,7 +581,6 @@ NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心�
 | SGLang 对 NIXL 的心跳判停 | 10 s |
 | SGLang 对 NIXL 的成员变化静默期 | 30 s |
 | vLLM 测试期望的发现时间（vllm#72156） | 75 s 内 |
-| NCCL IB 重试耗尽 | 约 30 s |
 
 框架都单独处理了启动和预热期不能判故障的问题。MORI 值得提供明确的状态（例如首次 dispatch 完成前不计时），而不是让每个框架各自绕。
 
@@ -740,21 +700,17 @@ NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 commu
 
 EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier 计数在 rank 可进出后失效（#1189）、信令区按当前而不是最大 expert 数分配（#1451）、连接时重建了 kernel 正在用的内存视图（#2138）、断开后每个 peer 残留约 1 GiB 映射（#2552）。
 
-### 6.4 NCCL、NCCL EP 和 DeepEP
+### 6.4 NCCL EP、NCCL RAS 和 DeepEP
 
 | 条目 | 状态 | 主题 | 内容 | 评论要点 |
 |---|---|---|---|---|
-| RFE [#2501](https://github.com/NVIDIA/nccl/issues/2501) Native per-operation timeouts ✓ | open，维护者 lrbison 已认领 | FT | 要求集合通信和 P2P 有原生的按操作超时，用来替掉 PyTorch 里约 1500 行的 watchdog | lrbison 的顾虑：通知不在数据流里，下游 kernel 分不清自己读到的数据是否有效。这和本文 2.0 里“⑧ 不能省”是同一个问题 |
 | Issue [#2483](https://github.com/NVIDIA/nccl/issues/2483) GIN：失败的 put 对设备代码不可见 ✓ | open，无维护者回应 | FT | put 失败后，不带超时的 flush 照常返回，对端什么也没收到；带超时的 flush 返回超时而不是错误；`ncclCommAbort` 15 秒没返回 | 用 GIN 做 EP kernel 的库会直接受影响，包括 Mooncake #6013 |
-| Issue [#2506](https://github.com/NVIDIA/nccl/issues/2506) ✓ | open，已复现 | FT | 同节点的 peer 死后，`ncclCommFinalize` / `Destroy` 永远等下去（2.31 起） | — |
-| Issue [#2567](https://github.com/NVIDIA/nccl/issues/2567)、[#2555](https://github.com/NVIDIA/nccl/issues/2555) | open，维护者称有修复在路上 | 链路恢复 | IB 端口恢复成功后仍有 2–7% 的运行挂住 | — |
-| Issue [#1873](https://github.com/NVIDIA/nccl/issues/1873)、[#2531](https://github.com/NVIDIA/nccl/issues/2531) | open | FT | 维护者对用法的说明 | shrink 是集体调用，主要用途是计划内缩容；让 GPU 上下文失效的故障不可恢复；网络错误的恢复路径是 revoke 之后 shrink 或重新 init，没有任何自动恢复 |
-| 路线图 [#2486](https://github.com/NVIDIA/nccl/issues/2486) 2026-11 至 2027-01 ✓ | open，置顶 | RAS | RAS 进度计数器扩展到对称 kernel 和被 graph 捕获的操作；常开的设备侧 profiling 用于定位挂死和慢 rank | 没有新的 shrink / grow 条目；`ncclCommReshape` 在“考虑中” |
+| 路线图 [#2486](https://github.com/NVIDIA/nccl/issues/2486) 2026-11 至 2027-01 ✓ | open，置顶 | RAS | RAS 进度计数器扩展到对称 kernel 和被 graph 捕获的操作；常开的设备侧 profiling 用于定位挂死和慢 rank | `ncclCommReshape` 在“考虑中” |
 | nccl-extensions 路线图 [#41](https://github.com/NVIDIA/nccl-extensions/issues/41) ✓ | open，2026-11-17 | Elastic | NCCL EP v0.4 计划做 “Elastic expert parallelism”：通信组的增长和收缩，以及 expert 重新映射 | 没有日期和设计。当前 NCCL EP 只有 LL 模式的容错 mask，见 2.1 和 3.1 |
 | nccl-extensions Issue [#32](https://github.com/NVIDIA/nccl-extensions/issues/32) / PR [#33](https://github.com/NVIDIA/nccl-extensions/pull/33) Fault Tolerant Collectives ✓ | open，未合入 | FT | 新库 `nccl_ft`：带超时和 active-rank mask 的集合通信，超时后返回部分结果和贡献者 mask；`ft_converge` 协商幸存集合，`ft_rejoin` 让卡住的 rank 回来，都不重建 communicator | 作者称已在 vLLM 上演示，计划上游。面向普通集合通信，不是 EP |
 | DeepEP [#851](https://github.com/deepseek-ai/DeepEP/issues/851) ✓ | open，2026-12-06 提出 | FT | 请求 V2.6 在 dispatch / combine 中支持 rank 丢失后的恢复 | 无维护者回应 |
 
-版本线索（release notes）：RAS 2.24.3；`ncclCommShrink` 2.27.3；`ncclCommRevoke` 2.28.7；`ncclCommGrow` 2.29.2；IB 端口恢复 2.30.3；GIN 阻塞调用的设备侧超时 2.31.2；GPU 进度计数器 2.32.3。
+版本线索（release notes）：RAS 2.24.3；`ncclCommGrow` 2.29.2；GIN 阻塞调用的设备侧超时 2.31.2；GPU 进度计数器 2.32.3。
 
 ### 6.5 讨论里的共识、分歧和空白
 
@@ -811,15 +767,14 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - 2.3 和 3.3 的“留给调用方”是从 vLLM 和 SGLang 的接入代码归纳的，两个框架的代码只读了结构和关键片段。
 - SGLang 扩容博客（2026-10-21）经摘要工具获取，引用的数字（eager 与 graph 的吞吐）和“惰性建连”“不能回滚”两点应以原文为准。
 - NCCL EP：只读了头文件、API 文档和 mask 相关的主机侧实现（`ncclEpMaskUpdate`、`ncclEpMaskClean`）。kernel 里超时和跳过的具体行为、HT 模式下超时的后果都没读。“没有预留空位和 connect / disconnect 接口”是按头文件和关键词搜索得出的。
-- NCCL shrink/grow 的实际耗时：代码和博客都没有数字。
-- NVIDIA 博客和 release notes 经摘要工具获取，版本号（Shrink 2.27.3、Revoke 2.28.7、Grow 2.29.2）应以原页面为准。
+- `ncclCommGrow` 的实际耗时：代码和博客都没有数字。
+- NVIDIA 博客和 release notes 经摘要工具获取，版本号（Grow 2.29.2 等）应以原页面为准。
 - 第 6 节：带 ✓ 的条目的状态、日期、标题用 GitHub API 核对过；其余条目的状态来自页面摘要或搜索列表。所有评论要点都来自摘要工具对页面的概括，长讨论串的后半部分可能没读到。第 6 节里的性能数字是 PR 作者自报的，没有复现。
 - 第 6 节没有覆盖：各 RFC 链接的外部设计文档（Google Doc、GitLab），Dynamo 仓库的设计提案（ai-dynamo/dynamo#13121），以及 ROCm/DeepEP 分支上的 issue。
 - “EP 动态加入和剔除”对应的 issue 未在 ROCm/mori 公开搜索中找到。
 
 ## 8. 参考
 
-- NCCL 容错博客：https://developer.nvidia.com/blog/building-scalable-and-fault-tolerant-nccl-applications/
 - NCCL 2.24 RAS 博客：https://developer.nvidia.com/blog/networking-reliability-and-observability-at-scale-with-nccl-2-24/
 - NCCL release notes：https://docs.nvidia.com/deeplearning/nccl/pdf/NCCL-Release-Notes.pdf
 - DeepEP：https://github.com/deepseek-ai/DeepEP （`091d508`）

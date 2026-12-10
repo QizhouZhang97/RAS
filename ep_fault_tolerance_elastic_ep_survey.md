@@ -438,32 +438,65 @@ RAS 在后台持续运行，走独立的带外链路，不在数据通路上。
 
 下表是图中“通信库的对比”的文字版：
 
-| | 心跳 / 存活探测 | 进度观测 | 诊断 | 是否驱动动作 |
-|---|---|---|---|---|
-| NCCL RAS | 带外 TCP 保活环 | GPU 进度计数器（默认关） | 配置一致性检查（初始化时或按需）；`ncclras` 客户端 | 否 |
-| Mooncake | PG：agent 到协调者的心跳；传输层探活 | 无 | 链路事件上报 | 是，协调者据此摘除成员 |
-| NIXL EP | 无 | 每个来源的等待周期统计 | 超时时的 `printf` | 否 |
+| | 结构 | 证据 | 怎么判死 | 应用拿到什么 | 是否驱动动作 |
+|---|---|---|---|---|---|
+| NCCL RAS | 环，每进程一个线程 | 带外保活；各 rank 的操作次数 | 邻居 60 秒连不上，广播 | 无进程内接口，只有 `ncclras` 客户端 | 否 |
+| Mooncake PG | 星型，协调者在 rank 0 | 心跳；每次集合操作后的链路成败 | 30 秒窗口汇总，踢掉连通最少的 | `get_active_ranks` 等查询接口 | 是，协调者摘除成员 |
+| NIXL EP | 无 | kernel 等待超时 | 不判 | `printf` 和等待周期统计 | 否 |
+| NCCL EP | 借用 NCCL RAS | kernel 等待超时 | 不判 | `ncclEpGetAsyncError()` | 否 |
 
 三种结构画出来是这样：
 
 ![存活探测的三种结构](ep_ras_arch.svg)
 
-### 4.1 NCCL：纯观测
+### 4.1 NCCL RAS：四级判死，只报告不动作
 
-- 每进程一个线程，带外 TCP 保活环，从 2.24 起默认开启。
-- 定时器（`src/ras/ras_internal.h:215-249`，统一乘 `NCCL_RAS_TIMEOUT_FACTOR`）：
+**结构**
 
-  | 定时器 | 值 |
-  |---|---|
-  | 保活间隔 | 1 s |
-  | 告警 | 5 s |
-  | socket 判定卡死 | 20 s |
-  | peer 判定死亡 | 60 s |
+- 每个进程一个 `NCCL RAS` 线程，自己开一个 TCP 监听口，和数据通路无关（`src/ras/ras.cc:101-127`）。默认开（`NCCL_RAS_ENABLE=1`）。
+- 地址靠 communicator 初始化时的 bootstrap 顺带交换（`src/bootstrap.cc:945`）。所有进程把 peer 按地址排成同一张表，每个进程只连表里的前一个和后一个，连成一个环（`ras_internal.h:372-388`）。
+- 另开 `localhost:28028` 给 `ncclras` 客户端。
 
-- 判定死亡后广播 `RAS_BC_DEADPEER`，更新死亡列表，向 `ncclras` 客户端发 `PEER_DEAD` 事件（`src/ras/rasnet.cc:246-262`，`src/ras/peers.cc:807-826`）。
-- **不触发任何恢复**：`src/ras/` 下没有代码去中止 kernel 或向应用报错，也没有进程内回调或查询 API（`src/include/ras.h:22-25`）。应用拿不到 RAS 的判定结果，除非自己去连 `localhost:28028`。
-- **进度计数器**（2.32 新增，默认关）：kernel 把每通道完成计数写进 GPU 内存，每 GPU 一个主机线程用 DMA 拷到主机镜像，1 秒轮询，5 秒判陈旧。陈旧时只打 INFO 日志（`src/ras/progress_monitor.cc:25-27, 144-151`）。
-- **诊断**是配置和硬件状态的一致性检查（GPU 型号、驱动版本、ECC、Xid、NVLink、环境变量、PCI 配置），不走 NCCL 的数据通路。可以在 communicator 初始化时跑（`NCCL_RUN_RAS_DIAGNOSTICS=1`，默认关），也可以运行中用 `ncclras -D` 按需触发。
+**判死：四级，共 60 秒**（`ras_internal.h:215-249`，`rasnet.cc:766-822, 240-262`；时间统一乘 `NCCL_RAS_TIMEOUT_FACTOR`）
+
+| 距上次收到消息 | 事件 | 做什么 |
+|---|---|---|
+| 1 s 没发过消息 | — | 发一个保活包 |
+| 5 s | `PEER_UNRESPONSIVE` | 标记“有延迟”；**立刻跳过它去连环上的下一个**（备用连接），不让环断开；正在跑的查询不再等它 |
+| 20 s | `PEER_KEEPALIVE_TIMEOUT` | 关掉 socket，每 1 秒重连一次 |
+| 60 s | `PEER_TIMEOUT_DEAD` → `PEER_DEAD` | 沿环广播 `RAS_BC_DEADPEER`，每个进程把它记进死亡表，以后不再连 |
+
+两个细节：
+
+- 找备用连接时，如果对端在另一台机器上，会把**同一台机器上的其余进程一起跳过**，除非已有证据说明那台机器还活着（`peers.cc:757-800`）。也就是默认按“整机故障”绕路。
+- 死亡是**单个邻居**的判断加广播，没有投票。收到广播的进程直接接受（`ras.cc:578-590`）。
+
+**查询：谁落后了**
+
+`ncclras` 连上任意一个进程，这个进程沿环向两边发收集请求，每个进程填上自己的数据再转发，回程时合并（`collectives.cc:114-170`）。一段 5 秒没回就不等了，整体最多 10 秒，缺的部分记为超时（`collectives.cc:455-510`）。
+
+收集的是每个 communicator 里每个 rank 的状态和**每种集合操作已发起的次数**（`ras_internal.h:312-332`），在发起查询的进程上比对（`client_support.cc:1358-1373`）：
+
+| 输出里的词 | 含义 |
+|---|---|
+| `DEAD` | 进程在死亡表里 |
+| `INCOMPLETE` | 有 rank 没交数据（死了或超时） |
+| `MISMATCH` | 各 rank 的操作次数不一致，即**有 rank 落后或卡住** |
+| `ERROR` | 有 rank 报了初始化错误或异步错误 |
+
+这是 NCCL RAS 唯一接近“定位”的能力：告诉你哪个 rank 少做了一次操作。计数在主机侧，kernel 发起就加一，不代表 kernel 跑完了。
+
+**GPU 进度计数器**（2.32 新增，默认关，`NCCL_PROGRESS_COUNTERS`）
+
+kernel 把每通道完成计数写进 GPU 内存，每 GPU 一个主机线程每 1 秒把它拷回主机。拷贝本身 5 秒没完成，说明 GPU 不响应，打一条 INFO 日志（`progress_monitor.cc:25-27, 138-151`）。`src/ras/` 里没有代码把这份计数接进上面的查询或判死。
+
+**诊断**
+
+配置和硬件状态的一致性检查（GPU 型号、驱动版本、ECC、Xid、NVLink、环境变量、PCI 配置），同样沿环收集（`RAS_COLL_DIAG`）。可以在初始化时跑（`NCCL_RUN_RAS_DIAGNOSTICS=1`，默认关），也可以运行中用 `ncclras -D` 触发。
+
+**不驱动任何动作**
+
+`src/ras/` 下没有代码去中止 kernel 或向应用报错，也没有进程内回调或查询 API（`src/include/ras.h:22-25`）。应用要拿判定结果，只能自己去连 `localhost:28028`。
 
 **输出长什么样**（节选自 [NCCL 用户手册的 RAS 一节](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/ras.html)，`[...]` 是我省略的部分）
 
@@ -486,7 +519,7 @@ DEAD
   The missing rank: 21
 ```
 
-监控模式（`ncclras -m`，2.29 起）。同样的事件以一行推送：
+监控模式（`ncclras -m`，2.29 起）。上表的事件各推送一行：
 
 ```
 [2025-12-19 13:07:07] PEER_DEAD: Process 1524345 on node 172.16.64.245 managing GPU 1
@@ -502,24 +535,56 @@ node042:12345 NCCL DIAG [OK]   Xid/SXid: no events requiring immediate attention
 node042:12345 NCCL DIAG RAS diagnostics completed in 12.3 ms across 8 RAS peers
 ```
 
-三种输出回答的都是“谁不见了”和“配置是否一致”，没有一种给出根因。文本和 JSON（2.28.7 起）两种格式都有；JSON 是原始数据的转储，分析留给使用方。
+文本和 JSON（2.28.7 起）两种格式都有；JSON 是原始数据的转储，分析留给使用方。
 
-### 4.2 Mooncake 与 NIXL
+### 4.2 Mooncake PG：协调者看链路矩阵，直接摘人
 
-| | Mooncake | NIXL EP |
+Mooncake 没有叫 RAS 的模块，承担这个职责的是 PG 的控制面。EP 库自己不参与，只靠数据面超时。
+
+**结构**
+
+- 星型：协调者跑在 rank 0 的进程里（`mooncake_communicator.cpp:296`），其余每个进程一个 agent，用 RPC 连协调者。
+- 协调者是单点。
+
+**两种证据**
+
+| 证据 | 谁报 | 什么时候 | 说明什么 |
+|---|---|---|---|
+| 心跳 | agent → 协调者 | 每 1 秒（`agent_host.h:130`） | 进程和控制面网络还在 |
+| 链路事件 | worker → 协调者 | 每次集合操作结束后，对每个参与的 peer 报成功或失败（`mooncake_worker_thread.cpp:787-806`） | 我到这个 peer 的数据通路通不通 |
+
+“失败”的判法：传输返回 FAILED，或者等了 10 秒（集合操作超时）且 `probePeerAliveByID` 探不到对端（`mooncake_worker_thread.cpp:659-669`）。10 秒到了但探活成功，不算失败。
+
+**裁决**（`coordinator.cpp`）
+
+1. 心跳 30 秒没到 → 该 rank 置 `Offline`（`:803-810`）。
+2. 协调者维护一张 N×N 的表：`link_status[a][b]` 表示 a 报告的到 b 的链路好坏（`:628-688`）。
+3. 收到第一条“失败” → 开一个**汇总窗口**，默认 30 秒（3 倍集合操作超时，为的是让靠超时发现问题的 rank 也来得及报，`mooncake_communicator.h:38-46`）。窗口内只收证据，不下结论。
+4. 窗口关闭 → 算健康集合：从当前健康的 rank 出发，**反复踢掉连通数最少的那个，直到剩下的两两互通**（`:1115-1150`）。
+5. 不在健康集合里的 rank 从 `Healthy` 降为 `Synced`；在开了 `auto_deactivate` 的组里被置为非活跃，组的 epoch 加一，新视图推给所有 agent（`:1217-1250`）。
+
+第 4 步解决的是“A 说 B 坏了，B 说 A 坏了，到底踢谁”：谁和其他人连得少就踢谁。
+
+**应用拿得到什么**（`torch/src/pg_py.cpp:307-332`）
+
+`get_active_ranks`、`get_peer_state`、`get_failed_ranks_hint`、`get_current_epoch`。发现失败的 rank 调 `sync_after_failure`，阻塞到窗口关闭，拿回新视图。
+
+**可调**：`set_collective_timeout_us`、`set_p2p_timeout_us`、`set_fault_reconciliation_window_us`（`pg_py.cpp:265-289`）。
+
+**限制**：没有根因诊断，不区分进程退出、链路故障和 GPU 卡死；协调者所在的 rank 0 出问题时没有接替者。
+
+### 4.3 NIXL EP 与 NCCL EP：库里没有 RAS
+
+| | NIXL EP | NCCL EP |
 |---|---|---|
-| EP 库内 | 无，检测完全靠数据面超时 | 无，同左 |
-| 心跳 | PG：agent 每 1 秒向协调者心跳（`mooncake-pg/include/control_plane/agent_host.h:130`） | 无 |
-| 心跳超时的后果 | 30 秒后该 rank 置 Offline，在开启 `auto_deactivate` 的组里被自动摘除（`mooncake-pg/src/control_plane/coordinator.cpp:803-810, 907-937`） | 不适用 |
-| 探活 | 集合通信超时后 `probePeerAliveByID`（`mooncake_worker_thread.cpp:659-669`） | 无；`barrier()` 可当作按需探测 |
-| 上报 | worker 把故障 rank 提示和链路事件发给协调者，协调者在 30 秒窗口内汇总 | 只有每个来源的等待周期累计（`nixl_ep_ll.cu:349-350, 868-870`） |
-| 可调 | `set_collective_timeout_us`、`set_p2p_timeout_us`、`set_fault_reconciliation_window_us`（`mooncake-pg/torch/src/pg_py.cpp:265-289`） | 无 |
+| 心跳 / 存活探测 | 无；`barrier()` 可当作按需探测 | 自己没有。它建在 NCCL communicator 上，所以 4.1 的 RAS 线程在跑，进程死亡能被 RAS 看到 |
+| kernel 超时时留下什么 | 一行 `printf`（`nixl_ep_ll.cu:330-331, 858-859`） | 一个主机可读的错误标志，`ncclEpGetAsyncError()` 轮询，不用同步 GPU（`nccl_ep.h:1261-1272`） |
+| 统计 | 可选：按来源 rank 累计的等待周期数，调用方传一个 tensor 进去接（`nixl_ep_ll.cu:349-350, 868-870`） | 未见 |
+| 和 RAS 的连接 | 无 | 未见：`nccl_ep/` 里没有引用 RAS 的操作计数或进度计数器，RAS 的 `MISMATCH` 看不到 EP kernel |
 
-Mooncake PG 的这一套不叫 RAS，但承担了存活判定的职责，并且直接驱动成员变更。它没有根因诊断，也不区分进程退出、链路故障和 GPU 卡死。
+两家的缺口都要调用方自己补，例如在 TCP store 上做带外心跳。
 
-NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心跳。
-
-### 4.3 MORI：RFC #811（在途）
+### 4.4 MORI：RFC #811（在途）
 
 [ROCm/mori#811](https://github.com/ROCm/mori/issues/811) 是 i-chaochen 于 2026-10-20 提的 RFC，目前 open。它提议给 MORI 加一个每进程一个的 RAS 运行时，只做检测、定位、上报，不做恢复。设计照着 RCCL（AMD 版 NCCL）的 RAS 来，所以形态最接近 4.1 的 NCCL。
 
@@ -539,7 +604,7 @@ NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心�
 建议针对的是 MORI 的两个在途条目，先交代它们目前的样子：
 
 - **PR #1134**（open）：给节点内的 kernel 加 peer 等待超时、本地 mask（`peerFaultMask`）和 `recover()`。默认超时是 0，也就是不超时；只覆盖节点内。评审中实测到一个问题：mask 是单边判定，一个只是迟到的 rank（主机卡顿或首次 JIT 编译）会继续跑，并产生错误的结果。PR 目前的处理是在文档里约定：任一 rank 置位后，由调用方通知所有 rank 并全员调用 `recover()`。
-- **RFC #811**（open）：MORI RAS，定位是检测、定位、上报，不做恢复，内容见 4.3。带外心跳已合入（#908 至 #910）；和 EP 相关的设备进度计数在 P4-E 阶段，供恢复用的钩子在 P8 阶段，都还没实现。
+- **RFC #811**（open）：MORI RAS，定位是检测、定位、上报，不做恢复，内容见 4.4。带外心跳已合入（#908 至 #910）；和 EP 相关的设备进度计数在 P4-E 阶段，供恢复用的钩子在 P8 阶段，都还没实现。
 
 ### 5.1 汇总
 
@@ -650,7 +715,7 @@ NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 commu
 
 **(1) RAS 可以承担 Mooncake PG 在判定上的角色。** 5.2(1) 需要一个独立于数据面的存活判断。Mooncake 用 PG 的探活和协调者心跳做，NIXL 没有而由 SGLang 补。RFC #811 已有的带外心跳、同节点 pidfd 退出确认和 P4-E 的等待依赖链，在设计上比这两者能区分更多情况：进程退出、心跳超时和 GPU 进度停滞。这是设计和已运行的实现相比，RFC 的这部分还没有实现，准不准要等实测。
 
-有一处限制要说清楚：RFC 的判死很保守（见 4.3），同节点能靠 pidfd 确认进程退出，跨节点只报“疑似退出”，而且超时不改成员状态。所以跨节点时 RAS 给的是证据，不是结论。把“疑似”变成“剔除”的决定仍然要有人做：框架、外部编排器，或 P8 的恢复钩子。建议在 RFC 里明确这一步由谁做、按什么规则做（例如“心跳停止加 kernel 超时加进度停滞，三者同时成立即可剔除”），否则 RAS 接上之后跨节点故障仍然没有人下结论。
+有一处限制要说清楚：RFC 的判死很保守（见 4.4），同节点能靠 pidfd 确认进程退出，跨节点只报“疑似退出”，而且超时不改成员状态。所以跨节点时 RAS 给的是证据，不是结论。把“疑似”变成“剔除”的决定仍然要有人做：框架、外部编排器，或 P8 的恢复钩子。建议在 RFC 里明确这一步由谁做、按什么规则做（例如“心跳停止加 kernel 超时加进度停滞，三者同时成立即可剔除”），否则 RAS 接上之后跨节点故障仍然没有人下结论。
 
 **(2) 观测和动作保持分离，但要给出进程内查询接口。** Mooncake PG 把判定和摘除合在协调者里，简单但带来单点。NCCL 把两者彻底分开，结果是 RAS 的判定应用拿不到。MORI RFC 把数据面、测量、健康判断、恢复四件事分开，这一点更接近 NCCL，但它设计了给框架用的进程内事件轮询 API（见 4.3），这一点比 NCCL 好。还缺的是按 rank 的查询：让框架或 EP op 能问“rank X 现在是什么状态”，而这要等 P4-E。
 
@@ -763,6 +828,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - 1.3 末尾的 expert 修复是 2026-12-10 重新克隆两个框架后读的（vLLM `a7969e7`，SGLang `c00c79d`），读了映射修复和权重重载的函数，没有运行。SGLang 的故障路径和计划内缩容路径用的是不同的函数，冗余不够时的报错只在缩容路径的代码里确认了；备份服务的实现没读。
 - 框架（vLLM、SGLang）的其余做法出现在图的“框架的对比”一栏、2.0、5.2(6)、5.2(8) 里。两个框架的代码只读了结构和关键片段，这些说法的可靠程度低于通信库部分。
 - 3.0 的“谁发起扩容”读了 vLLM 的接口、Ray 拉起新 rank 的函数和两个 RFC 的正文；vLLM 外部路径的代码和 SGLang 新 rank 的加入流程没有逐行读，SGLang 一行主要依据 RFC #35376 的描述。
+- 第 4 节：NCCL RAS 读了保活、判死、查询收集和比对的代码，环在 peer 增减时的重建和 `diagnostics*.cc` 没有逐行读；Mooncake PG 读了协调者的心跳、链路事件、健康集合和自动摘除，协调者失联后 agent 侧的行为只看到会重连，没有跟完；“NCCL EP 没有接 RAS”是在 `nccl_ep/` 里按关键词搜索得出的。
 - vLLM #63134 通过的 MI355X 用例用的是哪个 all2all 后端，没有核对；只确认了不是 NIXL EP。
 - MORI RFC #811 的正文已读完；评论里的分期计划只读了 P4-E 和 P7/P8，其余各阶段的完整规格未读。
 - MORI PR #1134 的 v2 flydsl kernel diff 和测试文件未读。

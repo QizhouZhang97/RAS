@@ -449,56 +449,72 @@ RAS 在后台持续运行，走独立的带外链路，不在数据通路上。
 
 ![存活探测的三种结构](ep_ras_arch.svg)
 
-### 4.1 NCCL RAS：四级判死，只报告不动作
+### 4.1 NCCL RAS：只报告，不动作
 
-**结构**
+以下按 [NCCL 用户手册的 RAS 一节](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/ras.html) 和 v2.32.7-1 的代码（`src/ras/`，写作时上游最新的 tag）整理。
 
-- 每个进程一个 `NCCL RAS` 线程，自己开一个 TCP 监听口，和数据通路无关（`src/ras/ras.cc:101-127`）。默认开（`NCCL_RAS_ENABLE=1`）。
-- 地址靠 communicator 初始化时的 bootstrap 顺带交换（`src/bootstrap.cc:945`）。所有进程把 peer 按地址排成同一张表，每个进程只连表里的前一个和后一个，连成一个环（`ras_internal.h:372-388`）。
-- 另开 `localhost:28028` 给 `ncclras` 客户端。
+**目的**
 
-**判死：四级，共 60 秒**（`ras_internal.h:215-249`，`rasnet.cc:766-822, 240-262`；时间统一乘 `NCCL_RAS_TIMEOUT_FACTOR`）
+- 在作业运行期间查询它的健康状态，帮助诊断崩溃和挂死（手册原话）。
+- 给出整个作业的全局视图，找出离群者，例如不响应的进程。
+- 定位是给运维和排障的人用的工具，不是给应用用的容错机制。
 
-| 距上次收到消息 | 事件 | 做什么 |
-|---|---|---|
-| 1 s 没发过消息 | — | 发一个保活包 |
-| 5 s | `PEER_UNRESPONSIVE` | 标记“有延迟”；**立刻跳过它去连环上的下一个**（备用连接），不让环断开；正在跑的查询不再等它 |
-| 20 s | `PEER_KEEPALIVE_TIMEOUT` | 关掉 socket，每 1 秒重连一次 |
-| 60 s | `PEER_TIMEOUT_DEAD` → `PEER_DEAD` | 沿环广播 `RAS_BC_DEADPEER`，每个进程把它记进死亡表，以后不再连 |
+**是什么**
 
-两个细节：
+- 每个 NCCL 进程里一个后台线程，进程之间用独立的 TCP 连接互相保活，不走数据通路。2.24 起默认开。
+- 每个进程在 `localhost:28028` 开一个文本协议的端口，`ncclras`、telnet、netcat 都能连。
+- 连上任意一个进程，就能拿到整个作业的信息。
 
-- 找备用连接时，如果对端在另一台机器上，会把**同一台机器上的其余进程一起跳过**，除非已有证据说明那台机器还活着（`peers.cc:757-800`）。也就是默认按“整机故障”绕路。
-- 死亡是**单个邻居**的判断加广播，没有投票。收到广播的进程直接接受（`ras.cc:578-590`）。
+**功能**
 
-**查询：谁落后了**
+- **状态查询**（2.24，`ncclras`）
+  - 作业概览：多少节点、每节点多少进程、多少 GPU。
+  - 按 communicator 分组列出状态和错误：
+    - `DEAD`：进程被判死。
+    - `INCOMPLETE`：有 rank 没交数据。
+    - `MISMATCH`：各 rank 做过的集合操作次数不一致，即有 rank 落后或卡住。
+    - `ERROR`：有 rank 报了初始化错误或异步错误。
+- **JSON 输出**（2.28.7，`-f json`）
+  - 同样的数据，机器可读：每个 rank 每种操作的次数、状态、是否不响应、是否被判死。
+  - 只是原始数据，分析留给使用方。
+- **监控模式**（2.29，`-m`）
+  - 保持连接，事件发生时推送一行。
+  - 两组事件：`lifecycle`（进程加入、离开、死亡）和 `trace`（连接、超时、重试）。
+- **控制命令**（2.31，`CONTROL PROFILER_MASK`）
+  - 运行中对整个作业开关 profiler 事件，不用重启。
+  - 目前只有这一条控制命令，和容错无关。
+- **诊断**（`ncclras -D`，或启动时设 `NCCL_RUN_RAS_DIAGNOSTICS=1`）
+  - 检查各 rank 的配置和硬件状态是否一致，共 12 项：
+    - GPU：型号、CUDA 驱动版本、NVIDIA 驱动版本、ECC 错误、Xid 事件、NVLink 状态。
+    - 网络和主机：网卡、rank 之间的路径类型、PCI 配置、IOMMU、ATS。
+    - NCCL 环境变量。
+  - 每项报 `[OK]` 或 `[INFO]`。
+  - 不跑 NCCL 的数据通路，所以查不出“配置都对但数据不通”的问题。
+- **GPU 进度计数器**（2.32.3，默认关，`NCCL_PROGRESS_COUNTERS`）
+  - kernel 把完成计数写在 GPU 内存里，主机线程每秒拷一份出来。
+  - 目的是 GPU 挂死时主机侧还能看到 kernel 停在哪。
+  - 现在的代码里这份计数还没有接进状态查询和判死。
 
-`ncclras` 连上任意一个进程，这个进程沿环向两边发收集请求，每个进程填上自己的数据再转发，回程时合并（`collectives.cc:114-170`）。一段 5 秒没回就不等了，整体最多 10 秒，缺的部分记为超时（`collectives.cc:455-510`）。
+**判死规则**
 
-收集的是每个 communicator 里每个 rank 的状态和**每种集合操作已发起的次数**（`ras_internal.h:312-332`），在发起查询的进程上比对（`client_support.cc:1358-1373`）：
+- 保活 1 秒一次；5 秒没消息告警并绕路；20 秒断开重连；60 秒判死并通知所有进程。
+- 时间统一乘 `NCCL_RAS_TIMEOUT_FACTOR`。
+- 由发现问题的那个邻居单独判定，其他进程直接接受，没有投票。
 
-| 输出里的词 | 含义 |
-|---|---|
-| `DEAD` | 进程在死亡表里 |
-| `INCOMPLETE` | 有 rank 没交数据（死了或超时） |
-| `MISMATCH` | 各 rank 的操作次数不一致，即**有 rank 落后或卡住** |
-| `ERROR` | 有 rank 报了初始化错误或异步错误 |
+**开关**
 
-这是 NCCL RAS 唯一接近“定位”的能力：告诉你哪个 rank 少做了一次操作。计数在主机侧，kernel 发起就加一，不代表 kernel 跑完了。
+- `NCCL_RAS_ENABLE`：总开关，默认开。
+- `NCCL_RAS_ADDR`：客户端端口的地址，默认 `localhost:28028`。
+- `NCCL_RAS_TIMEOUT_FACTOR`：所有超时的倍数。
+- `NCCL_RUN_RAS_DIAGNOSTICS`：初始化时跑诊断，默认关。
 
-**GPU 进度计数器**（2.32 新增，默认关，`NCCL_PROGRESS_COUNTERS`）
+**不做什么**
 
-kernel 把每通道完成计数写进 GPU 内存，每 GPU 一个主机线程每 1 秒把它拷回主机。拷贝本身 5 秒没完成，说明 GPU 不响应，打一条 INFO 日志（`progress_monitor.cc:25-27, 138-151`）。`src/ras/` 里没有代码把这份计数接进上面的查询或判死。
+- 不驱动任何动作：不中止 kernel，不向应用报错，不改成员。
+- 没有进程内的回调或查询 API（`src/include/ras.h:22-25`）。应用要拿判定结果，只能自己去连 `localhost:28028`。
+- 不给根因：回答的是“谁不见了”“谁落后了”“配置是否一致”。
 
-**诊断**
-
-配置和硬件状态的一致性检查（GPU 型号、驱动版本、ECC、Xid、NVLink、环境变量、PCI 配置），同样沿环收集（`RAS_COLL_DIAG`）。可以在初始化时跑（`NCCL_RUN_RAS_DIAGNOSTICS=1`，默认关），也可以运行中用 `ncclras -D` 触发。
-
-**不驱动任何动作**
-
-`src/ras/` 下没有代码去中止 kernel 或向应用报错，也没有进程内回调或查询 API（`src/include/ras.h:22-25`）。应用要拿判定结果，只能自己去连 `localhost:28028`。
-
-**输出长什么样**（节选自 [NCCL 用户手册的 RAS 一节](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/ras.html)，`[...]` 是我省略的部分）
+**输出长什么样**（节选自手册，`[...]` 是我省略的部分）
 
 状态查询（`ncclras`）。一个进程失联 60 秒后被判死：
 
@@ -519,7 +535,7 @@ DEAD
   The missing rank: 21
 ```
 
-监控模式（`ncclras -m`，2.29 起）。上表的事件各推送一行：
+监控模式（`ncclras -m`）：
 
 ```
 [2025-12-19 13:07:07] PEER_DEAD: Process 1524345 on node 172.16.64.245 managing GPU 1
@@ -534,8 +550,6 @@ node042:12345 NCCL DIAG [OK]   Xid/SXid: no events requiring immediate attention
 [...]
 node042:12345 NCCL DIAG RAS diagnostics completed in 12.3 ms across 8 RAS peers
 ```
-
-文本和 JSON（2.28.7 起）两种格式都有；JSON 是原始数据的转储，分析留给使用方。
 
 ### 4.2 Mooncake PG：协调者看链路矩阵，直接摘人
 
@@ -828,7 +842,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - 1.3 末尾的 expert 修复是 2026-12-10 重新克隆两个框架后读的（vLLM `a7969e7`，SGLang `c00c79d`），读了映射修复和权重重载的函数，没有运行。SGLang 的故障路径和计划内缩容路径用的是不同的函数，冗余不够时的报错只在缩容路径的代码里确认了；备份服务的实现没读。
 - 框架（vLLM、SGLang）的其余做法出现在图的“框架的对比”一栏、2.0、5.2(6)、5.2(8) 里。两个框架的代码只读了结构和关键片段，这些说法的可靠程度低于通信库部分。
 - 3.0 的“谁发起扩容”读了 vLLM 的接口、Ray 拉起新 rank 的函数和两个 RFC 的正文；vLLM 外部路径的代码和 SGLang 新 rank 的加入流程没有逐行读，SGLang 一行主要依据 RFC #35376 的描述。
-- 第 4 节：NCCL RAS 读了保活、判死、查询收集和比对的代码，环在 peer 增减时的重建和 `diagnostics*.cc` 没有逐行读；Mooncake PG 读了协调者的心跳、链路事件、健康集合和自动摘除，协调者失联后 agent 侧的行为只看到会重连，没有跟完；“NCCL EP 没有接 RAS”是在 `nccl_ep/` 里按关键词搜索得出的。
+- 第 4 节：NCCL RAS 读了保活、判死、查询收集和比对的代码，环在 peer 增减时的重建没有逐行读，诊断的 12 项是按 `diagnostics_checks.h` 的函数名数的，各项的具体判据没读；Mooncake PG 读了协调者的心跳、链路事件、健康集合和自动摘除，协调者失联后 agent 侧的行为只看到会重连，没有跟完；“NCCL EP 没有接 RAS”是在 `nccl_ep/` 里按关键词搜索得出的。
 - vLLM #63134 通过的 MI355X 用例用的是哪个 all2all 后端，没有核对；只确认了不是 NIXL EP。
 - MORI RFC #811 的正文已读完；评论里的分期计划只读了 P4-E 和 P7/P8，其余各阶段的完整规格未读。
 - MORI PR #1134 的 v2 flydsl kernel diff 和测试文件未读。

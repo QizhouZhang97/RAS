@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker></defs><rect width="1100" height="560" fill="#ffffff"/>
-<text x="40" y="52" font-size="22" fill="#1f2937" text-anchor="start" font-weight="bold">rank 被屏蔽后，框架怎么把丢失的专家补回来</text>
-<text x="40" y="80" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">槽位是 GPU 显存里能装一个专家权重的位置。例子：8 个专家（E0–E7），4 个 rank，每个 rank 3 个槽位：2 个装自己的专家，1 个装别人的副本。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="582" viewBox="0 0 1100 582" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker></defs><rect width="1100" height="582" fill="#ffffff"/>
+<text x="40" y="52" font-size="22" fill="#1f2937" text-anchor="start" font-weight="bold">rank 被屏蔽后，框架怎么把丢失的 expert 补回来</text>
+<text x="40" y="80" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">槽位是 GPU 显存里能装一个 expert 权重的位置。例子：8 个 expert（E0–E7），4 个 rank，每个 rank 3 个槽位：2 个装自己的 expert，1 个装别人的副本。</text>
 <text x="40" y="142" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">① 故障前</text>
-<text x="40" y="163" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">每个专家至少有一份</text>
+<text x="40" y="163" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">每个 expert 至少有一份</text>
 <rect x="250" y="110" width="140" height="70" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
 <text x="320" y="130" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
 <rect x="260" y="140" width="36" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
@@ -35,8 +35,8 @@
 <text x="776" y="160" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">E7</text>
 <rect x="800" y="140" width="36" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="818" y="160" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">E1</text>
-<text x="866" y="140" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">白格：这个 rank 自己的专家</text>
-<text x="866" y="162" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">蓝格：别的专家的副本</text>
+<text x="866" y="140" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">白格：这个 rank 自己的 expert</text>
+<text x="866" y="162" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">蓝格：别的 expert 的副本</text>
 <text x="40" y="252" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">② rank 3 被屏蔽</text>
 <text x="40" y="273" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">通信库只负责跳过它</text>
 <rect x="250" y="220" width="140" height="70" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
@@ -112,11 +112,12 @@
 <line x1="60" y1="186" x2="60" y2="212" stroke="#6b7280" stroke-width="2" marker-end="url(#a6b7280)"/>
 <line x1="60" y1="296" x2="60" y2="322" stroke="#6b7280" stroke-width="2" marker-end="url(#a6b7280)"/>
 <rect x="300" y="446" width="290" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-<text x="445" y="473" font-size="13.5" fill="#059669" text-anchor="middle" font-weight="bold">磁盘上的模型文件：有全部专家的权重</text>
+<text x="445" y="473" font-size="13.5" fill="#059669" text-anchor="middle" font-weight="bold">磁盘上的模型文件：有全部 expert 的权重</text>
 <line x1="362" y1="446" x2="362" y2="396" stroke="#059669" stroke-width="2.5" marker-end="url(#a059669)"/>
 <line x1="514" y1="446" x2="514" y2="396" stroke="#059669" stroke-width="2.5" marker-end="url(#a059669)"/>
 <text x="606" y="464" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">框架做两件事：</text>
 <text x="606" y="486" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">1. 从磁盘读出 E6、E7 的权重，写进这两个槽位</text>
 <text x="606" y="508" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">2. 改路由表：以后选中 E6 的 token 发给 rank 0，E7 发给 rank 1</text>
+<text x="40" y="558" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">通信库收到的是槽位号（每个 rank 一段连续的号），不是 E6 这样的 expert 编号；换算在框架里做，所以槽位里换了 expert 不影响通信库。</text>
 <text x="40" y="536" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">如果幸存的 rank 上没有副本槽位可以占用，就装不回来，框架会报错。所以冗余槽位的数量决定了能承受几个 rank 故障。</text>
 </svg>

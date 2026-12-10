@@ -1,10 +1,10 @@
 # EP 通信库的 Fault Tolerance、Elastic EP、RAS 调研
 
-日期：2026-12-08
+日期：2026-12-08（2026-12-10 修订）
 
 **一段话版本**：EP 的每一步都要等所有 rank 的数据到齐，所以一个 rank 挂了，其余的都会卡死。通信库的解法是给 kernel 的等待加超时，超时后把对端在本地 mask 里屏蔽掉，之后跳过它。但超时只能说明“我没等到”，不能说明“它死了”，所以还需要一个独立的信号来确认，并让所有幸存者达成一致；这一步各家差别最大。计划内的扩缩容用的是同一个 mask，只是由框架来改。RAS 负责观测和诊断，可以提供那个独立的信号，但目前没有哪一家把它接进容错。
 
-**怎么读**：第 1 节交代背景、概念和结论，其中 1.3 末尾说明 rank 被屏蔽后丢掉的专家怎么补回来。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL（第 2 节讲 NCCL 本体和 NCCL EP 的容错，第 3 节讲 NCCL EP 的弹性，第 4 节讲 NCCL 本体的 RAS），最后用一小节列出通信库留给调用方的部分（第 4 节的最后一小节是 MORI 在途的 RAS RFC）。框架（vLLM / SGLang）自己的实现正文不展开，只在图的“框架的对比”一栏和少数几处提到；这些内容来自读框架的接入代码，核对程度见第 7 节。第 5 节是对 MORI 的建议。第 6 节是各通信库在推进的 RFC、issue、PR 和评论要点。版本和对比对象见附录 A。
+**怎么读**：第 1 节交代背景、概念和结论，其中 1.3 末尾说明 rank 被屏蔽后丢掉的 expert 怎么补回来。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL（第 2 节讲 NCCL 本体和 NCCL EP 的容错，第 3 节讲 NCCL EP 的弹性，第 4 节讲 NCCL 本体的 RAS），最后用一小节列出通信库留给调用方的部分（第 4 节的最后一小节是 MORI 在途的 RAS RFC）。框架（vLLM / SGLang）自己的实现正文不展开，只在图的“框架的对比”一栏和少数几处提到；这些内容来自读框架的接入代码，核对程度见第 7 节。第 5 节是对 MORI 的建议。第 6 节是各通信库在推进的 RFC、issue、PR 和评论要点。版本和对比对象见附录 A。
 
 ---
 
@@ -27,7 +27,7 @@ MoE 模型做 expert parallelism（EP）时，expert 分散在多个 rank 上（
 | 通信库 | 实现 dispatch / combine 的库：Mooncake EP、NIXL EP、NCCL EP、MORI EP。NCCL 本体不是 EP 库，第 2、4 节拿它作参照 |
 | 框架 | 调用通信库的推理引擎：vLLM、SGLang |
 | 进程组（PG） | `torch.distributed` 的后端，负责 `all_reduce` 这类集合通信，也记录组里有哪些 rank |
-| EPLB | 框架里的 expert 负载均衡。它带冗余 expert，成员变化后靠它把 expert 重新摆到还在的 rank 上 |
+| EPLB | 框架里的 expert 负载均衡。它带冗余 expert，成员变化后靠它把 expert 重新摆到还在的 rank 上，见 1.3 末尾 |
 | 带外 | 不走 EP 数据通路的独立通道，例如单独的 TCP 连接 |
 | 第二信号 | kernel 超时之外，用来确认对端真的死了的独立证据，例如带外心跳 |
 
@@ -63,39 +63,33 @@ mask:   0  0  0  1      1 表示屏蔽
 
 之后 rank 0、1、2 之间照常通信，原本要发给 rank 3 上 expert 的 token 被丢掉。
 
-谁来改这一位，决定了它是哪个主题：
-
-| 谁改 mask | 什么时候 | 属于 |
-|---|---|---|
-| kernel 自己 | 等某个 rank 的数据等超时了，把它屏蔽，避免一直卡住 | Fault Tolerance |
-| 框架 | 计划内加入或移除 rank：预留的空位先屏蔽，新 rank 准备好再解除；要移除的 rank 先屏蔽再断开 | Elastic EP |
-
-RAS 不用 mask，它只观测。
+谁来改这一位，决定了它属于哪个主题：kernel 等超时后自己改，是 Fault Tolerance；框架按计划改，是 Elastic EP（区别见上图的表）。RAS 不用 mask，它只观测。
 
 有三点要记住：
 
-- **mask 是每个 rank 各自的本地状态**，不会自动同步。rank 0 屏蔽了 rank 3，rank 1 不一定知道。让所有 rank 的 mask 一致是框架或上层的事。
+- **mask 是每个 rank 各自的本地状态**，每个 rank 的显存里各有一份数组，不会自动同步。rank 0 屏蔽了 rank 3，rank 1 不一定知道。让所有 rank 的 mask 一致是框架或上层的事。
 - **屏蔽后结果是不完整的**。被丢掉的 token 没有 expert 处理，通信库不会报错，调用方要自己查 mask 才知道。
 - **各家叫法不同，1 和 0 的含义也相反**。NIXL 叫 mask，1 表示屏蔽；Mooncake 叫 `active_ranks`，1 表示活跃；NCCL EP 和 Mooncake 一样，1 表示活跃。存的是同一个信息，只是取值方向相反：同样是 rank 3 被屏蔽，NIXL 里是 `[0, 0, 0, 1]`，Mooncake 和 NCCL EP 里是 `[1, 1, 1, 0]`。本文的例子统一用 NIXL 的写法，1 表示屏蔽。
 
 NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模式有 mask，但只用于容错，见 2.1。
 
-**屏蔽之后：丢掉的专家怎么补回来**
+**屏蔽之后：丢掉的 expert 怎么补回来**
 
-一个 rank 被屏蔽，它显存里的专家权重就全没了。通信库只负责跳过它，把专家装回来是框架（EPLB）的事。做法是：模型文件在磁盘上还有，框架从磁盘把丢失的专家重新读出来，装进幸存 rank 上原本放副本的槽位，再改路由表。
+一个 rank 被屏蔽，它显存里的 expert 权重就全没了。通信库只负责跳过它，把 expert 装回来是框架（EPLB）的事：模型文件在磁盘上还有，框架从磁盘把丢失的 expert 重新读出来，装进幸存 rank 上原本放副本的槽位，再改路由表。
 
-![丢失的专家怎么补回来](ep_expert_recover.svg)
+![丢失的 expert 怎么补回来](ep_expert_recover.svg)
 
 | | vLLM | SGLang |
 |---|---|---|
-| 权重从哪来 | 磁盘，受影响的 MoE 层整层重载 | 专家备份服务，没开就读磁盘 |
+| 权重从哪来 | 磁盘，受影响的 MoE 层整层重载 | expert 备份服务，没开就读磁盘 |
 | 冗余不够时 | 报错 | 报错 |
 | 代码 | `vllm/v1/worker/sentinel/eplb_redistribute.py:46-262` | `eplb/eplb_algorithms/elasticity_aware.py:35-88`，`eplb/eplb_manager.py:485-519` |
 
-两点要注意：
+三点要注意：
 
-- vLLM 的冗余专家数默认可能是 0（`vllm/config/parallel.py:39-41`），这时一个 rank 故障都修不了。
-- 重载权重要读磁盘，这段时间没有算进 5.2(4) 和 5.4(5) 的时间账。
+- **通信库不用改。** 框架在调用 dispatch 之前就把 expert 编号换成了槽位号，槽位号在每个 rank 上始终是连续的一段。所以通信库按“槽位号 ÷ 每 rank 槽位数”算目标 rank 的做法不受影响，只要每 rank 槽位数按含冗余的数配置。
+- **vLLM 的冗余 expert 数默认可能是 0**（`vllm/config/parallel.py:39-41`），这时一个 rank 故障都修不了。
+- **重载权重要读磁盘**，这段时间没有算进 5.2(4) 和 5.4(5) 的时间账。
 
 ### 1.4 各库的分层
 
@@ -600,6 +594,7 @@ NIXL 的这个缺口要调用方自己补，例如在 TCP store 上做带外心�
 | Elastic EP | expert 布局修复留给框架 | 5.3(5) |
 | Elastic EP | 接入 SGLang 的工作量明显大于 vLLM，参照 NIXL 路径 | 5.3(6) |
 | RAS | 由 RAS 提供第二信号（跨节点时只是证据，不是结论），并给出进程内查询接口 | 5.4(1)(2) |
+| RAS | 短期内 #1134 把判定留给框架，先约定 mask 语义和 RAS 事件名 | 5.4(3) |
 | RAS | EP kernel 的超时作为 RAS 的事件源，定时器与 kernel 超时一起定 | 5.4(4)(5) |
 
 ### 5.2 Fault Tolerance
@@ -683,7 +678,7 @@ NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 commu
 
 **(4) kernel 按最大宽度构建。** DeepEP V2 把 rank 数做成 JIT 模板常量，是它不支持弹性的直接原因。MORI v2 flydsl 同样在构建 op 时特化。要在成员变化时不重编译、复用 CUDA graph，kernel 需要按最大宽度构建并靠 mask 跳过未加入的 rank。
 
-**(5) expert 布局修复留给框架。** 两个框架都靠 EPLB 冗余 expert 自己处理，Mooncake 和 NIXL 也都不介入。
+**(5) expert 布局修复留给框架。** 两个框架都靠 EPLB 冗余 expert 自己处理，Mooncake 和 NIXL 也都不介入（做法见 1.3 末尾）。MORI 不需要为此改接口：它收到的 `indices` 已经是槽位号，`destPe = destExpert / numExpertPerRank` 照常成立，只要 `numExpertPerRank` 按含冗余的槽位数配置。
 
 **(6) 接入 SGLang 的工作量明显大于 vLLM。** SGLang 的故障恢复绑在 Mooncake PG 上。如果目标是 SGLang，NIXL 路径是更可行的参照，因为它只需要 mask 查询、连接/断开和预留宽度。MORI 已关闭的 PR #175 那种按调用传入 `active_ranks` 的形态只在想复用 SGLang 的 Mooncake 路径时才有意义。
 
@@ -693,7 +688,7 @@ NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 commu
 
 有一处限制要说清楚：RFC 的判死很保守（见 4.3），同节点能靠 pidfd 确认进程退出，跨节点只报“疑似退出”，而且超时不改成员状态。所以跨节点时 RAS 给的是证据，不是结论。把“疑似”变成“剔除”的决定仍然要有人做：框架、外部编排器，或 P8 的恢复钩子。建议在 RFC 里明确这一步由谁做、按什么规则做（例如“心跳停止加 kernel 超时加进度停滞，三者同时成立即可剔除”），否则 RAS 接上之后跨节点故障仍然没有人下结论。
 
-**(2) 观测和动作保持分离，但要给出进程内查询接口。** Mooncake PG 把判定和摘除合在协调者里，简单但带来单点。NCCL 把两者彻底分开，结果是 RAS 的判定应用拿不到。MORI RFC 的四者分离原则更接近 NCCL，但它设计了给框架用的进程内事件轮询 API（见 4.3），这一点比 NCCL 好。还缺的是按 rank 的查询：让框架或 EP op 能问“rank X 现在是什么状态”，而这要等 P4-E。
+**(2) 观测和动作保持分离，但要给出进程内查询接口。** Mooncake PG 把判定和摘除合在协调者里，简单但带来单点。NCCL 把两者彻底分开，结果是 RAS 的判定应用拿不到。MORI RFC 把数据面、测量、健康判断、恢复四件事分开，这一点更接近 NCCL，但它设计了给框架用的进程内事件轮询 API（见 4.3），这一点比 NCCL 好。还缺的是按 rank 的查询：让框架或 EP op 能问“rank X 现在是什么状态”，而这要等 P4-E。
 
 **(3) 时间上对不上。** P4-E 在第一个里程碑之后，P8 更晚，而 #1134 现在就在评审。短期内 #1134 只能像 NIXL 那样把判定留给框架；可以先约定好 mask 的语义和 RAS 事件名（`PROGRESS.PEER_WAIT_TIMEOUT`），让两边之后能接上。
 
@@ -805,7 +800,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 ## 7. 未验证事项
 
 - 所有结论来自读代码，没有编译或运行任何一个库。
-- 1.3 末尾的专家修复是 2026-12-10 重新克隆两个框架后读的（vLLM `a7969e7`，SGLang `c00c79d`），读了映射修复和权重重载的函数，没有运行。SGLang 的故障路径和计划内缩容路径用的是不同的函数，冗余不够时的报错只在缩容路径的代码里确认了；备份服务的实现没读。
+- 1.3 末尾的 expert 修复是 2026-12-10 重新克隆两个框架后读的（vLLM `a7969e7`，SGLang `c00c79d`），读了映射修复和权重重载的函数，没有运行。SGLang 的故障路径和计划内缩容路径用的是不同的函数，冗余不够时的报错只在缩容路径的代码里确认了；备份服务的实现没读。
 - 框架（vLLM、SGLang）的其余做法出现在图的“框架的对比”一栏、2.0、5.2(6)、5.2(8) 里。两个框架的代码只读了结构和关键片段，这些说法的可靠程度低于通信库部分。
 - vLLM #63134 通过的 MI355X 用例用的是哪个 all2all 后端，没有核对；只确认了不是 NIXL EP。
 - MORI RFC #811 的正文已读完；评论里的分期计划只读了 P4-E 和 P7/P8，其余各阶段的完整规格未读。
@@ -859,7 +854,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 | NIXL | main `e91ddbc`（2026-12-08） | `/tmp/qizzhang_survey/nixl` |
 | vLLM | main `eea6499`（2026-12-08） | `/tmp/qizzhang_survey/vllm` |
 | SGLang | main `1e14b05`（2026-12-08） | `/tmp/qizzhang_survey/sglang` |
-| vLLM、SGLang（仅 1.3 的专家修复） | vLLM main `a7969e7`、SGLang main `c00c79d`（2026-12-10） | 重新克隆 |
+| vLLM、SGLang（仅 1.3 的 expert 修复） | vLLM main `a7969e7`、SGLang main `c00c79d`（2026-12-10） | 重新克隆 |
 | MORI | 分支 `origin/ep-intranode-fault-tolerance`（PR #1134，HEAD `791ecd85e`） | `/apps/qizzhang/mori/` |
 
 Mooncake、NIXL、vLLM、SGLang 读的是 2026-12-08 克隆的最新 main。“路径”一列是调研时的本地位置，只为作者复查方便；`/tmp` 下的克隆是临时的，复查时按版本号重新克隆。所有结论来自读代码和文档，没有编译或运行。

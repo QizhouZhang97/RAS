@@ -118,19 +118,7 @@ NCCL 本体没有 mask，成员一变就新建 communicator。NCCL EP 的 LL 模
 
 “留给调用方”不等于框架要自己从头实现。进程组层和 EP 库可以分开搭配：SGLang 的运行时扩容用的就是 Mooncake PG 管成员、NIXL EP 做数据面（启动参数 `--elastic-ep-backend mooncake --moe-a2a-backend nixl`）。
 
-### 1.5 三个主题的重合点
-
-三个主题可以分开讨论，但有三处共用机制，设计时需要一起考虑：
-
-| 重合点 | 涉及 | 说明 |
-|---|---|---|
-| mask | FT + Elastic | 屏蔽一个死掉的 rank 等于一次被动缩容；对预留槽位解除屏蔽等于加入。Mooncake 和 NIXL 都是同一个 mask 兼做两件事 |
-| 故障 rank 重新加入 | FT + Elastic | 换了进程的 rank 重新加入，各家都走扩容路径（NIXL 的断开再连接、Mooncake PG 的 `join_group`、NCCL 的 `ncclCommGrow`）。只有 NCCL EP 的 `ncclEpMaskClean` 是单独的机制，但它只能让原来的进程回来 |
-| 判定对端是否真的死了 | FT + RAS | kernel 超时只能说明“我等不到”，不能说明“它死了”。确认需要第二个独立信号。Mooncake PG 在库内做了（超时后探活，加协调者心跳），NIXL 没有，留给调用方 |
-
-NCCL 本体是把 FT 和 Elastic 合并得最彻底的：`ncclCommShrink` 既是故障恢复手段也是缩容手段。它的 RAS 则完全独立，不参与前两者。
-
-### 1.6 结论
+### 1.5 结论
 
 每行是一个主题，每列是一个库。Fault Tolerance（FT）分成两行：“超时处理”是 kernel 等不到对端时怎么退出，“故障确认”是谁来确认对端真的死了并让幸存者达成一致。社区里在推进的条目见第 6 节。
 

@@ -3,6 +3,7 @@
 Usage: python3 build_html.py   (needs the `markdown` package)
 """
 
+import base64
 import re
 from pathlib import Path
 
@@ -88,6 +89,13 @@ def main() -> None:
     body = body.replace("<table>", '<div class="tablewrap"><table>').replace(
         "</table>", "</table></div>"
     )
+
+    # Inline the figures so the page is a single file that can be copied anywhere.
+    def inline(match: re.Match) -> str:
+        data = base64.b64encode(SRC.with_name(match.group(1)).read_bytes()).decode()
+        return f'src="data:image/svg+xml;base64,{data}"'
+
+    body = re.sub(r'src="([^"]+\.svg)"', inline, body)
 
     items = []
     for level, anchor, inner in re.findall(r'<h([23]) id="([^"]+)">(.*?)</h\1>', body):

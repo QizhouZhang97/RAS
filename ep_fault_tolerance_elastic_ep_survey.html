@@ -1191,7 +1191,7 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 <p><strong>(3) 最连续的实现方案</strong>：按最大 <code>worldSize</code> 预留对称内存，对未加入的 rank 预置 mask，加入时清 mask。需要验证进程重启后对称内存的重新映射（shmem 堆、跨设备 barrier 对象）。NIXL 在重连时清零该 rank 的 barrier 计数，Mooncake 在提交时清零，MORI 的握手计数也需要一个按 rank 清零的入口，而不是 #1134 那种全员 <code>recover()</code>。</p>
 <p><strong>(4) kernel 按最大宽度构建。</strong> DeepEP V2 把 rank 数做成 JIT 模板常量，是它不支持弹性的直接原因。MORI v2 flydsl 同样在构建 op 时特化。要在成员变化时不重编译、复用 CUDA graph，kernel 需要按最大宽度构建并靠 mask 跳过未加入的 rank。</p>
 <p><strong>(5) expert 布局修复留给框架。</strong> 两个框架都靠 EPLB 冗余 expert 自己处理，Mooncake 和 NIXL 也都不介入（做法见 1.3 末尾）。MORI 不需要为此改接口：它收到的 <code>indices</code> 已经是槽位号，<code>destPe = destExpert / numExpertPerRank</code> 照常成立，只要 <code>numExpertPerRank</code> 按含冗余的槽位数配置。</p>
-<p><strong>(6) 接入 SGLang 的工作量明显大于 vLLM。</strong> SGLang 的故障恢复绑在 Mooncake PG 上。如果目标是 SGLang，NIXL 路径是更可行的参照，因为它只需要 mask 查询、连接/断开和预留宽度。MORI 已关闭的 PR #175 那种按调用传入 <code>active_ranks</code> 的形态只在想复用 SGLang 的 Mooncake 路径时才有意义。</p>
+<p><strong>(6) 接入 SGLang 的工作量明显大于 vLLM。</strong> SGLang 里故障 rank 的接回和扩缩容都绑在 Mooncake PG 上；进程组用默认后端时，只能做到故障后重排 expert 继续服务。如果目标是 SGLang，NIXL 路径是更可行的参照，因为它只需要 mask 查询、连接/断开和预留宽度。MORI 已关闭的 PR #175 那种按调用传入 <code>active_ranks</code> 的形态只在想复用 SGLang 的 Mooncake 路径时才有意义。</p>
 <h3 id="54-ras">5.4 RAS</h3>
 <p><strong>(1) RAS 可以承担 Mooncake PG 在判定上的角色。</strong> 5.2(1) 需要一个独立于数据面的存活判断。Mooncake 用 PG 的探活和协调者心跳做，NIXL 没有而由 SGLang 补。RFC #811 已有的带外心跳、同节点 pidfd 退出确认和 P4-E 的等待依赖链，在设计上比这两者能区分更多情况：进程退出、心跳超时和 GPU 进度停滞。这是设计和已运行的实现相比，RFC 的这部分还没有实现，准不准要等实测。</p>
 <p>有一处限制要说清楚：RFC 的判死很保守（见 4.4），同节点能靠 pidfd 确认进程退出，跨节点只报“疑似退出”，而且超时不改成员状态。所以跨节点时 RAS 给的是证据，不是结论。把“疑似”变成“剔除”的决定仍然要有人做：框架、外部编排器，或 P8 的恢复钩子。建议在 RFC 里明确这一步由谁做、按什么规则做（例如“心跳停止加 kernel 超时加进度停滞，三者同时成立即可剔除”），否则 RAS 接上之后跨节点故障仍然没有人下结论。</p>

@@ -673,7 +673,7 @@ NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 commu
 
 **(5) expert 布局修复留给框架。** 两个框架都靠 EPLB 冗余 expert 自己处理，Mooncake 和 NIXL 也都不介入（做法见 1.3 末尾）。MORI 不需要为此改接口：它收到的 `indices` 已经是槽位号，`destPe = destExpert / numExpertPerRank` 照常成立，只要 `numExpertPerRank` 按含冗余的槽位数配置。
 
-**(6) 接入 SGLang 的工作量明显大于 vLLM。** SGLang 的故障恢复绑在 Mooncake PG 上。如果目标是 SGLang，NIXL 路径是更可行的参照，因为它只需要 mask 查询、连接/断开和预留宽度。MORI 已关闭的 PR #175 那种按调用传入 `active_ranks` 的形态只在想复用 SGLang 的 Mooncake 路径时才有意义。
+**(6) 接入 SGLang 的工作量明显大于 vLLM。** SGLang 里故障 rank 的接回和扩缩容都绑在 Mooncake PG 上；进程组用默认后端时，只能做到故障后重排 expert 继续服务。如果目标是 SGLang，NIXL 路径是更可行的参照，因为它只需要 mask 查询、连接/断开和预留宽度。MORI 已关闭的 PR #175 那种按调用传入 `active_ranks` 的形态只在想复用 SGLang 的 Mooncake 路径时才有意义。
 
 ### 5.4 RAS
 

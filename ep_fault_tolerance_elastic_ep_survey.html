@@ -50,7 +50,8 @@ nav#toc a.active { color: var(--accent); border-left-color: var(--accent); backg
 <a class="l3" href="#12-三个主题的定义" title="1.2 三个主题的定义">1.2 三个主题的定义</a>
 <a class="l3" href="#13-核心机制mask" title="1.3 核心机制：mask">1.3 核心机制：mask</a>
 <a class="l3" href="#14-各库的分层" title="1.4 各库的分层">1.4 各库的分层</a>
-<a class="l3" href="#15-结论" title="1.5 结论">1.5 结论</a>
+<a class="l3" href="#15-为什么-fault-tolerance-和-elastic-ep-需要-mooncake-pg" title="1.5 为什么 Fault Tolerance 和 Elastic EP 需要 Mooncake PG">1.5 为什么 Fault Tolerance 和 Elastic EP 需要 Mooncake PG</a>
+<a class="l3" href="#16-结论" title="1.6 结论">1.6 结论</a>
 <a class="l2" href="#2-fault-tolerance" title="2. Fault Tolerance">2. Fault Tolerance</a>
 <a class="l3" href="#20-总览框架和-ep-通信库怎么配合" title="2.0 总览：框架和 EP 通信库怎么配合">2.0 总览：框架和 EP 通信库怎么配合</a>
 <a class="l3" href="#21-nccl-ep" title="2.1 NCCL EP">2.1 NCCL EP</a>
@@ -249,16 +250,98 @@ mask:   0  0  0  1      rank 3 被屏蔽，发给它的 token 被丢掉
 </table></div>
 <p>三个主题不是三层：Fault Tolerance 和 Elastic EP 都同时用到上面两层，在数据面共用同一个 mask；RAS 是旁路的一层。</p>
 <p>各家的差别：Mooncake 三层都有，成员管理和存活探测都在它的进程组层（PG）里；NIXL 只有数据面，其余留给调用方。图里 NCCL 一列，成员管理和数据面指 NCCL EP，带外观测指 NCCL 本体的 RAS。</p>
-<p><strong>Mooncake PG 是什么</strong>。后面多次提到它，这里先交代。<code>mooncake-pg</code> 是一个 <code>torch.distributed</code> 后端，定位相当于“会处理成员变化的 NCCL”；它不是 EP 库，EP 库是 <code>mooncake-ep</code>。</p>
+<h3 id="15-为什么-fault-tolerance-和-elastic-ep-需要-mooncake-pg">1.5 为什么 Fault Tolerance 和 Elastic EP 需要 Mooncake PG</h3>
+<p>EP 库只管 dispatch / combine。框架里还有很多“所有 rank 一起做”的事走的是进程组：广播 expert 位置表、汇总负载统计、rank 之间传 expert 权重、各种 barrier。所以成员一变，光让 EP 库知道还不够，进程组也得跟着变。</p>
+<p>PyTorch 默认的进程组（NCCL 后端）成员在创建时就固定了，做不到这一点。<code>mooncake-pg</code> 是另一个 <code>torch.distributed</code> 后端，定位相当于“会处理成员变化的 NCCL”。它不是 EP 库，EP 库是 <code>mooncake-ep</code>。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>需要的能力</th>
+<th>用在哪</th>
+<th>默认进程组（NCCL 后端）</th>
+<th>Mooncake PG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个 rank 死了，其余的继续做集合通信</td>
+<td>Fault Tolerance</td>
+<td>不行。集合通信要等所有 rank</td>
+<td>可以。集合通信跳过不在岗的 rank</td>
+</tr>
+<tr>
+<td>确认谁死了，并让幸存者一致</td>
+<td>Fault Tolerance</td>
+<td>没有</td>
+<td>超时后先探活，协调者汇总后统一摘除</td>
+</tr>
+<tr>
+<td>故障 rank 重启后回到原位</td>
+<td>Fault Tolerance</td>
+<td>不行。只能全部重建</td>
+<td>可以。位置保留，新进程 <code>join_group</code>，现有成员 <code>recover_ranks</code></td>
+</tr>
+<tr>
+<td>运行时加入新 rank</td>
+<td>Elastic EP</td>
+<td>不行。rank 数在创建时固定，<code>ncclCommGrow</code> 要重建全部连接（见 3.1）</td>
+<td>可以。建组时按最大规模预留位置</td>
+</tr>
+<tr>
+<td>计划内离开</td>
+<td>Elastic EP</td>
+<td>不行</td>
+<td>可以。<code>deactivate_ranks</code> 主动宣告</td>
+</tr>
+<tr>
+<td>查询成员状态</td>
+<td>两者</td>
+<td>没有</td>
+<td><code>get_active_ranks</code>、<code>get_peer_state</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Mooncake PG 的做法：</p>
 <ul>
 <li><strong>固定座位，占座可变</strong>：建组时按 <code>max_group_size</code> 预留 rank 槽位，谁在参与由 <code>active_ranks</code> 记录。rank 离开后槽位留空，其他 rank 不重新编号，之后可以再坐回来。</li>
 <li><strong>一个协调者</strong>：固定在 global rank 0，没有高可用。只有它能改成员，变更以带 epoch 的视图下发给所有 rank。</li>
 <li><strong>每个进程一个 Agent</strong>：每 1 秒向协调者发心跳，并上报本地看到的链路成败。</li>
 <li><strong>故障判定</strong>：集合通信等某个 peer 超过 10 秒后先探活，确认不在了才记为失败并上报。协调者等 30 秒收齐各方报告，算出两两连通的健康集合，再统一摘除不在集合里的成员。</li>
 </ul>
-<p>也就是说，成员管理、幸存者一致、存活探测这三件事，Mooncake 在 PG 里做完了；NIXL 没有这一层，留给调用方。</p>
-<p>进程组层和 EP 库可以分开搭配：SGLang 的运行时扩容用的就是 Mooncake PG 管成员、NIXL EP 做数据面（启动参数 <code>--elastic-ep-backend mooncake --moe-a2a-backend nixl</code>）。</p>
-<h3 id="15-结论">1.5 结论</h3>
+<p><strong>“需要”的范围。</strong> 不是所有情况都要换进程组。以 SGLang 为例：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>想做的事</th>
+<th>默认进程组</th>
+<th>Mooncake PG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>故障后重排 expert，继续服务</td>
+<td>可以。框架绕开进程组，在 TCP store 上做表决和广播</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>接回故障 rank</td>
+<td>不行</td>
+<td>可以</td>
+</tr>
+<tr>
+<td>扩容、缩容</td>
+<td>不行</td>
+<td>可以</td>
+</tr>
+</tbody>
+</table></div>
+<p>三点补充：</p>
+<ul>
+<li><strong>进程组和 EP 库可以分开搭配。</strong> SGLang 的扩容用的是 Mooncake PG 管成员、NIXL EP 做数据面（<code>--elastic-ep-backend mooncake --moe-a2a-backend nixl</code>）。NIXL 自己没有进程组这一层。</li>
+<li><strong>代价是单点。</strong> 协调者固定在 rank 0，它所在的进程出问题时没有接替者。</li>
+<li><strong>目前只有它接进了框架。</strong> NCCL 一侧对应的 <code>nccl_ft</code> 还没合入（见 6.4）；Mooncake PG 在 ROCm 上只有原型（见 6.2 的 #5202）。</li>
+</ul>
+<h3 id="16-结论">1.6 结论</h3>
 <p>按主题和库列出三方的分工：kernel 是 GPU 上的 dispatch / combine，host 是库在主机侧的部分，框架是调用库的 vLLM / SGLang。Fault Tolerance 和 Elastic EP 只比三家 EP 库；RAS 多列一行 NCCL 本体作参照。</p>
 <div class="tablewrap"><table>
 <thead>
@@ -1488,6 +1571,7 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 <li>所有结论来自读代码，没有编译或运行任何一个库。</li>
 <li>1.3 末尾的 expert 修复是 2026-12-10 重新克隆两个框架后读的（vLLM <code>a7969e7</code>，SGLang <code>c00c79d</code>），读了映射修复和权重重载的函数，没有运行。SGLang 的故障路径和计划内缩容路径用的是不同的函数，冗余不够时的报错只在缩容路径的代码里确认了；备份服务的实现没读。</li>
 <li>框架（vLLM、SGLang）的其余做法出现在图的“框架的对比”一栏、2.0、5.2(6)、5.2(8) 里。两个框架的代码只读了结构和关键片段，这些说法的可靠程度低于通信库部分。</li>
+<li>1.5 的对比表里，默认进程组一列是按 NCCL communicator 不可变这一点写的，没有逐项实验；“框架绕开进程组”只在 SGLang 里确认了表决和 expert 位置表广播这两处有 TCP store 的替代路径，其余集合通信在有 rank 死掉后的行为没有核对。</li>
 <li>3.4 和 2.4 读的是同一版本。扩容读了预留、表决、接纳、收尾、惰性建连的代码和扩容测试脚本；缩容只读了状态机的阶段名和与进程组有关的三步；“能扩不能缩”等组合限制来自启动参数的校验代码。都没有运行。</li>
 <li>2.4 是 2026-12-14 读 SGLang main <code>4e7e837706</code> 得出的，读了 forward 之后的检查、expert 重排、接回这几段代码和恢复测试脚本，没有运行。Mooncake PG 内部怎么判定故障、怎么接纳新进程没有读；rank 0 故障时的行为没有核对。</li>
 <li>3.0 的“谁发起扩容”读了 vLLM 的接口、Ray 拉起新 rank 的函数和两个 RFC 的正文；vLLM 外部路径的代码和 SGLang 新 rank 的加入流程没有逐行读，SGLang 一行主要依据 RFC #35376 的描述。</li>

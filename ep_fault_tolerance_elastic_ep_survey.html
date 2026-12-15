@@ -83,6 +83,8 @@ nav#toc a.active { color: var(--accent); border-left-color: var(--accent); backg
 <a class="l3" href="#65-讨论里的共识分歧和空白" title="6.5 讨论里的共识、分歧和空白">6.5 讨论里的共识、分歧和空白</a>
 <a class="l2" href="#7-未验证事项" title="7. 未验证事项">7. 未验证事项</a>
 <a class="l2" href="#8-参考" title="8. 参考">8. 参考</a>
+<a class="l2" href="#9-分享后的问题与分析" title="9. 分享后的问题与分析">9. 分享后的问题与分析</a>
+<a class="l3" href="#91-一个-op-出错后怎么保证残留状态不影响下一次调用" title="9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用">9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用</a>
 <a class="l2" href="#附录-a-范围与版本" title="附录 A. 范围与版本">附录 A. 范围与版本</a>
 <a class="l2" href="#附录-b-实现细节" title="附录 B. 实现细节">附录 B. 实现细节</a>
 <a class="l3" href="#b1-mooncake-ep-与-nixl-ep-的-kernel对应-22" title="B.1 Mooncake EP 与 NIXL EP 的 kernel（对应 2.2）">B.1 Mooncake EP 与 NIXL EP 的 kernel（对应 2.2）</a>
@@ -93,7 +95,7 @@ nav#toc a.active { color: var(--accent); border-left-color: var(--accent); backg
 <h1 id="ep-通信库的-fault-toleranceelastic-epras-调研">EP 通信库的 Fault Tolerance、Elastic EP、RAS 调研</h1>
 <p>日期：2026-12-08（2026-12-15 修订）</p>
 <p><strong>一段话版本</strong>：EP 的每一步都要等所有 rank 的数据到齐，所以一个 rank 挂了，其余的都会卡死。通信库的解法是给 kernel 的等待加超时，超时后把对端在本地 mask 里屏蔽掉，之后跳过它。但超时只能说明“我没等到”，不能说明“它死了”，所以还需要一个独立的信号来确认，并让所有幸存者达成一致；这一步各家差别最大。计划内的扩缩容用的是同一个 mask，只是由框架来改。RAS 负责观测和诊断，可以提供那个独立的信号，但目前没有哪一家把它接进容错。</p>
-<p><strong>怎么读</strong>：正文是第 1 至 5 节。第 1 节讲背景、概念和结论；第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再讲各通信库，最后说明留给调用方的部分，其中 2.4 和 3.4 以 SGLang 为例概述框架做什么；第 5 节是对 MORI 的建议。第 6 节起是参考材料：社区动态、未验证事项、版本，以及从正文移出的实现细节（附录 B）。</p>
+<p><strong>怎么读</strong>：正文是第 1 至 5 节。第 1 节讲背景、概念和结论；第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再讲各通信库，最后说明留给调用方的部分，其中 2.4 和 3.4 以 SGLang 为例概述框架做什么；第 5 节是对 MORI 的建议。第 6 节起是参考材料：社区动态、未验证事项、版本，以及从正文移出的实现细节（附录 B）。第 9 节记录分享之后提出的问题和分析。</p>
 <hr />
 <h2 id="1-背景概念和结论">1. 背景、概念和结论</h2>
 <h3 id="11-背景要解决什么问题">1.1 背景：要解决什么问题</h3>
@@ -1614,6 +1616,148 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 <li>MORI RFC #811：https://github.com/ROCm/mori/issues/811</li>
 <li>MORI PR #175：https://github.com/ROCm/mori/pull/175</li>
 <li>MORI PR #521：https://github.com/ROCm/mori/pull/521</li>
+</ul>
+<h2 id="9-分享后的问题与分析">9. 分享后的问题与分析</h2>
+<p>分享之后提出的问题，按提出的顺序记录。每个问题先给结论，再给依据。</p>
+<h3 id="91-一个-op-出错后怎么保证残留状态不影响下一次调用">9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用</h3>
+<p><strong>问题</strong>：某次 dispatch / combine 出错（超时或对端故障）之后，kernel 和框架各自要清理什么，才能保证下一次调用不受影响。</p>
+<p><strong>结论</strong>：清理分两层，而且清一次不够。kernel 层要保证残留状态要么每次调用自动清掉，要么落在没人读的位置。框架层负责让这一步作废，等 GPU 上的调用都结束，再重做。</p>
+<p><strong>出错后会留下四类状态</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>残留的东西</th>
+<th>不清的后果</th>
+<th>谁负责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>握手信号和计数器：token 数信号、完成标志、barrier 的轮次</td>
+<td>最危险。两边的计数对不上，下一次调用要么等一个永远不来的信号，要么把上一轮的信号当成这一轮的</td>
+<td>kernel / 库</td>
+</tr>
+<tr>
+<td>数据 buffer 里的残留 token：写了一半的，或迟到的 rank 之后才写进来的</td>
+<td>下一次调用把旧 token 当成新的读走，结果错但不报错</td>
+<td>kernel 设计加框架</td>
+</tr>
+<tr>
+<td>缓存的路由和句柄：复用上一次的 dispatch 路由、CUDA graph</td>
+<td>继续往已屏蔽的 rank 发</td>
+<td>库拒绝，或框架重建</td>
+</tr>
+<tr>
+<td>框架自己的状态：这一步的输出、框架层的 barrier 计数、mask 快照</td>
+<td>用了不完整的结果；后续的全员同步错位</td>
+<td>框架</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>kernel 层有两种做法</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>协议自带清理</th>
+<th>显式恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁在用</td>
+<td>NIXL EP、Mooncake EP（沿用 DeepEP 低延迟 kernel）</td>
+<td>MORI #1134、NCCL EP</td>
+</tr>
+<tr>
+<td>做法</td>
+<td>两个 buffer 轮流用，每次调用顺手把下一个 buffer 的信号区清零（<code>nixl_ep_ll.cu:219-223</code>）</td>
+<td>提供一个恢复接口，把累积的计数和 barrier 状态清零</td>
+</tr>
+<tr>
+<td>跨调用的状态</td>
+<td>信号最多存活一次调用，没有累积的计数器</td>
+<td>有，例如每次 combine 推进一次的 barrier 轮次</td>
+</tr>
+<tr>
+<td>对调用方的要求</td>
+<td>无，只需读写 mask</td>
+<td>所有存活的 rank 都要调，且调的时候不能有 dispatch / combine 在跑</td>
+</tr>
+</tbody>
+</table></div>
+<p>MORI #1134 的 <code>recover()</code> 清的是：对端写进来的 token 数信号和槽位偏移、本地的 token 计数、dispatch / combine 的 barrier、跨设备 barrier。它不清 token 数据 buffer，也不动 mask。NCCL EP 的 <code>ncclEpMaskClean</code> 是集体调用，带 barrier，并重置 RDMA 缓冲区。</p>
+<p>显式恢复的问题是：“所有 rank 在静默状态下一起调”要求调用方先解决一致性，而这正是故障时最难的部分（见 5.2(3)）。</p>
+<p><strong>框架层：两个框架的做法不同</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>vLLM</th>
+<th>SGLang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>思路</td>
+<td>停下来，全清</td>
+<td>不清 buffer，靠 mask 和重跑</td>
+</tr>
+<tr>
+<td>数据 buffer</td>
+<td>整个 RDMA 接收 buffer 清零（<code>all2all.py:654-664</code>，<code>mooncake_ep.py:237-247</code>）</td>
+<td>不清，依赖协议自带的清理</td>
+</tr>
+<tr>
+<td>mask</td>
+<td><code>clean_mask_buffer()</code> 复位</td>
+<td>保持屏蔽；成员稳定后清掉建连期间锁存的标记</td>
+</tr>
+<tr>
+<td>框架自己的状态</td>
+<td>mask 快照清空</td>
+<td>接回时重置 barrier 计数和 mask 快照</td>
+</tr>
+<tr>
+<td>这一步</td>
+<td>暂停服务，等外部编排器决定</td>
+<td>重排 expert 后整步重跑</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>难点：迟到的 rank</strong></p>
+<p>清理只能清掉已经留下的东西。被屏蔽的 rank 如果只是卡了一下，醒来后还会继续往别人的 buffer 里写，这时清一次没有用。防的办法有三条：</p>
+<ul>
+<li><strong>按来源 rank 分槽位。</strong> 信号和数据都是每个来源 rank 一格，接收方跳过已屏蔽来源的那一格，迟到的写入落在没人读的位置。</li>
+<li><strong>解除屏蔽时才清那个 rank 的状态。</strong> NIXL 在重新连接时把该 rank 的 barrier 计数清零，Mooncake 在提交时清零。清理的时机是“它要回来了”，不是“它出事了”。</li>
+<li><strong>世代号。</strong> 握手时携带，世代不一致的数据直接拒收（见 5.2(2)）。</li>
+</ul>
+<p>MORI #1134 目前靠文档约定：任一 rank 置位后，这一步和之后所有步的输出在所有 rank 上都作废，直到全员调过 <code>recover()</code>。另外它会拒绝复用过期的路由：路由生成之后有 peer 被屏蔽，复用这份路由的 dispatch 直接报错。</p>
+<p><strong>建议的做法</strong></p>
+<p>kernel 和库要保证的：</p>
+<ul>
+<li>跨调用的状态只有两种：每次调用自动清的，或者能按 peer 单独清零的。尽量不要有全局累积的计数器。</li>
+<li>已屏蔽 peer 的槽位（信号和数据）永远不读。</li>
+<li>按 peer 清零的入口放在解除屏蔽的路径上，不要只有全员 <code>recover()</code>。</li>
+<li>缓存的路由在 mask 变化后失效。</li>
+<li>要复用 CUDA graph 的话，这些状态都放在固定指针后面，清理不改变地址和形状。</li>
+</ul>
+<p>框架每次出错后的顺序：</p>
+<ol>
+<li>这一步的输出作废，不往下传。</li>
+<li>等 GPU 上在跑的 dispatch / combine 全部结束。</li>
+<li>各 rank 对“屏蔽谁”达成一致。</li>
+<li>清理：库需要显式恢复的就调；不放心残留数据的，把接收 buffer 清零。</li>
+<li>清框架自己的 mask 快照和 barrier 计数。</li>
+<li>重排 expert，重跑这一步。</li>
+</ol>
+<p>第 2 步必须在第 4 步之前：还有 kernel 在跑的时候清状态，等于在别人写的同时清零。</p>
+<p><strong>没有核对的地方</strong></p>
+<ul>
+<li>“每次调用清下一个 buffer”只在 NIXL 的 kernel 里看到了代码，Mooncake 是按它沿用同一协议推的。</li>
+<li>SGLang 不清 buffer 这一点来自搜索调用点（NIXL 路径的 <code>clean_buffer</code> 有定义，没找到调用），可能有没搜到的间接调用。</li>
+<li>迟到的 rank 之后写入时各家是否真的安全，没有逐个分析，只看到了分槽位的结构。</li>
+<li>vLLM 读的是 2026-12-08 的版本，SGLang 是 <code>4e7e837706</code>，MORI 是 2026-12-15 时 <code>origin/ep-intranode-fault-tolerance</code> 的内容。</li>
 </ul>
 <hr />
 <h2 id="附录-a-范围与版本">附录 A. 范围与版本</h2>

@@ -87,33 +87,22 @@ RAS 是 Reliability, Availability, Serviceability 的缩写。广义的 RAS 包�
 
 ### 1.3 核心机制：mask
 
-Fault Tolerance 和 Elastic EP 都建立在 mask 上，先说明它是什么。
+Fault Tolerance 和 Elastic EP 都建立在 mask 上。
 
 ![同一个 mask 的两种用法](ep_mask_concept.svg)
 
-图的左右两栏是同一个 mask 的两种用法：左边是 Fault Tolerance，kernel 等超时后自己把故障 rank 屏蔽；右边是 Elastic EP，框架按计划把预留的空位解除屏蔽。下半部分的表列出两者的区别。
-
-mask 是 EP 通信库里的一个数组，每个 rank 一位，表示“这个 rank 现在要不要参与通信”。dispatch 和 combine 的 kernel 每次都会查它：
-
-- 某一位被屏蔽，kernel 就不向这个 rank 发 token，也不等它回数据，当它不存在。
-- 没被屏蔽，就照常收发。
-
-以 4 个 rank 为例，rank 3 被屏蔽：
+mask 是通信库里的一个数组，每个 rank 一位。被屏蔽的 rank，kernel 不向它发 token，也不等它回数据。kernel 超时后自己屏蔽是 Fault Tolerance（图左），框架按计划改是 Elastic EP（图右）。
 
 ```
 rank:   0  1  2  3
-mask:   0  0  0  1      1 表示屏蔽
+mask:   0  0  0  1      rank 3 被屏蔽，发给它的 token 被丢掉
 ```
 
-之后 rank 0、1、2 之间照常通信，原本要发给 rank 3 上 expert 的 token 被丢掉。
+三点要记住：
 
-有三点要记住：
-
-- **mask 是每个 rank 各自的本地状态**，每个 rank 的显存里各有一份数组，不会自动同步。rank 0 屏蔽了 rank 3，rank 1 不一定知道。让所有 rank 的 mask 一致是框架或上层的事。
-- **屏蔽后结果是不完整的**。被丢掉的 token 没有 expert 处理，通信库不会报错，调用方要自己查 mask 才知道。
-- **各家取值方向相反**。NIXL 是 1 表示屏蔽；Mooncake（叫 `active_ranks`）和 NCCL EP 是 1 表示活跃。本文的例子统一用 NIXL 的写法，1 表示屏蔽。
-
-NCCL EP 的 LL 模式有 mask，但只用于容错，见 2.1。
+- **mask 是各 rank 本地的**，不会自动同步。让所有 rank 一致是框架的事。
+- **屏蔽后结果不完整**，通信库不报错，调用方要自己查 mask。
+- **各家取值方向相反**。NIXL 是 1 表示屏蔽，Mooncake 和 NCCL EP 是 1 表示活跃。本文统一用 NIXL 的写法。
 
 **屏蔽之后：丢掉的 expert 怎么补回来**
 

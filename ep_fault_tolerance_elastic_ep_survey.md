@@ -159,10 +159,10 @@ PyTorch 默认的进程组（NCCL 后端）成员在创建时就固定了，做�
 
 Mooncake PG 的做法：
 
-- **固定座位，占座可变**：建组时按 `max_group_size` 预留 rank 槽位，谁在参与由 `active_ranks` 记录。rank 离开后槽位留空，其他 rank 不重新编号，之后可以再坐回来。
+- **固定座位，占座可变**：建组时按 `max_group_size` 定容量（上限 64），谁在参与由 `active_ranks` 记录。rank 离开后槽位留空，其他 rank 不重新编号，之后可以再坐回来。
 - **一个协调者**：固定在 global rank 0，没有高可用。只有它能改成员，变更以带 epoch 的视图下发给所有 rank。
-- **每个进程一个 Agent**：每 1 秒向协调者发心跳，并上报本地看到的链路成败。
-- **故障判定**：集合通信等某个 peer 超过 10 秒后先探活，确认不在了才记为失败并上报。协调者等 30 秒收齐各方报告，算出两两连通的健康集合，再统一摘除不在集合里的成员。
+- **每个进程一个 Agent**：每 1 秒向协调者发心跳；本地看到的链路成败有变化时上报。
+- **故障判定**：集合通信等某个 peer 超过 10 秒后先探活，确认不在了才记为失败并上报。协调者等 30 秒收齐各方报告，算出两两连通的健康集合，再统一摘除不在集合里的成员。心跳 30 秒没到的 rank 不等这个窗口，直接摘除。细节见 9.2。
 
 **“需要”的范围。** 不是所有情况都要换进程组。以 SGLang 为例：
 
@@ -175,8 +175,8 @@ Mooncake PG 的做法：
 三点补充：
 
 - **进程组和 EP 库可以分开搭配。** SGLang 的扩容用的是 Mooncake PG 管成员、NIXL EP 做数据面（`--elastic-ep-backend mooncake --moe-a2a-backend nixl`）。NIXL 自己没有进程组这一层。
-- **代价是单点。** 协调者固定在 rank 0，它所在的进程出问题时没有接替者。
-- **目前只有它接进了框架。** NCCL 一侧对应的 `nccl_ft` 还没合入（见 6.4）；Mooncake PG 在 ROCm 上只有原型（见 6.2 的 #5202）。
+- **代价是单点。** 协调者固定在 rank 0，它所在的进程出问题时没有接替者，其余 rank 按最后一份成员视图继续跑，但不能再改成员。
+- **目前只有它接进了框架。** NCCL 一侧对应的 `nccl_ft` 还没合入（见 6.4）；Mooncake PG 只能在 CUDA、MUSA、MACA 上构建，ROCm 上只有原型（见 6.2 的 #5202）。
 
 ### 1.6 结论
 
@@ -398,7 +398,7 @@ buf.clean_mask_buffer()                             # 复位：已连接的解�
 **第二层：进程组。** 只有 Mooncake 有，都是 `mooncake.pg` 模块里的函数，第一个参数是进程组后端（`mooncake-pg/torch/src/pg_py.cpp:307-315`）：
 
 ```python
-from mooncake.pg import (get_active_ranks, get_peer_state, extend_group_size_to,
+from mooncake.pg import (get_active_ranks, get_peer_state,
                          join_group, recover_ranks, activate_ranks, deactivate_ranks)
 
 get_active_ranks(pg)            # 当前成员张量
@@ -544,19 +544,19 @@ Mooncake 没有叫 RAS 的模块，承担这个职责的是 PG 的控制面。EP
 | 证据 | 谁报 | 什么时候 | 说明什么 |
 |---|---|---|---|
 | 心跳 | agent → 协调者 | 每 1 秒（`agent_host.h:130`） | 进程和控制面网络还在 |
-| 链路事件 | worker → 协调者 | 每次集合操作结束后，对每个参与的 peer 报成功或失败（`mooncake_worker_thread.cpp:787-806`） | 我到这个 peer 的数据通路通不通 |
+| 链路事件 | worker → agent → 协调者 | worker 在每次集合操作结束后，对每个参与的 peer 记成功或失败（`mooncake_worker_thread.cpp:787-806`）；agent 只在观察有变化时上报，之后每秒重发到协调者确认 | 我到这个 peer 的数据通路通不通 |
 
-“失败”的判法：传输返回 FAILED，或者等了 10 秒（集合操作超时）且 `probePeerAliveByID` 探不到对端（`mooncake_worker_thread.cpp:659-669`）。10 秒到了但探活成功，不算失败。
+“失败”的判法：传输返回 FAILED，或者等了 10 秒（集合操作超时）且 `probePeerAliveByID` 探不到对端（`mooncake_worker_thread.cpp:659-669`）。10 秒到了但探活成功，不算失败，会继续等下去，没有上限。
 
 **裁决**（`coordinator.cpp`）
 
-1. 心跳 30 秒没到 → 该 rank 置 `Offline`（`:803-810`）。
+1. 心跳 30 秒没到 → 该 rank 立刻置 `Offline` 并从自动摘除的组里停用，不走下面的窗口（`:803-810`）。
 2. 协调者维护一张 N×N 的表：`link_status[a][b]` 表示 a 报告的到 b 的链路好坏（`:628-688`）。
-3. 收到第一条“失败” → 开一个**汇总窗口**，默认 30 秒（3 倍集合操作超时，为的是让靠超时发现问题的 rank 也来得及报，`mooncake_communicator.h:38-46`）。窗口内只收证据，不下结论。
-4. 窗口关闭 → 算健康集合：从当前健康的 rank 出发，**反复踢掉连通数最少的那个，直到剩下的两两互通**（`:1115-1150`）。
+3. 某条链路从“通”变成“不通” → 开一个**汇总窗口**，默认 30 秒（3 倍集合操作超时，为的是让靠超时发现问题的 rank 也来得及报，`mooncake_communicator.h:38-46`）。窗口长度固定，窗口内只收证据，不下结论。
+4. 窗口关闭 → 算健康集合：从当前健康的 rank 出发，**反复踢掉连通数最少的那个，直到剩下的两两互通**，并列时踢 rank 号大的；然后把能和集合里所有成员互通的 rank 补回来（`:1115-1192`）。健康集合是全局算的，不分组。
 5. 不在健康集合里的 rank 从 `Healthy` 降为 `Synced`；在开了 `auto_deactivate` 的组里被置为非活跃，组的 epoch 加一，新视图推给所有 agent（`:1217-1250`）。
 
-第 4 步解决的是“A 说 B 坏了，B 说 A 坏了，到底踢谁”：谁和其他人连得少就踢谁。
+第 4 步解决的是“A 说 B 坏了，B 说 A 坏了，到底踢谁”：谁和其他人连得少就踢谁，一样多就踢 rank 号大的。
 
 **应用拿得到什么**（`torch/src/pg_py.cpp:307-332`）
 
@@ -564,7 +564,7 @@ Mooncake 没有叫 RAS 的模块，承担这个职责的是 PG 的控制面。EP
 
 **可调**：`set_collective_timeout_us`、`set_p2p_timeout_us`、`set_fault_reconciliation_window_us`（`pg_py.cpp:265-289`）。
 
-**限制**：没有根因诊断，不区分进程退出、链路故障和 GPU 卡死；协调者所在的 rank 0 出问题时没有接替者。
+**限制**：没有根因诊断，不区分进程退出、链路故障和 GPU 卡死；协调者所在的 rank 0 出问题时没有接替者。完整的整理见 9.2。
 
 ### 4.3 NIXL EP 与 NCCL EP：库里没有 RAS
 
@@ -822,9 +822,9 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - 框架（vLLM、SGLang）的其余做法出现在图的“框架的对比”一栏、2.0、5.2(6)、5.2(8) 里。两个框架的代码只读了结构和关键片段，这些说法的可靠程度低于通信库部分。
 - 1.5 的对比表里，默认进程组一列是按 NCCL communicator 不可变这一点写的，没有逐项实验；“框架绕开进程组”只在 SGLang 里确认了表决和 expert 位置表广播这两处有 TCP store 的替代路径，其余集合通信在有 rank 死掉后的行为没有核对。
 - 3.4 和 2.4 读的是同一版本。扩容读了预留、表决、接纳、收尾、惰性建连的代码和扩容测试脚本；缩容只读了状态机的阶段名和与进程组有关的三步；“能扩不能缩”等组合限制来自启动参数的校验代码。都没有运行。
-- 2.4 是 2026-12-14 读 SGLang main `4e7e837706` 得出的，读了 forward 之后的检查、expert 重排、接回这几段代码和恢复测试脚本，没有运行。Mooncake PG 内部怎么判定故障、怎么接纳新进程没有读；rank 0 故障时的行为没有核对。
+- 2.4 是 2026-12-14 读 SGLang main `4e7e837706` 得出的，读了 forward 之后的检查、expert 重排、接回这几段代码和恢复测试脚本，没有运行。Mooncake PG 内部怎么判定故障、怎么接纳新进程后来读了，见 9.2；rank 0 故障时的行为只读了代码，没有运行。
 - 3.0 的“谁发起扩容”读了 vLLM 的接口、Ray 拉起新 rank 的函数和两个 RFC 的正文；vLLM 外部路径的代码和 SGLang 新 rank 的加入流程没有逐行读，SGLang 一行主要依据 RFC #35376 的描述。
-- 第 4 节：NCCL RAS 读了保活、判死、查询收集和比对的代码，环在 peer 增减时的重建没有逐行读，诊断的 12 项是按 `diagnostics_checks.h` 的函数名数的，各项的具体判据没读；Mooncake PG 读了协调者的心跳、链路事件、健康集合和自动摘除，协调者失联后 agent 侧的行为只看到会重连，没有跟完；“NCCL EP 没有接 RAS”是在 `nccl_ep/` 里按关键词搜索得出的。
+- 第 4 节：NCCL RAS 读了保活、判死、查询收集和比对的代码，环在 peer 增减时的重建没有逐行读，诊断的 12 项是按 `diagnostics_checks.h` 的函数名数的，各项的具体判据没读；Mooncake PG 的全部代码后来读完了（见 9.2），没有运行；“NCCL EP 没有接 RAS”是在 `nccl_ep/` 里按关键词搜索得出的。
 - vLLM #63134 通过的 MI355X 用例用的是哪个 all2all 后端，没有核对；只确认了不是 NIXL EP。
 - MORI RFC #811 的正文已读完；评论里的分期计划只读了 P4-E 和 P7/P8，其余各阶段的完整规格未读。
 - MORI PR #1134 的 v2 flydsl kernel diff 和测试文件未读。
@@ -950,110 +950,198 @@ kernel 和库要保证的：
 
 **结论**：Mooncake PG 是一个成员可变的 `torch.distributed` 后端。它不做 dispatch / combine，做的是三件事：让集合通信在有 rank 缺席时照常进行；由一个协调者统一决定谁在组里；让进程在运行时加入、离开、重新加入同一个组。Fault Tolerance 和 Elastic EP 用的是同一套成员机制，区别只在成员变化是由故障触发还是由调用方发起。为什么默认进程组做不到，见 1.5。
 
-以下来自设计文档 `docs/source/design/mooncake-backend-pg.md` 和 Python 绑定 `mooncake-pg/torch/src/pg_py.cpp`（`08c4b64`）。
+**依据**：`mooncake-pg` 目录在 `08c4b64`（2026-12-08）的全部代码，约 3.8 万行，包括测试和设计文档。分五块读完，关键行号另外抽查过。没有编译和运行。下面的路径都相对 `mooncake-pg/`。
 
-**核心概念**
+#### 代码里有什么
+
+| 部分 | 位置 | 做什么 |
+|---|---|---|
+| 协调者 | `src/control_plane/coordinator.cpp` | 维护 rank 状态、链路矩阵和每个组的成员视图。唯一能改成员的地方 |
+| Agent | `src/control_plane/agent.cpp`、`agent_host.cpp` | 每个进程一个。注册、心跳、上报链路观察、接收并应用视图 |
+| 链路管理 | `src/control_plane/link_manager.cpp` | 每个进程一个，按全局 rank 管到各 peer 的传输连接，负责建连、探测、重连 |
+| 通信器 | `src/mooncake_communicator.cpp` | 一个进程组对应一个。检查操作能不能发、保存 `active_ranks`、实现 `joinGroup` 和成员接口 |
+| 旧的集合通信路径 | `src/mooncake_worker_thread.cpp` | 每个设备一个 worker 线程，所有组共用。实现全部九种集合通信。默认用这条路径 |
+| 新的集合通信路径 | `src/device_comm/` | 通信在 GPU kernel 里完成。目前只有 AllReduce（Ring、Tree、OneShot、TwoShot 四种算法），只支持 CUDA，要用环境变量打开 |
+| 点对点 | `src/p2p_proxy.cpp` | `send` / `recv`，主机线程上的收方驱动协议 |
+| C API 和绑定 | `include/mooncake_pg.h`、`torch/src/` | C 接口，以及 PyTorch 后端和 `mooncake.pg` 的 Python 函数 |
+
+#### 核心概念
 
 | 概念 | 含义 |
 |---|---|
-| 容量和槽位 | 建组时按 `max_group_size` 预留槽位。rank 离开后槽位留空，其余 rank 不重新编号。所以数参与者要数 `active_ranks`，不能用 `get_world_size()` |
-| 两套编号 | 全局 rank 和组内 rank。成员接口用的是组内 rank |
-| rank 状态（进程级） | `Offline`：没有可用的会话。`Synced`：会话在，但不在健康集合里。`Healthy`：会话在，且和其他健康 rank 双向连通 |
-| 成员状态（组级） | `Inactive` → `AwaitingActivation`（调了 `join_group`）→ `Active`（参与集合通信）。停用后回到 `Inactive` |
-| 协调者和 Agent | 协调者在 rank 0，只有它能改成员。每个进程一个 Agent，上报心跳和链路成败 |
-| epoch | 成员每变一次加一，新视图带着 epoch 下发给所有 rank |
+| 容量和槽位 | 建组时按 `max_group_size` 定容量（上限 64），之后不能改。rank 离开后槽位留空，其余 rank 不重新编号。数参与者要数 `active_ranks`。`get_world_size()` 返回的是“最大的在岗组内 rank 加一” |
+| 两套编号 | 全局 rank 和组内 rank。成员接口和 `failed_ranks_hint` 用的是组内 rank；协调者的 rank 状态、链路矩阵用的是全局 rank |
+| rank 状态（进程级，全局） | `Offline`：没有可用的会话。`Synced`：已注册，但不在健康集合里。`Healthy`：在健康集合里 |
+| 成员状态（组级） | `Inactive` → `AwaitingActivation`（调了 `join_group`）→ `Active`（参与集合通信）。被停用后回到 `Inactive` |
+| 本地模式 | `Isolated`（扩展模式刚建组，成员只有自己）、`Quiescing`（正在加入，不接受新操作）、`Normal` |
+| 协调者 | 跑在全局 rank 0 的进程里，其他 rank 启动不了它。地址写在 torch 的 Store 里，键是 `coordinator_addr`。状态全在内存，没有持久化，也没有接替机制 |
+| 几个版本号 | 组视图的 epoch（成员每变一次加一）；rank epoch（同一个 rank 号每换一个进程加一，用来丢弃针对旧进程的证据）；端点 epoch（同一个进程重新发布端点时加一） |
 
-rank 状态说的是“这个进程能不能通信”，成员状态说的是“它算不算这个组的人”。健康的 rank 只有在成员状态是 `Active` 时才参与集合通信。
+rank 状态说的是“这个进程能不能通信”，成员状态说的是“它算不算这个组的人”。健康的 rank 只有在成员状态是 `Active` 时才参与这个组的集合通信。
 
-**在 Fault Tolerance 里的作用**
+#### 在 Fault Tolerance 里的作用
 
-| 作用 | 做法 |
+分四步：本地发现、上报、协调者裁决、各 rank 应用。
+
+**(1) 本地发现**
+
+| 情况 | 判定 |
 |---|---|
-| 集合通信不被死 rank 卡住 | 等某个 peer 超时（默认 10 秒）后探活。每次操作给出两个结果：`local_success`（本地要做的传输是否都成功）和 `failed_ranks_hint`（本地看到哪些 rank 失败） |
-| 判定谁死了 | 本地看到的失败只是证据，不是结论。各 rank 把证据报给协调者，协调者开一个汇总窗口（默认 30 秒），窗口关闭后算出两两连通的健康集合 |
-| 让幸存者一致 | 协调者把不健康的成员停用，新视图带 epoch 推给所有 rank。各 rank 的 `active_ranks` 由此一致 |
-| 把结论交给 EP 数据面 | `active_ranks` 是一个张量。SGLang 把同一个张量传给 Mooncake EP 当 mask 用 |
-| 故障 rank 回来 | 两种：换一个新进程（同一个 rank 号，协调者作废旧进程的链路证据和端点），或原进程原地重新加入。两种都走扩容的流程 |
+| 传输返回 `FAILED` | 立刻记这个 peer 失败 |
+| 集合通信等某个 peer 超过超时（默认 10 秒） | 只触发一次探活 `probePeerAliveByID`。探活说对方不在了才记失败；说还活着就继续等，没有上限 |
+| 点对点 `send` / `recv` | `FAILED` 或超时（默认 10 秒）就记失败，不探活 |
 
-**在 Elastic EP 里的作用**
+所以超时本身不判死。进程活着但一直不发起这次集合通信的 peer 会被一直等下去。
 
-| 作用 | 做法 |
+每次操作给调用方两个结果：`failed_ranks_hint`（本地看到哪些组内 rank 失败）和 `local_success`（hint 是否全零）。失败不抛异常，`Work.wait()` 照常返回。
+
+**(2) 上报**
+
+- Agent 对每个 peer 只保存最新的一条观察（成功或失败，带对方的 rank epoch），不是事件日志。
+- 观察有变化时把整张快照发给协调者，之后每秒随心跳重发，直到协调者确认。
+- 心跳每 1 秒一次，内容只有 rank 和会话号。Agent 自己不处理心跳失败，判活完全在协调者一侧。
+
+**(3) 协调者裁决**
+
+| 触发 | 处理 |
 |---|---|
-| 预留 | `max_group_size` 留出空槽位，之后加入的 rank 追加在后面 |
-| 扩容 | 新进程以扩展模式建组，先处于隔离状态，成员只有自己，可以单独初始化和预热。准备好后调 `join_group`，现有成员调 `activate_ranks`。协调者确认新成员健康、端点已发布、和所有成员互通之后才生效 |
-| 缩容 | 调用方先停止用旧成员发起操作，再调 `deactivate_ranks`。协调者改成员、下发、等确认。被停用的进程会话和链路还在，之后可以再 `join_group` 回来 |
-| 成员变化不重建组 | 组还是原来那个，变的只是 `active_ranks` |
+| 某条链路从“通”变“不通” | 开一个汇总窗口，默认 30 秒（3 倍集合通信超时），长度固定，不会因为新证据延长。窗口内只收证据。关闭时重算健康集合 |
+| 心跳 30 秒没到，或视图下发后 20 秒没确认 | 不走窗口，该 rank 立刻置 `Offline` 并从自动摘除的组里停用 |
+| 只有“变通”的变化，且没有窗口在开 | 立刻生效 |
 
-**关键 API**
+健康集合是全局算的，不是每个组各算一次（`coordinator.cpp:1115-1192`）：
 
-第一个参数 `pg` 是进程组后端对象，`work` 是一次集合通信返回的句柄。最后一列是 SGLang 有没有用到。
+1. 从当前 `Healthy` 的 rank 出发，反复踢掉连通数最少的那个，直到剩下的两两互通。并列时踢 rank 号大的。
+2. 如果只剩一个，而且它和任何没离线的 rank 都不通，清空集合。
+3. 按 rank 号从小到大，把能和集合里所有成员互通的 rank 补进来。`Synced` 的 rank 可以在这一步变回 `Healthy`。
+
+第 1 步的并列规则有一个后果：只有一条链路坏的时候，被踢的是两端里 rank 号大的那个。测试里注入“rank 1 到 rank 0 的传输失败”，被摘除的是 rank 1。
+
+不在健康集合里的 rank 降为 `Synced`。在开了自动摘除、且已经就绪的组里，它被停用，组的 epoch 加一，新视图推给所有 Agent。
+
+**(4) 各 rank 应用**
+
+- Agent 收到视图后按 epoch 判新旧，旧的丢弃，新的交给通信器更新 `active_ranks`。
+- `active_ranks` 的主机侧副本放在锁页的映射内存里，kernel 通过固定指针直接读。调用方建组时传进来的那个张量是它的镜像，由通信器同步。SGLang 把这个镜像张量再传给 Mooncake EP 当 mask 用。
+- 默认模式下，出故障的那次操作会在返回前调用 `sync_after_failure`，等协调者汇总完，所以返回时本地成员已经是新的。
+
+**缺席 rank 对集合通信结果的影响**
+
+| 操作 | 行为 |
+|---|---|
+| `all_reduce` | 只对在岗 rank 做归约，不做缩放。少一个 rank，求和结果就少一份 |
+| `all_gather`、`all_to_all`、`gather`、`scatter` | 缺席 rank 对应的位置不写，里面可能是未初始化的数据或上一次的旧数据（从代码推的） |
+| `broadcast` | 不检查根 rank 是否在岗（从代码推的） |
+| `send` / `recv` | 不看 `active_ranks`，对缺席 rank 照发，靠失败或超时返回 |
+| 自己不在岗 | 操作在发起时被拒绝 |
+
+调用方要自己处理缺席 rank 的那部分数据。
+
+#### 在 Elastic EP 里的作用
+
+| 动作 | 做法 |
+|---|---|
+| 预留 | 建组时定容量。之后加入的 rank 占用空着的槽位 |
+| 新进程加入 | 以扩展模式建组（`is_extension=True`），先处于 `Isolated`，可以单独初始化和预热。然后调 `join_group` |
+| `join_group` 的步骤 | 停止接收新操作 → 排空点对点任务（5 秒）→ 排空集合通信任务（5 秒）→ 原地重新加入时重新发布端点 → 告诉协调者“我准备好了”→ 最多等 300 秒被激活。失败后不回滚，本地模式停在 `Quiescing` |
+| 现有成员激活 | 轮询 `get_peer_state`，为真后调 `recover_ranks` 或 `activate_ranks`。每个成员都可以调，重复的调用都返回 `Applied` |
+| 协调者接纳 | 要求激活后在岗的每个 rank 都是 `Healthy`、两两互通、已发布端点。条件不满足时请求排在队首等待，最多 20 秒，期间这个组后面的请求（包括停用）都被挡住 |
+| 缩容 | `deactivate_ranks`。走同一条提议路径。被停用的进程会话和链路都还在，之后可以再 `join_group` 回来 |
+| 故障 rank 回来 | 两种。换一个新进程：同一个 rank 号，不需要多余的容量；旧进程还是 `Healthy` 时协调者会拒绝新进程注册，要等旧进程被判离线。原进程原地回来：直接 `join_group` |
+| 子组 | 每个组要单独 join 和激活，用组内 rank；各进程创建子组的顺序要一致 |
+
+接纳时视图在通过那一刻就改了。之后有 rank 在 20 秒内没确认新视图，不会回滚，而是把没确认的 rank 置 `Offline`，返回 `AppliedWithDroppedRanks`。
+
+成员变化不重建组，也不重新捕获 CUDA graph：kernel 通过固定指针读成员。但组的规模上界是捕获时定下的，之后加进来、rank 号超过这个上界的成员不会被旧 graph 算进去。
+
+#### 关键 API
+
+都在 `mooncake.pg` 模块里（`torch/src/pg_py.cpp:259-400`）。`pg` 是进程组后端对象，`work` 是一次操作返回的句柄。最后一列是 SGLang 有没有用到。
 
 | 分类 | API | 作用 | SGLang |
 |---|---|---|---|
-| 建组 | `MooncakeBackendOptions(...)` | 作为 `pg_options` 传给 `init_process_group` / `new_group`。可设容量（`max_group_size` 或一个 `active_ranks` 张量）、是否扩展模式（`is_extension`）、两个故障处理开关 | 用 |
-| 查询 | `get_active_ranks(pg)` | 当前成员张量 | 用 |
-| | `get_peer_state(pg, ranks)` | 这些 rank 是否已经准备好被激活 | 用 |
-| | `get_current_epoch(pg)` | 当前视图的 epoch | 没用 |
-| | `get_num_synced_ranks(pg)` | 已同步的 rank 数 | 没用 |
-| 改成员 | `join_group(pg)` | 新进程或回来的进程调：排空旧任务，发布端点，等待被激活 | 用 |
-| | `activate_ranks(pg, ranks)` / `recover_ranks(pg, ranks)` | 现有成员调：向协调者提议激活。两个名字是同一个实现 | 用 `recover_ranks` |
-| | `deactivate_ranks(pg, ranks)` | 计划内停用，不等超时 | 用 |
-| | `extend_group_size_to(...)` | 扩大组的规模上界 | 没用 |
-| 故障 | `get_local_success(work)` | 这次操作本地是否全部成功 | 没用 |
-| | `get_failed_ranks_hint(work)` | 这次操作本地看到哪些 rank 失败 | 没用 |
-| | `sync_after_failure(pg)` | 上报本地证据，等协调者汇总完，应用新视图 | 没用 |
-| 调参 | `set_collective_timeout_us(us)` | 集合通信的探活超时，默认 10 秒 | 没用 |
-| | `set_p2p_timeout_us(us)` | 点对点传输超时 | 没用 |
-| | `set_fault_reconciliation_window_us(us)` | 协调者的汇总窗口，默认 30 秒，必须大于集合通信超时 | 没用 |
+| 建组 | `MooncakeBackendOptions(...)` | 作为 `pg_options` 传给 `init_process_group` / `new_group`。两种写法：传 `active_ranks` 镜像张量，可选 `is_extension`、`max_group_size`；或传 `max_group_size`，可选 `is_extension` 和两个故障处理开关 | 用，张量写法 |
+| 查询 | `get_active_ranks(pg)` | 返回镜像张量 | 用 |
+| | `get_peer_state(pg, ranks)` | 这些组内 rank 现在能不能被激活：健康、已 join 或已在岗、已发布端点。读本地缓存，不阻塞 | 用 |
+| | `get_num_synced_ranks(pg)` | 能被激活的槽位数。名字里的 synced 和 `Synced` 状态无关 | 没用 |
+| | `get_current_epoch(pg)` | 本地最后应用的视图 epoch | 没用 |
+| 改成员 | `join_group(pg)` | 加入方调，阻塞到被激活，步骤见上 | 用 |
+| | `activate_ranks(pg, ranks)` / `recover_ranks(pg, ranks)` | 现有成员调，向协调者提议激活。两个名字是同一个实现。返回 `Rejected` / `Applied` / `AppliedWithDroppedRanks`、新 epoch、被丢掉的 rank | 用 `recover_ranks` |
+| | `deactivate_ranks(pg, ranks)` | 提议停用，返回值同上 | 用 |
+| | `extend_group_size_to(...)` | 已废弃的空函数，只打一条警告 | 没用 |
+| 故障 | `get_failed_ranks_hint(work)` | 这次操作本地看到哪些组内 rank 失败 | 没用 |
+| | `get_local_success(work)` | hint 是否全零 | 没用 |
+| | `sync_after_failure(pg)` | 上报本地证据，阻塞到协调者汇总完，应用新视图。返回 `Reconciled` / `NoPending` / `Rejected` | 没用 |
+| 调参 | `set_collective_timeout_us(us)` | 集合通信的探活超时，默认 10 秒。0 表示一直等 | 没用 |
+| | `set_p2p_timeout_us(us)` | 点对点超时，默认 10 秒 | 没用 |
+| | `set_fault_reconciliation_window_us(us)` | 汇总窗口，默认 30 秒。注释要求大于集合通信超时，代码不检查。只有在协调者所在的进程里设才改变窗口（从代码推的） | 没用 |
+| 配置 | `set_transfer_engine(engine)`、`set_host_ip(ip)`、`set_device_filter(list)` | 复用已有的传输引擎、指定本机地址、限定 RDMA 网卡。都要在初始化之前调 | 用第一个 |
 
-SGLang 只用了建组、两个查询和三个改成员的接口。故障那一组它没有调，靠的是默认的故障处理模式。
+SGLang 只用了建组、两个查询和三个改成员的接口。张量写法的构造函数没有故障处理开关的参数，所以它用的是默认模式。
 
-**三种故障处理模式**
+设计文档没有写、但测试里在用的：`get_local_success`、`get_failed_ranks_hint`、`get_current_epoch`、两个超时设置、两个返回状态的枚举。
 
-由 `MooncakeBackendOptions` 的两个开关决定：`auto_deactivate_on_failure` 决定谁来摘除成员，`auto_sync_on_failure` 决定失败的操作要不要等协调者汇总完再返回。
+#### 三种故障处理模式
+
+由 `MooncakeBackendOptions` 的两个开关决定，都默认打开：`auto_deactivate_on_failure` 决定谁来摘除成员，`auto_sync_on_failure` 决定失败的操作要不要等协调者汇总完再返回。`auto_deactivate_on_failure` 由创建这个组的 rank 定下，之后不变。
 
 | 模式 | 两个开关 | 行为 | 代价 |
 |---|---|---|---|
-| PG 管，同步（默认） | 开，开 | 失败的操作自动上报并等汇总，返回时本地成员已是新的。调用方不用做任何事 | 失败的那次操作可能要等几十秒 |
+| PG 管，同步（默认） | 开，开 | 失败的操作自动上报并等汇总，返回时本地成员已是新的。调用方不用做任何事 | 等待发生在共用的 worker 线程上，这期间同一设备上其他组的任务也停着，最长可到一个窗口 |
 | PG 管，延后同步 | 开，关 | 操作做完就返回，带上本地的两个结果。调用方之后自己调 `sync_after_failure` | 调用方要记得在继续通信前同步 |
 | 框架管 | 关，关 | PG 只给证据，不改成员。框架自己决定摘谁，再调 `deactivate_ranks` | 框架要自己做判定和一致 |
 
 “关，开”这个组合在建组时会被拒绝。
 
-**典型的调用顺序**
+#### 典型的调用顺序
+
+按 `tests/test_pg_elastic.py` 里的用法整理，不是可以直接运行的例子。
 
 ```python
-# 建组：所有 rank。按最大规模预留
-opts = MooncakeBackendOptions(max_group_size=16)
+# 建组：最初的成员。容量 16，当前在岗的由 world_size 决定
+opts = MooncakeBackendOptions(16)                       # max_group_size
 torch.distributed.init_process_group(backend="mooncake", pg_options=opts, ...)
 
-# 扩容或接回：新进程
-join_group(pg)                      # 阻塞到被激活
+# 扩容或换进程：加入方
+opts = MooncakeBackendOptions(16, True)                 # is_extension=True
+torch.distributed.init_process_group(backend="mooncake", pg_options=opts, ...)
+# 这时处于 Isolated，可以先做本地的初始化和预热
+join_group(pg)                                          # 阻塞到被激活，最长 300 秒
 
-# 扩容或接回：现有成员
-if all(get_peer_state(pg, [8])):    # 新进程到了没有
-    recover_ranks(pg, [8])          # 提议激活
+# 扩容或换进程：每个现有成员
+while not all(get_peer_state(pg, [8])):                 # 加入方准备好了没有
+    time.sleep(0.1)
+recover_ranks(pg, [8])                                  # 提议激活，重复调用无害
 
 # 缩容
 deactivate_ranks(pg, [8])
 
-# 故障：默认模式下不用调任何接口，集合通信返回后 get_active_ranks(pg) 已经是新的
+# 故障，默认模式：不用调任何接口，操作返回后 get_active_ranks(pg) 已经是新的
+# 故障，框架管模式：
+if not get_local_success(work):
+    sync_after_failure(pg)                              # 等协调者汇总完
+    deactivate_ranks(pg, failed)                        # 框架自己决定摘谁
 ```
 
-**它不做什么**
+#### 限制和要注意的地方
 
-- 不做 dispatch / combine，那是 `mooncake-ep`。
-- 不搬 expert，那是框架的 EPLB。
-- 不拉进程，也不决定什么时候扩缩。
-- 协调者没有高可用，rank 0 是单点。
-- 不给根因，不区分进程退出、链路故障和 GPU 卡死。
+- **协调者是单点。** rank 0 的进程没了，Agent 的心跳失败但不做任何反应，数据面按最后一份视图继续跑，所有改成员的调用返回 RPC 错误。Agent 只会连启动时拿到的那个地址。
+- **活着但不配合的 peer 会被一直等。** 例如 GPU 卡住而进程还在。集合通信只有在探活失败后才放弃。
+- **默认模式下一次故障会让同设备上所有组停顿。** 原因见上面的模式表。
+- **不给根因。** 不区分进程退出、链路故障和 GPU 卡死。
+- **只能在 CUDA、MUSA、MACA 上构建**（`src/CMakeLists.txt:99-101`），没有 HIP / ROCm 分支。新的集合通信路径只支持 CUDA，并且依赖 libcu++ 的原子操作、cooperative groups、CUDA graph 捕获接口等 NVIDIA 专有的东西。
+- **容量上限 64 个 rank**，建组后不能改。
+- **正式构建里一部分检查不生效。** `PG_ASSERT` 在定义了 `NDEBUG` 时被编译掉，其中包括“自动同步是否成功”的检查。所以协调者不可达时，默认模式下的同步失败不会报出来（从代码推的）。
+- **启动阶段没有超时保护。** 建组时如果有成员在同步阶段死掉，其余成员要等满 300 秒。
+- **测试覆盖有限。** CI 只跑 CPU 后端加 TCP。故障注入只有两种：非 0 号 rank 直接退出，和把一条链路上的传输改成失败。没有测到的：协调者故障、多个 rank 同时故障、网络分区、加入过程中的故障、GPU 卡住但进程不退出、延后同步模式、多节点。
+- **它不做的事**：dispatch / combine（那是 `mooncake-ep`）、搬 expert（框架的 EPLB）、拉进程、决定什么时候扩缩。
 
-**没有核对的地方**
+#### 没有核对的地方
 
-- 这一节主要依据设计文档和绑定里的函数签名，协调者和 Agent 的实现只读了第 4.2 节提到的部分。
-- `extend_group_size_to` 的参数和行为没有读。
-- SGLang 用的是哪种故障处理模式，是从它没有传那两个开关、也没有调故障那一组接口推出来的。
-- 上面的调用顺序是按文档拼的示意，不是可以直接运行的例子。SGLang 实际建组时传的是 `active_ranks` 张量，不是 `max_group_size`。
+- 全部结论来自读代码，没有编译和运行。
+- 标了“从代码推的”几条是推断，代码和注释里没有直接这么写。
+- 新的集合通信路径和点对点部分的行号有一部分没有逐条抽查。新路径默认不启用，SGLang 没有打开它的环境变量，所以上面的故障流程写的都是旧路径。
+- 协调者缓存的 RPC 连接断开后底层库会不会自动重连，没有读。
 
 ---
 

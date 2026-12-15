@@ -85,6 +85,7 @@ nav#toc a.active { color: var(--accent); border-left-color: var(--accent); backg
 <a class="l2" href="#8-参考" title="8. 参考">8. 参考</a>
 <a class="l2" href="#9-分享后的问题与分析" title="9. 分享后的问题与分析">9. 分享后的问题与分析</a>
 <a class="l3" href="#91-一个-op-出错后怎么保证残留状态不影响下一次调用" title="9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用">9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用</a>
+<a class="l3" href="#92-mooncake-pg-的功能作用和关键-api" title="9.2 Mooncake PG 的功能、作用和关键 API">9.2 Mooncake PG 的功能、作用和关键 API</a>
 <a class="l2" href="#附录-a-范围与版本" title="附录 A. 范围与版本">附录 A. 范围与版本</a>
 <a class="l2" href="#附录-b-实现细节" title="附录 B. 实现细节">附录 B. 实现细节</a>
 <a class="l3" href="#b1-mooncake-ep-与-nixl-ep-的-kernel对应-22" title="B.1 Mooncake EP 与 NIXL EP 的 kernel（对应 2.2）">B.1 Mooncake EP 与 NIXL EP 的 kernel（对应 2.2）</a>
@@ -1758,6 +1759,274 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 <li>SGLang 不清 buffer 这一点来自搜索调用点（NIXL 路径的 <code>clean_buffer</code> 有定义，没找到调用），可能有没搜到的间接调用。</li>
 <li>迟到的 rank 之后写入时各家是否真的安全，没有逐个分析，只看到了分槽位的结构。</li>
 <li>vLLM 读的是 2026-12-08 的版本，SGLang 是 <code>4e7e837706</code>，MORI 是 2026-12-15 时 <code>origin/ep-intranode-fault-tolerance</code> 的内容。</li>
+</ul>
+<h3 id="92-mooncake-pg-的功能作用和关键-api">9.2 Mooncake PG 的功能、作用和关键 API</h3>
+<p><strong>问题</strong>：<code>mooncake-pg</code> 具体提供什么功能，它在 Fault Tolerance 和 Elastic EP 里各起什么作用，关键的 API 有哪些。</p>
+<p><strong>结论</strong>：Mooncake PG 是一个成员可变的 <code>torch.distributed</code> 后端。它不做 dispatch / combine，做的是三件事：让集合通信在有 rank 缺席时照常进行；由一个协调者统一决定谁在组里；让进程在运行时加入、离开、重新加入同一个组。Fault Tolerance 和 Elastic EP 用的是同一套成员机制，区别只在成员变化是由故障触发还是由调用方发起。为什么默认进程组做不到，见 1.5。</p>
+<p>以下来自设计文档 <code>docs/source/design/mooncake-backend-pg.md</code> 和 Python 绑定 <code>mooncake-pg/torch/src/pg_py.cpp</code>（<code>08c4b64</code>）。</p>
+<p><strong>核心概念</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>容量和槽位</td>
+<td>建组时按 <code>max_group_size</code> 预留槽位。rank 离开后槽位留空，其余 rank 不重新编号。所以数参与者要数 <code>active_ranks</code>，不能用 <code>get_world_size()</code></td>
+</tr>
+<tr>
+<td>两套编号</td>
+<td>全局 rank 和组内 rank。成员接口用的是组内 rank</td>
+</tr>
+<tr>
+<td>rank 状态（进程级）</td>
+<td><code>Offline</code>：没有可用的会话。<code>Synced</code>：会话在，但不在健康集合里。<code>Healthy</code>：会话在，且和其他健康 rank 双向连通</td>
+</tr>
+<tr>
+<td>成员状态（组级）</td>
+<td><code>Inactive</code> → <code>AwaitingActivation</code>（调了 <code>join_group</code>）→ <code>Active</code>（参与集合通信）。停用后回到 <code>Inactive</code></td>
+</tr>
+<tr>
+<td>协调者和 Agent</td>
+<td>协调者在 rank 0，只有它能改成员。每个进程一个 Agent，上报心跳和链路成败</td>
+</tr>
+<tr>
+<td>epoch</td>
+<td>成员每变一次加一，新视图带着 epoch 下发给所有 rank</td>
+</tr>
+</tbody>
+</table></div>
+<p>rank 状态说的是“这个进程能不能通信”，成员状态说的是“它算不算这个组的人”。健康的 rank 只有在成员状态是 <code>Active</code> 时才参与集合通信。</p>
+<p><strong>在 Fault Tolerance 里的作用</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>作用</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>集合通信不被死 rank 卡住</td>
+<td>等某个 peer 超时（默认 10 秒）后探活。每次操作给出两个结果：<code>local_success</code>（本地要做的传输是否都成功）和 <code>failed_ranks_hint</code>（本地看到哪些 rank 失败）</td>
+</tr>
+<tr>
+<td>判定谁死了</td>
+<td>本地看到的失败只是证据，不是结论。各 rank 把证据报给协调者，协调者开一个汇总窗口（默认 30 秒），窗口关闭后算出两两连通的健康集合</td>
+</tr>
+<tr>
+<td>让幸存者一致</td>
+<td>协调者把不健康的成员停用，新视图带 epoch 推给所有 rank。各 rank 的 <code>active_ranks</code> 由此一致</td>
+</tr>
+<tr>
+<td>把结论交给 EP 数据面</td>
+<td><code>active_ranks</code> 是一个张量。SGLang 把同一个张量传给 Mooncake EP 当 mask 用</td>
+</tr>
+<tr>
+<td>故障 rank 回来</td>
+<td>两种：换一个新进程（同一个 rank 号，协调者作废旧进程的链路证据和端点），或原进程原地重新加入。两种都走扩容的流程</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>在 Elastic EP 里的作用</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>作用</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预留</td>
+<td><code>max_group_size</code> 留出空槽位，之后加入的 rank 追加在后面</td>
+</tr>
+<tr>
+<td>扩容</td>
+<td>新进程以扩展模式建组，先处于隔离状态，成员只有自己，可以单独初始化和预热。准备好后调 <code>join_group</code>，现有成员调 <code>activate_ranks</code>。协调者确认新成员健康、端点已发布、和所有成员互通之后才生效</td>
+</tr>
+<tr>
+<td>缩容</td>
+<td>调用方先停止用旧成员发起操作，再调 <code>deactivate_ranks</code>。协调者改成员、下发、等确认。被停用的进程会话和链路还在，之后可以再 <code>join_group</code> 回来</td>
+</tr>
+<tr>
+<td>成员变化不重建组</td>
+<td>组还是原来那个，变的只是 <code>active_ranks</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>关键 API</strong></p>
+<p>第一个参数 <code>pg</code> 是进程组后端对象，<code>work</code> 是一次集合通信返回的句柄。最后一列是 SGLang 有没有用到。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>API</th>
+<th>作用</th>
+<th>SGLang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建组</td>
+<td><code>MooncakeBackendOptions(...)</code></td>
+<td>作为 <code>pg_options</code> 传给 <code>init_process_group</code> / <code>new_group</code>。可设容量（<code>max_group_size</code> 或一个 <code>active_ranks</code> 张量）、是否扩展模式（<code>is_extension</code>）、两个故障处理开关</td>
+<td>用</td>
+</tr>
+<tr>
+<td>查询</td>
+<td><code>get_active_ranks(pg)</code></td>
+<td>当前成员张量</td>
+<td>用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>get_peer_state(pg, ranks)</code></td>
+<td>这些 rank 是否已经准备好被激活</td>
+<td>用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>get_current_epoch(pg)</code></td>
+<td>当前视图的 epoch</td>
+<td>没用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>get_num_synced_ranks(pg)</code></td>
+<td>已同步的 rank 数</td>
+<td>没用</td>
+</tr>
+<tr>
+<td>改成员</td>
+<td><code>join_group(pg)</code></td>
+<td>新进程或回来的进程调：排空旧任务，发布端点，等待被激活</td>
+<td>用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>activate_ranks(pg, ranks)</code> / <code>recover_ranks(pg, ranks)</code></td>
+<td>现有成员调：向协调者提议激活。两个名字是同一个实现</td>
+<td>用 <code>recover_ranks</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>deactivate_ranks(pg, ranks)</code></td>
+<td>计划内停用，不等超时</td>
+<td>用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>extend_group_size_to(...)</code></td>
+<td>扩大组的规模上界</td>
+<td>没用</td>
+</tr>
+<tr>
+<td>故障</td>
+<td><code>get_local_success(work)</code></td>
+<td>这次操作本地是否全部成功</td>
+<td>没用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>get_failed_ranks_hint(work)</code></td>
+<td>这次操作本地看到哪些 rank 失败</td>
+<td>没用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>sync_after_failure(pg)</code></td>
+<td>上报本地证据，等协调者汇总完，应用新视图</td>
+<td>没用</td>
+</tr>
+<tr>
+<td>调参</td>
+<td><code>set_collective_timeout_us(us)</code></td>
+<td>集合通信的探活超时，默认 10 秒</td>
+<td>没用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>set_p2p_timeout_us(us)</code></td>
+<td>点对点传输超时</td>
+<td>没用</td>
+</tr>
+<tr>
+<td></td>
+<td><code>set_fault_reconciliation_window_us(us)</code></td>
+<td>协调者的汇总窗口，默认 30 秒，必须大于集合通信超时</td>
+<td>没用</td>
+</tr>
+</tbody>
+</table></div>
+<p>SGLang 只用了建组、两个查询和三个改成员的接口。故障那一组它没有调，靠的是默认的故障处理模式。</p>
+<p><strong>三种故障处理模式</strong></p>
+<p>由 <code>MooncakeBackendOptions</code> 的两个开关决定：<code>auto_deactivate_on_failure</code> 决定谁来摘除成员，<code>auto_sync_on_failure</code> 决定失败的操作要不要等协调者汇总完再返回。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>两个开关</th>
+<th>行为</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PG 管，同步（默认）</td>
+<td>开，开</td>
+<td>失败的操作自动上报并等汇总，返回时本地成员已是新的。调用方不用做任何事</td>
+<td>失败的那次操作可能要等几十秒</td>
+</tr>
+<tr>
+<td>PG 管，延后同步</td>
+<td>开，关</td>
+<td>操作做完就返回，带上本地的两个结果。调用方之后自己调 <code>sync_after_failure</code></td>
+<td>调用方要记得在继续通信前同步</td>
+</tr>
+<tr>
+<td>框架管</td>
+<td>关，关</td>
+<td>PG 只给证据，不改成员。框架自己决定摘谁，再调 <code>deactivate_ranks</code></td>
+<td>框架要自己做判定和一致</td>
+</tr>
+</tbody>
+</table></div>
+<p>“关，开”这个组合在建组时会被拒绝。</p>
+<p><strong>典型的调用顺序</strong></p>
+<pre><code class="language-python"># 建组：所有 rank。按最大规模预留
+opts = MooncakeBackendOptions(max_group_size=16)
+torch.distributed.init_process_group(backend=&quot;mooncake&quot;, pg_options=opts, ...)
+
+# 扩容或接回：新进程
+join_group(pg)                      # 阻塞到被激活
+
+# 扩容或接回：现有成员
+if all(get_peer_state(pg, [8])):    # 新进程到了没有
+    recover_ranks(pg, [8])          # 提议激活
+
+# 缩容
+deactivate_ranks(pg, [8])
+
+# 故障：默认模式下不用调任何接口，集合通信返回后 get_active_ranks(pg) 已经是新的
+</code></pre>
+<p><strong>它不做什么</strong></p>
+<ul>
+<li>不做 dispatch / combine，那是 <code>mooncake-ep</code>。</li>
+<li>不搬 expert，那是框架的 EPLB。</li>
+<li>不拉进程，也不决定什么时候扩缩。</li>
+<li>协调者没有高可用，rank 0 是单点。</li>
+<li>不给根因，不区分进程退出、链路故障和 GPU 卡死。</li>
+</ul>
+<p><strong>没有核对的地方</strong></p>
+<ul>
+<li>这一节主要依据设计文档和绑定里的函数签名，协调者和 Agent 的实现只读了第 4.2 节提到的部分。</li>
+<li><code>extend_group_size_to</code> 的参数和行为没有读。</li>
+<li>SGLang 用的是哪种故障处理模式，是从它没有传那两个开关、也没有调故障那一组接口推出来的。</li>
+<li>上面的调用顺序是按文档拼的示意，不是可以直接运行的例子。SGLang 实际建组时传的是 <code>active_ranks</code> 张量，不是 <code>max_group_size</code>。</li>
 </ul>
 <hr />
 <h2 id="附录-a-范围与版本">附录 A. 范围与版本</h2>

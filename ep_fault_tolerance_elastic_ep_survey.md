@@ -1,10 +1,10 @@
 # EP 通信库的 Fault Tolerance、Elastic EP、RAS 调研
 
-日期：2026-12-08（2026-12-11 修订）
+日期：2026-12-08（2026-12-15 修订）
 
 **一段话版本**：EP 的每一步都要等所有 rank 的数据到齐，所以一个 rank 挂了，其余的都会卡死。通信库的解法是给 kernel 的等待加超时，超时后把对端在本地 mask 里屏蔽掉，之后跳过它。但超时只能说明“我没等到”，不能说明“它死了”，所以还需要一个独立的信号来确认，并让所有幸存者达成一致；这一步各家差别最大。计划内的扩缩容用的是同一个 mask，只是由框架来改。RAS 负责观测和诊断，可以提供那个独立的信号，但目前没有哪一家把它接进容错。
 
-**怎么读**：第 1 节交代背景、概念和结论，其中 1.3 末尾说明 rank 被屏蔽后丢掉的 expert 怎么补回来。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL（第 2、3 节讲 NCCL EP，第 4 节讲 NCCL 本体的 RAS），最后用一小节列出通信库留给调用方的部分（第 4 节的最后一小节是 MORI 在途的 RAS RFC）。框架（vLLM / SGLang）自己的实现正文不展开，只在图的“框架的对比”一栏和少数几处提到；这些内容来自读框架的接入代码，核对程度见第 7 节。第 5 节是对 MORI 的建议。第 6 节是各通信库在推进的 RFC、issue、PR 和评论要点。版本和对比对象见附录 A。
+**怎么读**：第 1 节交代背景、概念和结论，其中 1.3 末尾说明 rank 被屏蔽后丢掉的 expert 怎么补回来。第 2、3、4 节分别讲 Fault Tolerance、Elastic EP、RAS，每节先是一张总览图，再依次是 NCCL、Mooncake 与 NIXL（第 2、3 节讲 NCCL EP，第 4 节讲 NCCL 本体的 RAS），最后用一小节列出通信库留给调用方的部分（第 4 节的最后一小节是 MORI 在途的 RAS RFC）。框架（vLLM / SGLang）自己的实现正文不展开，只在图的“框架的对比”一栏和少数几处提到，另有 2.4 以 SGLang 为例概述框架在故障之后做什么；这些内容来自读框架的接入代码，核对程度见第 7 节。第 5 节是对 MORI 的建议。第 6 节是各通信库在推进的 RFC、issue、PR 和评论要点。版本和对比对象见附录 A。
 
 ---
 
@@ -21,6 +21,7 @@
   - [2.1 NCCL EP](#21-nccl-ep)
   - [2.2 Mooncake EP 与 NIXL EP](#22-mooncake-ep-与-nixl-ep)
   - [2.3 留给调用方的部分](#23-留给调用方的部分)
+  - [2.4 框架在故障之后做什么：以 SGLang 为例](#24-框架在故障之后做什么以-sglang-为例)
 - [3. Elastic EP](#3-elastic-ep)
   - [3.0 总览：运行时怎么加入一个 rank](#30-总览运行时怎么加入一个-rank)
   - [3.1 NCCL EP](#31-nccl-ep)
@@ -287,7 +288,29 @@ Mooncake PG 的协调者不是高可用的，固定在 rank 0（`docs/source/des
 
 第二信号这一项有个容易忽略的地方：Mooncake 的探活和协调者在 `mooncake-pg` 里，不在 `mooncake-ep` 里。调用方如果只用 `mooncake-ep` 的 elastic 模式而不用它的进程组，拿到的保护和 NIXL 一样，只有 kernel 超时。
 
-上表各项是从 vLLM 和 SGLang 接入 Mooncake EP 和 NIXL EP 的代码里归纳的（`vllm/distributed/device_communicators/base_device_communicator.py:111-141`，`sglang/srt/layers/moe/token_dispatcher/nixl.py:103-198`）。框架自己的恢复流程本文不展开。
+上表各项是从 vLLM 和 SGLang 接入 Mooncake EP 和 NIXL EP 的代码里归纳的（`vllm/distributed/device_communicators/base_device_communicator.py:111-141`，`sglang/srt/layers/moe/token_dispatcher/nixl.py:103-198`）。框架自己的恢复流程不逐行展开，2.4 给一个概述。
+
+### 2.4 框架在故障之后做什么：以 SGLang 为例
+
+2.3 列的是调用方要补的事。这一小节以 SGLang 为例，说明框架把它们串成了什么流程。只说做了什么，不展开代码。
+
+| 阶段 | 框架做什么 | 谁触发 |
+|---|---|---|
+| 发现 | 每步 forward 之后，把 mask 和上一次的快照比较。有变化就说明这一步有 rank 被屏蔽 | 自动 |
+| 止血 | 把全部 expert 重新摆到存活的 rank 上，缺的权重从备份或磁盘重载，然后把这一步重跑 | 自动 |
+| 等待 | 以缩小后的规模继续服务。每步之后问一次进程组：故障 rank 的新进程到了没有 | 自动 |
+| 接回 | 批准新进程加入各个进程组，把 mask 改回，向所有 rank 广播 expert 位置表 | 外部重启进程之后自动 |
+
+几点说明：
+
+- **框架不判定谁死了。** mask 是通信层改的，框架只发现“mask 变了”。Mooncake 路径的判定在 PG 里，NIXL 路径由框架补心跳来确认（2.3 的第二信号）。
+- **止血不等新 rank。** 服务靠存活的 rank 继续，前提是启动时配了足够的冗余槽位，否则放不下全部 expert。
+- **框架不拉进程。** 重启故障 rank 是运维或编排器的事，新进程用原来的参数加一个“恢复”标志启动。框架只负责发现它到了并接纳。
+- **接回依赖 Mooncake PG。** 进程组是默认后端时，流程停在“止血”，之后一直以缩小的规模运行。做过扩容的部署也不能接回。
+- **没有后台线程，也没有独立的容错开关。** 四个阶段都挂在“每步 forward 之后”。容错和扩缩容共用一个开关 `--elastic-ep-backend`，只开它不设最大规模就是只要容错。
+- **这条路径还不稳定。** 杀掉一个节点再恢复的端到端测试目前在 CI 里是关掉的，原因是结果不稳定。
+
+对 MORI 的含义：前两个阶段只需要通信库给出 mask，不依赖进程组，MORI EP 把故障 mask 交给框架就能用上；后两个阶段需要进程组支持成员重新加入，见 5.3(6)。
 
 ---
 
@@ -406,7 +429,7 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 | mask | `update_mask_buffer` / `query_mask_buffer` / `clean_mask_buffer` | 同 |
 | 其它 | `barrier()`、`set_tcp_store_group` | `barrier()` |
 
-Mooncake 的 EP 库另有一套旧的调用方式（legacy，SGLang 的 Mooncake 路径在用）：`Buffer(group, num_ep_buffer_bytes)` 依附于进程组，没有 connect / disconnect，每次 `dispatch` / `combine` 都传入进程组维护的 `active_ranks` 和 `timeout_us`，成员变化后调 `update_ep_member()`。它和上面的 elastic 接口是同一个库的两种用法。
+Mooncake 的 EP 库另有一套旧的调用方式（legacy）。SGLang 的 Mooncake 路径两种都用：配了大于启动规模的 `--max-ep-size` 时用上面的 elastic 接口，否则用 legacy。legacy 的做法是：`Buffer(group, num_ep_buffer_bytes)` 依附于进程组，没有 connect / disconnect，每次 `dispatch` / `combine` 都传入进程组维护的 `active_ranks` 和 `timeout_us`，成员变化后调 `update_ep_member()`。它和上面的 elastic 接口是同一个库的两种用法。
 
 **内部做法**
 
@@ -740,7 +763,7 @@ NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 commu
 | vLLM PR [#69792](https://github.com/vllm-project/vllm/pull/69792) ✓ | open，两个批准 | 统一设置 all2all kernel 超时。同一个超时在不同库上后果不同：`nixl_ep` 是屏蔽对端，`deepep_v2` 是 trap |
 | vLLM PR [#63134](https://github.com/vllm-project/vllm/pull/63134) | 已合入（2026-12-05） | 标题是修 EPLB 的 NIXL agent 复用，并启用 MI355 上的扩缩容测试。这里的 NIXL 用来传 EPLB 的 expert 权重，不是 NIXL EP；PR 写明用到 NIXL EP 的那个用例在 ROCm 上跳过，因为镜像里没装。NIXL 要求升到 1.6.0。2026-12-09 用 GitHub API 读了 PR 正文 |
 | vLLM RFC [#42515](https://github.com/vllm-project/vllm/issues/42515) ✓、SGLang RFC [#35376](https://github.com/sgl-project/sglang/issues/35376) ✓ | open | 面向外部编排器（K8s）的扩缩容契约。对通信库的含义：扩缩容的发起方在引擎之外，库只需要提供机制 |
-| SGLang PR [#47859](https://github.com/sgl-project/sglang/pull/47859) ✓ | open，评审中 | 让 Mooncake EP 也能做扩容。评审指出缩容和 recover 在这条路径上会挂住，所以改成显式拒绝 |
+| SGLang PR [#47859](https://github.com/sgl-project/sglang/pull/47859) ✓ | 已合入（2026-12-11） | 让 Mooncake EP 也能做扩容。评审指出缩容和 recover 在这条路径上会挂住，所以改成显式拒绝 |
 | SGLang PR [#54375](https://github.com/sgl-project/sglang/pull/54375) | 已合入（2026-12-08） | 把 NIXL EP 和扩容测试注册进 CI，但跳过了已知不稳定的 NIXL / Mooncake 故障用例 |
 
 ### 6.2 Mooncake
@@ -823,6 +846,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 - 所有结论来自读代码，没有编译或运行任何一个库。
 - 1.3 末尾的 expert 修复是 2026-12-10 重新克隆两个框架后读的（vLLM `a7969e7`，SGLang `c00c79d`），读了映射修复和权重重载的函数，没有运行。SGLang 的故障路径和计划内缩容路径用的是不同的函数，冗余不够时的报错只在缩容路径的代码里确认了；备份服务的实现没读。
 - 框架（vLLM、SGLang）的其余做法出现在图的“框架的对比”一栏、2.0、5.2(6)、5.2(8) 里。两个框架的代码只读了结构和关键片段，这些说法的可靠程度低于通信库部分。
+- 2.4 是 2026-12-14 读 SGLang main `4e7e837706` 得出的，读了 forward 之后的检查、expert 重排、接回这几段代码和恢复测试脚本，没有运行。Mooncake PG 内部怎么判定故障、怎么接纳新进程没有读；rank 0 故障时的行为没有核对。
 - 3.0 的“谁发起扩容”读了 vLLM 的接口、Ray 拉起新 rank 的函数和两个 RFC 的正文；vLLM 外部路径的代码和 SGLang 新 rank 的加入流程没有逐行读，SGLang 一行主要依据 RFC #35376 的描述。
 - 第 4 节：NCCL RAS 读了保活、判死、查询收集和比对的代码，环在 peer 增减时的重建没有逐行读，诊断的 12 项是按 `diagnostics_checks.h` 的函数名数的，各项的具体判据没读；Mooncake PG 读了协调者的心跳、链路事件、健康集合和自动摘除，协调者失联后 agent 侧的行为只看到会重连，没有跟完；“NCCL EP 没有接 RAS”是在 `nccl_ep/` 里按关键词搜索得出的。
 - vLLM #63134 通过的 MI355X 用例用的是哪个 all2all 后端，没有核对；只确认了不是 NIXL EP。
@@ -876,6 +900,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 | NIXL | main `e91ddbc`（2026-12-08） | `/tmp/qizzhang_survey/nixl` |
 | vLLM | main `eea6499`（2026-12-08） | `/tmp/qizzhang_survey/vllm` |
 | SGLang | main `1e14b05`（2026-12-08） | `/tmp/qizzhang_survey/sglang` |
+| SGLang（仅 2.4、3.2 的 legacy 说明、6.1 的 #47859 状态） | main `4e7e837706`（2026-12-14） | `/apps/qizzhang/sglang` |
 | vLLM、SGLang（仅 1.3 的 expert 修复） | vLLM main `a7969e7`、SGLang main `c00c79d`（2026-12-10） | 重新克隆 |
 | MORI | 分支 `origin/ep-intranode-fault-tolerance`（PR #1134，HEAD `791ecd85e`） | `/apps/qizzhang/mori/` |
 

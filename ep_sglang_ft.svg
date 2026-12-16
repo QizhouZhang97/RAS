@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1261" viewBox="0 0 1280 1261" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">SGLang 容错：一个 rank 故障之后各方做什么</title><desc id="desc">数据面是 NIXL EP。紫色是 EP 库，绿色是 TCP store，橙色是进程组。按 SGLang 4e7e837706 读代码整理，没有运行。</desc><defs>
+<marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+<marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+<marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+<marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="1261" rx="0" fill="#fff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">SGLang 容错：一个 rank 故障之后各方做什么</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">数据面是 NIXL EP。紫色是 EP 库，绿色是 TCP store，橙色是进程组。按 SGLang 4e7e837706 读代码整理，没有运行。</text>
+<rect x="45.0" y="112" width="230.0" height="42" rx="10" fill="#f9fafb"/>
+<text x="160.0" y="139" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">外部</text>
+<rect x="285.0" y="112" width="470.0" height="42" rx="10" fill="#eff6ff"/>
+<text x="520.0" y="139" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">幸存 rank</text>
+<rect x="765.0" y="112" width="230.0" height="42" rx="10" fill="#ecfdf5"/>
+<text x="880.0" y="139" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">共享状态</text>
+<rect x="1005.0" y="112" width="230.0" height="42" rx="10" fill="#fffbeb"/>
+<text x="1120.0" y="139" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">进程组</text>
+<rect x="59.0" y="166" width="202.0" height="40" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="160.0" y="192" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">编排器和新进程</text>
+<path d="M160.0 206 L160.0 1135" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="299.0" y="166" width="202.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="400.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">框架</text>
+<path d="M400.0 206 L400.0 1135" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="539.0" y="166" width="202.0" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="640.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">EP 库</text>
+<path d="M640.0 206 L640.0 1135" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="779.0" y="166" width="202.0" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="880.0" y="192" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">TCP store</text>
+<path d="M880.0 206 L880.0 1135" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="1019.0" y="166" width="202.0" height="40" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1120.0" y="192" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Mooncake PG</text>
+<path d="M1120.0 206 L1120.0 1135" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="40" y="226" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="248" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">发现和降级：在每步 forward 之后检查</text>
+<rect x="525.0" y="268" width="230.0" height="64" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="537.0" y="293" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">1. kernel 等不到某个 rank</text>
+<text x="537.0" y="316" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">超时后把它屏蔽</text>
+<path d="M400.0 388 L640.0 388" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="363" width="242.60000000000002" height="20" fill="#fff"/>
+<text x="414.0" y="378" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">2. 读 mask，和上一步的快照比较</text>
+<path d="M400.0 444 L880.0 444" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<circle cx="640.0" cy="444" r="4.5" fill="#fff" stroke="#059669" stroke-width="2"/>
+<rect x="410.0" y="419" width="244.1" height="20" fill="#fff"/>
+<text x="414.0" y="434" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">3. 读心跳：心跳也停了才认定故障</text>
+<path d="M400.0 500 L1120.0 500" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<circle cx="640.0" cy="500" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<circle cx="880.0" cy="500" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<rect x="410.0" y="475" width="341.59999999999985" height="20" fill="#fff"/>
+<text x="414.0" y="490" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">4. all_reduce 汇总各 rank 的 expert 负载</text>
+<path d="M400.0 556 L880.0 556" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<circle cx="640.0" cy="556" r="4.5" fill="#fff" stroke="#059669" stroke-width="2"/>
+<rect x="410.0" y="531" width="385.6999999999999" height="20" fill="#fff"/>
+<text x="414.0" y="546" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">5. rank 0 算出新位置表，经 TCP store 分发并表决</text>
+<rect x="285.0" y="568" width="230.0" height="87" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="593" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">6. expert 重排到幸存 rank</text>
+<text x="297.0" y="616" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">有副本的互相拷贝，</text>
+<text x="297.0" y="639" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">缺的从备份或磁盘重载</text>
+<rect x="285.0" y="667" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="692" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">7. 把这一步重跑一次</text>
+<text x="297.0" y="715" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">以缩小的规模继续服务</text>
+<rect x="40" y="749" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="771" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">接回：只在进程组是 Mooncake PG 时</text>
+<rect x="45.0" y="791" width="230.0" height="64" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="57.0" y="816" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">8. 用恢复标志重启</text>
+<text x="57.0" y="839" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">故障 rank 的进程</text>
+<path d="M160.0 911 L1120.0 911" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<circle cx="400.0" cy="911" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<circle cx="640.0" cy="911" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<circle cx="880.0" cy="911" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<rect x="170.0" y="886" width="294.79999999999995" height="20" fill="#fff"/>
+<text x="174.0" y="901" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">9. 新进程调用 join_group，等待被激活</text>
+<path d="M400.0 987 L1120.0 987" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<circle cx="640.0" cy="987" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<circle cx="880.0" cy="987" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<rect x="410.0" y="942" width="286.9999999999999" height="20" fill="#fff"/>
+<text x="414.0" y="957" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">10. 每步之后 get_peer_state 轮询，</text>
+<rect x="410.0" y="962" width="174.79999999999998" height="20" fill="#fff"/>
+<text x="414.0" y="977" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">就绪后 recover_ranks</text>
+<rect x="285.0" y="999" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1024" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">11. 把 mask 改回</text>
+<text x="297.0" y="1047" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">重新分发 expert 位置表</text>
+<path d="M400.0 1119 L640.0 1119" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="1094" width="236.29999999999995" height="20" fill="#fff"/>
+<text x="414.0" y="1109" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">12. 刷新成员，重新连上该 rank</text>
+<text x="40" y="1175" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">EP 库只负责第 1、2、12 步：置 mask、能被查到、能重连。其余都在框架和进程组。</text>
+<text x="40" y="1203" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">第 4 步是集合通信：进程组必须能跨过已经退出的进程，默认后端做不到，降级也因此依赖进程组。</text>
+<text x="40" y="1231" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">用 Mooncake EP 做数据面时没有第 3 步，判定由 Mooncake PG 完成。</text>
+</svg>

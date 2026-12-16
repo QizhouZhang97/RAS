@@ -1066,8 +1066,6 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 
 以下 MORI 的现状按 `d4b97b80f`（分支 `dev/ep_telemety`，不含 #1134）的代码整理，mask 部分按 #1134；没有运行验证。“要补什么”是本文的建议，不是 MORI 的既有计划。
 
-![MORI 自己做扩缩容时四层各自的现状和缺口](ep_mori_elastic.svg)
-
 #### 为什么是这四层
 
 以 SGLang 配置 Mooncake PG 和弹性 EP 数据面为例：
@@ -1164,35 +1162,103 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 
 ### 9.4 SGLang 和 vLLM 的容错与扩缩容
 
-[容错](#容错在途请求怎么办) · [扩容](#扩容新成员何时接收请求) · [缩容](#缩容专家何时迁移)
+**问题**：发生故障或收到扩缩容请求后，框架一步一步做了什么，哪几步落在 EP 库上。落在 EP 库上的那几步，就是 MORI 接进去要提供的东西。
 
-#### 容错：在途请求怎么办
+**结论**：
 
-vLLM 默认中止未完成的请求，幸存引擎可配置为重算。SGLang 在活跃名单变化后触发专家重排，重跑当前批次一次。
+- **vLLM 自己管成员，EP 库只需要实现几个钩子。** 扩缩容时 vLLM 按新规模另建一套进程组，暂停后切换。EP 库要做的是“先连上并屏蔽、提交时解除屏蔽或断开”。容错时 EP 库要做的是“报告故障、清 buffer、重新屏蔽”。
+- **SGLang 在原组上改成员，成员管理交给 Mooncake PG。** EP 库只需要按最大规模预留、能在运行中连接和断开 rank。但接回、扩容、缩容都直接调用 Mooncake PG 的接口，框架里有断言，换不掉。
+- **两者对 expert 的处理顺序相反。** vLLM 计划缩容时先把 expert 迁走，退出方再退出。SGLang 让退出方先走，保留方自己从备份或磁盘补载。
 
-![vLLM 容错：引擎上报，编排器选择重试或移除 DP 3，幸存引擎表决恢复结果](ep_fw_vllm_fault.svg)
+下面六张图的画法相同：每一列是一个参与方，从上到下是时间，编号是步骤。紫色是调用 EP 库，橙色是调用 Mooncake PG。图按 vLLM `7918d71537` 和 SGLang `4e7e837706` 读代码整理，EP 库一列按 NIXL EP 的实现标注，没有运行验证。
 
-![SGLang 容错：比较活跃名单、重排专家、重跑当前批次，以及故障进程的原位接回](ep_fw_sglang_fault.svg)
+[容错](#容错一个-rank-故障之后) · [扩容](#扩容新-rank-怎么加进来) · [缩容](#计划缩容退出的-rank-怎么离开) · [MORI 要提供什么](#mori-接进去要提供什么)
 
-#### 扩容：新成员何时接收请求
+#### 容错：一个 rank 故障之后
 
-同一个 `POST /scale_elastic_ep`，vLLM 指定目标 DP 规模，预建备用组后切换；SGLang 指定目标 EP 宽度，在原组激活预留槽位。
+**vLLM**：worker 每步问一次 EP 库有没有新故障。有就抛异常，engine 丢弃这一步并上报。之后由外部编排器决定 `retry`（原规模重建）还是 `scale_down`（移除故障 rank 所在的 DP）。故障 rank 不会被接回。
 
-![vLLM 扩容：DP 从 2 到 4，旧组继续服务，新引擎准备就绪后暂停、换组、开放路由](ep_fw_vllm_grow.svg)
+![vLLM 容错：一个 rank 故障之后编排器、engine、worker 和 EP 库各做什么](ep_vllm_ft.svg)
 
-![SGLang 扩容：EP 从 2 到 4，旧成员表决接纳，分发位置表，提交新宽度，预热后开放新槽位](ep_fw_sglang_grow.svg)
+**SGLang**：框架在每步 forward 之后比较 EP 库的 mask。发现变化就把 expert 重排到幸存 rank，把这一步重跑一次，然后以缩小的规模继续服务，不需要外部介入。进程组是 Mooncake PG 时，故障 rank 的进程重启后可以接回原来的槽位。
 
-SGLang 追加新 rank 只扩展 WORLD。重新启用启动时已有、后来退役的槽位时，还要接回 WORLD 的子组，跳过追加时的登记表决。
+![SGLang 容错：一个 rank 故障之后框架、EP 库、TCP store 和 Mooncake PG 各做什么](ep_sglang_ft.svg)
 
-#### 缩容：专家何时迁移
+| | vLLM | SGLang |
+|---|---|---|
+| 谁发现 | EP kernel 超时；worker 每步 `query_fault` | EP kernel 超时；框架每步比较 mask，NIXL 路径再看 TCP store 上的心跳 |
+| 谁决定怎么办 | 外部编排器，经 `POST /v1/fault_tolerance/apply` | 框架自己，立即重排 expert |
+| 当前这一步 | 丢弃；请求默认中止，可配置为重算 | 重排后重跑一次 |
+| 恢复时调用 EP 库 | `clean_buffers`、`update_mask`，NIXL 另有 `disconnect_failed_ranks` | 不调用；接回时重新连接该 rank |
+| 依赖进程组 | 只用幸存 rank 重建进程组，不要求进程组容错 | 重排要在 WORLD 上 `all_reduce`，进程组必须能跨过已退出的进程 |
+| 接回 | 不支持 | 只在 Mooncake PG 上支持 |
 
-vLLM 先在旧组迁移专家，再让尾部引擎退出。SGLang 先排空并停用尾部 rank，再由保留方修复位置表、补载缺失权重。
+代码位置：vLLM 的检测在 `vllm/v1/worker/gpu/async_utils.py:149-256`，恢复在 `vllm/v1/fault_tolerance/engine_core_sentinel.py:348-398` 和 `vllm/v1/worker/sentinel/gpu_worker_sentinel.py:150-274`。SGLang 的检测和重排在 `python/sglang/srt/elastic_ep/elastic_ep.py:1411-1437`，负载汇总在 `eplb/expert_distribution.py:1035`。
 
-![vLLM 计划缩容：DP 从 4 到 2，保留方和退出方分别处理在途请求，全员迁移专家后换组](ep_fw_vllm_shrink.svg)
+#### 扩容：新 rank 怎么加进来
 
-![SGLang 计划缩容：EP 从 4 到 2，停止分流、排空、全员停批、确认退役，保留方用重复副本槽补齐专家](ep_fw_sglang_shrink.svg)
+**vLLM**：分准备和提交两段。准备阶段照常服务：现有 rank 按新规模另建一套备用进程组，EP 库连上新 rank 但保持屏蔽，新 rank 屏蔽所有远端后自己预热。全员就绪后进入提交阶段：新请求返回 503，engine 暂停调度，换组，EP 库解除屏蔽，然后恢复。
 
-**通信库的分工**：EP 库负责收发、屏蔽和连接管理。SGLang 用 Mooncake PG 管理弹性组成员。两个框架都已接入 MORI 的普通收发，尚未用它实现上述恢复和扩缩容流程。
+![vLLM 扩容：DP 从 2 到 4，API server、现有 rank 和新 rank 在准备和提交两个阶段各做什么](ep_vllm_scale.svg)
+
+**SGLang**：不暂停，也不换组。新进程调用 Mooncake PG 的 `join_group` 等待；现有 rank 在每步 forward 之后推进一点，先在 TCP store 上表决，再调用 `recover_ranks` 把新 rank 激活进原来的 WORLD 组。EP 库这时只被告知新宽度，到下一次 dispatch 才真正连接新 rank。
+
+![SGLang 扩容：EP 从 2 到 4，现有 rank、EP 库、Mooncake PG 和新 rank 各做什么](ep_sglang_scale.svg)
+
+| | vLLM | SGLang |
+|---|---|---|
+| 请求里给的 | 目标 DP 规模 | 目标 EP 宽度 |
+| 进程组 | 另建备用组，提交时切换，销毁旧组 | 原组不变，Mooncake PG 激活预留槽位 |
+| 服务是否中断 | 提交阶段暂停，新请求返回 503 | 不暂停 |
+| 各 rank 怎么对齐 | TCP store 就绪标记、暂停、新组上的集合通信 | TCP store 表决和 barrier、Mooncake PG 的成员名单 |
+| EP 库建连的时机 | 准备阶段，`stage_ep_size` | 提交之后第一次 dispatch，`connect_ranks` |
+| EP 库不支持时 | 走慢路径：给备用组新建 manager，提交时重新捕获 CUDA graph | 不能扩容 |
+
+代码位置：vLLM 的发起在 `vllm/v1/engine/async_llm.py:1455-1513`，engine 的状态机在 `vllm/distributed/elastic_ep/elastic_state.py:166-228`，worker 的准备和提交在 `elastic_execute.py:297-320, 633-648`，NIXL 的钩子在 `vllm/distributed/device_communicators/all2all.py:571-601`。SGLang 的提交在 `python/sglang/srt/model_executor/model_runner.py:2642-2716`，激活在 `elastic_ep/elastic_ep.py:1269-1343`，NIXL 的 `on_scale` 在 `layers/moe/token_dispatcher/nixl.py:219`。
+
+#### 计划缩容：退出的 rank 怎么离开
+
+**vLLM**：还是准备加提交。保留方先建好只含自己的备用组。提交时全员在旧组上做一次 EPLB 重排，把退出方的 expert 迁到保留方，所以退出方必须活着配合。之后退出方丢弃进程组并退出，保留方换组，EP 库断开多余的 rank。
+
+![vLLM 计划缩容：DP 从 4 到 2，API server、保留的 rank 和退出的 rank 各做什么](ep_vllm_shrink.svg)
+
+**SGLang**：先停止向退出方派请求，等它排空。全员在同一步停止调度后，保留方让 EP 库断开退出方，退出方在 Mooncake PG 里停用自己并退出。保留方确认对方已离开，再修补 expert 位置表：只在退出方上有的 expert，用保留方上重复副本的槽位顶上，权重从备份或磁盘重载。
+
+![SGLang 计划缩容：EP 从 4 到 2，保留的 rank、EP 库、Mooncake PG 和退出的 rank 各做什么](ep_sglang_shrink.svg)
+
+| | vLLM | SGLang |
+|---|---|---|
+| expert 什么时候处理 | 退出之前，在旧组上迁移 | 退出之后，保留方补载 |
+| 位置表怎么对齐 | EPLB 重排时全员一起算 | 每个保留方按同一条规则各自算，不广播 |
+| EP 库断开的时机 | 换组之后，`commit_ep_size` | 退出方离开之前，`on_retire` |
+| 退出方怎么离开进程组 | 丢弃自己的进程组；保留方已经在新组上 | 调用 Mooncake PG 的 `deactivate_ranks` 停用自己 |
+| 限制 | 需要 EPLB 和 Ray 后端 | 只支持 NIXL EP 数据面，attention TP 为 1，剩余槽位要放得下全部 expert |
+
+代码位置：vLLM 在 `elastic_state.py:230-283` 和 `elastic_execute.py:500-509, 650-675`。SGLang 在 `python/sglang/srt/elastic_ep/scale_down_state.py`、`scale_down_finalizer.py:58` 和 `layers/moe/token_dispatcher/nixl.py:234`，前置检查在 `elastic_ep/elastic_ep.py:636`。
+
+#### MORI 接进去要提供什么
+
+两个框架都已经接入 MORI 的普通收发（vLLM 的 `MoriAll2AllManager` 和 `MoriEPv2All2AllManager`，SGLang 的 `moriep.py`），但都没有实现上面图里的紫色步骤。按图里 EP 库被调用的位置，要做的事如下。四层能力的编号见 9.3。
+
+| 目标 | 图里对应的步骤 | MORI 要提供 | 框架侧要改 |
+|---|---|---|---|
+| vLLM 容错 | 容错图第 1、2、5、10、12 步 | kernel 超时后置 mask；查询故障和 mask；清 buffer；按 rank 改 mask（② 的故障处理部分） | 实现 manager 的四个钩子，把 `mori` 加进容错后端名单 |
+| vLLM 扩缩容，慢路径 | 不经过 EP 库的钩子 | 同一进程里新旧两个实例能共存，旧实例能销毁 | 基本不用改；要验证 MORI 的初始化能重复进行 |
+| vLLM 扩缩容，快路径 | 扩容图第 4、6、11 步，缩容图第 8 步 | 连接但保持屏蔽、解除屏蔽、断开、屏蔽全部远端（①②） | 实现 `stage_ep_size`、`commit_ep_size`、`mask_remote_ranks`，把 `mori` 加进可复用 kernel 的名单 |
+| SGLang 故障降级 | 容错图第 1、2 步 | 置 mask，能被框架读到（② 的故障处理部分） | 给 MORI 的 dispatcher 注册故障钩子。重排用的集合通信要能跨过已退出的进程，这一点取决于进程组 |
+| SGLang 接回和扩缩容 | 扩容图第 10、15 步，缩容图第 6、13 步 | 按最大规模预留；运行中连接和断开 rank（①②） | 放开对 Mooncake PG 的断言不现实。要么 MORI 的 rank 跑在 Mooncake PG 上，要么 MORI 提供同样接口的进程组（③④） |
+
+**判断**：
+
+- vLLM 这边工作量小，而且可以分步做：先容错，再用慢路径跑通扩缩容，最后做快路径。慢路径最大的风险是 MORI 现在的 SHMEM 初始化在同一进程里只能做一次（见 9.3 ①）。
+- SGLang 这边 EP 库本身要做的不多，难点在进程组。图里橙色的步骤都是 Mooncake PG 的接口，MORI 不依赖它就要自己做成员控制面和成员可变的集合通信。
+
+**没有核对的地方**：
+
+- 六张图都来自读代码，没有运行任何一个流程。SGLang 缩容的步骤是先做了一遍检索，再抽查了 `on_retire` 断开、退出方 `deactivate_ranks`、位置表修补这三处。
+- EP 库一列按 NIXL EP 标注。Mooncake EP 做数据面时步骤相近，但在 SGLang 里不能缩容。
+- vLLM 的编排器怎么汇总各 engine 的 mask 不在 vLLM 仓库里，图里按接口和文档推断。
+- “MORI 要提供什么”是按调用位置推出来的，没有原型验证。
 
 ---
 

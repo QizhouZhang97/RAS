@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1755" viewBox="0 0 1280 1755" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">SGLang 计划缩容：EP 从 4 到 2，各方在每一步做什么</title><desc id="desc">数据面是 NIXL EP，进程组是 Mooncake PG。紫色是 EP 库，橙色是 Mooncake PG。按 SGLang 4e7e837706 读代码整理，没有运行。</desc><defs>
+<marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+<marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+<marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+<marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="1755" rx="0" fill="#fff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">SGLang 计划缩容：EP 从 4 到 2，各方在每一步做什么</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">数据面是 NIXL EP，进程组是 Mooncake PG。紫色是 EP 库，橙色是 Mooncake PG。按 SGLang 4e7e837706 读代码整理，没有运行。</text>
+<rect x="45.0" y="112" width="230.0" height="42" rx="10" fill="#f9fafb"/>
+<text x="160.0" y="139" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">发起方</text>
+<rect x="285.0" y="112" width="470.0" height="42" rx="10" fill="#eff6ff"/>
+<text x="520.0" y="139" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">保留的 rank</text>
+<rect x="765.0" y="112" width="230.0" height="42" rx="10" fill="#fffbeb"/>
+<text x="880.0" y="139" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">进程组</text>
+<rect x="1005.0" y="112" width="230.0" height="42" rx="10" fill="#fef2f2"/>
+<text x="1120.0" y="139" font-size="16" fill="#dc2626" text-anchor="middle" font-weight="bold">退出的 rank</text>
+<rect x="59.0" y="166" width="202.0" height="40" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="160.0" y="192" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">HTTP 入口和 DP 控制器</text>
+<path d="M160.0 206 L160.0 1629" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="299.0" y="166" width="202.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="400.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">框架</text>
+<path d="M400.0 206 L400.0 1629" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="539.0" y="166" width="202.0" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="640.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">EP 库</text>
+<path d="M640.0 206 L640.0 1629" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="779.0" y="166" width="202.0" height="40" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="880.0" y="192" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Mooncake PG</text>
+<path d="M880.0 206 L880.0 1629" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="1019.0" y="166" width="202.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1120.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">框架</text>
+<path d="M1120.0 206 L1120.0 1629" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="40" y="226" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="248" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">排空：保留方照常服务</text>
+<path d="M160.0 312 L1120.0 312" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
+<circle cx="400.0" cy="312" r="4.5" fill="#fff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="640.0" cy="312" r="4.5" fill="#fff" stroke="#6b7280" stroke-width="2"/>
+<circle cx="880.0" cy="312" r="4.5" fill="#fff" stroke="#6b7280" stroke-width="2"/>
+<rect x="170.0" y="287" width="562.6999999999998" height="20" fill="#fff"/>
+<text x="174.0" y="302" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">1. 收到 POST /scale_elastic_ep，转发给所有 rank；不再向退出方派新请求</text>
+<rect x="285.0" y="324" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="349" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">2. 记下目标宽度</text>
+<text x="297.0" y="372" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">关掉 EPLB 的定期重排</text>
+<rect x="1005.0" y="324" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1017.0" y="349" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">2. 把手上的请求做完</text>
+<rect x="285.0" y="400" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="425" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">3. 过 store barrier</text>
+<text x="297.0" y="448" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">等退出方排空</text>
+<rect x="1005.0" y="400" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1017.0" y="425" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">3. 空闲后过 barrier</text>
+<path d="M400.0 520 L1120.0 520" fill="none" stroke="#2563eb" stroke-width="2.2" marker-start="url(#a2563eb)" marker-end="url(#a2563eb)"/>
+<circle cx="640.0" cy="520" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="880.0" cy="520" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<rect x="410.0" y="495" width="409.1" height="20" fill="#fff"/>
+<text x="414.0" y="510" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">4. 在每步的同步里互相通告，全员在同一步停止调度新批次</text>
+<rect x="40" y="538" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="560" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">退役：全员停批</text>
+<rect x="285.0" y="580" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="605" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">5. 再过一次 store barrier</text>
+<rect x="1005.0" y="580" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1017.0" y="605" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">5. 再过一次 store barrier</text>
+<text x="1017.0" y="628" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">最多等 120 秒</text>
+<path d="M400.0 700 L640.0 700" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="675" width="112.40000000000002" height="20" fill="#fff"/>
+<text x="414.0" y="690" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">6. on_retire</text>
+<rect x="525.0" y="712" width="230.0" height="64" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="537.0" y="737" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">disconnect_ranks：</text>
+<text x="537.0" y="760" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">断开退出的 rank</text>
+<rect x="285.0" y="788" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="813" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">7. 退出方的 mask 置 0</text>
+<rect x="1005.0" y="788" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1017.0" y="813" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">7. 自己的 mask 置 0</text>
+<path d="M1120.0 885 L880.0 885" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<rect x="890.0" y="860" width="241.99999999999997" height="20" fill="#fff"/>
+<text x="894.0" y="875" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">8. deactivate_ranks 停用自己</text>
+<rect x="1005.0" y="897" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1017.0" y="922" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">9. 销毁进程组</text>
+<text x="1017.0" y="945" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">进程退出</text>
+<rect x="40" y="979" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="1001" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">保留方重配</text>
+<path d="M400.0 1065 L880.0 1065" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<circle cx="640.0" cy="1065" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<rect x="410.0" y="1040" width="403.0999999999999" height="20" fill="#fff"/>
+<text x="414.0" y="1055" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">10. get_peer_state 轮询到退出方已离开，最多 60 秒</text>
+<rect x="285.0" y="1077" width="230.0" height="87" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1102" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">11. 截短 expert 位置表</text>
+<text x="297.0" y="1125" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">用重复副本的槽位补上</text>
+<text x="297.0" y="1148" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">只在退出方上有的 expert</text>
+<rect x="285.0" y="1176" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1201" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">12. 补上的 expert</text>
+<text x="297.0" y="1224" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">从备份或磁盘重载权重</text>
+<path d="M400.0 1296 L640.0 1296" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="1271" width="112.40000000000002" height="20" fill="#fff"/>
+<text x="414.0" y="1286" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">13. on_scale</text>
+<rect x="525.0" y="1308" width="230.0" height="41" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="537.0" y="1333" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">只记下新宽度</text>
+<rect x="285.0" y="1361" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1386" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">14. 提交新宽度</text>
+<text x="297.0" y="1409" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">过 store barrier</text>
+<path d="M400.0 1481 L880.0 1481" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<circle cx="640.0" cy="1481" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<rect x="410.0" y="1456" width="325.69999999999993" height="20" fill="#fff"/>
+<text x="414.0" y="1471" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">15. get_active_ranks 核对成员名单已一致</text>
+<path d="M400.0 1537 L160.0 1537" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
+<rect x="170.0" y="1512" width="293.9" height="20" fill="#fff"/>
+<text x="174.0" y="1527" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">16. 完成通知，DP 控制器删除退出的槽位</text>
+<rect x="285.0" y="1549" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1574" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">17. 需要时重捕获 graph</text>
+<text x="297.0" y="1597" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">恢复 EPLB</text>
+<text x="40" y="1669" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">先退出再补 expert：和 vLLM 相反，退出方的 expert 不迁移，保留方在第 11、12 步自己补载。</text>
+<text x="40" y="1697" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">EP 库只在第 6、13 步被调用。第 8、10、15 步是 Mooncake PG 的接口，框架要求进程组必须是它。</text>
+<text x="40" y="1725" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">每个保留方按同一条确定性规则各自算出位置表，不广播。限制：只支持 NIXL EP 数据面，attention TP 为 1。</text>
+</svg>

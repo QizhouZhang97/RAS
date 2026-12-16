@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1472" viewBox="0 0 1280 1472" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">vLLM 容错：一个 rank 故障之后各方做什么</title><desc id="desc">紫色是 EP 库被调用的地方，按 nixl_ep 的实现标注。按 vLLM 7918d71537 读代码整理，没有运行。</desc><defs>
+<marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+<marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
+<marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+<marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="1472" rx="0" fill="#fff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">vLLM 容错：一个 rank 故障之后各方做什么</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">紫色是 EP 库被调用的地方，按 nixl_ep 的实现标注。按 vLLM 7918d71537 读代码整理，没有运行。</text>
+<rect x="45.0" y="112" width="290.0" height="42" rx="10" fill="#f9fafb"/>
+<text x="190.0" y="139" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">外部</text>
+<rect x="345.0" y="112" width="890.0" height="42" rx="10" fill="#eff6ff"/>
+<text x="790.0" y="139" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">幸存 rank</text>
+<rect x="59.0" y="166" width="262.0" height="40" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="190.0" y="192" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">编排器</text>
+<path d="M190.0 206 L190.0 1346" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="359.0" y="166" width="262.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="490.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">engine</text>
+<path d="M490.0 206 L490.0 1346" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="659.0" y="166" width="262.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="790.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">worker</text>
+<path d="M790.0 206 L790.0 1346" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="959.0" y="166" width="262.0" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1090.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">EP 库</text>
+<path d="M1090.0 206 L1090.0 1346" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="40" y="226" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="248" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">发现和上报</text>
+<rect x="945.0" y="268" width="290.0" height="64" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="957.0" y="293" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">1. kernel 等不到某个 rank</text>
+<text x="957.0" y="316" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">超时后把它屏蔽</text>
+<path d="M790.0 388 L1090.0 388" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="800.0" y="363" width="204.8" height="20" fill="#fff"/>
+<text x="804.0" y="378" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">2. query_fault，每步一次</text>
+<path d="M790.0 444 L490.0 444" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#adc2626)"/>
+<rect x="500.0" y="419" width="154.1" height="20" fill="#fff"/>
+<text x="504.0" y="434" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">3. 有新故障：抛异常</text>
+<rect x="345.0" y="456" width="290.0" height="87" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="357.0" y="481" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">4. 丢弃这一步</text>
+<text x="357.0" y="504" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">请求中止或重算</text>
+<text x="357.0" y="527" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">状态置为不健康</text>
+<path d="M490.0 599 L1090.0 599" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<circle cx="790.0" cy="599" r="4.5" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+<rect x="500.0" y="574" width="426.1999999999998" height="20" fill="#fff"/>
+<text x="504.0" y="589" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">5. query_active_mask，取本 engine 各 worker 的并集</text>
+<path d="M490.0 655 L190.0 655" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
+<rect x="200.0" y="630" width="152.6" height="20" fill="#fff"/>
+<text x="204.0" y="645" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">6. 上报状态和 mask</text>
+<rect x="45.0" y="667" width="290.0" height="64" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="57.0" y="692" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">7. 汇总各 engine 的 mask</text>
+<text x="57.0" y="715" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">决定 retry 或 scale_down</text>
+<rect x="345.0" y="667" width="290.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="357.0" y="692" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">等指令，最多 120 秒</text>
+<rect x="40" y="749" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="771" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">按指令恢复：所有幸存 rank 都处于暂停状态</text>
+<path d="M190.0 835 L490.0 835" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
+<rect x="200.0" y="810" width="283.69999999999993" height="20" fill="#fff"/>
+<text x="204.0" y="825" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">8. 向每个幸存 engine 下发同一条指令</text>
+<rect x="345.0" y="847" width="290.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="357.0" y="872" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">9. 按请求号在 TCP store 集合</text>
+<text x="357.0" y="895" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">等齐本轮的幸存 engine</text>
+<path d="M790.0 967 L1090.0 967" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="800.0" y="942" width="155.9" height="20" fill="#fff"/>
+<text x="804.0" y="957" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">10. clean_buffers</text>
+<rect x="645.0" y="979" width="290.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="657.0" y="1004" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">11. 只用幸存 rank</text>
+<text x="657.0" y="1027" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">重建进程组</text>
+<rect x="945.0" y="979" width="290.0" height="41" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="957.0" y="1004" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">清掉本地 buffer 里的残留</text>
+<path d="M790.0 1099 L1090.0 1099" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="800.0" y="1074" width="331.99999999999994" height="20" fill="#fff"/>
+<text x="804.0" y="1089" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">12. update_mask，重新屏蔽累计的故障 rank</text>
+<rect x="645.0" y="1111" width="290.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="657.0" y="1136" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">13. 仅 scale_down：</text>
+<text x="657.0" y="1159" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">重排 expert，从磁盘重载</text>
+<path d="M790.0 1231 L1090.0 1231" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="800.0" y="1206" width="316.3999999999998" height="20" fill="#fff"/>
+<text x="804.0" y="1221" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">14. disconnect_failed_ranks，仅 NIXL</text>
+<rect x="345.0" y="1243" width="290.0" height="87" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="357.0" y="1268" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">15. 在重建的 DP 组上表决</text>
+<text x="357.0" y="1291" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">全部成功才恢复服务</text>
+<text x="357.0" y="1314" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">故障 rank 不再接回</text>
+<text x="40" y="1386" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">EP 库要提供的就是图中五个调用：query_fault、query_active_mask、clean_buffers、update_mask，以及可选的断开。</text>
+<text x="40" y="1414" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">vLLM 没有心跳，也不做第二次确认：第 1 步的 kernel 超时就是判定。</text>
+<text x="40" y="1442" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">retry 保持原规模，只重建并重新屏蔽；scale_down 把故障 rank 所在的 DP 整个移除。两者都不接回。</text>
+</svg>

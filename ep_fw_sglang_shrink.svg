@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="889" viewBox="0 0 1080 889" role="img" aria-labelledby="title desc" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif">
+<title id="title">SGLang · 缩容：先排空尾部，再修复专家布局</title>
+<desc id="desc">Mooncake PG 与 NIXL 路径。控制器停止派发给尾部，排空后所有调度器停批。留守方等待退役完成，再修复位置表并补载权重。</desc>
+<defs>
+<marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path d="M0 0 L10.5 5.5 L0 11 Z" fill="#006f66"/></marker>
+<marker id="pause" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path d="M0 0 L10.5 5.5 L0 11 Z" fill="#994809"/></marker>
+<marker id="idle" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path d="M0 0 L10.5 5.5 L0 11 Z" fill="#536b80"/></marker>
+</defs>
+<rect x="1" y="1" width="1078" height="887" rx="15" fill="#ffffff" stroke="#d2dee7" stroke-width="1.5"/>
+<rect x="24" y="21" width="116" height="44" rx="9" fill="#006f66"/>
+<text x="82" y="50.82" font-size="23" text-anchor="middle" fill="#ffffff" font-weight="bold">SGLang</text>
+<text x="159" y="51.84" font-size="26" text-anchor="start" fill="#152e46" font-weight="bold">缩容：先排空尾部，再修复专家布局</text>
+<text x="872" y="49.46" font-size="19" text-anchor="end" fill="#304b63" font-weight="bold">EP  4 → 2</text>
+<rect x="892" y="28" width="35" height="30" rx="6" fill="#f5f8fb" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="909.5" y="48.44" font-size="16" text-anchor="middle" fill="#152e46" font-weight="bold">0</text>
+<rect x="935" y="28" width="35" height="30" rx="6" fill="#f5f8fb" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="952.5" y="48.44" font-size="16" text-anchor="middle" fill="#152e46" font-weight="bold">1</text>
+<rect x="978" y="28" width="35" height="30" rx="6" fill="#fff1f1" stroke="#e9acae" stroke-width="1.5"/>
+<text x="995.5" y="48.44" font-size="16" text-anchor="middle" fill="#ae3539" font-weight="bold">2</text>
+<path d="M982 54l27 -22" fill="none" stroke="#ae3539" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1021" y="28" width="35" height="30" rx="6" fill="#fff1f1" stroke="#e9acae" stroke-width="1.5"/>
+<text x="1038.5" y="48.44" font-size="16" text-anchor="middle" fill="#ae3539" font-weight="bold">3</text>
+<path d="M1025 54l27 -22" fill="none" stroke="#ae3539" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="78" y="114.78" font-size="17" text-anchor="middle" fill="#536b80" font-weight="bold">阶段</text>
+<path d="M296 132V815" fill="none" stroke="#b9c9d7" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<rect x="154" y="87" width="284" height="45" rx="8" fill="#edfaf6"/>
+<text x="296" y="115.8" font-size="20" text-anchor="middle" fill="#006f66" font-weight="bold">请求入口与 DP 控制器</text>
+<path d="M604 132V815" fill="none" stroke="#b9c9d7" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<rect x="462" y="87" width="284" height="45" rx="8" fill="#edfaf6"/>
+<text x="604" y="115.8" font-size="20" text-anchor="middle" fill="#006f66" font-weight="bold">保留方 · EP 0、1</text>
+<path d="M912 132V545" fill="none" stroke="#b9c9d7" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<rect x="770" y="87" width="284" height="45" rx="8" fill="#edfaf6"/>
+<text x="912" y="115.8" font-size="20" text-anchor="middle" fill="#006f66" font-weight="bold">退役方 · EP 2、3</text>
+
+<!-- 排空 -->
+<rect x="24" y="146" width="6" height="198" rx="3" fill="#006f66"/>
+<text x="43" y="170.8" font-size="20" text-anchor="start" fill="#006f66" font-weight="bold">排空</text>
+<text x="43" y="197.61" font-size="16.5" text-anchor="start" fill="#536b80">仍可发批</text>
+<circle cx="296" cy="177" r="4" fill="#006f66"/>
+<path d="M296 177H910" fill="none" stroke="#006f66" stroke-width="2.1" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="556" y="145" width="96" height="28" rx="0" fill="#ffffff"/>
+<text x="604" y="164.95" font-size="17.5" text-anchor="middle" fill="#006f66" font-weight="bold">下发缩容目标，检查 NIXL、注意力 TP = 1 和剩余专家槽位</text>
+<rect x="154" y="196" width="284" height="66" rx="10" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="296" y="221.79" font-size="18.5" text-anchor="middle" fill="#152e46" font-weight="bold">停止向退役槽位分流</text>
+<text x="296" y="248.28" font-size="17" text-anchor="middle" fill="#304b63">定向到这些槽位的请求先等待</text>
+<rect x="462" y="196" width="284" height="66" rx="10" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="604" y="221.79" font-size="18.5" text-anchor="middle" fill="#152e46" font-weight="bold">继续处理请求</text>
+<text x="604" y="248.28" font-size="17" text-anchor="middle" fill="#304b63">参与每轮调度同步</text>
+<rect x="770" y="196" width="284" height="66" rx="10" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="912" y="221.79" font-size="18.5" text-anchor="middle" fill="#152e46" font-weight="bold">处理完在途请求</text>
+<text x="912" y="248.28" font-size="17" text-anchor="middle" fill="#304b63">本地空闲后报告已排空</text>
+<rect x="462" y="284" width="592" height="44" rx="10" fill="#edfaf6" stroke="#91cabe" stroke-width="1.5"/>
+<text x="758" y="312.29" font-size="18.5" text-anchor="middle" fill="#006f66" font-weight="bold">全员通过排空屏障，再由调度同步确认所有成员都准备好</text>
+
+<!-- 退役 -->
+<rect x="24" y="364" width="6" height="379" rx="3" fill="#994809"/>
+<text x="43" y="388.8" font-size="20" text-anchor="start" fill="#994809" font-weight="bold">退役</text>
+<text x="43" y="415.61" font-size="16.5" text-anchor="start" fill="#536b80">全员停批</text>
+<path d="M146 355H1056" fill="none" stroke="#dae3eb" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="462" y="371" width="592" height="44" rx="10" fill="#fff6e7" stroke="#e6b16b" stroke-width="1.5"/>
+<text x="758" y="399.29" font-size="18.5" text-anchor="middle" fill="#994809" font-weight="bold">停止发批，通过退役屏障后等各自 GPU 上的操作完成</text>
+<rect x="462" y="435" width="284" height="66" rx="10" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="604" y="460.79" font-size="18.5" text-anchor="middle" fill="#152e46" font-weight="bold">断开与退役方的连接</text>
+<text x="604" y="487.28" font-size="17" text-anchor="middle" fill="#304b63">更新活跃名单，等待 PG 确认</text>
+<rect x="770" y="435" width="284" height="66" rx="10" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="912" y="460.79" font-size="18.5" text-anchor="middle" fill="#152e46" font-weight="bold">向相关进程组声明停用</text>
+<text x="912" y="487.28" font-size="17" text-anchor="middle" fill="#304b63">清理后退出或等待外部终止</text>
+<circle cx="912" cy="544" r="4" fill="#006f66"/>
+<path d="M912 544H606" fill="none" stroke="#006f66" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 6" marker-end="url(#arrow)"/>
+<text x="758" y="531.95" font-size="17.5" text-anchor="middle" fill="#006f66" font-weight="bold">Mooncake PG 确认成员已离开</text>
+<rect x="154" y="572" width="284" height="66" rx="10" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="296" y="597.79" font-size="18.5" text-anchor="middle" fill="#152e46" font-weight="bold">等待保留方提交</text>
+<text x="296" y="624.28" font-size="17" text-anchor="middle" fill="#304b63">外部托管时暂不终止退役进程</text>
+<rect x="462" y="565" width="284" height="66" rx="10" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="604" y="590.79" font-size="18.5" text-anchor="middle" fill="#152e46" font-weight="bold">各自修复专家位置表</text>
+<text x="604" y="617.28" font-size="17" text-anchor="middle" fill="#304b63">删去尾部，用重复副本槽补缺</text>
+<rect x="462" y="653" width="284" height="66" rx="10" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="604" y="678.79" font-size="18.5" text-anchor="middle" fill="#152e46" font-weight="bold">补载权重，调整 DP 规模</text>
+<text x="604" y="705.28" font-size="17" text-anchor="middle" fill="#304b63">提交新 EP 宽度，同步就绪</text>
+<rect x="770" y="565" width="284" height="154" rx="10" fill="#f5f8fb" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="912" y="597.95" font-size="17.5" text-anchor="middle" fill="#152e46" font-weight="bold">保留方槽位示例：缺少 B</text>
+<text x="812" y="641.61" font-size="16.5" text-anchor="middle" fill="#536b80">截断后</text>
+<rect x="854" y="620" width="39" height="32" rx="6" fill="#fff6e7" stroke="#e6b16b" stroke-width="1.5"/>
+<text x="873.5" y="641.78" font-size="17" text-anchor="middle" fill="#994809" font-weight="bold">A</text>
+<rect x="900" y="620" width="39" height="32" rx="6" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="919.5" y="641.78" font-size="17" text-anchor="middle" fill="#152e46" font-weight="bold">A</text>
+<rect x="946" y="620" width="39" height="32" rx="6" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="965.5" y="641.78" font-size="17" text-anchor="middle" fill="#152e46" font-weight="bold">C</text>
+<rect x="992" y="620" width="39" height="32" rx="6" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="1011.5" y="641.78" font-size="17" text-anchor="middle" fill="#152e46" font-weight="bold">D</text>
+<text x="812" y="687.61" font-size="16.5" text-anchor="middle" fill="#536b80">修复后</text>
+<rect x="854" y="666" width="39" height="32" rx="6" fill="#eaf8ef" stroke="#89c6a4" stroke-width="1.5"/>
+<text x="873.5" y="687.78" font-size="17" text-anchor="middle" fill="#126545" font-weight="bold">B</text>
+<rect x="900" y="666" width="39" height="32" rx="6" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="919.5" y="687.78" font-size="17" text-anchor="middle" fill="#152e46" font-weight="bold">A</text>
+<rect x="946" y="666" width="39" height="32" rx="6" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="965.5" y="687.78" font-size="17" text-anchor="middle" fill="#152e46" font-weight="bold">C</text>
+<rect x="992" y="666" width="39" height="32" rx="6" fill="#ffffff" stroke="#ccd9e4" stroke-width="1.5"/>
+<text x="1011.5" y="687.78" font-size="17" text-anchor="middle" fill="#152e46" font-weight="bold">D</text>
+
+<!-- 恢复 -->
+<rect x="24" y="763" width="6" height="105" rx="3" fill="#126545"/>
+<text x="43" y="787.8" font-size="20" text-anchor="start" fill="#126545" font-weight="bold">恢复</text>
+<text x="43" y="814.61" font-size="16.5" text-anchor="start" fill="#536b80">重新发批</text>
+<path d="M146 754H1056" fill="none" stroke="#dae3eb" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="604" cy="795" r="4" fill="#006f66"/>
+<path d="M604 795H298" fill="none" stroke="#006f66" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 6" marker-end="url(#arrow)"/>
+<text x="450" y="782.95" font-size="17.5" text-anchor="middle" fill="#006f66" font-weight="bold">上报新规模与已退役的槽位</text>
+<rect x="154" y="817" width="900" height="44" rx="10" fill="#eaf8ef" stroke="#89c6a4" stroke-width="1.5"/>
+<text x="604" y="845.29" font-size="18.5" text-anchor="middle" fill="#126545" font-weight="bold">控制器移除退役槽位，更新路由；外部托管时公布可终止的进程</text>
+</svg>

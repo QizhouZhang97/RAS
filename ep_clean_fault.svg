@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1400" height="900" fill="#ffffff"/>
+<text x="40" y="50" font-size="23" fill="#1f2937" text-anchor="start" font-weight="bold">rank 3 在第 L 层死掉：rank 0 上每一步的状态</text>
+<text x="40" y="79" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">从左到右是时间。前三列是 Mooncake EP 的 kernel 做的事，最后一列是 SGLang 在这次 forward 结束后做的事。</text>
+<rect x="200" y="104" width="282" height="560" rx="12" fill="#fef2f2"/>
+<rect x="200" y="104" width="6" height="560" rx="3" fill="#dc2626"/>
+<text x="222" y="134" font-size="16" fill="#dc2626" text-anchor="start" font-weight="bold">① 第 L 层 dispatch</text>
+<text x="222" y="155" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">kernel，用 A</text>
+<line x1="483" y1="134" x2="495" y2="134" stroke="#6b7280" stroke-width="1.8" marker-end="url(#a6b7280)"/>
+<rect x="496" y="104" width="282" height="560" rx="12" fill="#fffbeb"/>
+<rect x="496" y="104" width="6" height="560" rx="3" fill="#d97706"/>
+<text x="518" y="134" font-size="16" fill="#d97706" text-anchor="start" font-weight="bold">② 第 L 层 combine</text>
+<text x="518" y="155" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">kernel，用 B</text>
+<line x1="779" y1="134" x2="791" y2="134" stroke="#6b7280" stroke-width="1.8" marker-end="url(#a6b7280)"/>
+<rect x="792" y="104" width="282" height="560" rx="12" fill="#ecfdf5"/>
+<rect x="792" y="104" width="6" height="560" rx="3" fill="#059669"/>
+<text x="814" y="134" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">③ 后面各层</text>
+<text x="814" y="155" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">kernel，A 和 B 照常轮流</text>
+<line x1="1075" y1="134" x2="1087" y2="134" stroke="#6b7280" stroke-width="1.8" marker-end="url(#a6b7280)"/>
+<rect x="1088" y="104" width="282" height="560" rx="12" fill="#eff6ff"/>
+<rect x="1088" y="104" width="6" height="560" rx="3" fill="#2563eb"/>
+<text x="1110" y="134" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">④ forward 结束</text>
+<text x="1110" y="155" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">SGLang</text>
+<text x="40" y="196" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">mask</text>
+<text x="40" y="216" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">r0 r1 r2 r3</text>
+<rect x="222" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="242.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="267" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="287.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="312" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="332.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="357" y="178" width="40" height="30" rx="5" fill="#dc2626" stroke="#dc2626" stroke-width="1.5"/>
+<text x="377.0" y="197.68" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">0</text>
+<text x="222" y="228" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">超时后 kernel 把 r3 写成 0</text>
+<rect x="518" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="538.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="563" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="583.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="608" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="628.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="653" y="178" width="40" height="30" rx="5" fill="#dc2626" stroke="#dc2626" stroke-width="1.5"/>
+<text x="673.0" y="197.68" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">0</text>
+<text x="518" y="228" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">保持</text>
+<rect x="814" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="834.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="859" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="879.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="904" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="924.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="949" y="178" width="40" height="30" rx="5" fill="#dc2626" stroke="#dc2626" stroke-width="1.5"/>
+<text x="969.0" y="197.68" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">0</text>
+<text x="814" y="228" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">保持</text>
+<rect x="1110" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1130.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1155" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1175.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1200" y="178" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1220.0" y="197.68" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1245" y="178" width="40" height="30" rx="5" fill="#dc2626" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1265.0" y="197.68" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">0</text>
+<text x="1110" y="228" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">保持，直到 r3 被接回</text>
+<text x="40" y="274" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">A 的接收信号</text>
+<text x="40" y="294" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">expert 0 行，r0..r3</text>
+<rect x="222" y="256" width="40" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="242.0" y="275.5" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="bold">−4</text>
+<rect x="267" y="256" width="40" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="287.0" y="275.5" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="bold">−2</text>
+<rect x="312" y="256" width="40" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="332.0" y="275.5" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="bold">−3</text>
+<rect x="357" y="256" width="40" height="30" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="377.0" y="275.5" font-size="12.5" fill="#dc2626" text-anchor="middle" font-weight="bold">0</text>
+<text x="222" y="306" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">r3 那格一直是 0，等了 10 秒</text>
+<rect x="518" y="256" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="538.0" y="275.5" font-size="12.5" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="563" y="256" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="583.0" y="275.5" font-size="12.5" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="608" y="256" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="628.0" y="275.5" font-size="12.5" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="653" y="256" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="673.0" y="275.5" font-size="12.5" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<text x="518" y="306" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">整个清零</text>
+<rect x="814" y="256" width="40" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="834.0" y="275.5" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="bold">−2</text>
+<rect x="859" y="256" width="40" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="879.0" y="275.5" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="bold">−6</text>
+<rect x="904" y="256" width="40" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="924.0" y="275.5" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="bold">−1</text>
+<rect x="949" y="256" width="40" height="30" rx="5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="969.0" y="275.5" font-size="12.5" fill="#9ca3af" text-anchor="middle" font-weight="normal">不读</text>
+<text x="814" y="306" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">r3 那格不看</text>
+<rect x="1110" y="256" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1130.0" y="275.5" font-size="12.5" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1155" y="256" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1175.0" y="275.5" font-size="12.5" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1200" y="256" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1220.0" y="275.5" font-size="12.5" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1245" y="256" width="40" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="1265.0" y="275.5" font-size="12.5" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<text x="1110" y="306" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">最后一次 combine 清过</text>
+<text x="40" y="352" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">B 的接收信号</text>
+<text x="40" y="372" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">expert 0..7</text>
+<rect x="222" y="334" width="27" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="235.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="252" y="334" width="27" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="265.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="282" y="334" width="27" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="295.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="312" y="334" width="27" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="325.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="342" y="334" width="27" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="355.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="372" y="334" width="27" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="385.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="402" y="334" width="27" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="415.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="432" y="334" width="27" height="30" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="445.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<text x="222" y="384" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">被这次 dispatch 清零</text>
+<rect x="518" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="531.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="548" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="561.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="578" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="591.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="608" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="621.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="638" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="651.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="668" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="681.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="698" y="334" width="27" height="30" rx="5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="711.5" y="353.32" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="normal">0</text>
+<rect x="728" y="334" width="27" height="30" rx="5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="741.5" y="353.32" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="normal">0</text>
+<text x="518" y="384" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">e6、e7 在 r3 上：不等</text>
+<rect x="814" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="827.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="844" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="857.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="874" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="887.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="904" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="917.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="934" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="947.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="964" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="977.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="994" y="334" width="27" height="30" rx="5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1007.5" y="353.32" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="normal">—</text>
+<rect x="1024" y="334" width="27" height="30" rx="5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1037.5" y="353.32" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="normal">—</text>
+<text x="814" y="384" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">e6、e7 不等、不读</text>
+<rect x="1110" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="1123.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1140" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="1153.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1170" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="1183.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1200" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="1213.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1230" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="1243.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1260" y="334" width="27" height="30" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
+<text x="1273.5" y="353.32" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1290" y="334" width="27" height="30" rx="5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1303.5" y="353.32" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="normal">—</text>
+<rect x="1320" y="334" width="27" height="30" rx="5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="1333.5" y="353.32" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="normal">—</text>
+<text x="1110" y="384" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">下一次 dispatch 会清</text>
+<line x1="40" y1="404" x2="1370" y2="404" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="40" y="434" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">做了什么</text>
+<text x="40" y="454" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal"></text>
+<text x="222" y="432" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">等 r3 的信号，10 秒没来。</text>
+<text x="222" y="454" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">把 mask 里 r3 那位写成 0。</text>
+<text x="222" y="476" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">r3 那一列按 0 个 token 处理，</text>
+<text x="222" y="498" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">它的数据槽不读。</text>
+<text x="222" y="520" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 正常返回，不抛异常。</text>
+<text x="518" y="432" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">不给 r3 发结果。</text>
+<text x="518" y="454" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">不等 r3 上的 expert 6、7。</text>
+<text x="518" y="476" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">归约时跳过这两个 expert，</text>
+<text x="518" y="498" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">不读它们的数据格。</text>
+<text x="518" y="520" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 正常返回。</text>
+<text x="814" y="432" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">发送跳过 r3，接收不等 r3。</text>
+<text x="814" y="454" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有新的等待，也没有新的超时。</text>
+<text x="814" y="476" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">每层的 dispatch / combine</text>
+<text x="814" y="498" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">仍然成对跑完，</text>
+<text x="814" y="520" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">A / B 的交替不会错位。</text>
+<text x="1110" y="432" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">比较 mask 和上一次的快照：变了。</text>
+<text x="1110" y="454" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">更新快照，同步一份到 CPU。</text>
+<text x="1110" y="476" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">重排 expert：把 r3 上的 expert</text>
+<text x="1110" y="498" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">分到幸存的 rank 上。</text>
+<text x="1110" y="520" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">整个 forward 重跑一遍。</text>
+<line x1="40" y1="552" x2="1370" y2="552" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="40" y="582" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">留下了什么</text>
+<text x="40" y="602" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal"></text>
+<text x="222" y="582" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">r3 的数据槽里可能有旧 token。</text>
+<text x="222" y="604" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">数量是 0，所以读不到。</text>
+<text x="518" y="582" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">输出里少了 expert 6、7 的贡献。</text>
+<text x="518" y="604" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">这一步的结果是错的，但不是脏数据。</text>
+<text x="814" y="582" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">每层的输出都缺 r3 的那部分。</text>
+<text x="814" y="604" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">信号区每次调用都清过，没有残留。</text>
+<text x="1110" y="582" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">错的输出被重跑的输出替换，</text>
+<text x="1110" y="604" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">不往下传。buffer 不用另外清。</text>
+<rect x="40" y="690" width="1320" height="176" rx="12" fill="#f5f3ff"/>
+<rect x="40" y="690" width="6" height="176" rx="3" fill="#7c3aed"/>
+<text x="64" y="722" font-size="16" fill="#7c3aed" text-anchor="start" font-weight="bold">为什么不需要显式清 buffer</text>
+<text x="64" y="752" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">信号区：超时的那一格本来就是 0；其余的格子被下一次调用整个清掉。</text>
+<text x="64" y="780" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">数据区：旧 token 一直留在里面。但 dispatch 只读信号写明的数量（被屏蔽的来源是 0 个），combine 归约时跳过被屏蔽 rank 上的 expert。</text>
+<text x="64" y="808" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">交替：出错不抛异常，所以每层的两次调用都成对跑完，所有幸存 rank 的 A / B 交替保持一致。</text>
+<text x="64" y="836" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">结果：这一步算错了没关系，SGLang 在 forward 结束后发现 mask 变了，重排 expert 再整步重跑。代价是这次 forward 多等 10 秒并且跑两遍。</text>
+</svg>

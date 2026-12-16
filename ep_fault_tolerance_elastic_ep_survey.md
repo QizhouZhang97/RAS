@@ -872,77 +872,105 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 
 **问题**：某次 dispatch / combine 出错（超时或对端故障）之后，kernel 和框架各自要清理什么，才能保证下一次调用不受影响。
 
-**结论**：清理分两层，而且清一次不够。kernel 层要保证残留状态要么每次调用自动清掉，要么落在没人读的位置。框架层负责让这一步作废，等 GPU 上的调用都结束，再重做。
+**结论**：以 Mooncake EP 加 SGLang 为例，出错之后没有任何一步是“显式清 buffer”。buffer 保持干净靠的是四条：
 
-**出错后会留下四类状态**
+1. **信号区每次调用都清。** 两个 buffer 轮流用，每次调用顺手把另一个 buffer 的接收信号区整个清零。
+2. **数据区不清，但读不到。** 接收方只读信号里写明的数量；被屏蔽的 rank 数量按 0 算，combine 归约时跳过它上面的 expert。
+3. **出错不抛异常。** 超时的 kernel 改完 mask 就正常返回，所以每层的调用都成对跑完，两个 buffer 的轮换不会错位。
+4. **错的结果由框架丢掉。** SGLang 在 forward 结束后发现 mask 变了，重排 expert，把整个 forward 重跑一遍。
 
-| 残留的东西 | 不清的后果 | 谁负责 |
+下面按四张图说明。例子是 4 个 rank，每个 rank 2 个 expert，站在 rank 0 上看，rank 3 出故障。SGLang 在不扩容的故障路径上用的是 Mooncake EP 的 legacy Buffer，每次调用把 `active_ranks` 和超时传进去（`layers/moe/token_dispatcher/mooncake.py:373-384`）。超时是 10 秒，进程的第一次执行不设超时（`mooncake.py:283, 380`）。
+
+#### 图一：buffer 里有什么，出错后会留下什么
+
+![rank 0 上的状态](ep_clean_layout.svg)
+
+- 一个 rank 上有三样东西：mask、两套 buffer（A 和 B）、本地工作区。
+- 每套 buffer 的接收侧分两块：**信号区**（对端告诉我“发了多少”或“发完了”）和**数据区**（token 本身）。
+- 两块都按来源划分格子。dispatch 是“本地 expert × 来源 rank”，combine 是每个 expert 一格。一个来源只能写到自己的格子里。
+- 出错后可能留下四类东西，见图下半部分。后面三张图分别说明它们是怎么被处理的。
+
+#### 图二：正常情况下信号区是怎么保持干净的
+
+![两个 buffer 轮流用](ep_clean_alternate.svg)
+
+- 主机侧每次调用取当前 buffer，然后把下标翻转；另一个 buffer 的接收信号区指针作为“待清理区”传给 kernel（`mooncake-ep/src/mooncake_ep_buffer.cpp:778-780, 851` 和 `961-963, 999`）。
+- kernel 在发送阶段一开始就把待清理区整个写 0（dispatch：`include/mooncake_ep_dispatch.cuh:340-344`；combine：`include/mooncake_ep_combine.cuh:133-137`）。
+- 所以信号最多存活一次调用，没有跨调用累加的计数器。这就是 Mooncake EP 不需要 `recover()` 这类接口的原因。
+- 本地工作区的计数器在每次调用结尾归零（`mooncake_ep_dispatch.cuh:444-449`）。
+
+#### 图三：rank 3 死掉的那一步
+
+![rank 3 死掉时 rank 0 上每一步的状态](ep_clean_fault.svg)
+
+| 步骤 | 谁 | 做了什么 | 代码 |
+|---|---|---|---|
+| ① 第 L 层 dispatch | kernel | 等 rank 3 的信号超过 10 秒，把 mask 里 rank 3 那位写成 0，按 0 个 token 处理，正常返回 | `mooncake_ep_dispatch.cuh:494-513` |
+| ② 第 L 层 combine | kernel | 不给 rank 3 发；不等 rank 3 上的 expert；归约时跳过这些 expert | `mooncake_ep_combine.cuh:174, 250, 289-297, 399-402` |
+| ③ 后面各层 | kernel | 发送和接收都跳过 rank 3，没有新的等待 | `mooncake_ep_dispatch.cuh:251, 425, 496` |
+| ④ forward 结束 | SGLang | mask 和快照不同 → 更新快照 → 重排 expert → 整个 forward 重跑 | `model_runner.py:2220-2224, 2936-2944`；`elastic_ep.py:1411-1437` |
+
+- 这一步的输出是错的：先是等了 10 秒，之后每层的结果都缺 rank 3 上那些 expert 的贡献。但它不是脏数据，没有读到别的轮次留下的东西。
+- 错的输出不会往下传，第 ④ 步用重跑的输出替换它。
+- 代价是这次 forward 多等 10 秒，并且跑两遍。
+
+#### 图四：迟到的写入，和 rank 3 被接回
+
+![迟到的写入和接回](ep_clean_rejoin.svg)
+
+**迟到的写入**（左）。被屏蔽的 rank 如果只是卡了一下，醒来后还会往别人的 buffer 里写。Mooncake EP 没有世代号，安全靠三点：按来源分格、屏蔽后不读、每次调用都清。只要 mask 位不翻回 1，它写什么都不会被读到。被屏蔽的 rank 自己发现后会退出 expert 重排，等待接回（`elastic_ep.py:1421-1429`）。
+
+**接回**（右）。mask 位要翻回 1，翻之前两边都得是干净的：
+
+| 谁 | 复位什么 | 代码 |
 |---|---|---|
-| 握手信号和计数器：token 数信号、完成标志、barrier 的轮次 | 最危险。两边的计数对不上，下一次调用要么等一个永远不来的信号，要么把上一轮的信号当成这一轮的 | kernel / 库 |
-| 数据 buffer 里的残留 token：写了一半的，或迟到的 rank 之后才写进来的 | 下一次调用把旧 token 当成新的读走，结果错但不报错 | kernel 设计加框架 |
-| 缓存的路由和句柄：复用上一次的 dispatch 路由、CUDA graph | 继续往已屏蔽的 rank 发 | 库拒绝，或框架重建 |
-| 框架自己的状态：这一步的输出、框架层的 barrier 计数、mask 快照 | 用了不完整的结果；后续的全员同步错位 | 框架 |
+| 新进程 | 新建 buffer 时整块清零，轮换从 A 开始 | `mooncake_ep_buffer.cpp:178`；`include/mooncake_ep_buffer.h:79` |
+| Mooncake PG | 成员恢复 | 见 9.2 |
+| 幸存者 | mask 位翻回 1，然后 `update_ep_member()` 重建 QP、重新交换地址和句柄 | `elastic_ep.py:1334-1343, 540-549`；`python/mooncake/mooncake_ep_buffer.py:652-672, 878-879` |
+| 全体 | forward 计数和 EPLB 状态归零；广播 expert 位置表；`ElasticEPStateManager.reset()` 复位 mask、快照和 CPU 副本；`reset_barriers_after_failure()` 清框架自己的 barrier 计数 | `model_runner.py:2966-2980`；`elastic_ep.py:164-171, 734-748` |
 
-**kernel 层有两种做法**
+幸存者的信号区不用专门清：从故障到接回之间，它们已经被之后的调用清过很多遍。
 
-| | 协议自带清理 | 显式恢复 |
+#### 汇总：每类残留由谁处理
+
+| 残留 | 处理方式 | 谁 | 时机 |
+|---|---|---|---|
+| 信号区的旧值、迟到值 | 整个清零 | kernel | 每次调用 |
+| 数据区的旧 token | 不清；只读信号写明的数量，屏蔽的来源不读 | kernel | 每次调用 |
+| 本地计数器 | 归零 | kernel | 每次调用结尾 |
+| mask 位 | 保持为 0 | kernel 写，框架读 | 直到接回 |
+| 这一步的输出 | 丢弃，整步重跑 | SGLang | forward 结束 |
+| expert 位置 | 重排到幸存 rank | SGLang | forward 结束 |
+| mask 快照、CPU 副本、框架的 barrier 计数、EPLB 状态 | 复位 | SGLang | 接回时 |
+| 到故障 rank 的连接 | 重建 | Mooncake EP，由 SGLang 触发 | 接回时 |
+
+#### 其他库和框架的做法
+
+| | 做法 | 和上面的区别 |
 |---|---|---|
-| 谁在用 | NIXL EP、Mooncake EP（沿用 DeepEP 低延迟 kernel） | MORI #1134、NCCL EP |
-| 做法 | 两个 buffer 轮流用，每次调用顺手把下一个 buffer 的信号区清零（`nixl_ep_ll.cu:219-223`） | 提供一个恢复接口，把累积的计数和 barrier 状态清零 |
-| 跨调用的状态 | 信号最多存活一次调用，没有累积的计数器 | 有，例如每次 combine 推进一次的 barrier 轮次 |
-| 对调用方的要求 | 无，只需读写 mask | 所有存活的 rank 都要调，且调的时候不能有 dispatch / combine 在跑 |
+| NIXL EP | 和 Mooncake EP 相同，两个 buffer 轮流清（`nixl_ep_ll.cu:219-223`） | 重新连接某个 rank 时把它的 barrier 计数清零 |
+| MORI #1134 | 提供 `recover()`，把累积的 token 计数、槽位偏移和 barrier 轮次清零。不清数据 buffer，不动 mask | 有跨调用累加的状态，所以必须显式恢复；要求所有存活 rank 在没有调用在跑时一起调 |
+| NCCL EP | `ncclEpMaskClean`，集体调用，带 barrier，并重置 RDMA 缓冲区 | 同上，也是显式恢复 |
+| vLLM | 停下来全清：整个 RDMA 接收 buffer 清零，mask 复位，暂停服务等外部决定（`all2all.py:654-664`，`mooncake_ep.py:237-247`） | 不依赖协议自带的清理，也不自动重跑 |
 
-MORI #1134 的 `recover()` 清的是：对端写进来的 token 数信号和槽位偏移、本地的 token 计数、dispatch / combine 的 barrier、跨设备 barrier。它不清 token 数据 buffer，也不动 mask。NCCL EP 的 `ncclEpMaskClean` 是集体调用，带 barrier，并重置 RDMA 缓冲区。
+显式恢复的难处是“所有 rank 在静默状态下一起调”，这要求调用方先解决一致性，而这正是故障时最难的部分（见 5.2(3)）。
 
-显式恢复的问题是：“所有 rank 在静默状态下一起调”要求调用方先解决一致性，而这正是故障时最难的部分（见 5.2(3)）。
+#### 对 MORI 的含义
 
-**框架层：两个框架的做法不同**
+- 跨调用的状态最好只有两种：每次调用自动清的，或者能按 peer 单独清零的。全局累加的计数器会逼出一个全员参与的 `recover()`。
+- 信号和数据按来源分格，已屏蔽来源的格子永远不读。这样迟到的写入不需要世代号也无害。
+- 超时后改 mask 并正常返回，不要中断。调用成对跑完，轮换类的状态才不会错位。
+- 按 peer 清零的入口放在接回的路径上，而不是放在出错的时刻。
+- 把“这一步作废并重跑”交给框架，库只保证不读到脏数据。
 
-| | vLLM | SGLang |
-|---|---|---|
-| 思路 | 停下来，全清 | 不清 buffer，靠 mask 和重跑 |
-| 数据 buffer | 整个 RDMA 接收 buffer 清零（`all2all.py:654-664`，`mooncake_ep.py:237-247`） | 不清，依赖协议自带的清理 |
-| mask | `clean_mask_buffer()` 复位 | 保持屏蔽；成员稳定后清掉建连期间锁存的标记 |
-| 框架自己的状态 | mask 快照清空 | 接回时重置 barrier 计数和 mask 快照 |
-| 这一步 | 暂停服务，等外部编排器决定 | 重排 expert 后整步重跑 |
+#### 没有核对的地方
 
-**难点：迟到的 rank**
-
-清理只能清掉已经留下的东西。被屏蔽的 rank 如果只是卡了一下，醒来后还会继续往别人的 buffer 里写，这时清一次没有用。防的办法有三条：
-
-- **按来源 rank 分槽位。** 信号和数据都是每个来源 rank 一格，接收方跳过已屏蔽来源的那一格，迟到的写入落在没人读的位置。
-- **解除屏蔽时才清那个 rank 的状态。** NIXL 在重新连接时把该 rank 的 barrier 计数清零，Mooncake 在提交时清零。清理的时机是“它要回来了”，不是“它出事了”。
-- **世代号。** 握手时携带，世代不一致的数据直接拒收（见 5.2(2)）。
-
-MORI #1134 目前靠文档约定：任一 rank 置位后，这一步和之后所有步的输出在所有 rank 上都作废，直到全员调过 `recover()`。另外它会拒绝复用过期的路由：路由生成之后有 peer 被屏蔽，复用这份路由的 dispatch 直接报错。
-
-**建议的做法**
-
-kernel 和库要保证的：
-
-- 跨调用的状态只有两种：每次调用自动清的，或者能按 peer 单独清零的。尽量不要有全局累积的计数器。
-- 已屏蔽 peer 的槽位（信号和数据）永远不读。
-- 按 peer 清零的入口放在解除屏蔽的路径上，不要只有全员 `recover()`。
-- 缓存的路由在 mask 变化后失效。
-- 要复用 CUDA graph 的话，这些状态都放在固定指针后面，清理不改变地址和形状。
-
-框架每次出错后的顺序：
-
-1. 这一步的输出作废，不往下传。
-2. 等 GPU 上在跑的 dispatch / combine 全部结束。
-3. 各 rank 对“屏蔽谁”达成一致。
-4. 清理：库需要显式恢复的就调；不放心残留数据的，把接收 buffer 清零。
-5. 清框架自己的 mask 快照和 barrier 计数。
-6. 重排 expert，重跑这一步。
-
-第 2 步必须在第 4 步之前：还有 kernel 在跑的时候清状态，等于在别人写的同时清零。
-
-**没有核对的地方**
-
-- “每次调用清下一个 buffer”只在 NIXL 的 kernel 里看到了代码，Mooncake 是按它沿用同一协议推的。
-- SGLang 不清 buffer 这一点来自搜索调用点（NIXL 路径的 `clean_buffer` 有定义，没找到调用），可能有没搜到的间接调用。
-- 迟到的 rank 之后写入时各家是否真的安全，没有逐个分析，只看到了分槽位的结构。
-- vLLM 读的是 2026-12-08 的版本，SGLang 是 `4e7e837706`，MORI 是 2026-12-15 时 `origin/ep-intranode-fault-tolerance` 的内容。
+- 全部来自读代码，没有运行。Mooncake 是 `08c4b64`，SGLang 是 `4e7e837706`。
+- 图二第 3 条（dispatch 总落在 A、combine 总落在 B，各 rank 保持一致）是从“每层各调一次、下标每次翻转”推出来的。
+- 图四里“重建 QP 之后旧进程写不进来”是推断。
+- 发送一侧没有逐行跟：往已经死掉的 rank 发 RDMA 写时，发送队列满了会不会卡住，没有读。
+- 这里写的是 legacy Buffer。SGLang 在配置了扩容上限时改用 Mooncake EP 的 elastic Buffer（`Buffer.create_elastic`），那条路径的 kernel 没有按同样的方式核对。
+- 其他库和框架那张表沿用之前读的结果：vLLM 是 2026-12-08 的版本，MORI 是 2026-12-15 时 `origin/ep-intranode-fault-tolerance` 的内容。
 
 ### 9.2 Mooncake PG 的功能、作用和关键 API
 

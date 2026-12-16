@@ -52,6 +52,7 @@
   - [9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用](#91-一个-op-出错后怎么保证残留状态不影响下一次调用)
   - [9.2 Mooncake PG 的功能、作用和关键 API](#92-mooncake-pg-的功能作用和关键-api)
   - [9.3 MORI 不依赖外部库做扩缩容，需要做什么](#93-mori-不依赖外部库做扩缩容需要做什么)
+  - [9.4 SGLang 和 vLLM 在框架侧怎么实现容错和扩缩容，MORI 接进去要提供什么](#94-sglang-和-vllm-在框架侧怎么实现容错和扩缩容mori-接进去要提供什么)
 - [附录 A. 范围与版本](#附录-a-范围与版本)
 - [附录 B. 实现细节](#附录-b-实现细节)
   - [B.4 Mooncake PG 实现与接口细节](#b4-mooncake-pg-实现与接口细节对应-92)
@@ -1076,7 +1077,7 @@ SGLang 使用建组、两个成员查询以及 join / recover / deactivate；没
 3. **成员控制面**：让所有 rank 对“现在有谁”一致，并能接纳和停用成员。MORI RAS 可以作基础，但现在只有心跳，没有成员视图。
 4. **成员可变的集合通信**：MORI 有集合通信，但参与者固定，也不是 `torch.distributed` 后端。
 
-前两层无论接哪个框架都要做。第 3 层可以留给框架，第 4 层只有 SGLang 的接回和扩缩容需要。所以**接 vLLM 只需要前两层；在 SGLang 上做接回和扩缩容而不用 Mooncake PG，四层都要做，或者改 SGLang。**
+前两层是不重建数据面就能扩缩容的前提。第 3 层可以留给框架，第 4 层只有 SGLang 的接回和扩缩容需要。所以**接 vLLM 最多需要前两层；在 SGLang 上做接回和扩缩容而不用 Mooncake PG，四层都要做，或者改 SGLang。** vLLM 还有一条不需要前两层的慢路径：提交时把数据面销毁后按新规模重建，见 9.4。
 
 以下 MORI 的现状按 `d4b97b80f`（分支 `dev/ep_telemety`，不含 #1134）的代码整理，mask 部分按 #1134；没有运行验证。“要补什么”是本文的建议，不是 MORI 的既有计划。
 
@@ -1163,7 +1164,8 @@ SGLang 使用建组、两个成员查询以及 join / recover / deactivate；没
 
 | 目标 | 需要的层 | 说明 |
 |---|---|---|
-| 接 vLLM 的扩缩容 | ①② | 成员由 vLLM 和外部编排器管；接口对齐后可参照 `nixl_ep` 的接法（5.3(1)） |
+| 接 vLLM 的扩缩容，快路径 | ①② | 成员由 vLLM 和外部编排器管；接口对齐后可参照 `nixl_ep` 的接法（5.3(1)） |
+| 接 vLLM 的扩缩容，慢路径 | 都不需要 | vLLM 按新规模新建进程组和 EP manager；MORI 只要能销毁后重新初始化，代价是停顿长（9.4） |
 | SGLang 上故障后降级运行 | ② 的 mask 部分 | 不涉及扩缩容，用默认进程组即可 |
 | SGLang 上接回和扩缩容 | ①②③④ | 第 ④ 层要做成 Mooncake PG 接口形态的后端；另一条路是改 SGLang，让弹性流程不绑定进程组后端 |
 
@@ -1175,6 +1177,121 @@ SGLang 使用建组、两个成员查询以及 join / recover / deactivate；没
 - 读的是 `dev/ep_telemety` 分支，不是 main；#1134 的内容沿用 5 节和 9.1 的结论，没有重新读。
 - “要补什么”和“一次扩容落在哪几层”是按别家做法推出来的建议，没有原型验证。特别是对称内存按 peer 重新映射在 HIP 上是否可行，5.3(3) 已经列为需要验证。
 - vLLM 路径只需要前两层，依据是调研里已有的 vLLM 描述，没有重新读 vLLM 代码。
+
+### 9.4 SGLang 和 vLLM 在框架侧怎么实现容错和扩缩容，MORI 接进去要提供什么
+
+**问题**：两个框架各自怎么实现容错（Fault Tolerance）和扩缩容（Elastic EP），哪些事在框架里做、哪些要求 EP 库提供，据此评估 MORI 要做什么。
+
+**结论**：
+
+1. **两个框架的模型不同。** vLLM 把判定和决策放在外部编排器，库只管 mask；规模变化时按新规模新建一套进程组，暂停后整体切换。SGLang 在框架里自己闭环，逐步推进不整体暂停；接回故障 rank 和扩缩容都绑定 Mooncake PG。
+2. **两个框架里都已有 MORI 的 dispatch / combine 接入，但都没接容错和扩缩容。** vLLM 的容错还有后端白名单，MORI 不在其中。
+3. **接 vLLM 的门槛低。** 容错只要 MORI 提供四个方法；扩缩容有一条“销毁后按新规模重建”的慢路径，不需要按 rank 增减的能力。
+4. **接 SGLang 分两档。** 故障后缩小规模继续跑，只要 MORI 提供 mask 查询；接回和扩缩容要么搭配 Mooncake PG，要么改 SGLang。
+
+以下 vLLM 按 `7918d71537`（2026-12-16）、SGLang 按 `4e7e837706` 的代码整理，没有运行验证。第 2、3 节描述过的内容这里只列要点，新读到的部分写细一些。
+
+![vLLM 与 SGLang 在容错和扩缩容上的职责划分](ep_fw_roles.svg)
+
+#### 容错：两个框架各怎么做
+
+| 环节 | vLLM | SGLang |
+|---|---|---|
+| 发现 | 每步对 EP 库查一次故障标志，为真就抛异常（`v1/worker/gpu/async_utils.py:149-256`）。没有心跳 | 每步 forward 之后把 mask 和上一次的快照比较（`elastic_ep.py:1417-1418`） |
+| 确认 | 框架不确认。kernel 超时置了 mask 就算故障 | NIXL 路径加一道 TCP store 心跳，心跳过期才摘除（`elastic_ep.py:1117-1150`）；Mooncake 路径由 PG 判定 |
+| 幸存者一致 | 每个 engine 把自己 worker 的 mask 取并集并上报；engine 之间不合并，由外部编排器汇总后统一下发 | 在 TCP store 上表决，并经 store 共享 expert 位置表 |
+| 谁决定下一步 | 外部编排器，经 `POST /v1/fault_tolerance/apply` 下发 `pause`、`retry` 或 `scale_down` | 框架自己 |
+| 处置 | `retry`：全员清 buffer，重建进程组，把累计的故障 rank 重新屏蔽。`scale_down`：在此基础上重排 expert 并从磁盘重载，NIXL 路径还断开故障 rank（`gpu_worker_sentinel.py:150-274`） | 重排 expert，把这一步重跑 |
+| 请求怎么办 | 默认中止，可配成重算 | 重跑，对请求透明 |
+| 接回故障 rank | 不支持。文档写明 scale-down 不会重启被摘除的 engine | 支持，但只在进程组是 Mooncake PG 时（`model_runner.py:2838`） |
+| 等待上限 | engine 等恢复指令最多 120 秒（默认值），超时则重新抛出异常 | 接回没有期限 |
+| 允许的 EP 后端 | 白名单：`deepep_low_latency`、`nixl_ep`、`mooncake_ep`，其它在 worker 初始化时报错（`gpu_worker_sentinel.py:54,98`） | 只给 `nixl` 和 `mooncake` 注册了故障钩子（`elastic_ep.py:220-224`） |
+
+vLLM 的 `retry` 是“全员暂停后一起清理”。MORI #1134 约定“任一 rank 置位后全员调用 `recover()`”，在 5.2 里是个负担，放到 vLLM 这套流程里反而正好对得上（按流程推断，没有验证）。
+
+#### 扩缩容：两个框架各怎么做
+
+| 环节 | vLLM | SGLang |
+|---|---|---|
+| 模型 | 新建再切换：按新规模建一套备用进程组，和旧组并存，提交时整体替换 | 改成员：进程组不变，按预留的槽位激活或停用成员 |
+| 进程组 | 默认后端的无状态组，靠 TCP store 建组（`standby_state.py:41-113`） | Mooncake PG；`max_ep_size` 大于启动规模时强制要求（`parallel_hook.py:792-796`） |
+| 谁拉新进程 | vLLM 经 Ray，或外部编排器 | 外部 |
+| 准备（不停服务） | 现有 rank 建备用组、把非 expert 权重传给新 rank；EP 库连上新 rank 但保持屏蔽；各 rank 往 TCP store 写就绪标记 | 新 rank 登记并 `join_group`；现有 rank 表决，然后 `recover_ranks` 接纳 |
+| 提交 | 暂停调度，广播 expert 位置表，换组，EP 库解除屏蔽，在新组上同步状态，销毁旧组，恢复 | 打开 mask，广播 expert 位置表，EP 库连接新 rank，过 barrier；不整体暂停 |
+| 缩容 | 对称：EPLB 先把 expert 迁到留下的 rank，再换组，离开的 engine 退出 | 排空，EP 库断开，改 mask，离开的 rank 调 `deactivate_ranks` |
+| CUDA graph | `nixl_ep`、`mooncake_ep` 保留（名单写死，`elastic_execute.py:71-77`）；其它后端释放后在提交时重新捕获 | 复用 graph 的开关只支持 NIXL |
+| 允许的 EP 后端 | 任意。测试覆盖 `allgather_reducescatter`、`nixl_ep`、`mooncake_ep` | 扩容：Mooncake EP 的 elastic 接口或 NIXL；缩容：只有 NIXL |
+
+vLLM 的做法说明：成员可变的进程组不是扩缩容的必要条件。它用“新建一套”换掉了“改成员”，代价是提交时要整体暂停。
+
+#### 框架对 EP 库的接口约定
+
+**vLLM**（基类 `All2AllManagerBase`，`base_device_communicator.py:35-194`）：
+
+| 用途 | 方法 | 基类默认 | 谁实现了 |
+|---|---|---|---|
+| 收发 | `dispatch`、`combine`、`get_handle` | 抛未实现 | 所有后端，含 MORI |
+| 容错 | `support_fault_tolerance` | `False` | DeepEP LL、NIXL、Mooncake |
+| 容错 | `query_active_mask()`：返回各 rank 是否被屏蔽 | 抛未实现 | 同上 |
+| 容错 | `query_fault()`：这一步有没有新故障 | 抛未实现 | 同上 |
+| 容错 | `clean_buffers()`：`retry` 时清本地 buffer | 抛未实现 | 同上 |
+| 容错 | `update_mask(rank, masked)`：重新屏蔽累计的故障 rank | 抛未实现 | 同上 |
+| 容错 | `disconnect_failed_ranks(ranks)` | 不在基类里 | 只有 NIXL |
+| 扩缩容 | `stage_ep_size()`：准备阶段连接新 rank，保持屏蔽 | 空操作 | NIXL、Mooncake |
+| 扩缩容 | `commit_ep_size()`：提交时解除屏蔽，或断开离开的 rank | 空操作 | NIXL、Mooncake |
+| 扩缩容 | `mask_remote_ranks()`：新 rank 屏蔽所有远端后单独预热 | 空操作 | NIXL、Mooncake |
+| 扩缩容 | `destroy()` | 空操作 | NIXL、Mooncake 只解绑 store，buffer 跨 manager 保留 |
+
+**SGLang**（没有统一基类，按 dispatcher 各自接）：
+
+| 用途 | Mooncake legacy | Mooncake elastic | NIXL |
+|---|---|---|---|
+| 建 buffer | `Buffer(group, bytes)` | `create_elastic` + `update_memory_buffers` | `Buffer(rank, store)` + `update_memory_buffers` |
+| 收发时带什么 | 每次传 `active_ranks` 和 `timeout_us`（首次执行传 -1） | 不带 | 不带 |
+| 读 mask | 看传入的张量 | `query_mask_buffer` | `query_mask_buffer` |
+| 写 mask | 改张量 | — | `update_mask_buffer` |
+| 成员变化 | `update_ep_member()` | `connect_ranks` | `connect_ranks`、`disconnect_ranks` |
+| 换汇合点 | — | `set_tcp_store_group` | `set_tcp_store_group` |
+
+两个框架要的东西基本是同一组：查 mask、改 mask、连接、断开、按最大规模预留。这和 5.3(1) 建议对齐的接口一致。
+
+#### MORI 在两个框架里的现状
+
+| | vLLM | SGLang |
+|---|---|---|
+| 收发接入 | 有：`MoriAll2AllManager`（v1）和 `MoriEPv2All2AllManager`（v2），后端名 `mori` | 有：`token_dispatcher/moriep.py`，后端名 `mori` |
+| 容错钩子 | 没有，`support_fault_tolerance` 为 `False`，不在白名单 | 没有，故障钩子只注册了 nixl 和 mooncake |
+| 扩缩容钩子 | 没有 | 没有 |
+| 初始化 | v1 在构造时做一次 `shmem_torch_process_group_init`，没有 `destroy`；v2 每个实例自建 CCO 窗口，有 `destroy` | 同样在初始化时按当时的 EP 规模建一次 |
+
+vLLM 扩缩容时会为备用 EP 组新建一个 manager。v1 的 manager 会对新组再做一次对称内存初始化，而 MORI 在已初始化时会跳过（见 9.3），所以按现状推断 v1 接不进扩缩容。v2 每实例自建窗口并能销毁，离慢路径更近。两条都是推断，没有运行。
+
+#### MORI 要做的事
+
+按“先易后难”排列。每一行分 MORI 库里要做的和框架里要改的。
+
+| 目标 | MORI 库 | 框架侧 |
+|---|---|---|
+| vLLM 容错 | kernel 超时后置 mask（#1134，并补跨节点）；主机能读到 mask 和“这一步有新故障”的标志；清本地 buffer 的入口；按 rank 置位和清除 mask | MORI 的 manager 实现四个容错方法并打开 `support_fault_tolerance`；把 `mori` 加进容错白名单和 `all2all_timeout_seconds` 支持的后端名单 |
+| vLLM 扩缩容，慢路径 | 对称内存和 EP 能销毁后按新规模重新初始化 | manager 实现真正的 `destroy()`，新建 manager 时重新初始化 |
+| vLLM 扩缩容，快路径 | 9.3 的 ①② 两层：按最大规模预留、按 rank 连接和断开、kernel 按最大宽度构建 | manager 实现 `stage_ep_size`、`commit_ep_size`、`mask_remote_ranks`；把 `mori` 加进可复用 graph 的名单 |
+| SGLang 故障后降级运行 | 同 vLLM 容错里的 mask 部分 | 给 `moriep` 注册故障钩子；补第二信号，可以复用 NIXL 路径的 TCP store 心跳，或接 MORI RAS |
+| SGLang 接回和扩缩容 | 同 vLLM 快路径 | 搭配 Mooncake PG（依赖它的 ROCm 移植），或者改 SGLang 让弹性流程不绑定 Mooncake PG |
+
+几点判断：
+
+- **第一步做 vLLM 容错最划算。** 库里要的就是 #1134 已经在做的 mask，加上主机可读的故障标志（5.2(7) 已建议）；判定和决策都不用 MORI 管。
+- **vLLM 的慢路径让扩缩容不必等 9.3 的 ①② 两层。** 代价是每次扩缩容都要重建对称内存、重新捕获 graph，停顿长。vLLM #54985 报告过复用 graph 前后的停顿是 40.3 秒和 1.0 秒（NVIDIA 平台，见 3.3）。
+- **SGLang 的两档差距很大。** 降级运行只差一个钩子和第二信号；接回和扩缩容卡在进程组上，不是 MORI 库能单独解决的。
+- **vLLM 没有第二信号。** 它信任 kernel 的超时。5.2(1) 说的“迟到的 rank 被误判”在 vLLM 上没有框架兜底，MORI 的超时取值和 RAS 的第二信号在这里更重要。
+
+#### 没有核对的地方
+
+- 两个框架的流程是先各做一遍检索，再抽查关键位置：vLLM 的容错白名单、三种指令、基类的钩子和默认值；SGLang 的 `moriep.py`、接回只走 Mooncake 的判断、扩容对 Mooncake PG 的断言、故障钩子只注册两个后端。没有逐行通读，也没有运行。
+- vLLM 的外部编排器路径、编排器怎么汇总各 engine 的 mask，没有读代码；“由编排器汇总”是按文档和接口推断的。
+- SGLang 在 EPLB 里的表决语义没有细读。SGLang 没有校验禁止“弹性后端加 `mori`”这个组合，实际跑起来会怎样没有验证。
+- MORI 的 manager 在扩缩容时的行为（v1 接不进、v2 更接近）是把两边代码对起来推断的。
+- “MORI 要做的事”是本文的评估，不是任何一方的既有计划；工作量没有估算。
 
 ---
 

@@ -87,6 +87,7 @@ nav#toc a.active { color: var(--accent); border-left-color: var(--accent); backg
 <a class="l3" href="#91-一个-op-出错后怎么保证残留状态不影响下一次调用" title="9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用">9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用</a>
 <a class="l3" href="#92-mooncake-pg-的功能作用和关键-api" title="9.2 Mooncake PG 的功能、作用和关键 API">9.2 Mooncake PG 的功能、作用和关键 API</a>
 <a class="l3" href="#93-mori-不依赖外部库做扩缩容需要做什么" title="9.3 MORI 不依赖外部库做扩缩容，需要做什么">9.3 MORI 不依赖外部库做扩缩容，需要做什么</a>
+<a class="l3" href="#94-sglang-和-vllm-在框架侧怎么实现容错和扩缩容mori-接进去要提供什么" title="9.4 SGLang 和 vLLM 在框架侧怎么实现容错和扩缩容，MORI 接进去要提供什么">9.4 SGLang 和 vLLM 在框架侧怎么实现容错和扩缩容，MORI 接进去要提供什么</a>
 <a class="l2" href="#附录-a-范围与版本" title="附录 A. 范围与版本">附录 A. 范围与版本</a>
 <a class="l2" href="#附录-b-实现细节" title="附录 B. 实现细节">附录 B. 实现细节</a>
 <a class="l3" href="#b1-mooncake-ep-与-nixl-ep-的-kernel对应-22" title="B.1 Mooncake EP 与 NIXL EP 的 kernel（对应 2.2）">B.1 Mooncake EP 与 NIXL EP 的 kernel（对应 2.2）</a>
@@ -1926,7 +1927,7 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 <li><strong>成员控制面</strong>：让所有 rank 对“现在有谁”一致，并能接纳和停用成员。MORI RAS 可以作基础，但现在只有心跳，没有成员视图。</li>
 <li><strong>成员可变的集合通信</strong>：MORI 有集合通信，但参与者固定，也不是 <code>torch.distributed</code> 后端。</li>
 </ol>
-<p>前两层无论接哪个框架都要做。第 3 层可以留给框架，第 4 层只有 SGLang 的接回和扩缩容需要。所以<strong>接 vLLM 只需要前两层；在 SGLang 上做接回和扩缩容而不用 Mooncake PG，四层都要做，或者改 SGLang。</strong></p>
+<p>前两层是不重建数据面就能扩缩容的前提。第 3 层可以留给框架，第 4 层只有 SGLang 的接回和扩缩容需要。所以<strong>接 vLLM 最多需要前两层；在 SGLang 上做接回和扩缩容而不用 Mooncake PG，四层都要做，或者改 SGLang。</strong> vLLM 还有一条不需要前两层的慢路径：提交时把数据面销毁后按新规模重建，见 9.4。</p>
 <p>以下 MORI 的现状按 <code>d4b97b80f</code>（分支 <code>dev/ep_telemety</code>，不含 #1134）的代码整理，mask 部分按 #1134；没有运行验证。“要补什么”是本文的建议，不是 MORI 的既有计划。</p>
 <p><img alt="MORI 自己做扩缩容时四层各自的现状和缺口" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9Ijg0MCIgdmlld0JveD0iMCAwIDEyODAgODQwIiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBDSksgU0MnLCdNaWNyb3NvZnQgWWFIZWknLCdQaW5nRmFuZyBTQycsJ1dlblF1YW5ZaSBaZW4gSGVpJyxzYW5zLXNlcmlmIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+Cjx0aXRsZSBpZD0idGl0bGUiPk1PUkkg6Ieq5bex5YGa5omp57yp5a6577ya5Zub5bGC5ZCE5pyJ5LuA5LmI44CB5ZCE57y65LuA5LmIPC90aXRsZT48ZGVzYyBpZD0iZGVzYyI+5LiL5bGC5piv5LiK5bGC55qE5YmN5o+Q44CC5oyJIE1PUkkgZDRiOTdiODBmIOWSjCBQUiAjMTEzNCDnmoTku6PnoIHmlbTnkIbvvIzmsqHmnInov5DooYzpqozor4HjgII8L2Rlc2M+CjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgwIiBoZWlnaHQ9Ijg0MCIgcng9IjAiIGZpbGw9IiNmZmYiLz4KPHRleHQgeD0iNDAiIHk9IjUwIiBmb250LXNpemU9IjI2IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJib2xkIj5NT1JJIOiHquW3seWBmuaJqee8qeWuue+8muWbm+WxguWQhOacieS7gOS5iOOAgeWQhOe8uuS7gOS5iDwvdGV4dD4KPHRleHQgeD0iNDAiIHk9IjgyIiBmb250LXNpemU9IjE3IiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuS4i+WxguaYr+S4iuWxgueahOWJjeaPkOOAguaMiSBNT1JJIGQ0Yjk3YjgwZiDlkowgUFIgIzExMzQg55qE5Luj56CB5pW055CG77yM5rKh5pyJ6L+Q6KGM6aqM6K+B44CCPC90ZXh0Pgo8dGV4dCB4PSI0MCIgeT0iMTI2IiBmb250LXNpemU9IjE2IiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJib2xkIj7lsYLvvIzku6Xlj4rmiannvKnlrrnml7bopoHlroPlgZrku4DkuYg8L3RleHQ+Cjx0ZXh0IHg9IjM0MCIgeT0iMTI2IiBmb250LXNpemU9IjE2IiBmaWxsPSIjMDU5NjY5IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJib2xkIj5NT1JJIOW3suacieeahDwvdGV4dD4KPHRleHQgeD0iNzI2IiB5PSIxMjYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiNkYzI2MjYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9ImJvbGQiPuimgeihpeeahDwvdGV4dD4KPHRleHQgeD0iMTE4MCIgeT0iMTI2IiBmb250LXNpemU9IjE2IiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+6LCB6ZyA6KaBPC90ZXh0Pgo8cmVjdCB4PSI0MCIgeT0iMTQ0IiB3aWR0aD0iMjg2IiBoZWlnaHQ9IjEzMiIgcng9IjEwIiBmaWxsPSIjZjVmM2ZmIiBzdHJva2U9IiM3YzNhZWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+Cjx0ZXh0IHg9IjU0IiB5PSIxNzYiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiM3YzNhZWQiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9ImJvbGQiPuKRoyDmiJDlkZjlj6/lj5jnmoTpm4blkIjpgJrkv6E8L3RleHQ+Cjx0ZXh0IHg9IjU0IiB5PSIyMDgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5oiQ5ZGY5Y+Y5YyW5ZCO77yM5qGG5p626L+Y6IO95bm/5pKt44CBPC90ZXh0Pgo8dGV4dCB4PSI1NCIgeT0iMjMyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaxh+aAu+OAgeWBmiBiYXJyaWVyPC90ZXh0Pgo8cmVjdCB4PSIzNDAiIHk9IjE0NCIgd2lkdGg9IjM3MiIgaGVpZ2h0PSIxMzIiIHJ4PSIxMCIgZmlsbD0iI2Y5ZmFmYiIgc3Ryb2tlPSIjZDFkNWRiIiBzdHJva2Utd2lkdGg9IjEuOCIvPgo8dGV4dCB4PSIzNTQiIHk9IjE4MCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj5hbGxfcmVkdWNl44CBYWxsX2dhdGhlcuOAgWFsbF90b19hbGzjgIE8L3RleHQ+Cjx0ZXh0IHg9IjM1NCIgeT0iMjA4IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPmJyb2FkY2FzdOOAgWJhcnJpZXIg6YO95pyJPC90ZXh0Pgo8dGV4dCB4PSIzNTQiIHk9IjIzNiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7lj4LkuI7ogIXlnKjmnoTpgKDml7blm7rlrpo8L3RleHQ+CjxyZWN0IHg9IjcyNiIgeT0iMTQ0IiB3aWR0aD0iMzcyIiBoZWlnaHQ9IjEzMiIgcng9IjEwIiBmaWxsPSIjZmVmMmYyIiBzdHJva2U9IiNmY2E1YTUiIHN0cm9rZS13aWR0aD0iMS44Ii8+Cjx0ZXh0IHg9Ijc0MCIgeT0iMTgwIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaMieaIkOWRmOinhuWbvui3s+i/h+e8uuW4reeahCByYW5rPC90ZXh0Pgo8dGV4dCB4PSI3NDAiIHk9IjIwOCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7lgZrmiJAgdG9yY2guZGlzdHJpYnV0ZWQg5ZCO56uv77yMPC90ZXh0Pgo8dGV4dCB4PSI3NDAiIHk9IjIzNiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7lubbmj5Dkvpsgam9pbiAvIHJlY292ZXIg6L+Z57uE5oiQ5ZGY5o6l5Y+jPC90ZXh0Pgo8cmVjdCB4PSI0MCIgeT0iMjkwIiB3aWR0aD0iMjg2IiBoZWlnaHQ9IjEzMiIgcng9IjEwIiBmaWxsPSIjZmZmYmViIiBzdHJva2U9IiNkOTc3MDYiIHN0cm9rZS13aWR0aD0iMS44Ii8+Cjx0ZXh0IHg9IjU0IiB5PSIzMjIiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiNkOTc3MDYiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9ImJvbGQiPuKRoiDmiJDlkZjmjqfliLbpnaI8L3RleHQ+Cjx0ZXh0IHg9IjU0IiB5PSIzNTQiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5omA5pyJIHJhbmsg5a+54oCc546w5Zyo5pyJ6LCB4oCd5LiA6Ie077ybPC90ZXh0Pgo8dGV4dCB4PSI1NCIgeT0iMzc4IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaOpee6s+OAgeWBnOeUqOOAgeehruiupOWtmOa0uzwvdGV4dD4KPHJlY3QgeD0iMzQwIiB5PSIyOTAiIHdpZHRoPSIzNzIiIGhlaWdodD0iMTMyIiByeD0iMTAiIGZpbGw9IiNmOWZhZmIiIHN0cm9rZT0iI2QxZDVkYiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHRleHQgeD0iMzU0IiB5PSIzMjYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+UkFTIOi/kOihjOaXtu+8muavj+i/m+eoi+S4gOS4qu+8jOW4puWkluW/g+i3szwvdGV4dD4KPHRleHQgeD0iMzU0IiB5PSIzNTQiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+6IO95Yy65YiG5ZCM5LiAIHJhbmsg55qE5paw5pen6L+b56iLPC90ZXh0Pgo8dGV4dCB4PSIzNTQiIHk9IjM4MiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7lj6rot5/ouKogTU9SSS1JTyDnmoQgcGVlcjwvdGV4dD4KPHJlY3QgeD0iNzI2IiB5PSIyOTAiIHdpZHRoPSIzNzIiIGhlaWdodD0iMTMyIiByeD0iMTAiIGZpbGw9IiNmZWYyZjIiIHN0cm9rZT0iI2ZjYTVhNSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHRleHQgeD0iNzQwIiB5PSIzMjYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5Y2V5LiA6KOB5Yaz6ICF5ZKM5bimIGVwb2NoIOeahOaIkOWRmOinhuWbvjwvdGV4dD4KPHRleHQgeD0iNzQwIiB5PSIzNTQiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5Yqg5YWl44CB56a75byA55qE5Y2P6K6u77yI5raI5oGv57G75Z6L5bey6aKE55WZ77yJPC90ZXh0Pgo8dGV4dCB4PSI3NDAiIHk9IjM4MiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7mioogRVAg55qEIHBlZXIg5o6l6L+bIFJBUzwvdGV4dD4KPHJlY3QgeD0iNDAiIHk9IjQzNiIgd2lkdGg9IjI4NiIgaGVpZ2h0PSIxMzIiIHJ4PSIxMCIgZmlsbD0iI2VmZjZmZiIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2Utd2lkdGg9IjEuOCIvPgo8dGV4dCB4PSI1NCIgeT0iNDY4IiBmb250LXNpemU9IjE3IiBmaWxsPSIjMjU2M2ViIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJib2xkIj7ikaEgRVAga2VybmVsIOWSjOaOpeWPozwvdGV4dD4KPHRleHQgeD0iNTQiIHk9IjUwMCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7mjInlrrnph4/lrr3luqbov5DooYzvvIzot7Pov4fmnKrliqDlhaU8L3RleHQ+Cjx0ZXh0IHg9IjU0IiB5PSI1MjQiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+55qEIHJhbmvvvJvmiJDlkZjlj5jljJbkuI3ph43nvJbor5E8L3RleHQ+CjxyZWN0IHg9IjM0MCIgeT0iNDM2IiB3aWR0aD0iMzcyIiBoZWlnaHQ9IjEzMiIgcng9IjEwIiBmaWxsPSIjZjlmYWZiIiBzdHJva2U9IiNkMWQ1ZGIiIHN0cm9rZS13aWR0aD0iMS44Ii8+Cjx0ZXh0IHg9IjM1NCIgeT0iNDcyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPlBSICMxMTM077ya6IqC54K55YaF55qE6LaF5pe25ZKM5pys5ZywIG1hc2s8L3RleHQ+Cjx0ZXh0IHg9IjM1NCIgeT0iNTAwIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPnYyIOaKiiByYW5rIOaVsOe8lui/m+S6hiBrZXJuZWw8L3RleHQ+CjxyZWN0IHg9IjcyNiIgeT0iNDM2IiB3aWR0aD0iMzcyIiBoZWlnaHQ9IjEzMiIgcng9IjEwIiBmaWxsPSIjZmVmMmYyIiBzdHJva2U9IiNmY2E1YTUiIHN0cm9rZS13aWR0aD0iMS44Ii8+Cjx0ZXh0IHg9Ijc0MCIgeT0iNDcyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaMieacgOWkp+WuveW6puaehOW7uu+8jG1hc2sg6KaG55uW5pyq5Yqg5YWl55qEIHJhbms8L3RleHQ+Cjx0ZXh0IHg9Ijc0MCIgeT0iNTAwIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPui/nuaOpeOAgeaWreW8gOOAgeaUuSBtYXNrIOeahOaOpeWPozwvdGV4dD4KPHRleHQgeD0iNzQwIiB5PSI1MjgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5oyJIHJhbmsg5riF6Zu25o+h5omL6K6h5pWw77yM5Yqg5LiW5Luj5Y+3PC90ZXh0Pgo8cmVjdCB4PSI0MCIgeT0iNTgyIiB3aWR0aD0iMjg2IiBoZWlnaHQ9IjEzMiIgcng9IjEwIiBmaWxsPSIjZWNmZGY1IiBzdHJva2U9IiMwNTk2NjkiIHN0cm9rZS13aWR0aD0iMS44Ii8+Cjx0ZXh0IHg9IjU0IiB5PSI2MTQiIGZvbnQtc2l6ZT0iMTciIGZpbGw9IiMwNTk2NjkiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9ImJvbGQiPuKRoCDlkK/liqjjgIHlr7nnp7DlhoXlrZjlkozov57mjqU8L3RleHQ+Cjx0ZXh0IHg9IjU0IiB5PSI2NDYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5paw6L+b56iL5om+5Yiw546w5pyJ5oiQ5ZGY77yM6YCQ5LiqPC90ZXh0Pgo8dGV4dCB4PSI1NCIgeT0iNjcwIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuS6pOaNouWcsOWdgOOAgeaYoOWwhOWGheWtmOOAgeW7uui/nuaOpTwvdGV4dD4KPHJlY3QgeD0iMzQwIiB5PSI1ODIiIHdpZHRoPSIzNzIiIGhlaWdodD0iMTMyIiByeD0iMTAiIGZpbGw9IiNmOWZhZmIiIHN0cm9rZT0iI2QxZDVkYiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHRleHQgeD0iMzU0IiB5PSI2MTgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+TVBJ44CBVENQ44CB5pys5Zyw5LiJ56eN5ZCv5Yqo5pa55byPPC90ZXh0Pgo8dGV4dCB4PSIzNTQiIHk9IjY0NiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7lhoXlrZjmmKDlsITlkowgUVAg5Zyo5Yid5aeL5YyW5pe25YWo5ZGY5LiA5qyh5bu65aW9PC90ZXh0Pgo8dGV4dCB4PSIzNTQiIHk9IjY3NCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj5NT1JJLUlPIOW3suiDveWcqOi/kOihjOaXtuWinuWIoCBwZWVyPC90ZXh0Pgo8cmVjdCB4PSI3MjYiIHk9IjU4MiIgd2lkdGg9IjM3MiIgaGVpZ2h0PSIxMzIiIHJ4PSIxMCIgZmlsbD0iI2ZlZjJmMiIgc3Ryb2tlPSIjZmNhNWE1IiBzdHJva2Utd2lkdGg9IjEuOCIvPgo8dGV4dCB4PSI3NDAiIHk9IjYxOCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7mjInmnIDlpKfop4TmqKHliJ3lp4vljJbvvIzmp73kvY3lj6/ku6XkuLrnqbo8L3RleHQ+Cjx0ZXh0IHg9Ijc0MCIgeT0iNjQ2IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuWNleS4qiBwZWVyIOeahOWFg+aVsOaNruS6pOaNouOAgeaYoOWwhOWSjOW7uui/njwvdGV4dD4KPHRleHQgeD0iNzQwIiB5PSI2NzQiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+6L+b56iL6YeN5ZCv5ZCO55qE6YeN5paw5pig5bCEPC90ZXh0Pgo8cmVjdCB4PSIxMTM3IiB5PSI0MzYiIHdpZHRoPSIxOCIgaGVpZ2h0PSIyNzgiIHJ4PSI5IiBmaWxsPSIjMjU2M2ViIi8+Cjx0ZXh0IHg9IjExNDYiIHk9Ijc0MCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzI1NjNlYiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPuaOpSB2TExNPC90ZXh0Pgo8dGV4dCB4PSIxMTQ2IiB5PSI3NjIiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM2YjcyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuKRoOKRoTwvdGV4dD4KPHJlY3QgeD0iMTIwNSIgeT0iMTQ0IiB3aWR0aD0iMTgiIGhlaWdodD0iNTcwIiByeD0iOSIgZmlsbD0iIzdjM2FlZCIvPgo8dGV4dCB4PSIxMjE0IiB5PSI3NDAiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiM3YzNhZWQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5TR0xhbmc8L3RleHQ+Cjx0ZXh0IHg9IjEyMTQiIHk9Ijc2MiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5Zub5bGC5YWo6KaBPC90ZXh0Pgo8dGV4dCB4PSI0MCIgeT0iODAyIiBmb250LXNpemU9IjE2IiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaOpSB2TExNIOaXtuesrCDikaIg5bGC55SxIHZMTE0g5ZKM5aSW6YOo57yW5o6S5Zmo5om/5ouF44CCU0dMYW5nIOeahOaOpeWbnuWSjOaJqee8qeWuuee7keWumiBNb29uY2FrZSBQRyDnmoTmjqXlj6PvvIzkuI3nlKjlroPlsLHopoHlm5vlsYLlhajlgZrvvIzmiJbogIXmlLkgU0dMYW5n44CCPC90ZXh0Pgo8L3N2Zz4K" /></p>
 <h4 id="为什么是这四层">为什么是这四层</h4>
@@ -2062,9 +2063,14 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 </thead>
 <tbody>
 <tr>
-<td>接 vLLM 的扩缩容</td>
+<td>接 vLLM 的扩缩容，快路径</td>
 <td>①②</td>
 <td>成员由 vLLM 和外部编排器管；接口对齐后可参照 <code>nixl_ep</code> 的接法（5.3(1)）</td>
+</tr>
+<tr>
+<td>接 vLLM 的扩缩容，慢路径</td>
+<td>都不需要</td>
+<td>vLLM 按新规模新建进程组和 EP manager；MORI 只要能销毁后重新初始化，代价是停顿长（9.4）</td>
 </tr>
 <tr>
 <td>SGLang 上故障后降级运行</td>
@@ -2085,6 +2091,344 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 <li>读的是 <code>dev/ep_telemety</code> 分支，不是 main；#1134 的内容沿用 5 节和 9.1 的结论，没有重新读。</li>
 <li>“要补什么”和“一次扩容落在哪几层”是按别家做法推出来的建议，没有原型验证。特别是对称内存按 peer 重新映射在 HIP 上是否可行，5.3(3) 已经列为需要验证。</li>
 <li>vLLM 路径只需要前两层，依据是调研里已有的 vLLM 描述，没有重新读 vLLM 代码。</li>
+</ul>
+<h3 id="94-sglang-和-vllm-在框架侧怎么实现容错和扩缩容mori-接进去要提供什么">9.4 SGLang 和 vLLM 在框架侧怎么实现容错和扩缩容，MORI 接进去要提供什么</h3>
+<p><strong>问题</strong>：两个框架各自怎么实现容错（Fault Tolerance）和扩缩容（Elastic EP），哪些事在框架里做、哪些要求 EP 库提供，据此评估 MORI 要做什么。</p>
+<p><strong>结论</strong>：</p>
+<ol>
+<li><strong>两个框架的模型不同。</strong> vLLM 把判定和决策放在外部编排器，库只管 mask；规模变化时按新规模新建一套进程组，暂停后整体切换。SGLang 在框架里自己闭环，逐步推进不整体暂停；接回故障 rank 和扩缩容都绑定 Mooncake PG。</li>
+<li><strong>两个框架里都已有 MORI 的 dispatch / combine 接入，但都没接容错和扩缩容。</strong> vLLM 的容错还有后端白名单，MORI 不在其中。</li>
+<li><strong>接 vLLM 的门槛低。</strong> 容错只要 MORI 提供四个方法；扩缩容有一条“销毁后按新规模重建”的慢路径，不需要按 rank 增减的能力。</li>
+<li><strong>接 SGLang 分两档。</strong> 故障后缩小规模继续跑，只要 MORI 提供 mask 查询；接回和扩缩容要么搭配 Mooncake PG，要么改 SGLang。</li>
+</ol>
+<p>以下 vLLM 按 <code>7918d71537</code>（2026-12-16）、SGLang 按 <code>4e7e837706</code> 的代码整理，没有运行验证。第 2、3 节描述过的内容这里只列要点，新读到的部分写细一些。</p>
+<p><img alt="vLLM 与 SGLang 在容错和扩缩容上的职责划分" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjgxOCIgdmlld0JveD0iMCAwIDEyODAgODE4IiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBDSksgU0MnLCdNaWNyb3NvZnQgWWFIZWknLCdQaW5nRmFuZyBTQycsJ1dlblF1YW5ZaSBaZW4gSGVpJyxzYW5zLXNlcmlmIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+Cjx0aXRsZSBpZD0idGl0bGUiPuWuuemUmeWSjOaJqee8qeWuueeahOiBjOi0o+WIkuWIhu+8mnZMTE0g5LiOIFNHTGFuZzwvdGl0bGU+PGRlc2MgaWQ9ImRlc2MiPuavj+S4gOihjOaYr+S4gOS4quinkuiJsuOAguacgOS4i+mdouS4gOihjOaYryBFUCDlupPopoHmj5DkvpvnmoTvvIzkuZ/lsLHmmK8gTU9SSSDmjqXlhaXml7bopoHooaXnmoTpg6jliIbjgII8L2Rlc2M+CjxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgwIiBoZWlnaHQ9IjgxOCIgcng9IjAiIGZpbGw9IiNmZmYiLz4KPHRleHQgeD0iNDAiIHk9IjUwIiBmb250LXNpemU9IjI2IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJib2xkIj7lrrnplJnlkozmiannvKnlrrnnmoTogYzotKPliJLliIbvvJp2TExNIOS4jiBTR0xhbmc8L3RleHQ+Cjx0ZXh0IHg9IjQwIiB5PSI4MiIgZm9udC1zaXplPSIxNyIgZmlsbD0iIzZiNzI4MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7mr4/kuIDooYzmmK/kuIDkuKrop5LoibLjgILmnIDkuIvpnaLkuIDooYzmmK8gRVAg5bqT6KaB5o+Q5L6b55qE77yM5Lmf5bCx5pivIE1PUkkg5o6l5YWl5pe26KaB6KGl55qE6YOo5YiG44CCPC90ZXh0Pgo8cmVjdCB4PSIxNzAiIHk9IjEwOCIgd2lkdGg9IjU0MCIgaGVpZ2h0PSI0NCIgcng9IjEwIiBmaWxsPSIjZWZmNmZmIi8+Cjx0ZXh0IHg9IjQ0MC4wIiB5PSIxMzYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMyNTYzZWIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj52TExN77ya5Yik5a6a5ZKM5Yaz562W5Zyo5aSW6YOo77yM6KeE5qih5Y+Y5YyW5pe25paw5bu66L+b56iL57uE5YaN5YiH5o2iPC90ZXh0Pgo8cmVjdCB4PSI3MjIiIHk9IjEwOCIgd2lkdGg9IjU0MCIgaGVpZ2h0PSI0NCIgcng9IjEwIiBmaWxsPSIjZWNmZGY1Ii8+Cjx0ZXh0IHg9Ijk5Mi4wIiB5PSIxMzYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMwNTk2NjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5TR0xhbmfvvJrmoYbmnrboh6rlt7Hpl63njq/vvIzmiJDlkZjlj5jmm7Tnu5HlrpogTW9vbmNha2UgUEc8L3RleHQ+CjxyZWN0IHg9IjQwIiB5PSIxNjYiIHdpZHRoPSIxMTgiIGhlaWdodD0iMTE0IiByeD0iMTAiIGZpbGw9IiNmOWZhZmIiIHN0cm9rZT0iI2QxZDVkYiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHRleHQgeD0iOTkuMCIgeT0iMjI5LjAiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj7lpJbpg6jnvJbmjpLlmag8L3RleHQ+CjxyZWN0IHg9IjE3MCIgeT0iMTY2IiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjExNCIgcng9IjEwIiBmaWxsPSIjZjlmYWZiIiBzdHJva2U9IiNkMWQ1ZGIiIHN0cm9rZS13aWR0aD0iMS44Ii8+CjxyZWN0IHg9IjE4MiIgeT0iMTc5IiB3aWR0aD0iNTgiIGhlaWdodD0iMjQiIHJ4PSI1IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNkYzI2MjYiIHN0cm9rZS13aWR0aD0iMS4zIi8+Cjx0ZXh0IHg9IjIxMSIgeT0iMTk2IiBmb250LXNpemU9IjE0IiBmaWxsPSIjZGMyNjI2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+5a656ZSZPC90ZXh0Pgo8dGV4dCB4PSIyNTIiIHk9IjE5NiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7or7vlkIQgZW5naW5lIOS4iuaKpeeahOeKtuaAgeWSjCBtYXNr77yMPC90ZXh0Pgo8dGV4dCB4PSIyNTIiIHk9IjIyMCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7kuIvlj5EgcmV0cnkg5oiWIHNjYWxlX2Rvd248L3RleHQ+CjxyZWN0IHg9IjE4MiIgeT0iMjM5IiB3aWR0aD0iNTgiIGhlaWdodD0iMjQiIHJ4PSI1IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMS4zIi8+Cjx0ZXh0IHg9IjIxMSIgeT0iMjU2IiBmb250LXNpemU9IjE0IiBmaWxsPSIjMjU2M2ViIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+5omp57yp5a65PC90ZXh0Pgo8dGV4dCB4PSIyNTIiIHk9IjI1NiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7osIPmiannvKnlrrnmjqXlj6PvvJvnu48gUmF5IOaIluiHquW3seaLiei1t+aWsOi/m+eoizwvdGV4dD4KPHJlY3QgeD0iNzIyIiB5PSIxNjYiIHdpZHRoPSI1NDAiIGhlaWdodD0iMTE0IiByeD0iMTAiIGZpbGw9IiNmOWZhZmIiIHN0cm9rZT0iI2QxZDVkYiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHJlY3QgeD0iNzM0IiB5PSIxNzkiIHdpZHRoPSI1OCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KPHRleHQgeD0iNzYzIiB5PSIxOTYiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNkYzI2MjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj7lrrnplJk8L3RleHQ+Cjx0ZXh0IHg9IjgwNCIgeT0iMTk2IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPumHjeWQr+aVhemanCByYW5rIOeahOi/m+eoizwvdGV4dD4KPHJlY3QgeD0iNzM0IiB5PSIyMTUiIHdpZHRoPSI1OCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KPHRleHQgeD0iNzYzIiB5PSIyMzIiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMyNTYzZWIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj7miannvKnlrrk8L3RleHQ+Cjx0ZXh0IHg9IjgwNCIgeT0iMjMyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuiwg+aJqee8qeWuueaOpeWPo++8m+aLiei1t+aWsOi/m+eoizwvdGV4dD4KPHJlY3QgeD0iNDAiIHk9IjI5MiIgd2lkdGg9IjExOCIgaGVpZ2h0PSIxNDgiIHJ4PSIxMCIgZmlsbD0iI2Y5ZmFmYiIgc3Ryb2tlPSIjZDFkNWRiIiBzdHJva2Utd2lkdGg9IjEuOCIvPgo8dGV4dCB4PSI5OS4wIiB5PSIzNzIuMCIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPuahhuaetjwvdGV4dD4KPHJlY3QgeD0iMTcwIiB5PSIyOTIiIHdpZHRoPSI1NDAiIGhlaWdodD0iMTQ4IiByeD0iMTAiIGZpbGw9IiNmOWZhZmIiIHN0cm9rZT0iI2QxZDVkYiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHJlY3QgeD0iMTgyIiB5PSIzMDUiIHdpZHRoPSI1OCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KPHRleHQgeD0iMjExIiB5PSIzMjIiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNkYzI2MjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj7lrrnplJk8L3RleHQ+Cjx0ZXh0IHg9IjI1MiIgeT0iMzIyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuavj+atpeafpeS4gOasoeaVhemanOagh+W/l++8jOWPkeeOsOWQjuaaguWBnOW5tuS4iuaKpe+8mzwvdGV4dD4KPHRleHQgeD0iMjUyIiB5PSIzNDYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5oyJ5oyH5Luk5riFIGJ1ZmZlcuOAgemHjeaOkiBleHBlcnQ8L3RleHQ+CjxyZWN0IHg9IjE4MiIgeT0iMzY1IiB3aWR0aD0iNTgiIGhlaWdodD0iMjQiIHJ4PSI1IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMS4zIi8+Cjx0ZXh0IHg9IjIxMSIgeT0iMzgyIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMjU2M2ViIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+5omp57yp5a65PC90ZXh0Pgo8dGV4dCB4PSIyNTIiIHk9IjM4MiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7mjInmlrDop4TmqKHlu7rlpIfnlKjov5vnqIvnu4TvvIzkvKDmnYPph43vvJs8L3RleHQ+Cjx0ZXh0IHg9IjI1MiIgeT0iNDA2IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaaguWBnOWQjuaVtOS9k+WIh+aNou+8jOWGjemUgOavgeaXp+e7hDwvdGV4dD4KPHJlY3QgeD0iNzIyIiB5PSIyOTIiIHdpZHRoPSI1NDAiIGhlaWdodD0iMTQ4IiByeD0iMTAiIGZpbGw9IiNmOWZhZmIiIHN0cm9rZT0iI2QxZDVkYiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHJlY3QgeD0iNzM0IiB5PSIzMDUiIHdpZHRoPSI1OCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KPHRleHQgeD0iNzYzIiB5PSIzMjIiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNkYzI2MjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj7lrrnplJk8L3RleHQ+Cjx0ZXh0IHg9IjgwNCIgeT0iMzIyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuavj+atpeavlOWvuSBtYXNr77yb5ZyoIFRDUCBzdG9yZSDkuIrooajlhrPvvJs8L3RleHQ+Cjx0ZXh0IHg9IjgwNCIgeT0iMzQ2IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPumHjeaOkiBleHBlcnTvvIzmiorov5nkuIDmraXph43ot5E8L3RleHQ+CjxyZWN0IHg9IjczNCIgeT0iMzY1IiB3aWR0aD0iNTgiIGhlaWdodD0iMjQiIHJ4PSI1IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMS4zIi8+Cjx0ZXh0IHg9Ijc2MyIgeT0iMzgyIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMjU2M2ViIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+5omp57yp5a65PC90ZXh0Pgo8dGV4dCB4PSI4MDQiIHk9IjM4MiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7ooajlhrPjgIHmjqXnurPjgIHlub/mkq0gZXhwZXJ0IOS9jee9ruihqOOAgWJhcnJpZXLvvJs8L3RleHQ+Cjx0ZXh0IHg9IjgwNCIgeT0iNDA2IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPumAkOatpeaOqOi/m++8jOS4jeaVtOS9k+aaguWBnDwvdGV4dD4KPHJlY3QgeD0iNDAiIHk9IjQ1MiIgd2lkdGg9IjExOCIgaGVpZ2h0PSIxMTQiIHJ4PSIxMCIgZmlsbD0iI2Y5ZmFmYiIgc3Ryb2tlPSIjZDFkNWRiIiBzdHJva2Utd2lkdGg9IjEuOCIvPgo8dGV4dCB4PSI5OS4wIiB5PSI1MTUuMCIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPui/m+eoi+e7hDwvdGV4dD4KPHJlY3QgeD0iMTcwIiB5PSI0NTIiIHdpZHRoPSI1NDAiIGhlaWdodD0iMTE0IiByeD0iMTAiIGZpbGw9IiNmOWZhZmIiIHN0cm9rZT0iI2QxZDVkYiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHJlY3QgeD0iMTgyIiB5PSI0NjUiIHdpZHRoPSI1OCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KPHRleHQgeD0iMjExIiB5PSI0ODIiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNkYzI2MjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj7lrrnplJk8L3RleHQ+Cjx0ZXh0IHg9IjI1MiIgeT0iNDgyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaVhemanOWQjumHjeW7uiBDUFUg57uE77yM5Zyo5paw57uE5LiK6KGo5YazPC90ZXh0Pgo8cmVjdCB4PSIxODIiIHk9IjUwMSIgd2lkdGg9IjU4IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2Utd2lkdGg9IjEuMyIvPgo8dGV4dCB4PSIyMTEiIHk9IjUxOCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzI1NjNlYiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPuaJqee8qeWuuTwvdGV4dD4KPHRleHQgeD0iMjUyIiB5PSI1MTgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+6buY6K6k5ZCO56uv55qE5peg54q25oCB57uE77yM6KeE5qih5Y+Y5YyW5pe25paw5bu65LiA5aWXPC90ZXh0Pgo8cmVjdCB4PSI3MjIiIHk9IjQ1MiIgd2lkdGg9IjU0MCIgaGVpZ2h0PSIxMTQiIHJ4PSIxMCIgZmlsbD0iI2Y5ZmFmYiIgc3Ryb2tlPSIjZDFkNWRiIiBzdHJva2Utd2lkdGg9IjEuOCIvPgo8cmVjdCB4PSI3MzQiIHk9IjQ2NSIgd2lkdGg9IjU4IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZGMyNjI2IiBzdHJva2Utd2lkdGg9IjEuMyIvPgo8dGV4dCB4PSI3NjMiIHk9IjQ4MiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2RjMjYyNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPuWuuemUmTwvdGV4dD4KPHRleHQgeD0iODA0IiB5PSI0ODIiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5o6l5Zue5pWF6ZqcIHJhbmsg6KaBIE1vb25jYWtlIFBH77ybPC90ZXh0Pgo8dGV4dCB4PSI4MDQiIHk9IjUwNiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7pu5jorqTlkI7nq6/lj6rog73nvKnlsI/op4TmqKHnu6fnu63ot5E8L3RleHQ+CjxyZWN0IHg9IjczNCIgeT0iNTI1IiB3aWR0aD0iNTgiIGhlaWdodD0iMjQiIHJ4PSI1IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMS4zIi8+Cjx0ZXh0IHg9Ijc2MyIgeT0iNTQyIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMjU2M2ViIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+5omp57yp5a65PC90ZXh0Pgo8dGV4dCB4PSI4MDQiIHk9IjU0MiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7mianlrrnmjqXnurPlkoznvKnlrrnlgZznlKjpg73osIMgTW9vbmNha2UgUEc8L3RleHQ+CjxyZWN0IHg9IjQwIiB5PSI1NzgiIHdpZHRoPSIxMTgiIGhlaWdodD0iMTQ4IiByeD0iMTAiIGZpbGw9IiNmNWYzZmYiIHN0cm9rZT0iIzdjM2FlZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KPHRleHQgeD0iOTkuMCIgeT0iNjU4LjAiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM3YzNhZWQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5FUCDlupM8L3RleHQ+CjxyZWN0IHg9IjE3MCIgeT0iNTc4IiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjE0OCIgcng9IjEwIiBmaWxsPSIjZjVmM2ZmIiBzdHJva2U9IiM3YzNhZWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CjxyZWN0IHg9IjE4MiIgeT0iNTkxIiB3aWR0aD0iNTgiIGhlaWdodD0iMjQiIHJ4PSI1IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNkYzI2MjYiIHN0cm9rZS13aWR0aD0iMS4zIi8+Cjx0ZXh0IHg9IjIxMSIgeT0iNjA4IiBmb250LXNpemU9IjE0IiBmaWxsPSIjZGMyNjI2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+5a656ZSZPC90ZXh0Pgo8dGV4dCB4PSIyNTIiIHk9IjYwOCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj5rZXJuZWwg6LaF5pe25ZCO572uIG1hc2vvvJvmj5Dkvpvmn6UgbWFza+OAgTwvdGV4dD4KPHRleHQgeD0iMjUyIiB5PSI2MzIiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5p+l5pWF6Zqc44CB5riFIGJ1ZmZlcuOAgeaMiSByYW5rIOaUuSBtYXNrPC90ZXh0Pgo8cmVjdCB4PSIxODIiIHk9IjY1MSIgd2lkdGg9IjU4IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMjU2M2ViIiBzdHJva2Utd2lkdGg9IjEuMyIvPgo8dGV4dCB4PSIyMTEiIHk9IjY2OCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzI1NjNlYiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPuaJqee8qeWuuTwvdGV4dD4KPHRleHQgeD0iMjUyIiB5PSI2NjgiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9Im5vcm1hbCI+5oWi6Lev5b6E77ya6IO96ZSA5q+B5bm25oyJ5paw6KeE5qih6YeN5bu6PC90ZXh0Pgo8dGV4dCB4PSIyNTIiIHk9IjY5MiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7lv6vot6/lvoTvvJrpooTnlZnjgIHov57mjqXlkI7kv53mjIHlsY/olL3jgIHmj5DkuqTml7bop6PpmaQ8L3RleHQ+CjxyZWN0IHg9IjcyMiIgeT0iNTc4IiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjE0OCIgcng9IjEwIiBmaWxsPSIjZjVmM2ZmIiBzdHJva2U9IiM3YzNhZWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CjxyZWN0IHg9IjczNCIgeT0iNTkxIiB3aWR0aD0iNTgiIGhlaWdodD0iMjQiIHJ4PSI1IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNkYzI2MjYiIHN0cm9rZS13aWR0aD0iMS4zIi8+Cjx0ZXh0IHg9Ijc2MyIgeT0iNjA4IiBmb250LXNpemU9IjE0IiBmaWxsPSIjZGMyNjI2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+5a656ZSZPC90ZXh0Pgo8dGV4dCB4PSI4MDQiIHk9IjYwOCIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj5rZXJuZWwg6LaF5pe25ZCO572uIG1hc2vvvJs8L3RleHQ+Cjx0ZXh0IHg9IjgwNCIgeT0iNjMyIiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaPkOS+myBtYXNrIOafpeivojwvdGV4dD4KPHJlY3QgeD0iNzM0IiB5PSI2NTEiIHdpZHRoPSI1OCIgaGVpZ2h0PSIyNCIgcng9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KPHRleHQgeD0iNzYzIiB5PSI2NjgiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMyNTYzZWIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj7miannvKnlrrk8L3RleHQ+Cjx0ZXh0IHg9IjgwNCIgeT0iNjY4IiBmb250LXNpemU9IjE1IiBmaWxsPSIjMWYyOTM3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPuaMieacgOWkp+inhOaooemihOeVme+8m+i/nuaOpeOAgeaWreW8gOOAgeaUuSBtYXNr77ybPC90ZXh0Pgo8dGV4dCB4PSI4MDQiIHk9IjY5MiIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzFmMjkzNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXdlaWdodD0ibm9ybWFsIj7lrrnph4/lrr3luqbnmoQgZGlzcGF0Y2g8L3RleHQ+Cjx0ZXh0IHg9IjQwIiB5PSI3NjAiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMxZjI5MzciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC13ZWlnaHQ9ImJvbGQiPuS4pOS4quahhuaetumHjOmDveW3sue7j+aciSBNT1JJIOeahCBkaXNwYXRjaCAvIGNvbWJpbmUg5o6l5YWl77yM5L2G6YO95rKh5pyJ5a6e546w5pyA5LiL6Z2i5LiA6KGM55qE5Lu75L2V5LiA6aG544CCPC90ZXh0Pgo8dGV4dCB4PSI0MCIgeT0iNzg4IiBmb250LXNpemU9IjE2IiBmaWxsPSIjNmI3MjgwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtd2VpZ2h0PSJub3JtYWwiPnZMTE0g5oyJIDc5MThkNzE1MzfjgIFTR0xhbmcg5oyJIDRlN2U4Mzc3MDYg55qE5Luj56CB5pW055CG77yM5rKh5pyJ6L+Q6KGM6aqM6K+B44CCPC90ZXh0Pgo8L3N2Zz4K" /></p>
+<h4 id="容错两个框架各怎么做">容错：两个框架各怎么做</h4>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>vLLM</th>
+<th>SGLang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>发现</td>
+<td>每步对 EP 库查一次故障标志，为真就抛异常（<code>v1/worker/gpu/async_utils.py:149-256</code>）。没有心跳</td>
+<td>每步 forward 之后把 mask 和上一次的快照比较（<code>elastic_ep.py:1417-1418</code>）</td>
+</tr>
+<tr>
+<td>确认</td>
+<td>框架不确认。kernel 超时置了 mask 就算故障</td>
+<td>NIXL 路径加一道 TCP store 心跳，心跳过期才摘除（<code>elastic_ep.py:1117-1150</code>）；Mooncake 路径由 PG 判定</td>
+</tr>
+<tr>
+<td>幸存者一致</td>
+<td>每个 engine 把自己 worker 的 mask 取并集并上报；engine 之间不合并，由外部编排器汇总后统一下发</td>
+<td>在 TCP store 上表决，并经 store 共享 expert 位置表</td>
+</tr>
+<tr>
+<td>谁决定下一步</td>
+<td>外部编排器，经 <code>POST /v1/fault_tolerance/apply</code> 下发 <code>pause</code>、<code>retry</code> 或 <code>scale_down</code></td>
+<td>框架自己</td>
+</tr>
+<tr>
+<td>处置</td>
+<td><code>retry</code>：全员清 buffer，重建进程组，把累计的故障 rank 重新屏蔽。<code>scale_down</code>：在此基础上重排 expert 并从磁盘重载，NIXL 路径还断开故障 rank（<code>gpu_worker_sentinel.py:150-274</code>）</td>
+<td>重排 expert，把这一步重跑</td>
+</tr>
+<tr>
+<td>请求怎么办</td>
+<td>默认中止，可配成重算</td>
+<td>重跑，对请求透明</td>
+</tr>
+<tr>
+<td>接回故障 rank</td>
+<td>不支持。文档写明 scale-down 不会重启被摘除的 engine</td>
+<td>支持，但只在进程组是 Mooncake PG 时（<code>model_runner.py:2838</code>）</td>
+</tr>
+<tr>
+<td>等待上限</td>
+<td>engine 等恢复指令最多 120 秒（默认值），超时则重新抛出异常</td>
+<td>接回没有期限</td>
+</tr>
+<tr>
+<td>允许的 EP 后端</td>
+<td>白名单：<code>deepep_low_latency</code>、<code>nixl_ep</code>、<code>mooncake_ep</code>，其它在 worker 初始化时报错（<code>gpu_worker_sentinel.py:54,98</code>）</td>
+<td>只给 <code>nixl</code> 和 <code>mooncake</code> 注册了故障钩子（<code>elastic_ep.py:220-224</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>vLLM 的 <code>retry</code> 是“全员暂停后一起清理”。MORI #1134 约定“任一 rank 置位后全员调用 <code>recover()</code>”，在 5.2 里是个负担，放到 vLLM 这套流程里反而正好对得上（按流程推断，没有验证）。</p>
+<h4 id="扩缩容两个框架各怎么做">扩缩容：两个框架各怎么做</h4>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>vLLM</th>
+<th>SGLang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型</td>
+<td>新建再切换：按新规模建一套备用进程组，和旧组并存，提交时整体替换</td>
+<td>改成员：进程组不变，按预留的槽位激活或停用成员</td>
+</tr>
+<tr>
+<td>进程组</td>
+<td>默认后端的无状态组，靠 TCP store 建组（<code>standby_state.py:41-113</code>）</td>
+<td>Mooncake PG；<code>max_ep_size</code> 大于启动规模时强制要求（<code>parallel_hook.py:792-796</code>）</td>
+</tr>
+<tr>
+<td>谁拉新进程</td>
+<td>vLLM 经 Ray，或外部编排器</td>
+<td>外部</td>
+</tr>
+<tr>
+<td>准备（不停服务）</td>
+<td>现有 rank 建备用组、把非 expert 权重传给新 rank；EP 库连上新 rank 但保持屏蔽；各 rank 往 TCP store 写就绪标记</td>
+<td>新 rank 登记并 <code>join_group</code>；现有 rank 表决，然后 <code>recover_ranks</code> 接纳</td>
+</tr>
+<tr>
+<td>提交</td>
+<td>暂停调度，广播 expert 位置表，换组，EP 库解除屏蔽，在新组上同步状态，销毁旧组，恢复</td>
+<td>打开 mask，广播 expert 位置表，EP 库连接新 rank，过 barrier；不整体暂停</td>
+</tr>
+<tr>
+<td>缩容</td>
+<td>对称：EPLB 先把 expert 迁到留下的 rank，再换组，离开的 engine 退出</td>
+<td>排空，EP 库断开，改 mask，离开的 rank 调 <code>deactivate_ranks</code></td>
+</tr>
+<tr>
+<td>CUDA graph</td>
+<td><code>nixl_ep</code>、<code>mooncake_ep</code> 保留（名单写死，<code>elastic_execute.py:71-77</code>）；其它后端释放后在提交时重新捕获</td>
+<td>复用 graph 的开关只支持 NIXL</td>
+</tr>
+<tr>
+<td>允许的 EP 后端</td>
+<td>任意。测试覆盖 <code>allgather_reducescatter</code>、<code>nixl_ep</code>、<code>mooncake_ep</code></td>
+<td>扩容：Mooncake EP 的 elastic 接口或 NIXL；缩容：只有 NIXL</td>
+</tr>
+</tbody>
+</table></div>
+<p>vLLM 的做法说明：成员可变的进程组不是扩缩容的必要条件。它用“新建一套”换掉了“改成员”，代价是提交时要整体暂停。</p>
+<h4 id="框架对-ep-库的接口约定">框架对 EP 库的接口约定</h4>
+<p><strong>vLLM</strong>（基类 <code>All2AllManagerBase</code>，<code>base_device_communicator.py:35-194</code>）：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>方法</th>
+<th>基类默认</th>
+<th>谁实现了</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收发</td>
+<td><code>dispatch</code>、<code>combine</code>、<code>get_handle</code></td>
+<td>抛未实现</td>
+<td>所有后端，含 MORI</td>
+</tr>
+<tr>
+<td>容错</td>
+<td><code>support_fault_tolerance</code></td>
+<td><code>False</code></td>
+<td>DeepEP LL、NIXL、Mooncake</td>
+</tr>
+<tr>
+<td>容错</td>
+<td><code>query_active_mask()</code>：返回各 rank 是否被屏蔽</td>
+<td>抛未实现</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>容错</td>
+<td><code>query_fault()</code>：这一步有没有新故障</td>
+<td>抛未实现</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>容错</td>
+<td><code>clean_buffers()</code>：<code>retry</code> 时清本地 buffer</td>
+<td>抛未实现</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>容错</td>
+<td><code>update_mask(rank, masked)</code>：重新屏蔽累计的故障 rank</td>
+<td>抛未实现</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>容错</td>
+<td><code>disconnect_failed_ranks(ranks)</code></td>
+<td>不在基类里</td>
+<td>只有 NIXL</td>
+</tr>
+<tr>
+<td>扩缩容</td>
+<td><code>stage_ep_size()</code>：准备阶段连接新 rank，保持屏蔽</td>
+<td>空操作</td>
+<td>NIXL、Mooncake</td>
+</tr>
+<tr>
+<td>扩缩容</td>
+<td><code>commit_ep_size()</code>：提交时解除屏蔽，或断开离开的 rank</td>
+<td>空操作</td>
+<td>NIXL、Mooncake</td>
+</tr>
+<tr>
+<td>扩缩容</td>
+<td><code>mask_remote_ranks()</code>：新 rank 屏蔽所有远端后单独预热</td>
+<td>空操作</td>
+<td>NIXL、Mooncake</td>
+</tr>
+<tr>
+<td>扩缩容</td>
+<td><code>destroy()</code></td>
+<td>空操作</td>
+<td>NIXL、Mooncake 只解绑 store，buffer 跨 manager 保留</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>SGLang</strong>（没有统一基类，按 dispatcher 各自接）：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>Mooncake legacy</th>
+<th>Mooncake elastic</th>
+<th>NIXL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建 buffer</td>
+<td><code>Buffer(group, bytes)</code></td>
+<td><code>create_elastic</code> + <code>update_memory_buffers</code></td>
+<td><code>Buffer(rank, store)</code> + <code>update_memory_buffers</code></td>
+</tr>
+<tr>
+<td>收发时带什么</td>
+<td>每次传 <code>active_ranks</code> 和 <code>timeout_us</code>（首次执行传 -1）</td>
+<td>不带</td>
+<td>不带</td>
+</tr>
+<tr>
+<td>读 mask</td>
+<td>看传入的张量</td>
+<td><code>query_mask_buffer</code></td>
+<td><code>query_mask_buffer</code></td>
+</tr>
+<tr>
+<td>写 mask</td>
+<td>改张量</td>
+<td>—</td>
+<td><code>update_mask_buffer</code></td>
+</tr>
+<tr>
+<td>成员变化</td>
+<td><code>update_ep_member()</code></td>
+<td><code>connect_ranks</code></td>
+<td><code>connect_ranks</code>、<code>disconnect_ranks</code></td>
+</tr>
+<tr>
+<td>换汇合点</td>
+<td>—</td>
+<td><code>set_tcp_store_group</code></td>
+<td><code>set_tcp_store_group</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>两个框架要的东西基本是同一组：查 mask、改 mask、连接、断开、按最大规模预留。这和 5.3(1) 建议对齐的接口一致。</p>
+<h4 id="mori-在两个框架里的现状">MORI 在两个框架里的现状</h4>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>vLLM</th>
+<th>SGLang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收发接入</td>
+<td>有：<code>MoriAll2AllManager</code>（v1）和 <code>MoriEPv2All2AllManager</code>（v2），后端名 <code>mori</code></td>
+<td>有：<code>token_dispatcher/moriep.py</code>，后端名 <code>mori</code></td>
+</tr>
+<tr>
+<td>容错钩子</td>
+<td>没有，<code>support_fault_tolerance</code> 为 <code>False</code>，不在白名单</td>
+<td>没有，故障钩子只注册了 nixl 和 mooncake</td>
+</tr>
+<tr>
+<td>扩缩容钩子</td>
+<td>没有</td>
+<td>没有</td>
+</tr>
+<tr>
+<td>初始化</td>
+<td>v1 在构造时做一次 <code>shmem_torch_process_group_init</code>，没有 <code>destroy</code>；v2 每个实例自建 CCO 窗口，有 <code>destroy</code></td>
+<td>同样在初始化时按当时的 EP 规模建一次</td>
+</tr>
+</tbody>
+</table></div>
+<p>vLLM 扩缩容时会为备用 EP 组新建一个 manager。v1 的 manager 会对新组再做一次对称内存初始化，而 MORI 在已初始化时会跳过（见 9.3），所以按现状推断 v1 接不进扩缩容。v2 每实例自建窗口并能销毁，离慢路径更近。两条都是推断，没有运行。</p>
+<h4 id="mori-要做的事">MORI 要做的事</h4>
+<p>按“先易后难”排列。每一行分 MORI 库里要做的和框架里要改的。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>MORI 库</th>
+<th>框架侧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vLLM 容错</td>
+<td>kernel 超时后置 mask（#1134，并补跨节点）；主机能读到 mask 和“这一步有新故障”的标志；清本地 buffer 的入口；按 rank 置位和清除 mask</td>
+<td>MORI 的 manager 实现四个容错方法并打开 <code>support_fault_tolerance</code>；把 <code>mori</code> 加进容错白名单和 <code>all2all_timeout_seconds</code> 支持的后端名单</td>
+</tr>
+<tr>
+<td>vLLM 扩缩容，慢路径</td>
+<td>对称内存和 EP 能销毁后按新规模重新初始化</td>
+<td>manager 实现真正的 <code>destroy()</code>，新建 manager 时重新初始化</td>
+</tr>
+<tr>
+<td>vLLM 扩缩容，快路径</td>
+<td>9.3 的 ①② 两层：按最大规模预留、按 rank 连接和断开、kernel 按最大宽度构建</td>
+<td>manager 实现 <code>stage_ep_size</code>、<code>commit_ep_size</code>、<code>mask_remote_ranks</code>；把 <code>mori</code> 加进可复用 graph 的名单</td>
+</tr>
+<tr>
+<td>SGLang 故障后降级运行</td>
+<td>同 vLLM 容错里的 mask 部分</td>
+<td>给 <code>moriep</code> 注册故障钩子；补第二信号，可以复用 NIXL 路径的 TCP store 心跳，或接 MORI RAS</td>
+</tr>
+<tr>
+<td>SGLang 接回和扩缩容</td>
+<td>同 vLLM 快路径</td>
+<td>搭配 Mooncake PG（依赖它的 ROCm 移植），或者改 SGLang 让弹性流程不绑定 Mooncake PG</td>
+</tr>
+</tbody>
+</table></div>
+<p>几点判断：</p>
+<ul>
+<li><strong>第一步做 vLLM 容错最划算。</strong> 库里要的就是 #1134 已经在做的 mask，加上主机可读的故障标志（5.2(7) 已建议）；判定和决策都不用 MORI 管。</li>
+<li><strong>vLLM 的慢路径让扩缩容不必等 9.3 的 ①② 两层。</strong> 代价是每次扩缩容都要重建对称内存、重新捕获 graph，停顿长。vLLM #54985 报告过复用 graph 前后的停顿是 40.3 秒和 1.0 秒（NVIDIA 平台，见 3.3）。</li>
+<li><strong>SGLang 的两档差距很大。</strong> 降级运行只差一个钩子和第二信号；接回和扩缩容卡在进程组上，不是 MORI 库能单独解决的。</li>
+<li><strong>vLLM 没有第二信号。</strong> 它信任 kernel 的超时。5.2(1) 说的“迟到的 rank 被误判”在 vLLM 上没有框架兜底，MORI 的超时取值和 RAS 的第二信号在这里更重要。</li>
+</ul>
+<h4 id="没有核对的地方_2">没有核对的地方</h4>
+<ul>
+<li>两个框架的流程是先各做一遍检索，再抽查关键位置：vLLM 的容错白名单、三种指令、基类的钩子和默认值；SGLang 的 <code>moriep.py</code>、接回只走 Mooncake 的判断、扩容对 Mooncake PG 的断言、故障钩子只注册两个后端。没有逐行通读，也没有运行。</li>
+<li>vLLM 的外部编排器路径、编排器怎么汇总各 engine 的 mask，没有读代码；“由编排器汇总”是按文档和接口推断的。</li>
+<li>SGLang 在 EPLB 里的表决语义没有细读。SGLang 没有校验禁止“弹性后端加 <code>mori</code>”这个组合，实际跑起来会怎样没有验证。</li>
+<li>MORI 的 manager 在扩缩容时的行为（v1 接不进、v2 更接近）是把两边代码对起来推断的。</li>
+<li>“MORI 要做的事”是本文的评估，不是任何一方的既有计划；工作量没有估算。</li>
 </ul>
 <hr />
 <h2 id="附录-a-范围与版本">附录 A. 范围与版本</h2>

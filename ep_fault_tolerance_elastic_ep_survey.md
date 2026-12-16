@@ -990,6 +990,14 @@ PG 内部有三个角色：
 
 **PG 的成员视图和 EP 的 mask 是两份状态，要靠框架衔接。** 在 SGLang `4e7e837706` 中，两者是分别分配的张量。EP kernel 超时后只改本地 mask，不会通知 PG；PG 摘除成员后，也要由框架去安排 EP 连接、mask 和 expert 布局。
 
+#### 正常时：dispatch / combine 和 PG 各角色各做什么
+
+![正常运行时 EP 的 dispatch / combine 与 PG 各角色的分工](ep_pg_normal.svg)
+
+**正常的 dispatch / combine 不经过 PG。** token 由 Mooncake EP 的 kernel 在 GPU 之间直接收发，PG 的四个角色都不在这条路径上。PG 同时在做的是另外两件事：host worker 执行框架发起的其它集合通信，Agent 每秒向协调者发心跳；协调者只记录，不裁决。
+
+两者的交点只有成员名单：EP kernel 每次调用都带一份 `active_ranks`，值为 0 的 rank 被跳过。Mooncake EP 默认从 PG 的通信器取这份名单；SGLang `4e7e837706` 传入的是框架自己分配的张量，和 PG 的视图靠框架对齐。下面两张图讲的就是这份名单怎么变。
+
 #### 故障摘除：8 个 rank，rank 3 的进程退出
 
 下图上半部分是每个进程里的 PG 角色，下半部分以一个幸存进程为例，画出它的 worker、通信器、Agent 和 rank 0 上的协调者各自做了什么。

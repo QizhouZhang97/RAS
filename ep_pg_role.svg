@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="788" viewBox="0 0 1280 788" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Mooncake PG：集合通信与成员管理</title>
+<desc id="desc">PG 统一组成员，EP 执行专家通信；框架负责衔接两者。</desc>
+<defs>
+<marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+<marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+<marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+</defs>
+<rect width="1280" height="788" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Mooncake PG：集合通信与成员管理</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">PG 统一组成员，EP 执行专家通信；框架负责衔接两者。</text>
+<rect x="40" y="108" width="1200" height="94" rx="12" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
+<text x="640.0" y="148.0" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">框架 / SGLang</text>
+<text x="640.0" y="176.0" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">发起扩缩容 · 判断结果是否可用 · 安排 EP 连接、mask 和 expert 布局</text>
+<path d="M430 202 L430 244" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<path d="M1047 202 L1047 244" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<rect x="40" y="248" width="775" height="302" rx="12" fill="#eff6ff"/>
+<text x="64" y="284" font-size="22" fill="#2563eb" text-anchor="start" font-weight="bold">Mooncake PG</text>
+<rect x="64" y="312" width="300" height="112" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="214.0" y="361.0" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold">协调者：global rank 0</text>
+<text x="214.0" y="389.0" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">统一裁决成员与视图 epoch</text>
+<rect x="469" y="312" width="322" height="112" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="630.0" y="361.0" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent：每进程一个</text>
+<text x="630.0" y="389.0" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">上报观察 · 应用成员视图</text>
+<path d="M364 346 L465 346" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<text x="416" y="335" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="normal">下发视图</text>
+<path d="M469 398 L368 398" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<text x="416" y="386" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="normal">故障证据</text>
+<path d="M630 424 L630 455" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<rect x="64" y="459" width="727" height="68" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="427.5" y="486.0" font-size="19" fill="#2563eb" text-anchor="middle" font-weight="bold">通信器 + host worker</text>
+<text x="427.5" y="514.0" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">按 PG active_ranks 执行集合通信</text>
+<rect x="855" y="248" width="385" height="302" rx="12" fill="#ecfdf5"/>
+<text x="879" y="284" font-size="22" fill="#059669" text-anchor="start" font-weight="bold">Mooncake EP</text>
+<rect x="879" y="312" width="337" height="112" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1047.5" y="361.0" font-size="20" fill="#059669" text-anchor="middle" font-weight="bold">dispatch / combine</text>
+<text x="1047.5" y="389.0" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时 → 本地 mask</text>
+<rect x="879" y="459" width="337" height="68" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1047.5" y="486.0" font-size="19" fill="#059669" text-anchor="middle" font-weight="bold">EP 连接与成员 mask</text>
+<text x="1047.5" y="514.0" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">由框架调用 EP 接口维护</text>
+<rect x="40" y="576" width="1200" height="152" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="64" y="612" font-size="21" fill="#1f2937" text-anchor="start" font-weight="bold">固定 rank 槽位</text>
+<text x="64" y="644" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal">容量 8 的示例</text>
+<text x="64" y="675" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal">3 个参与者，编号不变</text>
+<text x="380" y="612" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<rect x="337" y="626" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="380" y="663" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="488" y="612" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<rect x="445" y="626" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="488" y="663" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="596" y="612" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<rect x="553" y="626" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="596" y="663" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="704" y="612" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
+<rect x="661" y="626" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="704" y="663" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="812" y="612" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4</text>
+<rect x="769" y="626" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="812" y="663" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="920" y="612" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5</text>
+<rect x="877" y="626" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="920" y="663" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1028" y="612" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6</text>
+<rect x="985" y="626" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1028" y="663" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1136" y="612" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7</text>
+<rect x="1093" y="626" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1136" y="663" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="337" y="708" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">active_ranks：1 = 参与，0 = 空槽；停用不会压缩或重排槽位</text>
+<text x="40" y="767" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">PG 视图与 EP mask 是分别分配的状态，不会因一方变化而自动同步。</text>
+</svg>

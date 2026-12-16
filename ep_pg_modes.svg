@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="635" viewBox="0 0 1280 635" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">三个模式：谁决定摘除，谁等待成员同步</title>
+<desc id="desc">auto_deactivate_on_failure 决定摘除策略；auto_sync_on_failure 决定失败操作是否等待同步。</desc>
+<defs>
+<marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+<marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+<marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+</defs>
+<rect width="1280" height="635" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">三个模式：谁决定摘除，谁等待成员同步</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">auto_deactivate_on_failure 决定摘除策略；auto_sync_on_failure 决定失败操作是否等待同步。</text>
+<rect x="40" y="116" width="384" height="406" rx="12" fill="#eff6ff"/>
+<rect x="40" y="116" width="384" height="8" rx="4" fill="#2563eb"/>
+<text x="64" y="159" font-size="21" fill="#2563eb" text-anchor="start" font-weight="bold">默认：PG 决策并同步</text>
+<text x="64" y="194" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal">自动摘除：开     自动同步：开</text>
+<rect x="64" y="222" width="336" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="232.0" y="259.0" font-size="19" fill="#2563eb" text-anchor="middle" font-weight="bold">PG 上报故障证据</text>
+<path d="M232 282 L232 306" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<rect x="64" y="310" width="336" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="232.0" y="347.0" font-size="19" fill="#2563eb" text-anchor="middle" font-weight="bold">worker 等待协调者裁决</text>
+<path d="M232 370 L232 394" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<rect x="64" y="398" width="336" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="232.0" y="435.0" font-size="19" fill="#2563eb" text-anchor="middle" font-weight="bold">同步成功后操作返回</text>
+<text x="232" y="489" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="normal">调用方检查并处理不完整结果</text>
+<rect x="448" y="116" width="384" height="406" rx="12" fill="#fffbeb"/>
+<rect x="448" y="116" width="384" height="8" rx="4" fill="#d97706"/>
+<text x="472" y="159" font-size="21" fill="#d97706" text-anchor="start" font-weight="bold">PG 决策，调用方延后同步</text>
+<text x="472" y="194" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal">自动摘除：开     自动同步：关</text>
+<rect x="472" y="222" width="336" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="640.0" y="259.0" font-size="19" fill="#d97706" text-anchor="middle" font-weight="bold">操作返回本地失败信息</text>
+<path d="M640 282 L640 306" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#ad97706)"/>
+<rect x="472" y="310" width="336" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="640.0" y="347.0" font-size="19" fill="#d97706" text-anchor="middle" font-weight="bold">调用方 sync_after_failure</text>
+<path d="M640 370 L640 394" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#ad97706)"/>
+<rect x="472" y="398" width="336" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="640.0" y="435.0" font-size="19" fill="#d97706" text-anchor="middle" font-weight="bold">确认新视图后继续通信</text>
+<text x="640" y="489" font-size="18" fill="#d97706" text-anchor="middle" font-weight="normal">调用方安排同步时点并检查结果</text>
+<rect x="856" y="116" width="384" height="406" rx="12" fill="#ecfdf5"/>
+<rect x="856" y="116" width="384" height="8" rx="4" fill="#059669"/>
+<text x="880" y="159" font-size="21" fill="#059669" text-anchor="start" font-weight="bold">框架决定摘除成员</text>
+<text x="880" y="194" font-size="18" fill="#6b7280" text-anchor="start" font-weight="normal">自动摘除：关     自动同步：关</text>
+<rect x="880" y="222" width="336" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1048.0" y="259.0" font-size="19" fill="#059669" text-anchor="middle" font-weight="bold">读取本地失败 hint</text>
+<path d="M1048 282 L1048 306" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<rect x="880" y="310" width="336" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1048.0" y="347.0" font-size="19" fill="#059669" text-anchor="middle" font-weight="bold">框架决定停用哪些成员</text>
+<path d="M1048 370 L1048 394" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<rect x="880" y="398" width="336" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1048.0" y="435.0" font-size="19" fill="#059669" text-anchor="middle" font-weight="bold">deactivate_ranks 提交</text>
+<text x="1048" y="489" font-size="18" fill="#059669" text-anchor="middle" font-weight="normal">协调者仍负责统一发布成员视图</text>
+<rect x="40" y="548" width="1200" height="60" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="64" y="584" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">开 / 开为默认；关 / 开不合法。SGLang 的张量构造使用默认值，默认等待可能阻塞同设备其他组。</text>
+</svg>

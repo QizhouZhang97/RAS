@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1280" height="520" fill="#ffffff"/>
-<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">一次故障从头到尾：rank 3 死掉</text>
-<text x="40" y="82" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">上面一行是发生了什么，下面一行是这时 buffer 里的残留怎么样了。全程没有“清 buffer”这一步。</text>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">一次接收超时到重新接纳：以 rank 3 退出为例</text>
+<text x="40" y="82" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">①–④ 展示保持屏蔽时的处理；⑤ 涉及重新接纳，安全性不能只由前四步推出。</text>
 <rect x="40" y="112" width="232" height="46" rx="10" fill="#dc2626"/>
 <text x="156.0" y="142" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">① 等不到</text>
 <line x1="272" y1="135" x2="282" y2="135" stroke="#6b7280" stroke-width="2" marker-end="url(#a6b7280)"/>
 <text x="156.0" y="182" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">EP kernel</text>
 <rect x="40" y="196" width="232" height="96" rx="10" fill="#fef2f2"/>
 <text x="156.0" y="236" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">等 rank 3 的信号</text>
-<text x="156.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">10 秒没来</text>
+<text x="156.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">等待达到 10 秒超时</text>
 <rect x="40" y="318" width="232" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="156.0" y="358" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 的格子是空的</text>
 <text x="156.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">或者是旧数据</text>
@@ -20,7 +20,7 @@
 <text x="398.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">正常返回，不报错</text>
 <rect x="282" y="318" width="232" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="398.0" y="358" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">旧数据还在</text>
-<text x="398.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">但从此不读 rank 3 的格子</text>
+<text x="398.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">保持屏蔽时跳过它</text>
 <rect x="524" y="112" width="232" height="46" rx="10" fill="#7c3aed"/>
 <text x="640.0" y="142" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">③ 跳过</text>
 <line x1="756" y1="135" x2="766" y2="135" stroke="#6b7280" stroke-width="2" marker-end="url(#a6b7280)"/>
@@ -30,7 +30,7 @@
 <text x="640.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">都不发给它，也不等它</text>
 <rect x="524" y="318" width="232" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="640.0" y="358" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">信号每次调用照常清</text>
-<text x="640.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">没有新的残留</text>
+<text x="640.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">残留由 mask 隔离</text>
 <rect x="766" y="112" width="232" height="46" rx="10" fill="#2563eb"/>
 <text x="882.0" y="142" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">④ 重跑</text>
 <line x1="998" y1="135" x2="1008" y2="135" stroke="#6b7280" stroke-width="2" marker-end="url(#a6b7280)"/>
@@ -40,17 +40,17 @@
 <text x="882.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">挪 expert，整步重跑</text>
 <rect x="766" y="318" width="232" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="882.0" y="358" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">算错的那份结果丢掉</text>
-<text x="882.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">buffer 不用动</text>
+<text x="882.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">无额外整块清零</text>
 <rect x="1008" y="112" width="232" height="46" rx="10" fill="#059669"/>
 <text x="1124.0" y="142" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">⑤ 接回</text>
 <text x="1124.0" y="182" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">SGLang + Mooncake PG</text>
 <rect x="1008" y="196" width="232" height="96" rx="10" fill="#ecfdf5"/>
 <text x="1124.0" y="236" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3 换新进程回来</text>
-<text x="1124.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">重新建连，解除屏蔽</text>
+<text x="1124.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">更新成员，刷新 EP 连接</text>
 <rect x="1008" y="318" width="232" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
-<text x="1124.0" y="358" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">新进程的 buffer 是全新的</text>
-<text x="1124.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">旧连接作废</text>
+<text x="1124.0" y="358" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">新进程的 buffer 初始化为零</text>
+<text x="1124.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">幸存者旧信号仍需验证</text>
 <text x="40" y="312" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
-<text x="40" y="458" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">代价：这次 forward 多等 10 秒，并且跑两遍。之后的 forward 不受影响。</text>
-<text x="40" y="486" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">①②③ 发生在同一次 forward 里；④ 在这次 forward 结束时；⑤ 要等外部把 rank 3 的进程重新拉起来。</text>
+<text x="40" y="458" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">10 秒是 EP 等待超时，不是恢复总耗时；还可能有 PG 等待、权重重载和 forward 重跑。</text>
+<text x="40" y="486" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">⑤ 的 RDMA 路径会销毁并重建 QP；在途写和幸存者残留信号的完整安全性尚未验证。</text>
 </svg>

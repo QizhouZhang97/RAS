@@ -51,6 +51,7 @@
 - [9. 分享后的问题与分析](#9-分享后的问题与分析)
   - [9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用](#91-一个-op-出错后怎么保证残留状态不影响下一次调用)
   - [9.2 Mooncake PG 的功能、作用和关键 API](#92-mooncake-pg-的功能作用和关键-api)
+  - [9.3 MORI 不依赖外部库做扩缩容，需要做什么](#93-mori-不依赖外部库做扩缩容需要做什么)
 - [附录 A. 范围与版本](#附录-a-范围与版本)
 - [附录 B. 实现细节](#附录-b-实现细节)
   - [B.4 Mooncake PG 实现与接口细节](#b4-mooncake-pg-实现与接口细节对应-92)
@@ -1063,6 +1064,117 @@ SGLang 使用建组、两个成员查询以及 join / recover / deactivate；没
 - **加入失败没有自动回滚。** `join_group` 失败后，加入方可能停在“不接收新操作”的状态；接纳后的部分失败也需要调用方处理。
 - **平台与测试范围有限。** PG 构建支持 CUDA、MUSA、MACA，没有 HIP / ROCm 分支；CI 以 CPU + TCP 为主，GPU 卡住、网络分区和协调者故障等场景未覆盖。
 - **操作返回不等于同步成功。** Release 构建可能移除自动同步路径中的 `PG_ASSERT` 检查，调用方不能把“操作返回”当成“新视图已同步成功”。
+
+### 9.3 MORI 不依赖外部库做扩缩容，需要做什么
+
+**问题**：如果 MORI 不依赖 Mooncake PG、NIXL 这类外部库，自己支持运行时扩缩容（加入新 rank、计划内离开、故障 rank 换进程接回），需要做哪些东西。
+
+**结论**：要补四层，下层是上层的前提。
+
+1. **启动、对称内存和连接能按 rank 增减。** 这是最大的缺口：MORI 现在在初始化时把 rank 数固定，所有映射和连接靠一次全员交换建好。
+2. **EP kernel 按最大宽度构建，靠 mask 跳过未加入的 rank**，并提供连接、断开、改 mask 的接口。
+3. **成员控制面**：让所有 rank 对“现在有谁”一致，并能接纳和停用成员。MORI RAS 可以作基础，但现在只有心跳，没有成员视图。
+4. **成员可变的集合通信**：MORI 有集合通信，但参与者固定，也不是 `torch.distributed` 后端。
+
+前两层无论接哪个框架都要做。第 3 层可以留给框架，第 4 层只有 SGLang 的接回和扩缩容需要。所以**接 vLLM 只需要前两层；在 SGLang 上做接回和扩缩容而不用 Mooncake PG，四层都要做，或者改 SGLang。**
+
+以下 MORI 的现状按 `d4b97b80f`（分支 `dev/ep_telemety`，不含 #1134）的代码整理，mask 部分按 #1134；没有运行验证。“要补什么”是本文的建议，不是 MORI 的既有计划。
+
+![MORI 自己做扩缩容时四层各自的现状和缺口](ep_mori_elastic.svg)
+
+#### 为什么是这四层
+
+9.2 里 Mooncake 的做法可以拆成四件事，MORI 自己做就要逐件接过来：
+
+| 要做的事 | SGLang 现在由谁做 | 对应 MORI 的哪一层 |
+|---|---|---|
+| 新进程和现有成员交换地址、密钥，建立连接 | EP 库经 TCPStore 按 peer 交换（见附录 B.2） | ① |
+| dispatch / combine 按容量宽度运行，跳过缺席的 rank | Mooncake EP 或 NIXL EP 的 mask | ② |
+| 所有 rank 对成员名单一致；接纳、停用、确认存活 | Mooncake PG 的协调者和 Agent | ③ |
+| 成员变化后框架还能广播位置表、做 barrier | Mooncake PG 的通信器和 host worker | ④ |
+
+“不依赖外部库”指不依赖别家的通信库。新进程总要有一个地方找到现有成员，这个汇合点可以用 MORI 自己的 TCP 启动方式，也可以用框架自带的 TCPStore。
+
+#### 逐层：现状和要补的
+
+**① 启动、对称内存和连接**
+
+- **现状**：
+  - 启动接口只有全员参与的 `Allgather` / `AllToAll` / `Barrier`，rank 和 world size 设一次就不变（`include/mori/application/bootstrap/base_bootstrap.hpp`）。实现有 MPI、TCP socket 和本地 Unix socket 三种。
+  - 每个对称内存对象的 peer 指针、IPC handle、rkey 数组都按 world size 分配，用一次全员 `Allgather` 填好（`src/application/memory/symmetric_memory.cpp:110-354`）。
+  - 跨节点的 QP 按 world size 一次建全，用一次 `AllToAll` 交换（`src/application/context/context.cpp:124-192`）。之后可以补建 QP，但覆盖所有 peer，而且仍是全员操作（`context.cpp:579-622`）。
+  - 没有增删单个 peer 的接口。重新初始化只能全员拆掉重来。
+- **要补**：
+  - 按最大规模初始化，允许槽位为空。5.3(3) 建议“按最大 world size 预留”，但现在的初始化靠全员交换完成，缺席的 rank 会让它无法完成（按代码推断，没有运行）。
+  - 单个 peer 的路径：发布和读取一个 peer 的元数据，只映射它的内存，只连它的 QP；离开时反过来。
+  - 进程重启后的重新映射：旧进程的 IPC handle 和 QP 失效，要能只替换这一个 peer。
+- **可以借鉴的**：MORI-IO 的点对点引擎已经能在运行时增删 peer（`RegisterRemoteEngine` / `DeregisterRemoteEngine`，`include/mori/io/engine.hpp:90-91`），RDMA 后端里也有 epoch 和世代计数。EP 和对称内存这条路径没有用到它。
+
+**② EP kernel 和接口**
+
+- **现状**：
+  - v1 的 world size 在配置里，buffer 按它分配（`include/mori/ops/dispatch_combine/dispatch_combine.hpp:136`）。
+  - v2 把 world size 编进了 kernel（`#define MORI_EP_WORLD_SIZE`，`src/ops/dispatch_combine_v2/ep_spec.cpp:308`），成员数一变就要重新编译。
+  - mask 只在 #1134 里，覆盖节点内，语义是“这个 peer 超时了”。
+- **要补**：
+  - kernel 按最大宽度构建，mask 的语义扩成“未加入或已离开的也屏蔽”，并补跨节点路径。
+  - 对齐 5.3(1) 那组接口：`update_memory_buffers`、`connect_ranks(activate=False)`、`update_mask_buffer`、`disconnect_ranks`。
+  - 按 rank 清零握手计数的入口，以及区分新旧进程的世代号（5.2(2)）。#1134 现在靠全员 `recover()`，扩容时不能要求全员静默。
+
+**③ 成员控制面**
+
+- **现状**：
+  - RAS 是每进程一个的运行时，自己建 TCP 链路发心跳，有链路状态和进程身份（boot id 加启动时间），能区分同一 rank 号的新旧进程（`include/mori/ras/types.hpp:39,89-156`）。
+  - 协议只实现了 HELLO、LEAVE、HEARTBEAT 和它的应答；JOIN、PEER_SUSPECT 等类型已预留，但会被拒绝（`src/ras/protocol.hpp:41-43`）。
+  - peer 列表只来自 MORI-IO 的引擎事件，对称内存、EP、集合通信都没有接 RAS。
+  - 没有协调者、成员视图和 epoch，也没有 Python 绑定。
+- **要补**：
+  - 一个裁决者和带 epoch 的成员视图。9.2 的教训是单点：协调者固定在 rank 0，它退出后成员无法再变更。
+  - 加入和离开的协议：加入方声明准备好，现有成员都连好之后才提交，提交后各 rank 一起解除 mask。
+  - 把 EP 的 peer 接进 RAS，并给出按 rank 查询状态的接口（5.4(2)）。
+- **归属可选**：这一层可以留给框架。vLLM 路径上成员由 vLLM 和外部编排器管，MORI 只要把第 ② 层的接口给全。
+
+**④ 成员可变的集合通信**
+
+- **现状**：
+  - `mori.ccl` 有 all-to-all、all-gather、broadcast、all-reduce（`python/mori/ccl/collective.py`），`mori.cco` 是 NCCL 风格的 communicator，有 barrier。
+  - 参与者在构造时固定，没有 split、grow、shrink。
+  - 只是 MORI 自己的接口，不是 `torch.distributed` 后端。
+- **要补**（只在需要时）：
+  - 按成员视图跳过缺席的 rank。
+  - 包成 `torch.distributed` 后端，并提供 SGLang 用到的成员接口：`join_group`、`recover_ranks`、`deactivate_ranks`、`get_active_ranks`、`get_peer_state`（见 9.2 的 API 表）。
+- **什么时候不需要**：框架自己绕开进程组时就不需要。SGLang 在默认进程组上的故障处理走的是 TCP store。
+
+#### 一次扩容落在哪几层
+
+对照 9.2 的接回流程，MORI 自己做时每一步由哪一层承担：
+
+| 步骤 | 做什么 | 层 |
+|---|---|---|
+| 1 | 新进程启动，发布自己的地址和密钥，读到现有成员的 | ① |
+| 2 | 现有成员逐个连接新 rank，保持屏蔽 | ①② |
+| 3 | 确认所有成员都连好，提交新的成员视图 | ③，或由框架表决 |
+| 4 | 各 rank 解除 mask，清零该 rank 的握手计数 | ② |
+| 5 | 框架广播新的 expert 位置表，按新宽度 dispatch | ④，或框架走 TCP store |
+
+缩容反过来：先停用成员并屏蔽，再断开连接。
+
+#### 按目标取舍
+
+| 目标 | 需要的层 | 说明 |
+|---|---|---|
+| 接 vLLM 的扩缩容 | ①② | 成员由 vLLM 和外部编排器管；接口对齐后可参照 `nixl_ep` 的接法（5.3(1)） |
+| SGLang 上故障后降级运行 | ② 的 mask 部分 | 不涉及扩缩容，用默认进程组即可 |
+| SGLang 上接回和扩缩容 | ①②③④ | 第 ④ 层要做成 Mooncake PG 接口形态的后端；另一条路是改 SGLang，让弹性流程不绑定进程组后端 |
+
+建议的顺序：先做 ① 和 ②，它们对任何框架都是前提，而且互相依赖。第 ③ 层等 RAS 的成员状态机（代码注释里的 P3）时一起设计。第 ④ 层只在确定要独立支持 SGLang 时再做。
+
+#### 没有核对的地方
+
+- MORI 现状来自读代码，其中启动、对称内存、集合通信和 RAS 的部分是先做了一遍全仓检索，再抽查了关键位置（world size 编进 kernel、按 world size 分配的 peer 数组、RAS 协议只实现四种消息、MORI-IO 的增删 peer 接口、没有 `torch.distributed` 后端）。没有逐行通读。
+- 读的是 `dev/ep_telemety` 分支，不是 main；#1134 的内容沿用 5 节和 9.1 的结论，没有重新读。
+- “要补什么”和“一次扩容落在哪几层”是按别家做法推出来的建议，没有原型验证。特别是对称内存按 peer 重新映射在 HIP 上是否可行，5.3(3) 已经列为需要验证。
+- vLLM 路径只需要前两层，依据是调研里已有的 vLLM 描述，没有重新读 vLLM 代码。
 
 ---
 

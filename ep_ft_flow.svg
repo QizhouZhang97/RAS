@@ -2,7 +2,7 @@
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker></defs>
 <rect width="1510" height="1186" fill="#ffffff"/>
 <text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">EP 通信的 Fault Tolerance：一次 rank 故障的处理过程</text>
-<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">以 rank 3 挂掉为例。①–③ 由通信库完成，④–⑧ 由框架完成。时间从左到右。</text>
+<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">以 rank 3 退出为例。④–⑧ 是框架和编排器需要考虑的问题，不代表两边都实现了同一套恢复协议。具体差异见下方。</text>
 <rect x="40" y="150" width="1430" height="150" rx="12" fill="#eff6ff"/>
 <rect x="40" y="150" width="6" height="150" rx="3" fill="#2563eb"/>
 <text x="64" y="223.0" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">框架</text>
@@ -34,12 +34,12 @@
 <rect x="663" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
 <circle cx="663" cy="188.0" r="13" fill="#2563eb"/>
 <text x="663" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
-<text x="735.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">每步查 mask</text>
-<text x="735.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">发现变化</text>
+<text x="735.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">检查故障状态</text>
+<text x="735.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">发现异常</text>
 <rect x="822" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
 <circle cx="822" cy="188.0" r="13" fill="#2563eb"/>
 <text x="822" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
-<text x="894.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">确认真的死了</text>
+<text x="894.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">复核可疑 peer</text>
 <text x="894.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">需要第二信号</text>
 <rect x="981" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
 <circle cx="981" cy="188.0" r="13" fill="#2563eb"/>
@@ -50,12 +50,12 @@
 <circle cx="1140" cy="188.0" r="13" fill="#2563eb"/>
 <text x="1140" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
 <text x="1212.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">修复：屏蔽故障 rank</text>
-<text x="1212.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">清 buffer、重排 expert</text>
+<text x="1212.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">处理残留和权重</text>
 <rect x="1299" y="188.0" width="144" height="74" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
 <circle cx="1299" cy="188.0" r="13" fill="#2563eb"/>
 <text x="1299" y="193.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
-<text x="1371.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">重做</text>
-<text x="1371.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">出故障的这一步</text>
+<text x="1371.0" y="221.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">丢弃不完整结果</text>
+<text x="1371.0" y="239.0" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="normal">重算或中止</text>
 <line x1="278.0" y1="262.0" x2="387.0" y2="354.0" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
 <line x1="489" y1="395.0" x2="500" y2="395.0" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
 <line x1="606.0" y1="358.0" x2="715.0" y2="266.0" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
@@ -66,8 +66,8 @@
 <line x1="417.0" y1="432.0" x2="417.0" y2="519.0" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#adc2626)"/>
 <circle cx="417.0" cy="545.0" r="22" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
 <path d="M408.0 536.0L426.0 554.0M426.0 536.0L408.0 554.0" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
-<text x="453.0" y="541.0" font-size="13.5" fill="#dc2626" text-anchor="start" font-weight="bold">进程已退出或卡死</text>
-<text x="453.0" y="561.0" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">不会再有数据到达，也不会被通知</text>
+<text x="453.0" y="541.0" font-size="13.5" fill="#dc2626" text-anchor="start" font-weight="bold">进程已退出</text>
+<text x="453.0" y="561.0" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">仅凭超时无法区分退出和迟到</text>
 <line x1="1212.0" y1="262.0" x2="1212.0" y2="372.0" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a2563eb)"/>
 <text x="1212.0" y="394.0" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="normal">update_mask</text>
 <text x="1212.0" y="412.0" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="normal">clean_buffers</text>
@@ -109,9 +109,9 @@
 <text x="576.0" y="808.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">照常返回</text>
 <text x="735.0" y="789.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">query_mask_buffer</text>
 <text x="735.0" y="808.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">或读 active_ranks</text>
-<text x="894.0" y="789.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">有：PG 超时后探活</text>
-<text x="894.0" y="808.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">协调者统一摘除</text>
-<text x="1212.0" y="789.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">update_mask</text>
+<text x="894.0" y="789.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">EP 无；PG 独立探活</text>
+<text x="894.0" y="808.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">只裁决 PG 成员</text>
+<text x="1212.0" y="789.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">update_mask_buffer</text>
 <text x="1212.0" y="808.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">disconnect_ranks</text>
 <rect x="40" y="834" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
 <text x="64" y="871.0" font-size="15.5" fill="#059669" text-anchor="start" font-weight="bold">NIXL EP</text>
@@ -121,7 +121,7 @@
 <text x="735.0" y="870.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">query_mask_buffer</text>
 <text x="894.0" y="861.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
 <text x="894.0" y="880.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">SGLang 自己补心跳</text>
-<text x="1212.0" y="861.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">update_mask</text>
+<text x="1212.0" y="861.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">update_mask_buffer</text>
 <text x="1212.0" y="880.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">disconnect_ranks</text>
 <text x="40" y="950" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">框架的对比</text>
 <circle cx="735.0" cy="945" r="11" fill="#2563eb"/>
@@ -129,39 +129,39 @@
 <text x="735.0" y="974" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">发现</text>
 <circle cx="894.0" cy="945" r="11" fill="#2563eb"/>
 <text x="894.0" y="949.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
-<text x="894.0" y="974" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">确认真死</text>
+<text x="894.0" y="974" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">复核与决策</text>
 <circle cx="1053.0" cy="945" r="11" fill="#2563eb"/>
 <text x="1053.0" y="949.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
-<text x="1053.0" y="974" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">幸存者一致</text>
+<text x="1053.0" y="974" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">协调范围</text>
 <circle cx="1212.0" cy="945" r="11" fill="#2563eb"/>
 <text x="1212.0" y="949.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
 <text x="1212.0" y="974" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">修复</text>
 <circle cx="1371.0" cy="945" r="11" fill="#2563eb"/>
 <text x="1371.0" y="949.5" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
-<text x="1371.0" y="974" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">重做</text>
+<text x="1371.0" y="974" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">处理结果</text>
 <rect x="40" y="990" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
 <text x="64" y="1027.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">vLLM</text>
-<text x="735.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">每步 query_fault()</text>
-<text x="735.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">为真则抛异常</text>
-<text x="894.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">自己不判断</text>
-<text x="894.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">停服，交给外部编排器</text>
-<text x="1053.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">各 worker 的 mask</text>
-<text x="1053.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">取并集，引擎投票</text>
-<text x="1212.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">外部下发 retry</text>
-<text x="1212.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">或 scale_down</text>
-<text x="1371.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">在跑的请求</text>
-<text x="1371.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">重算或中止</text>
+<text x="735.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">query_fault()、</text>
+<text x="735.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">Gloo 超时等</text>
+<text x="894.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">引擎报告，外部决定</text>
+<text x="894.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">是否移除 DP rank</text>
+<text x="1053.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">按 request_id 汇合</text>
+<text x="1053.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">表决恢复是否成功</text>
+<text x="1212.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">retry 清理、重放 mask</text>
+<text x="1212.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">scale_down 再修布局</text>
+<text x="1371.0" y="1017.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">默认中止</text>
+<text x="1371.0" y="1036.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">幸存引擎可选重算</text>
 <rect x="40" y="1062" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
 <text x="64" y="1099.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">SGLang</text>
 <text x="735.0" y="1089.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">forward 后比较</text>
 <text x="735.0" y="1108.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">active_ranks 快照</text>
-<text x="894.0" y="1089.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">NIXL：带外心跳 10 s</text>
-<text x="894.0" y="1108.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">Mooncake：库内探活</text>
-<text x="1053.0" y="1089.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">TCP store 上表决</text>
-<text x="1053.0" y="1108.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">带轮次编号</text>
+<text x="894.0" y="1089.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">NIXL：心跳过滤</text>
+<text x="894.0" y="1108.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">Mooncake：读 EP 状态</text>
+<text x="1053.0" y="1089.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">WORLD 汇总负载</text>
+<text x="1053.0" y="1108.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">不是故障名单投票</text>
 <text x="1212.0" y="1089.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">EPLB 把 expert</text>
 <text x="1212.0" y="1108.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">重排到存活 rank</text>
-<text x="1371.0" y="1089.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">直接重跑</text>
-<text x="1371.0" y="1108.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">这一次 forward</text>
-<text x="40" y="1164" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">通信库只保证“不被拖死”，不保证结果正确：③ 返回的是不完整的结果，所以 ⑧ 不能省；mask 只说明“我没等到”，所以 ⑤ 不能省。</text>
+<text x="1371.0" y="1089.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">触发时重跑一次</text>
+<text x="1371.0" y="1108.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">当前 forward</text>
+<text x="40" y="1164" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">EP 超时只说明没有等到对端，不保证其他通信也能完成。SGLang 的检测窗口内可能丢 token，重跑当前 forward 不能修复已经交付的结果。</text>
 </svg>

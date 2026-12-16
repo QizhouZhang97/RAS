@@ -13,7 +13,7 @@
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">PG 统一组成员，EP 执行专家通信；框架负责衔接两者。</text>
 <rect x="40" y="108" width="1200" height="94" rx="12" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
 <text x="640.0" y="148.0" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">框架 / SGLang</text>
-<text x="640.0" y="176.0" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">发起扩缩容 · 判断结果是否可用 · 安排 EP 连接、mask 和 expert 布局</text>
+<text x="640.0" y="176.0" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">接收扩缩容请求 · 处理故障结果 · 安排 EP 连接、mask 和 expert 布局</text>
 <path d="M430 202 L430 244" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
 <path d="M1047 202 L1047 244" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
 <rect x="40" y="248" width="775" height="302" rx="12" fill="#eff6ff"/>

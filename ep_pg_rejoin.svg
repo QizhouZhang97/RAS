@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1476" viewBox="0 0 1280 1476" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么</title><desc id="desc">接上图的例子；扩容加入新 rank 走同一流程。紫色是框架调用的 API。20 / 300 秒为默认值。</desc><defs>
+<title id="title">接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么</title><desc id="desc">单个 Mooncake PG 的激活协议；扩容和故障接回涉及的组不同。紫色是框架调用的 API。</desc><defs>
 <marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
 <marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
 <marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
@@ -9,7 +9,7 @@
 </defs>
 <rect x="0" y="0" width="1280" height="1476" rx="0" fill="#fff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">接上图的例子；扩容加入新 rank 走同一流程。紫色是框架调用的 API。20 / 300 秒为默认值。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">图示单个 PG 的激活协议；SGLang 扩容和故障接回涉及的组不同。紫色是框架调用的 API。20 / 300 秒为默认值。</text>
 <rect x="40" y="112" width="480" height="44" rx="10" fill="#eff6ff"/>
 <text x="280" y="140" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">新的 rank 3 进程（加入方）</text>
 <rect x="540" y="112" width="200" height="44" rx="10" fill="#fffbeb"/>
@@ -156,5 +156,5 @@
 <text x="960" y="1342" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">active_ranks（下方是 rank 号）</text>
 <text x="960" y="1366" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">集合通信重新包含 rank 3</text>
 <text x="40" y="1420" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">第 8 步检查通过就提交，不回滚：之后 20 秒内没确认的 rank 被置为离线，提议返回 AppliedWithDroppedRanks。</text>
-<text x="40" y="1448" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">PG 接纳之后，框架还要接上 EP 连接、解除 mask、调整 expert 布局，才重新使用 rank 3。</text>
+<text x="40" y="1448" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">调用方应检查提议状态和 dropped_ranks，再处理 EP 连接、mask 和布局。当前 SGLang 未检查提议返回值。</text>
 </svg>

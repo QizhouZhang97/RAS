@@ -119,5 +119,5 @@
 <text x="606" y="486" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">1. 从磁盘读出 E6、E7 的权重，写进这两个槽位</text>
 <text x="606" y="508" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">2. 改路由表：以后选中 E6 的 token 发给 rank 0，E7 发给 rank 1</text>
 <text x="40" y="558" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">通信库收到的是槽位号（每个 rank 一段连续的号），不是 E6 这样的 expert 编号；换算在框架里做，所以槽位里换了 expert 不影响通信库。</text>
-<text x="40" y="536" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">如果幸存的 rank 上没有副本槽位可以占用，就装不回来，框架会报错。所以冗余槽位的数量决定了能承受几个 rank 故障。</text>
+<text x="40" y="536" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">幸存槽位不足就放不下全部逻辑 expert。槽位足够是必要条件，还要能完成负载汇总、权重传输或重载。</text>
 </svg>

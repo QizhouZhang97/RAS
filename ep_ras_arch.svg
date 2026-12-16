@@ -78,6 +78,6 @@
 <text x="1034" y="474" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 把某个 rank 标进 mask 之后才去读心跳</text>
 <text x="1034" y="498" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">心跳 10 s 没变才剔除，还在变就保留</text>
 <text x="1034" y="522" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">被标记的达到半数时一个都不剔</text>
-<text x="1034" y="546" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只在 NIXL 路径上用；Mooncake 路径靠 PG</text>
+<text x="1034" y="546" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只用于 NIXL；Mooncake PG 不复核 EP 标记</text>
 <text x="40" y="650" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">NCCL 的判定应用拿不到；Mooncake PG 判定即摘除，但协调者是单点；NIXL 没有存活探测，SGLang 只好在框架里补。</text>
 </svg>

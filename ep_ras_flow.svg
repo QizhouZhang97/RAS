@@ -128,18 +128,18 @@
 <text x="1212.0" y="1014" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">是否用于 FT 判定</text>
 <rect x="40" y="1030" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
 <text x="64" y="1067.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">vLLM</text>
-<text x="258.0" y="1066.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
-<text x="894.0" y="1066.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
+<text x="258.0" y="1066.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">未见用心跳复核 EP 标记</text>
+<text x="894.0" y="1066.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">异常类型、可选 mask</text>
 <text x="1053.0" y="1057.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">引擎健康状态机</text>
 <text x="1053.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">推给客户端</text>
-<text x="1212.0" y="1057.0" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">否</text>
-<text x="1212.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">交给外部编排器</text>
+<text x="1212.0" y="1057.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">引擎报告故障</text>
+<text x="1212.0" y="1076.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">外部选择恢复方式</text>
 <rect x="40" y="1102" width="1430" height="64" rx="10" fill="#f9fafb" stroke="#d1d5db"/>
 <text x="64" y="1139.0" font-size="15.5" fill="#2563eb" text-anchor="start" font-weight="bold">SGLang</text>
-<text x="258.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">TCP store 上的</text>
+<text x="258.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">NIXL：TCPStore</text>
 <text x="258.0" y="1148.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">心跳计数</text>
-<text x="894.0" y="1138.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">无</text>
-<text x="1053.0" y="1138.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">日志</text>
+<text x="894.0" y="1138.5" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="normal">不定位故障根因</text>
+<text x="1053.0" y="1138.5" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">日志、DP 活跃名单</text>
 <text x="1212.0" y="1129.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">是，仅 NIXL 路径</text>
 <text x="1212.0" y="1148.0" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">用心跳确认 mask</text>
 <text x="40" y="1204" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">NCCL 止步于 ⑥，所以应用用不上 RAS 的判定；Mooncake 把 ⑦ 做进了库里，但协调者是单点；NIXL 没有 RAS，SGLang 只好自己补心跳。</text>

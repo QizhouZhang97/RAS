@@ -51,7 +51,7 @@
 <text x="64" y="344" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">加入新 rank：ncclCommGrow 新建 communicator，全体 rank 重建传输连接，再新建 EP group；要先静默，并由全体成员集体调用。</text>
 <rect x="40" y="400" width="1320" height="310" rx="12" fill="#ecfdf5"/>
 <rect x="40" y="400" width="6" height="310" rx="3" fill="#059669"/>
-<text x="64" y="434" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">Mooncake EP / NIXL EP：按最大规模预留，成员变化只改 mask</text>
+<text x="64" y="434" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">Mooncake EP / NIXL EP：按最大规模预留，按 peer 改连接和 mask</text>
 <text x="80" y="484" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="bold">启动时按最大 rank 数预留</text>
 <rect x="80" y="498" width="38" height="32" rx="6" fill="#059669"/>
 <text x="99" y="519" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">0</text>
@@ -115,7 +115,7 @@
 <rect x="344.5" y="586" width="38" height="32" rx="6" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="363.5" y="607" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal"></text>
 <text x="392.5" y="607" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">预留，已屏蔽</text>
-<text x="64" y="652" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">buffer、kernel、CUDA graph 都不变，现有 rank 的数据面不中断。缩容是反向过程：先屏蔽，再 disconnect_ranks。</text>
-<text x="64" y="678" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">故障 rank 重新加入走的也是这条路；这里的 mask 和 Fault Tolerance 用的是同一个。</text>
+<text x="64" y="652" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">可以保留原有 buffer。能否复用 graph 取决于框架和地址、形状是否稳定；提交时仍可能阻塞 forward。</text>
+<text x="64" y="678" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">故障屏蔽和计划扩缩可共用 mask。故障接回还需隔离旧进程、恢复连接，不能直接当作一次计划扩容。</text>
 <text x="40" y="740" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">NCCL EP 目前只有容错用的 mask，加入新 rank 仍要重建；预留加 mask 的做法不重建，代价是要按最大规模分配，并且要自己保证各 rank 的 mask 一致。</text>
 </svg>

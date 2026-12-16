@@ -108,13 +108,13 @@
 <text x="651" y="665" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">在提交点一起改，保持一致</text>
 <line x1="40" y1="678" x2="1060" y2="678" stroke="#d1d5db" stroke-width="1"/>
 <text x="44" y="701" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">正在跑的这一步</text>
-<text x="226" y="701" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">结果不完整，要重做</text>
+<text x="226" y="701" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">结果可能不完整，需重算或中止</text>
 <text x="651" y="701" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">不受影响：改之前先挡住 forward</text>
 <line x1="40" y1="714" x2="1060" y2="714" stroke="#d1d5db" stroke-width="1"/>
 <text x="44" y="737" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">改完之后框架要做</text>
-<text x="226" y="737" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">确认它真的死了，让幸存者的 mask 一致</text>
+<text x="226" y="737" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">复核故障，协调幸存名单，处理不完整的结果</text>
 <text x="651" y="737" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">把 expert 重排到新的成员上</text>
 <line x1="40" y1="750" x2="1060" y2="750" stroke="#d1d5db" stroke-width="1"/>
-<text x="40" y="782" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">共同点：是同一个数组，kernel 只看这一位，不关心是谁改的。</text>
-<text x="40" y="802" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">所以故障屏蔽等于一次被动缩容，故障 rank 回来走的是扩容路径。</text>
+<text x="40" y="782" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">两种操作可以共用 EP 数据面的 mask，它和进程组的成员视图是不同的状态。</text>
+<text x="40" y="802" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">故障屏蔽不等于计划缩容，接回故障 rank 也不等于追加新 rank。两个框架的具体限制见 9.4。</text>
 </svg>

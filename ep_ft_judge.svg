@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1070" height="720" viewBox="0 0 1070 720" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1070" height="720" fill="#ffffff"/>
-<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">谁来确认 rank 真的死了：三种做法</text>
-<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">kernel 超时只说明“我没等到”。从这个信号到真正剔除一个 rank，各家走的路不同。</text>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">谁复核故障、谁决定摘除</text>
+<text x="40" y="82" font-size="14.5" fill="#6b7280" text-anchor="start" font-weight="normal">三列的裁决对象不同：PG 组成员、SGLang 本地活跃位、vLLM 要移除的 DP rank。超时本身不能证明进程死亡。</text>
 <rect x="40.0" y="110" width="320" height="540" rx="12" fill="#ecfdf5"/>
 <rect x="40.0" y="110" width="6" height="540" rx="3" fill="#059669"/>
 <text x="64.0" y="144" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">Mooncake PG</text>
@@ -24,53 +24,54 @@
 <text x="64.0" y="558" font-size="15.5" fill="#1f2937" text-anchor="start" font-weight="bold">库（进程组层）</text>
 <text x="64.0" y="586" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">代价</text>
 <text x="64.0" y="606" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">协调者固定在 rank 0，是单点；</text>
-<text x="64.0" y="624" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">vLLM 的接法不经过 PG</text>
+<text x="64.0" y="624" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">PG 不直接复核 EP kernel 的标记</text>
 <rect x="373.3" y="110" width="320" height="540" rx="12" fill="#eff6ff"/>
 <rect x="373.3" y="110" width="6" height="540" rx="3" fill="#2563eb"/>
 <text x="397.3" y="144" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">SGLang + NIXL</text>
-<text x="397.3" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">框架用带外心跳确认</text>
+<text x="397.3" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">框架用心跳过滤本地故障标记</text>
 <rect x="395.3" y="188" width="276" height="56" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
 <text x="533.3" y="211.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 超时置 mask</text>
-<text x="533.3" y="229.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">只当作嫌疑</text>
+<text x="533.3" y="229.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">数据面已跳过该 peer</text>
 <rect x="395.3" y="270" width="276" height="56" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-<text x="533.3" y="302.68" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">主机每 1 s 轮询 mask</text>
+<text x="533.3" y="293.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">宽度稳定 30 s 后先清一次标记</text>
+<text x="533.3" y="311.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">之后在 forward 后轮询，间隔 ≥ 1 s</text>
 <line x1="533.3" y1="244" x2="533.3" y2="267" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
 <rect x="395.3" y="352" width="276" height="56" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-<text x="533.3" y="375.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">读 TCP store 上的心跳</text>
-<text x="533.3" y="393.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">10 s 没变才剔除</text>
+<text x="533.3" y="375.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">读取 TCPStore 上的心跳计数</text>
+<text x="533.3" y="393.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">标记达到半数则全部保留</text>
 <line x1="533.3" y1="326" x2="533.3" y2="349" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
 <rect x="395.3" y="434" width="276" height="56" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-<text x="533.3" y="457.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">被标记的达到半数</text>
-<text x="533.3" y="475.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">一个都不剔，怀疑自己</text>
+<text x="533.3" y="457.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">少于半数且心跳至少 10 s 不变</text>
+<text x="533.3" y="475.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">才清除框架活跃位</text>
 <line x1="533.3" y1="408" x2="533.3" y2="431" stroke="#2563eb" stroke-width="2" marker-end="url(#a2563eb)"/>
 <text x="397.3" y="536" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">谁来判定</text>
 <text x="397.3" y="558" font-size="15.5" fill="#1f2937" text-anchor="start" font-weight="bold">框架</text>
 <text x="397.3" y="586" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">代价</text>
-<text x="397.3" y="606" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">NIXL 库内没有存活探测，</text>
-<text x="397.3" y="624" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">每个框架都要各补一遍</text>
+<text x="397.3" y="606" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">检测期间可能已经缺失 expert 结果；</text>
+<text x="397.3" y="624" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">EP=2 时标记一个就达到半数</text>
 <rect x="706.6" y="110" width="320" height="540" rx="12" fill="#fffbeb"/>
 <rect x="706.6" y="110" width="6" height="540" rx="3" fill="#d97706"/>
 <text x="730.6" y="144" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">vLLM</text>
-<text x="730.6" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">取并集，外部决定，再投票</text>
+<text x="730.6" y="166" font-size="12.5" fill="#6b7280" text-anchor="start" font-weight="normal">引擎检测，外部选择恢复方式</text>
 <rect x="728.6" y="188" width="276" height="56" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
-<text x="866.6" y="211.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">每步 query_fault()</text>
-<text x="866.6" y="229.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">发现即抛错，暂停服务</text>
+<text x="866.6" y="211.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">EP 新故障、Gloo 超时等</text>
+<text x="866.6" y="229.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">引擎暂停并上报状态</text>
 <rect x="728.6" y="270" width="276" height="56" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
-<text x="866.6" y="293.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">所有 worker 的 mask 取并集</text>
-<text x="866.6" y="311.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">任一怀疑即排除</text>
+<text x="866.6" y="293.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">引擎内汇总 worker mask（若可用）</text>
+<text x="866.6" y="311.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">仅供诊断，不自动移除</text>
 <line x1="866.6" y1="244" x2="866.6" y2="267" stroke="#d97706" stroke-width="2" marker-end="url(#ad97706)"/>
 <rect x="728.6" y="352" width="276" height="56" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
-<text x="866.6" y="375.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">等外部下发指令</text>
-<text x="866.6" y="393.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">retry 或 scale_down</text>
+<text x="866.6" y="375.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">外部选择 retry 或 scale_down</text>
+<text x="866.6" y="393.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">后者明确指定 removed_dp_ranks</text>
 <line x1="866.6" y1="326" x2="866.6" y2="349" stroke="#d97706" stroke-width="2" marker-end="url(#ad97706)"/>
 <rect x="728.6" y="434" width="276" height="56" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
 <text x="866.6" y="457.58" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">幸存者 all_reduce(MIN) 投票</text>
-<text x="866.6" y="475.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">一起提交或一起失败</text>
+<text x="866.6" y="475.78" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">表决恢复是否成功，不是投票摘人</text>
 <line x1="866.6" y1="408" x2="866.6" y2="431" stroke="#d97706" stroke-width="2" marker-end="url(#ad97706)"/>
 <text x="730.6" y="536" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">谁来判定</text>
 <text x="730.6" y="558" font-size="15.5" fill="#1f2937" text-anchor="start" font-weight="bold">外部编排器</text>
 <text x="730.6" y="586" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">代价</text>
-<text x="730.6" y="606" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">没有独立心跳；空闲时不进</text>
-<text x="730.6" y="624" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">集合通信，就发现不了故障</text>
-<text x="40" y="690" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">共同点：从超时到剔除之间都隔着一步裁决，只是由谁来做不同。MORI #1134 目前只有 mask，没有第二信号，处在 NIXL 的位置。</text>
+<text x="730.6" y="606" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">未见独立心跳复核 EP mask；</text>
+<text x="730.6" y="624" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">空闲引擎可能要先由外部发 pause</text>
+<text x="40" y="690" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">MORI #1134 提供本地 mask 和恢复接口。故障证据如何复核、如何统一幸存名单，仍由调用方负责。</text>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1280" height="520" fill="#ffffff"/>
 <text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">一次接收超时到重新接纳：以 rank 3 退出为例</text>
-<text x="40" y="82" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">①–④ 展示保持屏蔽时的处理；⑤ 涉及重新接纳，安全性不能只由前四步推出。</text>
+<text x="40" y="82" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">以 Mooncake legacy + Mooncake PG、未扩缩过为例。④ 假设 EPLB 能完成重排；⑤ 的安全性不能只由前四步推出。</text>
 <rect x="40" y="112" width="232" height="46" rx="10" fill="#dc2626"/>
 <text x="156.0" y="142" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">① 等不到</text>
 <line x1="272" y1="135" x2="282" y2="135" stroke="#6b7280" stroke-width="2" marker-end="url(#a6b7280)"/>
@@ -37,7 +37,7 @@
 <text x="882.0" y="182" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">SGLang</text>
 <rect x="766" y="196" width="232" height="96" rx="10" fill="#eff6ff"/>
 <text x="882.0" y="236" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">发现屏蔽名单变了</text>
-<text x="882.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">挪 expert，整步重跑</text>
+<text x="882.0" y="262" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="normal">重排后重跑当前 forward 一次</text>
 <rect x="766" y="318" width="232" height="96" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="882.0" y="358" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">算错的那份结果丢掉</text>
 <text x="882.0" y="384" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">无额外整块清零</text>

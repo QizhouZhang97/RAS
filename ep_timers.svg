@@ -32,7 +32,7 @@
 <text x="483.0" y="232.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">10 s，NIXL 的 CI</text>
 <circle cx="710.0" cy="241.0" r="7" fill="#059669" stroke="#ffffff" stroke-width="2"/>
 <text x="723.0" y="232.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">30 s，默认</text>
-<text x="332" y="283.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">SGLang 传给 Mooncake 的值</text>
+<text x="332" y="283.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">SGLang + Mooncake legacy</text>
 <line x1="350.0" y1="279.0" x2="470.0" y2="279.0" stroke="#059669" stroke-width="2" stroke-opacity="0.35"/>
 <circle cx="470.0" cy="279.0" r="7" fill="#059669" stroke="#ffffff" stroke-width="2"/>
 <text x="483.0" y="270.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">10 s，首次执行不设</text>
@@ -61,20 +61,22 @@
 <circle cx="590.0" cy="465.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
 <text x="603.0" y="456.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">20 s 链路超时</text>
 <circle cx="1070.0" cy="465.0" r="7" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
-<text x="1083.0" y="456.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">60 s 判死亡</text>
+<text x="1083.0" y="456.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">60 s 重连被拒后放弃</text>
 <circle cx="52" cy="504.0" r="6" fill="#2563eb"/>
 <text x="66" y="509.0" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">框架</text>
-<text x="332" y="541.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">SGLang 成员变化后的静默期</text>
+<text x="332" y="541.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">SGLang + NIXL 宽度变化后</text>
 <line x1="350.0" y1="537.0" x2="710.0" y2="537.0" stroke="#2563eb" stroke-width="2" stroke-opacity="0.35"/>
 <circle cx="710.0" cy="537.0" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
-<text x="723.0" y="528.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">30 s 内不读 mask</text>
-<text x="332" y="579.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">vLLM 端到端测试的发现期限</text>
+<text x="723.0" y="528.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">稳定 30 s 后清一次建连标记</text>
+<text x="332" y="579.5" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">vLLM 故障发现：测试与需求</text>
 <line x1="350.0" y1="575.0" x2="1250.0" y2="575.0" stroke="#2563eb" stroke-width="2" stroke-opacity="0.35"/>
+<circle cx="650.0" cy="575.0" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="663.0" y="566.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">25 s，NIXL FT 测试</text>
 <circle cx="1250.0" cy="575.0" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
-<text x="1263.0" y="566.0" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">75 s 内</text>
+<text x="1237.0" y="566.0" font-size="12.5" fill="#1f2937" text-anchor="end" font-weight="normal">75 s，ROCm 需求 #72156</text>
 <text x="40" y="628" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">能读出什么</text>
-<text x="40" y="658" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 超时默认 30 s，而 NCCL RAS 和 MORI RAS 要 60 s 才判死：kernel 置 mask 时，RAS 还没有结论。</text>
-<text x="40" y="682" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">Mooncake PG 的探活和 SGLang 的心跳判停都是 10 s 量级，短于 kernel 默认的 30 s。</text>
-<text x="40" y="706" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">vLLM 的测试给了 75 s；kernel 超时取 30 s 时，首次 JIT 编译若超过 30 s 会被误判成故障。</text>
+<text x="40" y="658" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">不同计时器起点不同。MORI RAS 的重连阈值不证明对端进程死亡，也不是恢复服务的期限。</text>
+<text x="40" y="682" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">Mooncake PG 等集合通信超时才探活；SGLang 在 NIXL 标记可疑 peer 后才观察其心跳，两者都不是 10 s 内恢复。</text>
+<text x="40" y="706" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">vLLM 的 NIXL 测试给故障发现 25 s（GPU 5 + CPU 5 + 余量 15）；引擎在故障处理后等恢复完成的默认期限另为 120 s。</text>
 <text x="40" y="750" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">数值来自各库的默认值、文档和测试代码，没有实测。</text>
 </svg>

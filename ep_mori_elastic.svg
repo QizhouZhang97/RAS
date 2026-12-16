@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="840" viewBox="0 0 1280 840" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">MORI 自己做扩缩容：四层各有什么、各缺什么</title><desc id="desc">下层是上层的前提。按 MORI d4b97b80f 和 PR #1134 的代码整理，没有运行验证。</desc>
+<title id="title">MORI 自己做扩缩容：四层各有什么、各缺什么</title><desc id="desc">按原位增减 rank 所需的能力分层。成员和集合通信可由框架或进程组承担。</desc>
 <rect x="0" y="0" width="1280" height="840" rx="0" fill="#fff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">MORI 自己做扩缩容：四层各有什么、各缺什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">下层是上层的前提。按 MORI d4b97b80f 和 PR #1134 的代码整理，没有运行验证。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">以原位增减 rank 为目标，③④ 可由框架或进程组承担。按 MORI d4b97b80f 和 PR #1134 静态核对。</text>
 <text x="40" y="126" font-size="16" fill="#6b7280" text-anchor="start" font-weight="bold">层，以及扩缩容时要它做什么</text>
 <text x="340" y="126" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">MORI 已有的</text>
 <text x="726" y="126" font-size="16" fill="#dc2626" text-anchor="start" font-weight="bold">要补的</text>
-<text x="1180" y="126" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">谁需要</text>
+<text x="1180" y="126" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">接入场景</text>
 <rect x="40" y="144" width="286" height="132" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="54" y="176" font-size="17" fill="#7c3aed" text-anchor="start" font-weight="bold">④ 成员可变的集合通信</text>
-<text x="54" y="208" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">成员变化后，框架还能广播、</text>
-<text x="54" y="232" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">汇总、做 barrier</text>
+<text x="54" y="208" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">成员变化后，框架还能汇总</text>
+<text x="54" y="232" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">负载、传权重和同步</text>
 <rect x="340" y="144" width="372" height="132" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="354" y="180" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce、all_gather、all_to_all、</text>
 <text x="354" y="208" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">broadcast、barrier 都有</text>
@@ -55,10 +55,11 @@
 <text x="740" y="646" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">单个 peer 的元数据交换、映射和建连</text>
 <text x="740" y="674" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">进程重启后的重新映射</text>
 <rect x="1137" y="436" width="18" height="278" rx="9" fill="#2563eb"/>
-<text x="1146" y="740" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">接 vLLM</text>
-<text x="1146" y="762" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">①②</text>
+<text x="1146" y="740" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">vLLM</text>
+<text x="1146" y="762" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">复用</text>
 <rect x="1205" y="144" width="18" height="570" rx="9" fill="#7c3aed"/>
 <text x="1214" y="740" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">SGLang</text>
-<text x="1214" y="762" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">四层全要</text>
-<text x="40" y="802" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">接 vLLM 时第 ③ 层由 vLLM 和外部编排器承担。SGLang 的接回和扩缩容绑定 Mooncake PG 的接口，不用它就要四层全做，或者改 SGLang。</text>
+<text x="1214" y="762" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">原位扩缩</text>
+<text x="40" y="776" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">vLLM 复用路径需要 ①② 和跨 manager 的稳定地址；非复用路径要预建新实例，新旧实例共存。</text>
+<text x="40" y="806" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">SGLang 原位扩缩依赖 Mooncake PG 提供 ③④。即使只做进程退出后的降级，EPLB 也仍要在 WORLD 上汇总负载。</text>
 </svg>

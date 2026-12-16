@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1578" viewBox="0 0 1280 1578" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">SGLang 扩容：EP 从 2 到 4，各方在每一步做什么</title><desc id="desc">数据面是 NIXL EP，进程组是 Mooncake PG。紫色是 EP 库，橙色是 Mooncake PG。按 SGLang 4e7e837706 读代码整理，没有运行。</desc><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1726" viewBox="0 0 1280 1726" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">SGLang 扩容：EP 从 2 到 4，各方在每一步做什么</title><desc id="desc">数据面：Mooncake EP elastic buffer。紫色是 Mooncake EP 的 API，橙色是 Mooncake PG 的 API。按 SGLang 4e7e837706 读代码，未运行。</desc><defs>
 <marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
 <marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
 <marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
@@ -7,9 +7,9 @@
 <marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
 <marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
 </defs>
-<rect x="0" y="0" width="1280" height="1578" rx="0" fill="#fff"/>
+<rect x="0" y="0" width="1280" height="1726" rx="0" fill="#fff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">SGLang 扩容：EP 从 2 到 4，各方在每一步做什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">数据面是 NIXL EP，进程组是 Mooncake PG。紫色是 EP 库，橙色是 Mooncake PG。按 SGLang 4e7e837706 读代码整理，没有运行。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">数据面：Mooncake EP elastic buffer。紫色是 Mooncake EP 的 API，橙色是 Mooncake PG 的 API。按 SGLang 4e7e837706 读代码，未运行。</text>
 <rect x="45.0" y="112" width="230.0" height="42" rx="10" fill="#f9fafb"/>
 <text x="160.0" y="139" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">发起方</text>
 <rect x="285.0" y="112" width="470.0" height="42" rx="10" fill="#eff6ff"/>
@@ -20,19 +20,19 @@
 <text x="1120.0" y="139" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">新 rank</text>
 <rect x="59.0" y="166" width="202.0" height="40" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
 <text x="160.0" y="192" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">HTTP 入口</text>
-<path d="M160.0 206 L160.0 1452" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M160.0 206 L160.0 1600" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="299.0" y="166" width="202.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="400.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">框架</text>
-<path d="M400.0 206 L400.0 1452" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M400.0 206 L400.0 1600" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="539.0" y="166" width="202.0" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="640.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">EP 库</text>
-<path d="M640.0 206 L640.0 1452" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="640.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">Mooncake EP</text>
+<path d="M640.0 206 L640.0 1600" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="779.0" y="166" width="202.0" height="40" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="880.0" y="192" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Mooncake PG</text>
-<path d="M880.0 206 L880.0 1452" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M880.0 206 L880.0 1600" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="1019.0" y="166" width="202.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1120.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">框架</text>
-<path d="M1120.0 206 L1120.0 1452" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M1120.0 206 L1120.0 1600" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="40" y="226" width="1200" height="32" rx="8" fill="#f3f4f6"/>
 <text x="56" y="248" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">照常服务：现有 rank 在每步 forward 之后推进一点</text>
 <path d="M160.0 312 L400.0 312" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
@@ -46,63 +46,70 @@
 <text x="174.0" y="358" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">2. 拉起新 rank 的进程</text>
 <rect x="285.0" y="380" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="297.0" y="405" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">记下目标宽度，照常服务</text>
-<rect x="1005.0" y="380" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<rect x="1005.0" y="380" width="230.0" height="133" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1017.0" y="405" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">3. 在 TCP store 登记自己</text>
-<text x="1017.0" y="428" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">本地预热</text>
-<path d="M1120.0 500 L880.0 500" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
-<rect x="890.0" y="475" width="211.10000000000002" height="20" fill="#fff"/>
-<text x="894.0" y="490" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">4. join_group，等待被激活</text>
-<rect x="285.0" y="512" width="230.0" height="87" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="297.0" y="537" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">5. 在 TCP store 上表决</text>
-<text x="297.0" y="560" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">是否都看到新 rank 的登记</text>
-<text x="297.0" y="583" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">全票才继续，超时判失败</text>
-<path d="M400.0 675 L880.0 675" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
-<circle cx="640.0" cy="675" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
-<rect x="410.0" y="630" width="209.6" height="20" fill="#fff"/>
-<text x="414.0" y="645" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">6. get_peer_state 轮询，</text>
-<rect x="410.0" y="650" width="174.79999999999998" height="20" fill="#fff"/>
-<text x="414.0" y="665" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">就绪后 recover_ranks</text>
-<path d="M880.0 731 L1120.0 731" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
-<rect x="890.0" y="706" width="204.79999999999995" height="20" fill="#fff"/>
-<text x="894.0" y="721" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">7. 激活，join_group 返回</text>
-<rect x="285.0" y="743" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="297.0" y="768" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">8. 打开新 rank 的 mask</text>
-<text x="297.0" y="791" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">扩展 EPLB 的元数据</text>
-<path d="M400.0 863 L1120.0 863" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
-<circle cx="640.0" cy="863" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
-<circle cx="880.0" cy="863" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
-<rect x="410.0" y="838" width="399.1999999999998" height="20" fill="#fff"/>
-<text x="414.0" y="853" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">9. expert 位置表写进 TCP store，新 rank 各自取走</text>
-<path d="M400.0 919 L640.0 919" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
-<rect x="410.0" y="894" width="112.40000000000002" height="20" fill="#fff"/>
-<text x="414.0" y="909" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">10. on_scale</text>
-<rect x="525.0" y="931" width="230.0" height="41" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="537.0" y="956" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">只记下新宽度，不建连</text>
-<rect x="285.0" y="984" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="297.0" y="1009" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">11. 需要时重捕获 graph</text>
-<text x="297.0" y="1032" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">提交新宽度</text>
-<rect x="285.0" y="1060" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="297.0" y="1085" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">12. 过 barrier</text>
-<text x="297.0" y="1108" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">经 TCP store</text>
-<rect x="1005.0" y="1060" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1017.0" y="1085" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">12. 过 barrier</text>
-<text x="1017.0" y="1108" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">经 TCP store</text>
-<path d="M400.0 1180 L880.0 1180" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
-<circle cx="640.0" cy="1180" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
-<rect x="410.0" y="1155" width="260.0" height="20" fill="#fff"/>
-<text x="414.0" y="1170" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">13. 核对各 rank 的成员名单已一致</text>
-<rect x="45.0" y="1192" width="230.0" height="64" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="57.0" y="1217" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">14. 收到完成通知</text>
-<text x="57.0" y="1240" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">开始给新 rank 派请求</text>
-<rect x="40" y="1274" width="1200" height="32" rx="8" fill="#f3f4f6"/>
-<text x="56" y="1296" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">之后的第一次 dispatch</text>
-<path d="M400.0 1360 L640.0 1360" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
-<rect x="410.0" y="1335" width="155.9" height="20" fill="#fff"/>
-<text x="414.0" y="1350" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">15. connect_ranks</text>
-<rect x="525.0" y="1372" width="230.0" height="64" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="537.0" y="1397" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">这时才连接新 rank</text>
-<text x="537.0" y="1420" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">然后按新宽度 dispatch</text>
-<text x="40" y="1492" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">第 4、6、7、13 步是 Mooncake PG 的接口：框架断言进程组必须是它，换不掉就做不了扩容。</text>
-<text x="40" y="1520" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">EP 库只在第 10、15 步被调用，要求按最大规模预留，并能在运行中连接新 rank。</text>
-<text x="40" y="1548" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">位置表、表决和 barrier 都走 TCP store，不走集合通信：成员变化期间集合通信的参与者还没对齐。</text>
+<text x="1017.0" y="428" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">建自己的 EP buffer：</text>
+<text x="1017.0" y="451" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">create_elastic、</text>
+<text x="1017.0" y="474" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">update_memory_buffers、</text>
+<text x="1017.0" y="497" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">connect_ranks(全部 rank)</text>
+<path d="M1120.0 569 L880.0 569" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<rect x="890.0" y="544" width="211.10000000000002" height="20" fill="#fff"/>
+<text x="894.0" y="559" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">4. join_group，等待被激活</text>
+<rect x="285.0" y="581" width="230.0" height="87" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="606" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">5. 在 TCP store 上表决</text>
+<text x="297.0" y="629" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">是否都看到新 rank 的登记</text>
+<text x="297.0" y="652" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">全票才继续，超时判失败</text>
+<path d="M400.0 744 L880.0 744" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<circle cx="640.0" cy="744" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<rect x="410.0" y="699" width="209.6" height="20" fill="#fff"/>
+<text x="414.0" y="714" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">6. get_peer_state 轮询，</text>
+<rect x="410.0" y="719" width="174.79999999999998" height="20" fill="#fff"/>
+<text x="414.0" y="734" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">就绪后 recover_ranks</text>
+<path d="M880.0 800 L1120.0 800" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<rect x="890.0" y="775" width="204.79999999999995" height="20" fill="#fff"/>
+<text x="894.0" y="790" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">7. 激活，join_group 返回</text>
+<rect x="285.0" y="812" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="837" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">8. 打开新 rank 的 mask</text>
+<text x="297.0" y="860" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">扩展 EPLB 的元数据</text>
+<path d="M400.0 932 L1120.0 932" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
+<circle cx="640.0" cy="932" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="880.0" cy="932" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<rect x="410.0" y="907" width="399.1999999999998" height="20" fill="#fff"/>
+<text x="414.0" y="922" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">9. expert 位置表写进 TCP store，新 rank 各自取走</text>
+<rect x="285.0" y="944" width="230.0" height="87" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="969" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">10. 记下新宽度</text>
+<text x="297.0" y="992" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">框架自己的 on_scale，</text>
+<text x="297.0" y="1015" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">这一步不调 Mooncake EP</text>
+<rect x="285.0" y="1043" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1068" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">11. 需要时重捕获 graph</text>
+<text x="297.0" y="1091" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">提交新宽度</text>
+<rect x="285.0" y="1119" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1144" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">12. 过 barrier</text>
+<text x="297.0" y="1167" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">经 TCP store</text>
+<rect x="1005.0" y="1119" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1017.0" y="1144" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">12. 过 barrier</text>
+<text x="1017.0" y="1167" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">经 TCP store</text>
+<path d="M400.0 1239 L880.0 1239" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+<circle cx="640.0" cy="1239" r="4.5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<rect x="410.0" y="1214" width="325.69999999999993" height="20" fill="#fff"/>
+<text x="414.0" y="1229" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">13. get_active_ranks 核对成员名单已一致</text>
+<rect x="45.0" y="1251" width="230.0" height="64" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="57.0" y="1276" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">14. 收到完成通知</text>
+<text x="57.0" y="1299" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">开始给新 rank 派请求</text>
+<rect x="40" y="1333" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="1355" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">之后的第一次 dispatch</text>
+<path d="M400.0 1419 L640.0 1419" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="1394" width="472.99999999999966" height="20" fill="#fff"/>
+<text x="414.0" y="1409" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">15. set_tcp_store_group(store)、connect_ranks(新 rank)</text>
+<rect x="525.0" y="1431" width="230.0" height="41" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="537.0" y="1456" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">这时才连接新 rank</text>
+<path d="M400.0 1528 L640.0 1528" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="1503" width="498.1999999999997" height="20" fill="#fff"/>
+<text x="414.0" y="1518" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">16. dispatch(…, num_experts=新宽度 × 每 rank 的 expert 数)</text>
+<path d="M400.0 1584 L640.0 1584" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="1559" width="469.6999999999997" height="20" fill="#fff"/>
+<text x="414.0" y="1574" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">17. combine 之后 query_mask_buffer(mask)，读回故障 mask</text>
+<text x="40" y="1640" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">第 4、6、7、13 步是 Mooncake PG 的接口：框架断言进程组必须是它，换不掉就做不了扩容。</text>
+<text x="40" y="1668" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">Mooncake EP 用到的接口：启动时按最大规模 update_memory_buffers，扩容时 connect_ranks，每步 query_mask_buffer。</text>
+<text x="40" y="1696" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">位置表、表决和 barrier 都走 TCP store，不走集合通信：成员变化期间集合通信的参与者还没对齐。</text>
 </svg>

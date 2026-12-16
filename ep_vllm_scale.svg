@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1492" viewBox="0 0 1280 1492" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">vLLM 扩容：DP 从 2 到 4，各方在每一步做什么</title><desc id="desc">紫色是 EP 库被调用的地方，按 nixl_ep 的实现标注。按 vLLM 7918d71537 读代码整理，没有运行。</desc><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1651" viewBox="0 0 1280 1651" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">vLLM 扩容：DP 从 2 到 4，各方在每一步做什么</title><desc id="desc">EP 库一列是 Mooncake EP。紫色箭头写成“vLLM 的钩子 → Mooncake EP 的 API”。按 vLLM 7918d71537 读代码整理，没有运行。</desc><defs>
 <marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
 <marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
 <marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>
@@ -7,9 +7,9 @@
 <marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
 <marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
 </defs>
-<rect x="0" y="0" width="1280" height="1492" rx="0" fill="#fff"/>
+<rect x="0" y="0" width="1280" height="1651" rx="0" fill="#fff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">vLLM 扩容：DP 从 2 到 4，各方在每一步做什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">紫色是 EP 库被调用的地方，按 nixl_ep 的实现标注。按 vLLM 7918d71537 读代码整理，没有运行。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">EP 库一列是 Mooncake EP。紫色箭头写成“vLLM 的钩子 → Mooncake EP 的 API”。按 vLLM 7918d71537 读代码整理，没有运行。</text>
 <rect x="45.0" y="112" width="230.0" height="42" rx="10" fill="#f9fafb"/>
 <text x="160.0" y="139" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">发起方</text>
 <rect x="285.0" y="112" width="470.0" height="42" rx="10" fill="#eff6ff"/>
@@ -18,19 +18,19 @@
 <text x="1000.0" y="139" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">新 rank</text>
 <rect x="59.0" y="166" width="202.0" height="40" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
 <text x="160.0" y="192" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">API server</text>
-<path d="M160.0 206 L160.0 1366" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M160.0 206 L160.0 1525" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="299.0" y="166" width="202.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="400.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">框架</text>
-<path d="M400.0 206 L400.0 1366" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M400.0 206 L400.0 1525" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="539.0" y="166" width="202.0" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="640.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">EP 库</text>
-<path d="M640.0 206 L640.0 1366" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="640.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">Mooncake EP</text>
+<path d="M640.0 206 L640.0 1525" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="779.0" y="166" width="202.0" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="880.0" y="192" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">框架</text>
-<path d="M880.0 206 L880.0 1366" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M880.0 206 L880.0 1525" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="1019.0" y="166" width="202.0" height="40" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1120.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">EP 库</text>
-<path d="M1120.0 206 L1120.0 1366" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="1120.0" y="192" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">Mooncake EP</text>
+<path d="M1120.0 206 L1120.0 1525" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <rect x="40" y="226" width="1200" height="32" rx="8" fill="#f3f4f6"/>
 <text x="56" y="248" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">准备阶段：照常服务</text>
 <path d="M160.0 312 L400.0 312" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
@@ -48,62 +48,74 @@
 <rect x="765.0" y="380" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="777.0" y="405" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">3. 直接按新规模建组</text>
 <text x="777.0" y="428" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">先加载假权重</text>
-<path d="M400.0 523 L640.0 523" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
-<rect x="410.0" y="498" width="147.20000000000002" height="20" fill="#fff"/>
-<text x="414.0" y="513" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">4. stage_ep_size</text>
-<rect x="525.0" y="535" width="230.0" height="41" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="537.0" y="560" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">连接新 rank，保持屏蔽</text>
-<path d="M400.0 632 L880.0 632" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
-<circle cx="640.0" cy="632" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
-<rect x="410.0" y="607" width="327.1999999999999" height="20" fill="#fff"/>
-<text x="414.0" y="622" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">5. 在备用组上把非 expert 权重传给新 rank</text>
-<path d="M880.0 688 L1120.0 688" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
-<rect x="890.0" y="663" width="181.99999999999997" height="20" fill="#fff"/>
-<text x="894.0" y="678" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">6. mask_remote_ranks</text>
-<rect x="1005.0" y="700" width="230.0" height="64" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1017.0" y="725" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">屏蔽所有远端 rank，</text>
-<text x="1017.0" y="748" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">单独预热、捕获 graph</text>
-<rect x="285.0" y="776" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="297.0" y="801" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">7. 就绪标记写进 TCP store</text>
-<rect x="765.0" y="776" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="777.0" y="801" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">7. 就绪标记写进 TCP store</text>
-<rect x="45.0" y="776" width="230.0" height="41" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="57.0" y="801" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">等齐所有 rank 的标记</text>
-<rect x="40" y="835" width="1200" height="32" rx="8" fill="#f3f4f6"/>
-<text x="56" y="857" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">提交阶段：新请求返回 503，engine 暂停调度</text>
-<path d="M160.0 921 L400.0 921" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
-<rect x="170.0" y="896" width="94.1" height="20" fill="#fff"/>
-<text x="174.0" y="911" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">8. 要求提交</text>
-<path d="M400.0 977 L880.0 977" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
-<circle cx="640.0" cy="977" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
-<rect x="410.0" y="952" width="253.6999999999999" height="20" fill="#fff"/>
-<text x="414.0" y="967" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">9. 在备用组上广播 expert 位置表</text>
-<rect x="285.0" y="989" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="297.0" y="1014" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">10. 备用组换成当前组</text>
-<text x="297.0" y="1037" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MoE 层、EPLB 按新规模重配</text>
-<rect x="765.0" y="989" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="777.0" y="1014" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">10. 按位置表设置 EPLB</text>
-<path d="M400.0 1109 L640.0 1109" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
-<rect x="410.0" y="1084" width="164.6" height="20" fill="#fff"/>
-<text x="414.0" y="1099" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">11. commit_ep_size</text>
-<rect x="525.0" y="1121" width="230.0" height="41" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="537.0" y="1146" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">解除对新 rank 的屏蔽</text>
-<path d="M400.0 1218 L880.0 1218" fill="none" stroke="#2563eb" stroke-width="2.2" marker-start="url(#a2563eb)" marker-end="url(#a2563eb)"/>
-<circle cx="640.0" cy="1218" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
-<rect x="410.0" y="1193" width="436.9999999999999" height="20" fill="#fff"/>
-<text x="414.0" y="1208" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">12. 在新 DP 组上 all_reduce 同步运行状态，然后销毁旧组</text>
-<path d="M400.0 1274 L160.0 1274" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
-<rect x="170.0" y="1249" width="102.8" height="20" fill="#fff"/>
-<text x="174.0" y="1264" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">13. 完成通知</text>
-<rect x="45.0" y="1286" width="230.0" height="64" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="57.0" y="1311" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">解除 503</text>
-<text x="57.0" y="1334" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">开始给新 rank 派请求</text>
-<rect x="285.0" y="1286" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="297.0" y="1311" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">14. 恢复调度后，按新位置表</text>
-<text x="297.0" y="1334" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">异步把 expert 迁到新 rank</text>
-<rect x="765.0" y="1286" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="777.0" y="1311" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">14. 接收迁来的 expert</text>
-<text x="40" y="1406" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">EP 库只在第 4、6、11 步被调用：先连上并屏蔽，新 rank 自己预热，提交时解除屏蔽。</text>
-<text x="40" y="1434" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">其它后端没有实现这三步。vLLM 改为给备用 EP 组新建一个 manager，提交时释放并重新捕获 CUDA graph（慢路径）。</text>
-<text x="40" y="1462" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">成员一致靠三样东西：TCP store 里的就绪标记、提交时的暂停、新进程组上的集合通信。没有成员协调者。</text>
+<path d="M400.0 543 L640.0 543" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="498" width="170.9" height="20" fill="#fff"/>
+<text x="414.0" y="513" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">4. stage_ep_size →</text>
+<rect x="410.0" y="518" width="336.19999999999976" height="20" fill="#fff"/>
+<text x="414.0" y="533" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">connect_ranks(新 rank, activate=False)</text>
+<rect x="525.0" y="555" width="230.0" height="41" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="537.0" y="580" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">连上新 rank，保持屏蔽</text>
+<path d="M400.0 652 L880.0 652" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
+<circle cx="640.0" cy="652" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<rect x="410.0" y="627" width="327.1999999999999" height="20" fill="#fff"/>
+<text x="414.0" y="642" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">5. 在备用组上把非 expert 权重传给新 rank</text>
+<path d="M880.0 728 L1120.0 728" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="890.0" y="683" width="336.7999999999998" height="20" fill="#fff"/>
+<text x="894.0" y="698" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">6. 首次使用时建 buffer：create_elastic、</text>
+<rect x="890.0" y="703" width="318.79999999999984" height="20" fill="#fff"/>
+<text x="894.0" y="718" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">update_memory_buffers、connect_ranks</text>
+<path d="M880.0 804 L1120.0 804" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="890.0" y="759" width="205.69999999999996" height="20" fill="#fff"/>
+<text x="894.0" y="774" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">7. mask_remote_ranks →</text>
+<rect x="890.0" y="779" width="286.39999999999986" height="20" fill="#fff"/>
+<text x="894.0" y="794" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">update_mask_buffer(r, mask=True)</text>
+<rect x="1005.0" y="816" width="230.0" height="87" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1017.0" y="841" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">屏蔽所有远端 rank</text>
+<text x="1017.0" y="864" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">单独预热、捕获 graph</text>
+<text x="1017.0" y="887" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">结束时 mask=False 恢复</text>
+<rect x="285.0" y="915" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="940" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">8. 就绪标记写进 TCP store</text>
+<rect x="765.0" y="915" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="777.0" y="940" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">8. 就绪标记写进 TCP store</text>
+<rect x="45.0" y="915" width="230.0" height="41" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="57.0" y="940" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">等齐所有 rank 的标记</text>
+<rect x="40" y="974" width="1200" height="32" rx="8" fill="#f3f4f6"/>
+<text x="56" y="996" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">提交阶段：新请求返回 503，engine 暂停调度</text>
+<path d="M160.0 1060 L400.0 1060" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
+<rect x="170.0" y="1035" width="94.1" height="20" fill="#fff"/>
+<text x="174.0" y="1050" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">9. 要求提交</text>
+<path d="M400.0 1116 L880.0 1116" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
+<circle cx="640.0" cy="1116" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<rect x="410.0" y="1091" width="262.3999999999999" height="20" fill="#fff"/>
+<text x="414.0" y="1106" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">10. 在备用组上广播 expert 位置表</text>
+<rect x="285.0" y="1128" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1153" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">11. 备用组换成当前组</text>
+<text x="297.0" y="1176" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MoE 层、EPLB 按新规模重配</text>
+<rect x="765.0" y="1128" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="777.0" y="1153" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">11. 按位置表设置 EPLB</text>
+<path d="M400.0 1268 L640.0 1268" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
+<rect x="410.0" y="1223" width="188.29999999999998" height="20" fill="#fff"/>
+<text x="414.0" y="1238" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">12. commit_ep_size →</text>
+<rect x="410.0" y="1243" width="344.8999999999998" height="20" fill="#fff"/>
+<text x="414.0" y="1258" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">update_mask_buffer(新 rank, mask=False)</text>
+<rect x="525.0" y="1280" width="230.0" height="41" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="537.0" y="1305" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">解除对新 rank 的屏蔽</text>
+<path d="M400.0 1377 L880.0 1377" fill="none" stroke="#2563eb" stroke-width="2.2" marker-start="url(#a2563eb)" marker-end="url(#a2563eb)"/>
+<circle cx="640.0" cy="1377" r="4.5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<rect x="410.0" y="1352" width="436.9999999999999" height="20" fill="#fff"/>
+<text x="414.0" y="1367" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">13. 在新 DP 组上 all_reduce 同步运行状态，然后销毁旧组</text>
+<path d="M400.0 1433 L160.0 1433" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
+<rect x="170.0" y="1408" width="102.8" height="20" fill="#fff"/>
+<text x="174.0" y="1423" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">14. 完成通知</text>
+<rect x="45.0" y="1445" width="230.0" height="64" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="57.0" y="1470" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">解除 503</text>
+<text x="57.0" y="1493" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">开始给新 rank 派请求</text>
+<rect x="285.0" y="1445" width="230.0" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="297.0" y="1470" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">15. 恢复调度后，按新位置表</text>
+<text x="297.0" y="1493" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">异步把 expert 迁到新 rank</text>
+<rect x="765.0" y="1445" width="230.0" height="41" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="777.0" y="1470" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">15. 接收迁来的 expert</text>
+<text x="40" y="1565" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">Mooncake EP 用到三个接口：connect_ranks 的 activate=False、update_mask_buffer、启动时按最大规模 update_memory_buffers。</text>
+<text x="40" y="1593" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">buffer 是进程级的，换组时不重建：新的 manager 接着用它，只调 set_tcp_store_group 换一个 TCP store。</text>
+<text x="40" y="1621" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">成员一致靠三样东西：TCP store 里的就绪标记、提交时的暂停、新进程组上的集合通信。没有成员协调者。</text>
 </svg>

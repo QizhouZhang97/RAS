@@ -1170,57 +1170,107 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 - **vLLM 自己管成员，EP 库只需要实现几个钩子。** 扩缩容时 vLLM 按新规模另建一套进程组，暂停后切换。EP 库要做的是“先连上并屏蔽、提交时解除屏蔽或断开”。容错时 EP 库要做的是“报告故障、清 buffer、重新屏蔽”。
 - **两者对 expert 的处理顺序相反。** vLLM 计划缩容时先把 expert 迁走，退出方再退出。SGLang 让退出方先走，保留方自己从备份或磁盘补载。
 
-下面先讲 SGLang，再讲 vLLM，每个框架按容错、扩容、计划缩容的顺序。六张图的画法相同：每一列是一个参与方，从上到下是时间，编号是步骤。紫色是调用 EP 库，橙色是调用 Mooncake PG。图按 SGLang `4e7e837706` 和 vLLM `7918d71537` 读代码整理，EP 库一列按 NIXL EP 的实现标注，没有运行验证。
+下面先讲 SGLang，再讲 vLLM，每个框架按容错、扩容、计划缩容的顺序。六张图的画法相同：每一列是一个参与方，从上到下是时间，编号是步骤。紫色是调用 EP 库，橙色是调用 Mooncake PG。EP 库一列按 Mooncake EP 画，箭头上写的是 Mooncake EP `Buffer` 的真实接口名；vLLM 的图写成“vLLM 的钩子 → Mooncake EP 的接口”。唯一的例外是 SGLang 计划缩容：Mooncake EP 在 SGLang 里不支持缩容，那张图按 NIXL EP 画。图按 SGLang `4e7e837706`、vLLM `7918d71537`、Mooncake `3c1cfbf6` 读代码整理，没有运行验证。
 
 [SGLang 容错](#sglang-容错) · [SGLang 扩容](#sglang-扩容) · [SGLang 计划缩容](#sglang-计划缩容) · [vLLM 容错](#vllm-容错) · [vLLM 扩容](#vllm-扩容) · [vLLM 计划缩容](#vllm-计划缩容) · [对比](#两个框架的对比) · [MORI 要提供什么](#mori-接进去要提供什么)
 
 #### SGLang 容错
 
-框架在每步 forward 之后比较 EP 库的 mask。发现变化就把 expert 重排到幸存 rank，把这一步重跑一次，然后以缩小的规模继续服务，不需要外部介入。进程组是 Mooncake PG 时，故障 rank 的进程重启后可以接回原来的槽位。
+没有配置扩缩容时，SGLang 用的是 Mooncake EP 的 legacy buffer。框架把自己的 `active_ranks` 传进每次 `dispatch` / `combine`，kernel 等某个 rank 超过 10 秒，就把它在 `active_ranks` 里的位清零。框架在每步 forward 之后比较这个 tensor 和上一步的快照，发现变化就把 expert 重排到幸存 rank，把这一步重跑一次，然后以缩小的规模继续服务，不需要外部介入。故障 rank 的进程重启后可以接回原来的槽位，最后一步是 `update_ep_member()` 重连。
 
-![SGLang 容错：一个 rank 故障之后框架、EP 库、TCP store 和 Mooncake PG 各做什么](ep_sglang_ft.svg)
+![SGLang 容错：一个 rank 故障之后框架、Mooncake EP、TCP store 和 Mooncake PG 各做什么](ep_sglang_ft.svg)
 
-代码位置：SGLang 的检测和重排在 `python/sglang/srt/elastic_ep/elastic_ep.py:1411-1437`，负载汇总在 `eplb/expert_distribution.py:1035`。
+用到的 Mooncake EP 接口：
+
+| 接口 | 图中步骤 | 作用 |
+|---|---|---|
+| `dispatch(…, active_ranks, timeout_us)`、`combine(…, active_ranks, timeout_us)` | 1 | 按 `active_ranks` 跳过缺席的 rank；超时后把对应的位清零 |
+| `update_ep_member()` | 11 | 经进程组的集合通信重新交换地址和密钥，连上重启后的进程 |
+
+代码位置：SGLang 的检测和重排在 `python/sglang/srt/elastic_ep/elastic_ep.py:1411-1437`，负载汇总在 `eplb/expert_distribution.py:1035`，传入 `active_ranks` 和超时在 `layers/moe/token_dispatcher/mooncake.py`，重连在 `elastic_ep/elastic_ep.py:540-549`。Mooncake 清位在 `mooncake-ep/include/mooncake_ep_combine.cuh:289-299`。
 
 #### SGLang 扩容
 
-不暂停，也不换组。新进程调用 Mooncake PG 的 `join_group` 等待；现有 rank 在每步 forward 之后推进一点，先在 TCP store 上表决，再调用 `recover_ranks` 把新 rank 激活进原来的 WORLD 组。EP 库这时只被告知新宽度，到下一次 dispatch 才真正连接新 rank。
+配置了 `--max-ep-size` 之后，SGLang 改用 Mooncake EP 的 elastic buffer，启动时就按最大规模 `update_memory_buffers`。扩容不暂停，也不换组。新进程调用 Mooncake PG 的 `join_group` 等待；现有 rank 在每步 forward 之后推进一点，先在 TCP store 上表决，再调用 `recover_ranks` 把新 rank 激活进原来的 WORLD 组。提交时框架只记下新宽度，不调用 Mooncake EP；到下一次 dispatch 之前才 `connect_ranks` 连接新 rank。
 
-![SGLang 扩容：EP 从 2 到 4，现有 rank、EP 库、Mooncake PG 和新 rank 各做什么](ep_sglang_scale.svg)
+![SGLang 扩容：EP 从 2 到 4，现有 rank、Mooncake EP、Mooncake PG 和新 rank 各做什么](ep_sglang_scale.svg)
 
-代码位置：SGLang 的提交在 `python/sglang/srt/model_executor/model_runner.py:2642-2716`，激活在 `elastic_ep/elastic_ep.py:1269-1343`，NIXL 的 `on_scale` 在 `layers/moe/token_dispatcher/nixl.py:219`。
+用到的 Mooncake EP 接口：
+
+| 接口 | 图中步骤 | 作用 |
+|---|---|---|
+| `Buffer.create_elastic(rank, tcp_store_group)` | 启动时；新 rank 在第 3 步 | 建 elastic buffer |
+| `update_memory_buffers(num_ranks, num_experts_per_rank, num_rdma_bytes)` | 同上 | 按最大规模预留，之后不再改 |
+| `set_tcp_store_group(store)`、`connect_ranks(remote_ranks)` | 15 | 经 TCP store 交换元数据，连接新 rank |
+| `dispatch(…, num_experts=…)` | 16 | 用 expert 总数表示当前宽度 |
+| `query_mask_buffer(mask)` | 17 | 每次 combine 之后读回故障 mask |
+
+代码位置：SGLang 的提交在 `python/sglang/srt/model_executor/model_runner.py:2642-2716`，激活在 `elastic_ep/elastic_ep.py:1269-1343`，Mooncake EP 的调用都在 `layers/moe/token_dispatcher/mooncake.py` 的 `EPBuffer`。
 
 #### SGLang 计划缩容
 
-先停止向退出方派请求，等它排空。全员在同一步停止调度后，保留方让 EP 库断开退出方，退出方在 Mooncake PG 里停用自己并退出。保留方确认对方已离开，再修补 expert 位置表：只在退出方上有的 expert，用保留方上重复副本的槽位顶上，权重从备份或磁盘重载。
+**Mooncake EP 在 SGLang 里不能缩容。** 请求一进来，`assert_shrink_supported` 就报 `Elastic Mooncake EP Buffer does not support scale-down`（`elastic_ep/elastic_ep.py:636-647`），`EPBuffer.on_scale` 遇到变小的宽度也会报错。Mooncake EP 本身有 `disconnect_ranks`，是 SGLang 没有接上。下面的图按唯一能走通的 NIXL EP 画，框架侧的步骤与 EP 库无关。
 
-![SGLang 计划缩容：EP 从 4 到 2，保留的 rank、EP 库、Mooncake PG 和退出的 rank 各做什么](ep_sglang_shrink.svg)
+先停止向退出方派请求，等它排空。全员在同一步停止调度后，保留方调用 `disconnect_ranks` 断开退出方，退出方在 Mooncake PG 里停用自己并退出。保留方确认对方已离开，再修补 expert 位置表：只在退出方上有的 expert，用保留方上重复副本的槽位顶上，权重从备份或磁盘重载。
 
-代码位置：SGLang 在 `python/sglang/srt/elastic_ep/scale_down_state.py`、`scale_down_finalizer.py:58` 和 `layers/moe/token_dispatcher/nixl.py:234`，前置检查在 `elastic_ep/elastic_ep.py:636`。
+![SGLang 计划缩容：EP 从 4 到 2，保留的 rank、NIXL EP、Mooncake PG 和退出的 rank 各做什么](ep_sglang_shrink.svg)
+
+用到的 NIXL EP 接口：
+
+| 接口 | 图中步骤 | 作用 |
+|---|---|---|
+| `disconnect_ranks(remote_ranks)` | 6 | 断开退出的 rank |
+| `update_mask_buffer(rank, True)` | 6，只在复用 CUDA graph 时 | 宽度不变，改为屏蔽退出的 rank |
+
+代码位置：SGLang 在 `python/sglang/srt/elastic_ep/scale_down_state.py`、`scale_down_finalizer.py:58` 和 `layers/moe/token_dispatcher/nixl.py:234`。
 
 #### vLLM 容错
 
-worker 每步问一次 EP 库有没有新故障。有就抛异常，engine 丢弃这一步并上报。之后由外部编排器决定 `retry`（原规模重建）还是 `scale_down`（移除故障 rank 所在的 DP）。故障 rank 不会被接回。
+vLLM 的 `mooncake_ep` 后端始终用 elastic buffer。worker 每步调用 `query_fault`，它用 `query_mask_buffer` 读出 mask 并和上次比较。有变化就抛异常，engine 丢弃这一步并上报。之后由外部编排器决定 `retry`（原规模重建）还是 `scale_down`（移除故障 rank 所在的 DP）。恢复时先清空本地 buffer 和 mask，再把累计的故障 rank 重新屏蔽。故障 rank 不会被接回，连接也不断开。
 
-![vLLM 容错：一个 rank 故障之后编排器、engine、worker 和 EP 库各做什么](ep_vllm_ft.svg)
+![vLLM 容错：一个 rank 故障之后编排器、engine、worker 和 Mooncake EP 各做什么](ep_vllm_ft.svg)
 
-代码位置：vLLM 的检测在 `vllm/v1/worker/gpu/async_utils.py:149-256`，恢复在 `vllm/v1/fault_tolerance/engine_core_sentinel.py:348-398` 和 `vllm/v1/worker/sentinel/gpu_worker_sentinel.py:150-274`。
+用到的 Mooncake EP 接口：
+
+| vLLM 的钩子 | Mooncake EP 的接口 | 图中步骤 |
+|---|---|---|
+| `query_fault`、`query_active_mask` | `query_mask_buffer(mask)` | 2、5 |
+| `clean_buffers` | `get_local_buffer_tensor(dtype, use_rdma_buffer=True).zero_()`、`clean_mask_buffer()` | 10 |
+| `update_mask(rank, True)` | `update_mask_buffer(rank, mask=True)` | 12 |
+
+代码位置：vLLM 的检测在 `vllm/v1/worker/gpu/async_utils.py:149-256`，恢复在 `vllm/v1/fault_tolerance/engine_core_sentinel.py:348-398` 和 `vllm/v1/worker/sentinel/gpu_worker_sentinel.py:150-274`，Mooncake EP 的钩子在 `vllm/distributed/device_communicators/mooncake_ep.py`。
 
 #### vLLM 扩容
 
-分准备和提交两段。准备阶段照常服务：现有 rank 按新规模另建一套备用进程组，EP 库连上新 rank 但保持屏蔽，新 rank 屏蔽所有远端后自己预热。全员就绪后进入提交阶段：新请求返回 503，engine 暂停调度，换组，EP 库解除屏蔽，然后恢复。
+分准备和提交两段。准备阶段照常服务：现有 rank 按新规模另建一套备用进程组，用 `connect_ranks(…, activate=False)` 连上新 rank 但保持屏蔽；新 rank 建好自己的 buffer，用 `update_mask_buffer` 屏蔽所有远端后自己预热。全员就绪后进入提交阶段：新请求返回 503，engine 暂停调度，换组，用 `update_mask_buffer(…, mask=False)` 解除屏蔽，然后恢复。
 
 ![vLLM 扩容：DP 从 2 到 4，API server、现有 rank 和新 rank 在准备和提交两个阶段各做什么](ep_vllm_scale.svg)
 
-代码位置：vLLM 的发起在 `vllm/v1/engine/async_llm.py:1455-1513`，engine 的状态机在 `vllm/distributed/elastic_ep/elastic_state.py:166-228`，worker 的准备和提交在 `elastic_execute.py:297-320, 633-648`，NIXL 的钩子在 `vllm/distributed/device_communicators/all2all.py:571-601`。
+用到的 Mooncake EP 接口：
+
+| vLLM 的钩子 | Mooncake EP 的接口 | 图中步骤 |
+|---|---|---|
+| 首次取 buffer | `Buffer.create_elastic`、`update_memory_buffers`（按 `--elastic-ep-max-dp-size` 预留）、`connect_ranks` | 启动时；新 rank 在第 6 步 |
+| `stage_ep_size` | `set_tcp_store_group(store)`、`connect_ranks(remote_ranks, activate=False)` | 4 |
+| `mask_remote_ranks` | 进入时 `update_mask_buffer(rank, mask=True)`，退出时 `mask=False` | 7 |
+| `commit_ep_size` | `update_mask_buffer(rank, mask=False)` | 12 |
+
+代码位置：vLLM 的发起在 `vllm/v1/engine/async_llm.py:1455-1513`，engine 的状态机在 `vllm/distributed/elastic_ep/elastic_state.py:166-228`，worker 的准备和提交在 `elastic_execute.py:297-320, 633-648`，Mooncake EP 的钩子在 `vllm/distributed/device_communicators/mooncake_ep.py`。
 
 #### vLLM 计划缩容
 
-还是准备加提交。保留方先建好只含自己的备用组。提交时全员在旧组上做一次 EPLB 重排，把退出方的 expert 迁到保留方，所以退出方必须活着配合。之后退出方丢弃进程组并退出，保留方换组，EP 库断开多余的 rank。
+还是准备加提交。保留方先建好只含自己的备用组，这时不调用 Mooncake EP。提交时全员在旧组上做一次 EPLB 重排，把退出方的 expert 迁到保留方，所以退出方必须活着配合。之后退出方丢弃进程组并退出，保留方换组，用 `disconnect_ranks` 断开退出的 rank。
 
 ![vLLM 计划缩容：DP 从 4 到 2，API server、保留的 rank 和退出的 rank 各做什么](ep_vllm_shrink.svg)
 
-代码位置：vLLM 在 `elastic_state.py:230-283` 和 `elastic_execute.py:500-509, 650-675`。
+用到的 Mooncake EP 接口：
+
+| vLLM 的钩子 | Mooncake EP 的接口 | 图中步骤 |
+|---|---|---|
+| `stage_ep_size` | 规模变小时不调用 | 3 |
+| `commit_ep_size` | `set_tcp_store_group(store)`、`disconnect_ranks(remote_ranks)` | 8 |
+
+代码位置：vLLM 在 `elastic_state.py:230-283` 和 `elastic_execute.py:500-509, 650-675`，Mooncake EP 的钩子在 `vllm/distributed/device_communicators/mooncake_ep.py`。
 
 #### 两个框架的对比
 
@@ -1228,10 +1278,10 @@ worker 每步问一次 EP 库有没有新故障。有就抛异常，engine 丢�
 
 | | SGLang | vLLM |
 |---|---|---|
-| 谁发现 | EP kernel 超时；框架每步比较 mask，NIXL 路径再看 TCP store 上的心跳 | EP kernel 超时；worker 每步 `query_fault` |
+| 谁发现 | kernel 超时（10 秒）后清 `active_ranks` 的位；框架每步比较 | kernel 超时（默认 30 秒）后置 mask；worker 每步 `query_mask_buffer` |
 | 谁决定怎么办 | 框架自己，立即重排 expert | 外部编排器，经 `POST /v1/fault_tolerance/apply` |
 | 当前这一步 | 重排后重跑一次 | 丢弃；请求默认中止，可配置为重算 |
-| 恢复时调用 EP 库 | 不调用；接回时重新连接该 rank | `clean_buffers`、`update_mask`，NIXL 另有 `disconnect_failed_ranks` |
+| 恢复时调用 EP 库 | 不调用；接回时 `update_ep_member()` | `get_local_buffer_tensor().zero_()`、`clean_mask_buffer()`、`update_mask_buffer(rank, True)` |
 | 依赖进程组 | 重排要在 WORLD 上 `all_reduce`，进程组必须能跨过已退出的进程 | 只用幸存 rank 重建进程组，不要求进程组容错 |
 | 接回 | 只在 Mooncake PG 上支持 | 不支持 |
 
@@ -1243,7 +1293,7 @@ worker 每步问一次 EP 库有没有新故障。有就抛异常，engine 丢�
 | 进程组 | 原组不变，Mooncake PG 激活预留槽位 | 另建备用组，提交时切换，销毁旧组 |
 | 服务是否中断 | 不暂停 | 提交阶段暂停，新请求返回 503 |
 | 各 rank 怎么对齐 | TCP store 表决和 barrier、Mooncake PG 的成员名单 | TCP store 就绪标记、暂停、新组上的集合通信 |
-| EP 库建连的时机 | 提交之后第一次 dispatch，`connect_ranks` | 准备阶段，`stage_ep_size` |
+| EP 库建连的时机 | 提交之后第一次 dispatch，`connect_ranks(新 rank)` | 准备阶段，`connect_ranks(新 rank, activate=False)`；提交时 `update_mask_buffer(…, False)` |
 | EP 库不支持时 | 不能扩容 | 走慢路径：给备用组新建 manager，提交时重新捕获 CUDA graph |
 
 **计划缩容**
@@ -1252,31 +1302,47 @@ worker 每步问一次 EP 库有没有新故障。有就抛异常，engine 丢�
 |---|---|---|
 | expert 什么时候处理 | 退出之后，保留方补载 | 退出之前，在旧组上迁移 |
 | 位置表怎么对齐 | 每个保留方按同一条规则各自算，不广播 | EPLB 重排时全员一起算 |
-| EP 库断开的时机 | 退出方离开之前，`on_retire` | 换组之后，`commit_ep_size` |
+| EP 库断开的时机 | 退出方离开之前，`disconnect_ranks`（NIXL EP） | 换组之后，`disconnect_ranks` |
 | 退出方怎么离开进程组 | 调用 Mooncake PG 的 `deactivate_ranks` 停用自己 | 丢弃自己的进程组；保留方已经在新组上 |
-| 限制 | 只支持 NIXL EP 数据面，attention TP 为 1，剩余槽位要放得下全部 expert | 需要 EPLB 和 Ray 后端 |
+| 限制 | Mooncake EP 不支持，只能用 NIXL EP；attention TP 为 1；剩余槽位要放得下全部 expert | 需要 EPLB 和 Ray 后端 |
 
 #### MORI 接进去要提供什么
 
-两个框架都已经接入 MORI 的普通收发（vLLM 的 `MoriAll2AllManager` 和 `MoriEPv2All2AllManager`，SGLang 的 `moriep.py`），但都没有实现上面图里的紫色步骤。按图里 EP 库被调用的位置，要做的事如下。四层能力的编号见 9.3。
+两个框架都已经接入 MORI 的普通收发（vLLM 的 `MoriAll2AllManager` 和 `MoriEPv2All2AllManager`，SGLang 的 `moriep.py`），但都没有实现上面图里的紫色步骤。把六张图里用到的 Mooncake EP 接口合在一起，就是 MORI 要对齐的清单：
+
+| Mooncake EP 的接口 | 谁在用 | 用途 |
+|---|---|---|
+| `update_memory_buffers(num_ranks=最大规模, …)` | vLLM 扩缩容、SGLang 扩容 | 启动时按最大规模预留 |
+| `connect_ranks(remote_ranks, activate=True/False)` | vLLM 扩容、SGLang 扩容 | 运行中连接新 rank；`activate=False` 表示连上但保持屏蔽 |
+| `disconnect_ranks(remote_ranks)` | vLLM 缩容 | 运行中断开 rank |
+| `update_mask_buffer(rank, mask)` | vLLM 扩容、vLLM 容错 | 屏蔽或解除屏蔽一个 rank |
+| `query_mask_buffer(mask)` | vLLM 容错、SGLang 扩容之后 | 读出 kernel 超时后置的故障 mask |
+| `clean_mask_buffer()`、`get_local_buffer_tensor()` | vLLM 容错 | 恢复前清空 mask 和本地 buffer |
+| `set_tcp_store_group(store)` | vLLM 换组、SGLang 扩容 | 换一个 TCP store 做元数据交换，buffer 不重建 |
+| `dispatch` / `combine` 的 `active_ranks`、`timeout_us` 参数 | SGLang 容错（legacy buffer） | 调用方传入名单；超时后 kernel 清位 |
+| `update_ep_member()` | SGLang 接回（legacy buffer） | 经进程组重新交换地址，重连 |
+
+按目标分，要做的事如下。四层能力的编号见 9.3。
 
 | 目标 | 图里对应的步骤 | MORI 要提供 | 框架侧要改 |
 |---|---|---|---|
-| vLLM 容错 | 容错图第 1、2、5、10、12 步 | kernel 超时后置 mask；查询故障和 mask；清 buffer；按 rank 改 mask（② 的故障处理部分） | 实现 manager 的四个钩子，把 `mori` 加进容错后端名单 |
+| vLLM 容错 | vLLM 容错图第 1、2、5、10、12 步 | kernel 超时后置 mask；`query_mask_buffer`、`clean_mask_buffer`、`update_mask_buffer` 的等价接口；能清空本地 buffer（② 的故障处理部分） | 实现 manager 的四个钩子，把 `mori` 加进容错后端名单 |
 | vLLM 扩缩容，慢路径 | 不经过 EP 库的钩子 | 同一进程里新旧两个实例能共存，旧实例能销毁 | 基本不用改；要验证 MORI 的初始化能重复进行 |
-| vLLM 扩缩容，快路径 | 扩容图第 4、6、11 步，缩容图第 8 步 | 连接但保持屏蔽、解除屏蔽、断开、屏蔽全部远端（①②） | 实现 `stage_ep_size`、`commit_ep_size`、`mask_remote_ranks`，把 `mori` 加进可复用 kernel 的名单 |
-| SGLang 故障降级 | 容错图第 1、2 步 | 置 mask，能被框架读到（② 的故障处理部分） | 给 MORI 的 dispatcher 注册故障钩子。重排用的集合通信要能跨过已退出的进程，这一点取决于进程组 |
-| SGLang 接回和扩缩容 | 扩容图第 10、15 步，缩容图第 6、13 步 | 按最大规模预留；运行中连接和断开 rank（①②） | 放开对 Mooncake PG 的断言不现实。要么 MORI 的 rank 跑在 Mooncake PG 上，要么 MORI 提供同样接口的进程组（③④） |
+| vLLM 扩缩容，快路径 | vLLM 扩容图第 4、6、7、12 步，缩容图第 8 步 | 按最大规模预留；`connect_ranks(…, activate=False)`、`update_mask_buffer`、`disconnect_ranks` 的等价接口；buffer 跨进程组存活（①②） | 实现 `stage_ep_size`、`commit_ep_size`、`mask_remote_ranks`，把 `mori` 加进可复用 kernel 的名单 |
+| SGLang 故障降级 | SGLang 容错图第 1 步 | `dispatch` / `combine` 接受调用方的 `active_ranks` 和超时，超时后清位（② 的故障处理部分） | MORI 的 dispatcher 传入 `active_ranks`。重排用的集合通信要能跨过已退出的进程，这一点取决于进程组 |
+| SGLang 接回 | SGLang 容错图第 11 步 | `update_ep_member()` 的等价接口：只和重启的那个进程重新建连（①） | 第 8、9 步是 Mooncake PG 的接口，见下一行 |
+| SGLang 扩容 | SGLang 扩容图第 3、15、16、17 步 | 按最大规模预留；运行中 `connect_ranks`；用 expert 总数表示宽度；`query_mask_buffer`（①②） | 放开对 Mooncake PG 的断言不现实。要么 MORI 的 rank 跑在 Mooncake PG 上，要么 MORI 提供同样接口的进程组（③④） |
 
 **判断**：
 
 - vLLM 这边工作量小，而且可以分步做：先容错，再用慢路径跑通扩缩容，最后做快路径。慢路径最大的风险是 MORI 现在的 SHMEM 初始化在同一进程里只能做一次（见 9.3 ①）。
 - SGLang 这边 EP 库本身要做的不多，难点在进程组。图里橙色的步骤都是 Mooncake PG 的接口，MORI 不依赖它就要自己做成员控制面和成员可变的集合通信。
+- 接口上最省事的做法是让 MORI 的 buffer 直接提供和 Mooncake EP 同名同参的这组方法。NIXL EP 就是这么做的（见附录 B.2），两个框架里 NIXL 和 Mooncake 的接入代码因此几乎一样。
 
 **没有核对的地方**：
 
-- 六张图都来自读代码，没有运行任何一个流程。SGLang 缩容的步骤是先做了一遍检索，再抽查了 `on_retire` 断开、退出方 `deactivate_ranks`、位置表修补这三处。
-- EP 库一列按 NIXL EP 标注。Mooncake EP 做数据面时步骤相近，但在 SGLang 里不能缩容。
+- 六张图都来自读代码，没有运行任何一个流程。SGLang 缩容的步骤是先做了一遍检索，再抽查了断开、退出方 `deactivate_ranks`、位置表修补这三处。
+- SGLang 的 elastic buffer 下故障 rank 能不能接回没有核对：`_refresh_ep_members` 在 elastic 模式下直接返回，不调用 `update_ep_member()`。容错图因此按 legacy buffer 画。
 - vLLM 的编排器怎么汇总各 engine 的 mask 不在 vLLM 仓库里，图里按接口和文档推断。
 - “MORI 要提供什么”是按调用位置推出来的，没有原型验证。
 

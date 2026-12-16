@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"><defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs><rect width="1280" height="640" fill="#ffffff"/>
+<text x="40" y="52" font-size="24" fill="#1f2937" text-anchor="start" font-weight="bold">出错后 buffer 怎么保持干净：不在出错时清，而是让残留读不到</text>
+<text x="40" y="82" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">Mooncake EP 加 SGLang 的做法。出错后会留下三样东西，每样各有一道防线。</text>
+<rect x="40" y="110" width="384" height="480" rx="14" fill="#eff6ff"/>
+<rect x="40" y="110" width="384" height="8" rx="4" fill="#2563eb"/>
+<text x="64" y="156" font-size="19" fill="#2563eb" text-anchor="start" font-weight="bold">残留一：信号</text>
+<text x="64" y="182" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">“对端发了多少、发完没有”的标记</text>
+<rect x="64" y="500" width="336" height="66" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="232" y="528" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">每次调用都清</text>
+<text x="232" y="552" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">所以旧信号最多活一次调用</text>
+<rect x="448" y="110" width="384" height="480" rx="14" fill="#fffbeb"/>
+<rect x="448" y="110" width="384" height="8" rx="4" fill="#d97706"/>
+<text x="472" y="156" font-size="19" fill="#d97706" text-anchor="start" font-weight="bold">残留二：数据</text>
+<text x="472" y="182" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">对端发来的 token</text>
+<rect x="472" y="500" width="336" height="66" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="640" y="528" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">不清，但不读</text>
+<text x="640" y="552" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">所以旧数据留着也没关系</text>
+<rect x="856" y="110" width="384" height="480" rx="14" fill="#ecfdf5"/>
+<rect x="856" y="110" width="384" height="8" rx="4" fill="#059669"/>
+<text x="880" y="156" font-size="19" fill="#059669" text-anchor="start" font-weight="bold">残留三：算错的结果</text>
+<text x="880" y="182" font-size="13.5" fill="#6b7280" text-anchor="start" font-weight="normal">这一步缺了故障 rank 的那部分</text>
+<rect x="880" y="500" width="336" height="66" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1048" y="528" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">丢掉，重跑</text>
+<text x="1048" y="552" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">所以错的结果不会往下传</text>
+<rect x="80" y="222" width="130" height="70" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="145.0" y="262.76" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">buffer A</text>
+<rect x="254" y="222" width="130" height="70" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="319.0" y="262.76" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">buffer B</text>
+<text x="145" y="312" font-size="13.5" fill="#6b7280" text-anchor="middle" font-weight="normal">dispatch 用</text>
+<text x="319" y="312" font-size="13.5" fill="#6b7280" text-anchor="middle" font-weight="normal">combine 用</text>
+<line x1="212" y1="244" x2="252" y2="244" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
+<line x1="252" y1="270" x2="212" y2="270" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
+<text x="232" y="360" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">用 A 的时候，顺手把 B 的信号清零</text>
+<text x="232" y="386" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">用 B 的时候，顺手把 A 的信号清零</text>
+<text x="232" y="432" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">两个轮流用，谁也不会带着</text>
+<text x="232" y="456" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">上一轮的信号进入下一轮</text>
+<text x="472" y="232" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个来源 rank 有自己的格子：</text>
+<rect x="476" y="250" width="74" height="60" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="513.0" y="285.22" font-size="14.5" fill="#d97706" text-anchor="middle" font-weight="bold">rank 0</text>
+<rect x="560" y="250" width="74" height="60" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="597.0" y="285.22" font-size="14.5" fill="#d97706" text-anchor="middle" font-weight="bold">rank 1</text>
+<rect x="644" y="250" width="74" height="60" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="681.0" y="285.22" font-size="14.5" fill="#d97706" text-anchor="middle" font-weight="bold">rank 2</text>
+<rect x="728" y="250" width="74" height="60" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="765.0" y="285.22" font-size="14.5" fill="#9ca3af" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="765" y="332" font-size="13.5" fill="#dc2626" text-anchor="middle" font-weight="bold">已屏蔽</text>
+<text x="640" y="372" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">只读信号里写明的数量</text>
+<text x="640" y="398" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">被屏蔽的 rank：按 0 个算，整格跳过</text>
+<text x="640" y="444" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">它之后再写进来也只落在自己那格，</text>
+<text x="640" y="468" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">没人读</text>
+<rect x="908" y="214" width="280" height="44" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1048.0" y="241.22" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="bold">forward 跑完</text>
+<line x1="1048" y1="258" x2="1048" y2="278" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<rect x="908" y="280" width="280" height="44" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1048.0" y="307.22" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="bold">发现屏蔽名单变了</text>
+<line x1="1048" y1="324" x2="1048" y2="344" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<rect x="908" y="346" width="280" height="44" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1048.0" y="373.22" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="bold">把 expert 挪到幸存的 rank</text>
+<line x1="1048" y1="390" x2="1048" y2="410" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<rect x="908" y="412" width="280" height="44" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1048.0" y="439.22" font-size="14.5" fill="#1f2937" text-anchor="middle" font-weight="bold">整个 forward 重跑一遍</text>
+<text x="1048" y="484" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">这一步由 SGLang 做，不是 EP 库</text>
+<text x="40" y="622" font-size="14.5" fill="#1f2937" text-anchor="start" font-weight="bold">前提：超时的 kernel 只做一件事，把故障 rank 记进屏蔽名单，然后正常返回，不抛异常。</text>
+</svg>

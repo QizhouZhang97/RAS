@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1502" viewBox="0 0 1280 1502" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">摘除 rank 3：8 个进程里，PG 的各个角色做了什么</title><desc id="desc">默认模式，一个 8 rank 的组；10 / 30 秒为默认值。按代码整理，没有运行验证。</desc><defs>
+<marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+<marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+<marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="1502" rx="0" fill="#fff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">摘除 rank 3：8 个进程里，PG 的各个角色做了什么</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">默认模式，一个 8 rank 的组；10 / 30 秒为默认值。按代码整理，没有运行验证。</text>
+<text x="40" y="126" font-size="21" fill="#2563eb" text-anchor="start" font-weight="bold">① 谁是谁：每个进程里的 PG 角色</text>
+<rect x="40" y="144" width="140" height="206" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="110.0" y="171" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 0 进程</text>
+<rect x="52" y="186" width="116" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="110.0" y="206.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="52" y="224" width="116" height="30" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="110.0" y="244.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="52" y="262" width="116" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="110.0" y="282.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
+<rect x="52" y="304" width="116" height="34" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="110.0" y="326.5" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">协调者</text>
+<rect x="192" y="144" width="140" height="206" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="262.0" y="171" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 1 进程</text>
+<rect x="204" y="186" width="116" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="262.0" y="206.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="204" y="224" width="116" height="30" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="262.0" y="244.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="204" y="262" width="116" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="262.0" y="282.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
+<rect x="344" y="144" width="140" height="206" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="414.0" y="171" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 2 进程</text>
+<rect x="356" y="186" width="116" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="414.0" y="206.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="356" y="224" width="116" height="30" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="414.0" y="244.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="356" y="262" width="116" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="414.0" y="282.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
+<rect x="496" y="144" width="140" height="206" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="566.0" y="171" font-size="17" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 3 进程</text>
+<rect x="508" y="186" width="116" height="30" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="566.0" y="206.5" font-size="15" fill="#9ca3af" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="508" y="224" width="116" height="30" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="566.0" y="244.5" font-size="15" fill="#9ca3af" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="508" y="262" width="116" height="30" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="566.0" y="282.5" font-size="15" fill="#9ca3af" text-anchor="middle" font-weight="bold">host worker</text>
+<text x="566.0" y="325" font-size="17" fill="#dc2626" text-anchor="middle" font-weight="bold">进程退出</text>
+<rect x="648" y="144" width="140" height="206" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="718.0" y="171" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 4 进程</text>
+<rect x="660" y="186" width="116" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="718.0" y="206.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="660" y="224" width="116" height="30" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="718.0" y="244.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="660" y="262" width="116" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="718.0" y="282.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
+<rect x="800" y="144" width="140" height="206" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="870.0" y="171" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 5 进程</text>
+<rect x="812" y="186" width="116" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="870.0" y="206.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="812" y="224" width="116" height="30" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="870.0" y="244.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="812" y="262" width="116" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="870.0" y="282.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
+<rect x="952" y="144" width="140" height="206" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1022.0" y="171" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 6 进程</text>
+<rect x="964" y="186" width="116" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1022.0" y="206.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="964" y="224" width="116" height="30" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1022.0" y="244.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="964" y="262" width="116" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1022.0" y="282.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
+<rect x="1104" y="144" width="140" height="206" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1174.0" y="171" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 7 进程</text>
+<rect x="1116" y="186" width="116" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1174.0" y="206.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="1116" y="224" width="116" height="30" rx="6" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="1174.0" y="244.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="1116" y="262" width="116" height="30" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="1174.0" y="282.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
+<text x="40" y="380" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">Agent</text>
+<text x="170" y="380" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">每进程一个：每秒向协调者发心跳，上报本进程看到的链路通断，接收并应用成员视图</text>
+<text x="40" y="408" font-size="16" fill="#6b7280" text-anchor="start" font-weight="bold">通信器</text>
+<text x="170" y="408" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">每个组一个：持有本进程的 active_ranks，决定集合通信的参与者</text>
+<text x="40" y="436" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">host worker</text>
+<text x="170" y="436" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">每设备一个：执行集合通信，发现某个 peer 等不到</text>
+<text x="40" y="464" font-size="16" fill="#d97706" text-anchor="start" font-weight="bold">协调者</text>
+<text x="170" y="464" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">只在 rank 0 的进程里：汇总各 Agent 的报告，裁决成员，下发带 epoch 的视图</text>
+<text x="40" y="494" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">rank 0 的进程同时是普通成员，也有自己的 Agent、通信器和 worker；它们同样通过 RPC 和协调者交互。</text>
+<text x="40" y="544" font-size="21" fill="#2563eb" text-anchor="start" font-weight="bold">② 发生了什么：以幸存的 rank 5 为例（其余 6 个幸存进程相同）</text>
+<rect x="40" y="568" width="760" height="44" rx="10" fill="#eff6ff"/>
+<text x="420" y="596" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 5 进程</text>
+<rect x="820" y="568" width="420" height="44" rx="10" fill="#fffbeb"/>
+<text x="1030" y="596" font-size="17" fill="#d97706" text-anchor="middle" font-weight="bold">rank 0 进程</text>
+<rect x="65" y="624" width="170" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="150" y="650" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
+<rect x="325" y="624" width="170" height="40" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="410" y="650" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
+<rect x="585" y="624" width="170" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="670" y="650" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="845" y="624" width="170" height="40" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="930" y="650" font-size="17" fill="#d97706" text-anchor="middle" font-weight="bold">协调者</text>
+<path d="M150 664 L150 1280" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M410 664 L410 1280" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M670 664 L670 1280" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<path d="M930 664 L930 1280" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="40" y="682" width="232" height="87" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="52" y="707" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">1. 等不到 rank 3</text>
+<text x="52" y="730" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">传输返回 FAILED，或等满</text>
+<text x="52" y="753" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">10 秒后探活，对端不在</text>
+<path d="M150 811 L670 811" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#adc2626)"/>
+<text x="164" y="802" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">2. 交给 Agent：到 rank 3 失败，到其余 peer 成功</text>
+<path d="M670 857 L930 857" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#adc2626)"/>
+<text x="684" y="848" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">3. 上报链路报告</text>
+<path d="M150 909 L930 909" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
+<circle cx="410" cy="909" r="5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="670" cy="909" r="5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<text x="164" y="900" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">4. 请求同步（sync_after_failure），经通信器和 Agent 发给协调者</text>
+<rect x="946" y="795" width="294" height="87" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="958" y="820" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">协调者：开 30 秒汇总窗口</text>
+<text x="958" y="843" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">收到第一条“通变不通”时开启，</text>
+<text x="958" y="866" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">窗口内继续收其余幸存者的报告</text>
+<rect x="946" y="943" width="294" height="110" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="958" y="968" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">5. 窗口关闭，裁决</text>
+<text x="958" y="991" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">健康集合 = {0,1,2,4,5,6,7}</text>
+<text x="958" y="1014" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 不在其中：停用它的槽位，</text>
+<text x="958" y="1037" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">组视图 epoch 加一</text>
+<path d="M930 1097 L670 1097" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<text x="684" y="1088" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">6. 新视图（rank 3 已停用）</text>
+<text x="946" y="1102" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">同时推给每个在线成员的 Agent</text>
+<path d="M670 1143 L410 1143" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<text x="424" y="1134" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">7. 应用视图</text>
+<path d="M410 1189 L150 1189" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<text x="164" y="1180" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">8. 同步返回</text>
+<rect x="143" y="909" width="14" height="280" rx="3" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.2"/>
+<text x="166" y="1027.0" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">worker 阻塞等待</text>
+<text x="166" y="1049.0" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">失败的那次操作</text>
+<text x="166" y="1071.0" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">此时还没有返回</text>
+<text x="426" y="1169" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">active_ranks[3] = 0</text>
+<rect x="40" y="1203" width="232" height="64" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="52" y="1228" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">9. 失败的那次操作返回</text>
+<text x="52" y="1251" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">结果缺 rank 3 的贡献</text>
+<text x="40" y="1324" font-size="21" fill="#2563eb" text-anchor="start" font-weight="bold">③ 结果：成员名单变了，编号没变</text>
+<text x="40" y="1377" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">摘除前</text>
+<rect x="102" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="122" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="122" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="146" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="166" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="166" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<rect x="190" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="210" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="210" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">2</text>
+<rect x="234" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="254" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="254" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">3</text>
+<rect x="278" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="298" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="298" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">4</text>
+<rect x="322" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="342" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="342" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">5</text>
+<rect x="366" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="386" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="386" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">6</text>
+<rect x="410" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="430" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="430" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">7</text>
+<path d="M468 1370 L512 1370" fill="none" stroke="#6b7280" stroke-width="2.2" marker-end="url(#a6b7280)"/>
+<text x="528" y="1377" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">摘除后</text>
+<rect x="590" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="610" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="610" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<rect x="634" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="654" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="654" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<rect x="678" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="698" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="698" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">2</text>
+<rect x="722" y="1350" width="40" height="40" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="742" y="1377" font-size="18" fill="#dc2626" text-anchor="middle" font-weight="bold">0</text>
+<text x="742" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">3</text>
+<rect x="766" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="786" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="786" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">4</text>
+<rect x="810" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="830" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="830" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">5</text>
+<rect x="854" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="874" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="874" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">6</text>
+<rect x="898" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="918" y="1377" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="918" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">7</text>
+<text x="960" y="1368" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">active_ranks（下方是 rank 号）</text>
+<text x="960" y="1392" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">之后的集合通信跳过 rank 3</text>
+<text x="40" y="1446" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">另一条路径：rank 3 的 Agent 心跳停止满 30 秒时，协调者直接把它置为离线（Offline），不等汇总窗口。</text>
+<text x="40" y="1474" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">PG 只统一成员名单；失败那次操作是否重试、EP 的 mask 和 expert 布局怎么调整，由框架决定。</text>
+</svg>

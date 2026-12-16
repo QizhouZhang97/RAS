@@ -15,6 +15,7 @@
 <text x="275.0" y="185" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">框架 forward：dispatch → expert → combine</text>
 <path d="M275.0 202 L275.0 234" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
 <text x="287.0" y="223" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">每个 MoE 层调用一次</text>
+<text x="68" y="223" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">其它集合通信走左侧绿线</text>
 <rect x="60" y="236" width="430" height="98" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="74" y="262" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">Mooncake EP kernel（在 GPU 上）</text>
 <text x="74" y="287" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">dispatch：把 token 发给 expert 所在的 rank</text>
@@ -24,19 +25,22 @@
 <text x="490" y="361" font-size="15" fill="#6b7280" text-anchor="end" font-weight="bold">Mooncake PG（在 CPU 上）</text>
 <rect x="60" y="374" width="118" height="34" rx="6" fill="#fff" stroke="#6b7280" stroke-width="1.5"/>
 <text x="119.0" y="396.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
-<text x="194" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">持有 active_ranks，正常时全为 1</text>
+<text x="194" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">集合通信的入口，持有 active_ranks</text>
 <rect x="60" y="420" width="118" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
 <text x="119.0" y="442.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
-<text x="194" y="442" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">执行框架的其它集合通信</text>
+<text x="194" y="442" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">执行通信器交来的集合通信</text>
 <rect x="60" y="466" width="118" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="119.0" y="488.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
 <text x="194" y="488" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">每秒向协调者发一次心跳</text>
+<path d="M60 179 H49 V391 H59" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
+<path d="M90 408 L90 419" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
 <rect x="770" y="112" width="470" height="408" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="1005.0" y="140" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 5 进程</text>
 <rect x="790" y="156" width="430" height="46" rx="8" fill="#fff" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1005.0" y="185" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">框架 forward：dispatch → expert → combine</text>
 <path d="M1005.0 202 L1005.0 234" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#a7c3aed)"/>
 <text x="1017.0" y="223" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">每个 MoE 层调用一次</text>
+<text x="798" y="223" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">其它集合通信走左侧绿线</text>
 <rect x="790" y="236" width="430" height="98" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="804" y="262" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">Mooncake EP kernel（在 GPU 上）</text>
 <text x="804" y="287" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">dispatch：把 token 发给 expert 所在的 rank</text>
@@ -46,13 +50,15 @@
 <text x="1220" y="361" font-size="15" fill="#6b7280" text-anchor="end" font-weight="bold">Mooncake PG（在 CPU 上）</text>
 <rect x="790" y="374" width="118" height="34" rx="6" fill="#fff" stroke="#6b7280" stroke-width="1.5"/>
 <text x="849.0" y="396.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">通信器</text>
-<text x="924" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">持有 active_ranks，正常时全为 1</text>
+<text x="924" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">集合通信的入口，持有 active_ranks</text>
 <rect x="790" y="420" width="118" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
 <text x="849.0" y="442.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">host worker</text>
-<text x="924" y="442" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">执行框架的其它集合通信</text>
+<text x="924" y="442" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">执行通信器交来的集合通信</text>
 <rect x="790" y="466" width="118" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="849.0" y="488.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
 <text x="924" y="488" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">每秒向协调者发一次心跳</text>
+<path d="M790 179 H779 V391 H789" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
+<path d="M820 408 L820 419" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#a059669)"/>
 <path d="M494 285 L786 285" fill="none" stroke="#7c3aed" stroke-width="4" marker-start="url(#a7c3aed)" marker-end="url(#a7c3aed)"/>
 <text x="640" y="249" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">token 数据</text>
 <text x="640" y="271" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">GPU 之间直接收发</text>
@@ -72,7 +78,7 @@
 <text x="861" y="552" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">心跳，每秒一次</text>
 <text x="40" y="706" font-size="21" fill="#2563eb" text-anchor="start" font-weight="bold">怎么读这张图</text>
 <text x="40" y="740" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">1. dispatch / combine 由 EP kernel 在 GPU 之间直接完成，PG 的四个角色都不在这条路径上；kernel 只看一份成员名单。</text>
-<text x="40" y="770" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">2. PG 在旁边做两件事：host worker 执行框架的其它集合通信，Agent 用心跳让协调者知道进程还在。</text>
-<text x="40" y="800" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">3. host worker 每次集合通信后把各 peer 的收发结果交给 Agent；通断没有变化，Agent 就不上报。</text>
+<text x="40" y="770" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">2. 框架的其它集合通信（all_reduce、broadcast 等）先进通信器：它检查本 rank 能否发起操作，再交给 host worker 执行。</text>
+<text x="40" y="800" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">3. host worker 每次执行完把各 peer 的收发结果交给 Agent；通断没变化就不上报。Agent 另外每秒发一次心跳。</text>
 <text x="40" y="830" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">4. 建连时 EP 借 PG 的集合通信交换地址和密钥，之后只在成员变化时重做。没有 IBGDA 的回退路径会调用 PG，图中未画。</text>
 </svg>

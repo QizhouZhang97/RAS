@@ -984,7 +984,7 @@ PG 内部有三个角色：
 
 - **协调者**：跑在 global rank 0 的进程里，只有它能改成员。每次变更产生一份带版本号（epoch）的成员视图，下发给所有进程。
 - **Agent**：每个进程一个。每秒向协调者发心跳，上报本地看到的链路通断，接收并应用成员视图。
-- **通信器和 worker**：按当前成员视图执行集合通信。默认每个设备有一个共享的主机线程来执行（下文称 host worker），本节的流程以这条默认路径为准。
+- **通信器和 worker**：通信器是集合通信的入口，每个组一个，持有成员名单；它把任务交给 worker 执行。默认每个设备有一个共享的主机线程做 worker（下文称 host worker），本节的流程以这条默认路径为准。
 
 成员用固定槽位表示。建组时按 `max_group_size` 定容量，最多 64 个槽位；谁在参与由 `active_ranks` 记录，1 表示参与，0 表示空槽。rank 离开后槽位留空，其他 rank 不重新编号，所以之后可以回到原位。
 
@@ -994,7 +994,7 @@ PG 内部有三个角色：
 
 ![正常运行时 EP 的 dispatch / combine 与 PG 各角色的分工](ep_pg_normal.svg)
 
-**正常的 dispatch / combine 不经过 PG。** token 由 Mooncake EP 的 kernel 在 GPU 之间直接收发，PG 的四个角色都不在这条路径上。PG 同时在做的是另外两件事：host worker 执行框架发起的其它集合通信，Agent 每秒向协调者发心跳；协调者只记录，不裁决。
+**正常的 dispatch / combine 不经过 PG。** token 由 Mooncake EP 的 kernel 在 GPU 之间直接收发，PG 的四个角色都不在这条路径上。PG 管的是框架的其它集合通信（`all_reduce`、`broadcast`、barrier 等）：调用先进通信器，通信器检查本 rank 能否发起操作，再把任务交给 host worker 执行。此外 Agent 每秒向协调者发心跳；协调者只记录，不裁决。
 
 两者的交点只有成员名单：EP kernel 每次调用都带一份 `active_ranks`，值为 0 的 rank 被跳过。Mooncake EP 默认从 PG 的通信器取这份名单；SGLang `4e7e837706` 传入的是框架自己分配的张量，和 PG 的视图靠框架对齐。下面两张图讲的就是这份名单怎么变。
 

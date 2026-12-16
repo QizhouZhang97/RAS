@@ -1726,8 +1726,8 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 </tr>
 <tr>
 <td>MORI #1134、NCCL EP</td>
-<td>提供显式的恢复接口（<code>recover()</code>、<code>ncclEpMaskClean</code>），把累积的计数清零</td>
-<td>有跨调用累加的状态，所以必须显式恢复，而且要所有存活 rank 在没有调用在跑时一起调</td>
+<td>提供显式的恢复接口（<code>recover()</code>、<code>ncclEpMaskClean</code>）</td>
+<td>有出错后自己清不掉的状态（见下），所以必须显式恢复，而且要所有存活 rank 在没有调用在跑时一起调</td>
 </tr>
 <tr>
 <td>vLLM</td>
@@ -1736,10 +1736,33 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 </tr>
 </tbody>
 </table></div>
+<p>MORI #1134 的 intranode kernel 里，出错后清不掉的状态有两类（<code>src/ops/dispatch_combine/intranode.hpp</code>，<code>origin/ep-intranode-fault-tolerance</code>）：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>正常情况</th>
+<th>出错时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>barrier 轮次 <code>crossDeviceBarrierFlag</code></td>
+<td>每次 combine 加一，永不归零；各 rank 等对方写来的值恰好等于自己的轮次（第 66-77 行）</td>
+<td>有一个 rank 少跑或多跑一次，轮次就永远对不上。这是唯一真正跨调用累加的</td>
+</tr>
+<tr>
+<td>token 数信号、槽位偏移、本地 token 计数、grid barrier</td>
+<td>在同一次调用里累加，调用结尾自己归零（第 297-302、535 行）</td>
+<td>kernel 没走到结尾，或对端迟到的写入落进来，就留下非零值</td>
+</tr>
+</tbody>
+</table></div>
+<p>和 Mooncake EP 的区别：Mooncake 的信号由下一次调用去清，不依赖出错的那次调用走完；它也没有需要全员同步的轮次。</p>
 <p>显式恢复的难处是“所有 rank 一起调”，这要求先解决一致性，而这正是故障时最难的部分（见 5.2(3)）。</p>
 <h4 id="对-mori-的含义">对 MORI 的含义</h4>
 <ul>
-<li>尽量不要有跨调用累加的计数器。有的话就得提供全员参与的恢复接口。</li>
+<li>信号由下一次调用清，不要靠这一次调用的结尾清；barrier 不要用要求全员同步的累加轮次。做到这两点就不需要全员参与的恢复接口。</li>
 <li>信号和数据按来源分格子，已屏蔽来源的格子永远不读。</li>
 <li>超时后改 mask 并正常返回，不要中断。</li>
 <li>“这一步作废并重跑”交给框架，库只保证不读到残留。</li>
@@ -1748,6 +1771,7 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 <ul>
 <li>全部来自读代码，没有运行。Mooncake 是 <code>08c4b64</code>，SGLang 是 <code>4e7e837706</code>。</li>
 <li>“两个 buffer 的轮换在各 rank 上保持一致”和“重新建连后旧进程写不进来”是推断。</li>
+<li>MORI 只读了 intranode 的 kernel 和恢复函数，internode 的 kernel 没有看。</li>
 <li>发送一侧没有逐行跟：往已经死掉的 rank 发数据时会不会卡住，没有读。</li>
 <li>这里写的是 SGLang 不扩容时的故障路径。配置了扩容上限时它改用 Mooncake EP 的另一套 Buffer，那条路径没有按同样方式核对。</li>
 </ul>

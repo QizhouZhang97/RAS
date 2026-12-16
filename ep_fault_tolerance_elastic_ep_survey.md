@@ -920,14 +920,23 @@ Mooncake 的路径相对 `mooncake-ep/`，SGLang 的路径相对 `python/sglang/
 | | 做法 | 区别 |
 |---|---|---|
 | NIXL EP | 和 Mooncake EP 相同 | 无 |
-| MORI #1134、NCCL EP | 提供显式的恢复接口（`recover()`、`ncclEpMaskClean`），把累积的计数清零 | 有跨调用累加的状态，所以必须显式恢复，而且要所有存活 rank 在没有调用在跑时一起调 |
+| MORI #1134、NCCL EP | 提供显式的恢复接口（`recover()`、`ncclEpMaskClean`） | 有出错后自己清不掉的状态（见下），所以必须显式恢复，而且要所有存活 rank 在没有调用在跑时一起调 |
 | vLLM | 出错后暂停服务，把整个接收 buffer 清零，等外部决定 | 不依赖协议自带的清理，也不自动重跑 |
+
+MORI #1134 的 intranode kernel 里，出错后清不掉的状态有两类（`src/ops/dispatch_combine/intranode.hpp`，`origin/ep-intranode-fault-tolerance`）：
+
+| 状态 | 正常情况 | 出错时 |
+|---|---|---|
+| barrier 轮次 `crossDeviceBarrierFlag` | 每次 combine 加一，永不归零；各 rank 等对方写来的值恰好等于自己的轮次（第 66-77 行） | 有一个 rank 少跑或多跑一次，轮次就永远对不上。这是唯一真正跨调用累加的 |
+| token 数信号、槽位偏移、本地 token 计数、grid barrier | 在同一次调用里累加，调用结尾自己归零（第 297-302、535 行） | kernel 没走到结尾，或对端迟到的写入落进来，就留下非零值 |
+
+和 Mooncake EP 的区别：Mooncake 的信号由下一次调用去清，不依赖出错的那次调用走完；它也没有需要全员同步的轮次。
 
 显式恢复的难处是“所有 rank 一起调”，这要求先解决一致性，而这正是故障时最难的部分（见 5.2(3)）。
 
 #### 对 MORI 的含义
 
-- 尽量不要有跨调用累加的计数器。有的话就得提供全员参与的恢复接口。
+- 信号由下一次调用清，不要靠这一次调用的结尾清；barrier 不要用要求全员同步的累加轮次。做到这两点就不需要全员参与的恢复接口。
 - 信号和数据按来源分格子，已屏蔽来源的格子永远不读。
 - 超时后改 mask 并正常返回，不要中断。
 - “这一步作废并重跑”交给框架，库只保证不读到残留。
@@ -936,6 +945,7 @@ Mooncake 的路径相对 `mooncake-ep/`，SGLang 的路径相对 `python/sglang/
 
 - 全部来自读代码，没有运行。Mooncake 是 `08c4b64`，SGLang 是 `4e7e837706`。
 - “两个 buffer 的轮换在各 rank 上保持一致”和“重新建连后旧进程写不进来”是推断。
+- MORI 只读了 intranode 的 kernel 和恢复函数，internode 的 kernel 没有看。
 - 发送一侧没有逐行跟：往已经死掉的 rank 发数据时会不会卡住，没有读。
 - 这里写的是 SGLang 不扩容时的故障路径。配置了扩容上限时它改用 Mooncake EP 的另一套 Buffer，那条路径没有按同样方式核对。
 

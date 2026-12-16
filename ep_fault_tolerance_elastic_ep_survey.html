@@ -1161,7 +1161,7 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 </tr>
 <tr>
 <td>Elastic EP</td>
-<td>接入 SGLang 的工作量明显大于 vLLM，参照 NIXL 路径</td>
+<td>接入 SGLang 的工作量明显大于 vLLM；接回和扩缩容要搭配 Mooncake PG，MORI EP 只做数据面</td>
 <td>5.3(6)</td>
 </tr>
 <tr>
@@ -1273,12 +1273,37 @@ deactivate_ranks(pg, [4])       # 计划内离开：主动宣告，不等超时
 </ul>
 <h1 id="1134-已有-mask-读写缺的是连接断开按最大规模预留以及按容量宽度运行对齐之后-vllm-侧几乎可以照搬-nixl_ep-和-mooncake_ep-的-manager">1134 已有 mask 读写，缺的是连接/断开、按最大规模预留、以及按容量宽度运行。对齐之后 vLLM 侧几乎可以照搬 <code>nixl_ep</code> 和 <code>mooncake_ep</code> 的 manager。</h1>
 <p><strong>(2) 走 NIXL 的形态，MORI 自己不做进程组层。</strong> Mooncake 的重新加入和成员协调依赖它自己的进程组后端，MORI 没有对应的层，补一个的工作量和耦合都很大。NIXL 的形态（只做 dispatch / combine，成员协调留给调用方）与 MORI 现状更接近。代价是判定要靠框架或 RAS，见 5.2(1) 和 5.4。</p>
-<p>不自己做，不等于用不上。SGLang 的扩容是 Mooncake PG 加 NIXL EP 的组合，MORI EP 可以站在 NIXL EP 的位置上。前提是 Mooncake PG 能在 ROCm 上跑，这正是 Mooncake #5202 在做的事（把 <code>mooncake-pg</code> 移植到 HIP，并把 active-rank 查询接口稳定下来给外部的 EP dispatcher 用），目前只有原型，没有 PR。</p>
+<p>不自己做，不等于用不上。SGLang 的扩容是 Mooncake PG 加 NIXL EP 的组合：NIXL 自己没有进程组，成员管理借的是 Mooncake PG。MORI EP 可以站在 NIXL EP 的位置上。前提是 Mooncake PG 能在 ROCm 上跑，这正是 Mooncake #5202 在做的事（把 <code>mooncake-pg</code> 移植到 HIP，并把 active-rank 查询接口稳定下来给外部的 EP dispatcher 用），目前只有原型，没有 PR。</p>
 <p>NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 communicator 上，所以扩容绕不开 grow 和重建 EP group（见 3.1）。MORI EP 没有这个约束。</p>
 <p><strong>(3) 最连续的实现方案</strong>：按最大 <code>worldSize</code> 预留对称内存，对未加入的 rank 预置 mask，加入时清 mask。需要验证进程重启后对称内存的重新映射（shmem 堆、跨设备 barrier 对象）。NIXL 在重连时清零该 rank 的 barrier 计数，Mooncake 在提交时清零，MORI 的握手计数也需要一个按 rank 清零的入口，而不是 #1134 那种全员 <code>recover()</code>。</p>
 <p><strong>(4) kernel 按最大宽度构建。</strong> DeepEP V2 把 rank 数做成 JIT 模板常量，是它不支持弹性的直接原因。MORI v2 flydsl 同样在构建 op 时特化。要在成员变化时不重编译、复用 CUDA graph，kernel 需要按最大宽度构建并靠 mask 跳过未加入的 rank。</p>
 <p><strong>(5) expert 布局修复留给框架。</strong> 两个框架都靠 EPLB 冗余 expert 自己处理，Mooncake 和 NIXL 也都不介入（做法见 1.3 末尾）。MORI 不需要为此改接口：它收到的 <code>indices</code> 已经是槽位号，<code>destPe = destExpert / numExpertPerRank</code> 照常成立，只要 <code>numExpertPerRank</code> 按含冗余的槽位数配置。</p>
-<p><strong>(6) 接入 SGLang 的工作量明显大于 vLLM。</strong> SGLang 里故障 rank 的接回和扩缩容都绑在 Mooncake PG 上；进程组用默认后端时，只能做到故障后重排 expert 继续服务。如果目标是 SGLang，NIXL 路径是更可行的参照，因为它只需要 mask 查询、连接/断开和预留宽度。MORI 已关闭的 PR #175 那种按调用传入 <code>active_ranks</code> 的形态只在想复用 SGLang 的 Mooncake 路径时才有意义。</p>
+<p><strong>(6) 接入 SGLang 的工作量明显大于 vLLM，而且接回和扩缩容绕不开 Mooncake PG。</strong> 按目标分三种情况：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>不依赖 Mooncake PG 能不能做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vLLM 上的容错和扩缩容</td>
+<td>能。成员由 vLLM 加外部编排器管，MORI 只需要 mask 查询、连接/断开和预留宽度</td>
+</tr>
+<tr>
+<td>SGLang 上故障后缩小规模继续服务</td>
+<td>能。用默认进程组即可，框架在 TCP store 上做表决和广播</td>
+</tr>
+<tr>
+<td>SGLang 上接回故障 rank、扩缩容</td>
+<td>目前不能。这部分流程绑在 Mooncake PG 的成员接口上</td>
+</tr>
+</tbody>
+</table></div>
+<p>SGLang 的 NIXL 路径不是反例：NIXL 库本身没有进程组，但 SGLang 给它配的成员管理就是 Mooncake PG（<code>--elastic-ep-backend mooncake --moe-a2a-backend nixl</code>）。它说明的是 EP 库可以不带进程组，不是 SGLang 的弹性可以不要 Mooncake PG。</p>
+<p>所以目标是 SGLang 时，参照 NIXL 路径的含义是：MORI EP 只做数据面（mask 查询、连接/断开、预留宽度），成员管理仍用 Mooncake PG，前提见 (2) 的 ROCm 移植。如果第三行坚持不依赖 Mooncake PG，只有两条路：MORI 自己做一个能替换它的 <code>torch.distributed</code> 后端，既要实现 <code>all_reduce</code> 这类集合通信，也要实现 <code>join_group</code>、<code>recover_ranks</code>、<code>get_active_ranks</code> 这组成员接口；或者改 SGLang，让弹性流程不绑定某个进程组后端，这不在 MORI 手里。</p>
+<p>MORI 已关闭的 PR #175 那种按调用传入 <code>active_ranks</code> 的形态只在想复用 SGLang 的 Mooncake EP 路径时才有意义。</p>
 <h3 id="54-ras">5.4 RAS</h3>
 <p><strong>(1) RAS 可以承担 Mooncake PG 在判定上的角色。</strong> 5.2(1) 需要一个独立于数据面的存活判断。Mooncake 用 PG 的探活和协调者心跳做，NIXL 没有而由 SGLang 补。RFC #811 已有的带外心跳、同节点 pidfd 退出确认和 P4-E 的等待依赖链，在设计上比这两者能区分更多情况：进程退出、心跳超时和 GPU 进度停滞。这是设计和已运行的实现相比，RFC 的这部分还没有实现，准不准要等实测。</p>
 <p>有一处限制要说清楚：RFC 的判死很保守（见 4.4），同节点能靠 pidfd 确认进程退出，跨节点只报“疑似退出”，而且超时不改成员状态。所以跨节点时 RAS 给的是证据，不是结论。把“疑似”变成“剔除”的决定仍然要有人做：框架、外部编排器，或 P8 的恢复钩子。建议在 RFC 里明确这一步由谁做、按什么规则做（例如“心跳停止加 kernel 超时加进度停滞，三者同时成立即可剔除”），否则 RAS 接上之后跨节点故障仍然没有人下结论。</p>

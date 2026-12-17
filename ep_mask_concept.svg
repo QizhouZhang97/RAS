@@ -116,5 +116,5 @@
 <text x="651" y="737" font-size="13.5" fill="#1f2937" text-anchor="start" font-weight="normal">把 expert 重排到新的成员上</text>
 <line x1="40" y1="750" x2="1060" y2="750" stroke="#d1d5db" stroke-width="1"/>
 <text x="40" y="782" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">两种操作可以共用 EP 数据面的 mask，它和进程组的成员视图是不同的状态。</text>
-<text x="40" y="802" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">故障屏蔽不等于计划缩容，接回故障 rank 也不等于追加新 rank。两个框架的具体限制见 9.4。</text>
+<text x="40" y="802" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">故障屏蔽不等于计划缩容，接回故障 rank 也不等于追加新 rank。两个框架的具体限制见 9.3。</text>
 </svg>

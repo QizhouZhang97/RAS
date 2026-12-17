@@ -51,8 +51,7 @@
 - [9. 分享后的问题与分析](#9-分享后的问题与分析)
   - [9.1 一个 op 出错后，怎么保证残留状态不影响下一次调用](#91-一个-op-出错后怎么保证残留状态不影响下一次调用)
   - [9.2 Mooncake PG 的功能、作用和关键 API](#92-mooncake-pg-的功能作用和关键-api)
-  - [9.3 MORI 不依赖外部库做扩缩容，需要做什么](#93-mori-不依赖外部库做扩缩容需要做什么)
-  - [9.4 SGLang 和 vLLM 的容错与扩缩容](#94-sglang-和-vllm-的容错与扩缩容)
+  - [9.3 SGLang 和 vLLM 的容错与扩缩容](#93-sglang-和-vllm-的容错与扩缩容)
 - [附录 A. 范围与版本](#附录-a-范围与版本)
 - [附录 B. 实现细节](#附录-b-实现细节)
   - [B.4 Mooncake PG 实现与接口细节](#b4-mooncake-pg-实现与接口细节对应-92)
@@ -167,7 +166,7 @@ Mooncake PG 的做法：
 - **每个进程一个 Agent**：每 1 秒向协调者发心跳；本地看到的链路成败有变化时上报。
 - **故障判定**：集合通信等某个 peer 超过 10 秒后先探活，确认不在了才记为失败并上报。协调者等 30 秒收齐各方报告，算出两两连通的健康集合，再统一摘除不在集合里的成员。心跳 30 秒没到的 rank 不等这个窗口，直接摘除。裁决步骤见 4.2，整体流程和 API 见 9.2。
 
-**框架的选择不同。** vLLM 的计划扩缩容用备用组切换，故障恢复另建相关 CPU 组，不依赖 Mooncake PG。下表专指 SGLang，详见 [9.4](#94-sglang-和-vllm-的容错与扩缩容)。
+**框架的选择不同。** vLLM 的计划扩缩容用备用组切换，故障恢复另建相关 CPU 组，不依赖 Mooncake PG。下表专指 SGLang，详见 [9.3](#93-sglang-和-vllm-的容错与扩缩容)。
 
 | 想做的事 | 默认进程组 | Mooncake PG |
 |---|---|---|
@@ -211,7 +210,7 @@ Mooncake PG 的做法：
 
 ![EP 通信的 Fault Tolerance 流程](ep_ft_flow.svg)
 
-以 rank 3 挂掉为例。图上方是处理这类故障需要考虑的 ①–⑧，不是两个框架都已实现的固定时序。中间比较通信库，最下面比较框架，详见 2.4 和 9.4。
+以 rank 3 挂掉为例。图上方是处理这类故障需要考虑的 ①–⑧，不是两个框架都已实现的固定时序。中间比较通信库，最下面比较框架，详见 2.4 和 9.3。
 
 - **通信库（①–③）**：kernel 等对端数据时带超时；超时后把本地 `mask[3]` 置 1；这次调用照常返回，之后跳过 rank 3。mask 只在本 rank，不会通知别的 rank。返回的结果是幸存 expert 的加权和，没有错误码。
 - **框架和编排器（④–⑧）**：检测异常，复核可疑 peer，协调幸存名单；按库的契约处理残留，必要时重排 expert，再决定重算或中止请求。
@@ -301,7 +300,7 @@ Mooncake PG 的协调者不是高可用的，固定在 rank 0（`docs/source/des
 
 - **发现有延迟。** NIXL 的设备 mask 和框架活跃位可能暂时不同。Mooncake EP 的标记可直接触发框架重排，没看到 PG 先复核该标记的步骤。
 - **重排有前提。** 除了冗余槽位，WORLD 上的负载汇总和存活 peer 之间的权重传输也要能完成。TCPStore 心跳不能保证固定进程组丢失进程后仍能重排。
-- **接回有限制。** 新进程用 `--elastic-ep-join-mode recover` 启动。普通故障接回要求 Mooncake PG、未提交过扩缩容且数据面支持恢复，不等同于让计划退役的尾部槽位重新加入。详见 9.4。
+- **接回有限制。** 新进程用 `--elastic-ep-join-mode recover` 启动。普通故障接回要求 Mooncake PG、未提交过扩缩容且数据面支持恢复，不等同于让计划退役的尾部槽位重新加入。详见 9.3。
 
 ---
 
@@ -462,7 +461,7 @@ Mooncake 和 NIXL 提供的是预留、连接、断开、改 mask 这几个动�
 
 - **框架不决定何时扩缩，也不拉进程。** 和容错一样，进程由运维或编排器启动，见 3.0。
 - **能继续接收请求不等于没有停顿。** 扩容收尾要同步等待，缩容的 `retiring` / `reconfiguring` 阶段显式阻止发批。扩容测试比较特定配置下的 token 和 logprob，也允许等待加入方时请求超时。
-- **退役后重新启用和故障接回是两件事。** 前者由计划扩容请求驱动，后者不能靠 resize 绕过。两者涉及的进程组不同（见 9.4）。
+- **退役后重新启用和故障接回是两件事。** 前者由计划扩容请求驱动，后者不能靠 resize 绕过。两者涉及的进程组不同（见 9.3）。
 - **各组合能做的事不同。** 扩缩容都要求进程组是 Mooncake PG。数据面用 Mooncake EP 的 elastic 接口时能扩，不能缩，故障 rank 也不能接回；数据面用 NIXL EP 时能扩能缩。
 
 ---
@@ -659,7 +658,7 @@ SGLang 的 legacy 首次调用、NIXL 宽度稳定期和 vLLM 进入稳态前推
 - NIXL 发送侧没有超时，且关闭了 UCX 错误处理。
 - MORI-IO 侧 #732/#716 已有 `PeerFailureTracker` 和 QP 拆除（#1037），EP 的 QP 能否复用需要确认。
 
-**(6) 先验证 vLLM 固定规模下的容错。** vLLM [#72156](https://github.com/vllm-project/vllm/issues/72156) 要求设备侧等待有界、超时后屏蔽 rank、实现四个 manager 方法。草稿 [#72104](https://github.com/vllm-project/vllm/pull/72104) 尝试接入 MORI。编排器如何下令、引擎如何恢复和表决，见 [9.4 的容错流程](#容错在途请求怎么办)。
+**(6) 先验证 vLLM 固定规模下的容错。** vLLM [#72156](https://github.com/vllm-project/vllm/issues/72156) 要求设备侧等待有界、超时后屏蔽 rank、实现四个 manager 方法。草稿 [#72104](https://github.com/vllm-project/vllm/pull/72104) 尝试接入 MORI。编排器如何下令、引擎如何恢复和表决，见 [9.3 的容错流程](#容错在途请求怎么办)。
 
 迟到的 rank 也可能触发引擎暂停。引擎内的 mask 并集只是诊断信息，不会自动变成摘除名单。建议先验证两件事：编排器依据什么选择 `retry` 或 `scale_down`，以及怎样阻止被排除的迟到 rank 继续写入旧 buffer。
 
@@ -701,7 +700,7 @@ NCCL EP 走的是另一条路，目前不值得跟：它建在不可变的 commu
 
 | 目标 | 不依赖 Mooncake PG 能不能做 |
 |---|---|
-| vLLM 上的容错和扩缩容 | 框架不依赖 Mooncake PG。容错需对齐恢复契约；弹性需支持无状态组和备用 manager，详见 9.4 |
+| vLLM 上的容错和扩缩容 | 框架不依赖 Mooncake PG。容错需对齐恢复契约；弹性需支持无状态组和备用 manager，详见 9.3 |
 | SGLang 上进程退出后继续服务 | 不能从默认 PG 能启动推出故障后还能服务。须解决 WORLD 负载汇总和权重传输 |
 | SGLang 上接回故障 rank、扩缩容 | 现有路径绑定 Mooncake PG 的成员接口；不用它就要提供等效后端或改框架 |
 
@@ -896,7 +895,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 ![一次故障从头到尾](ep_clean_timeline.svg)
 
 - ①②③ 发生在同一次 forward 里，都是 EP kernel 做的。
-- ④ 是 SGLang 在 forward 收尾时的处理。图示假设已开启 EPLB、幸存槽位足够、相关集合通信仍可完成。代码只重跑一次 `_forward_raw`，不会循环检查到成功，也不会补算此前已交付的结果（见 9.4）。
+- ④ 是 SGLang 在 forward 收尾时的处理。图示假设已开启 EPLB、幸存槽位足够、相关集合通信仍可完成。代码只重跑一次 `_forward_raw`，不会循环检查到成功，也不会补算此前已交付的结果（见 9.3）。
 - ⑤ 以使用 Mooncake PG 且未做过扩缩容为例。外部重启 rank 3，新进程的 buffer 初始化为零，幸存者沿用原来的 buffer。SGLang 向各相关 PG 提议接纳，更新成员 mask 并调用 `update_ep_member()` 刷新连接，随后同步 expert 位置表、复位框架的 mask 快照和 TCPStore barrier 状态。RDMA 路径会销毁并重建 QP；这不能单独证明幸存者 buffer 中已经到达的旧信号不会被误读。
 - SGLang 给这条 EP 路径的等待超时是 10 秒，每个 dispatcher 第一次 dispatch / combine 传 `-1`。故障处理还可能包含 PG 等待、expert 权重重载和 forward 重跑，因此 10 秒不是恢复总耗时，也不是上界。
 
@@ -950,7 +949,7 @@ Mooncake 的区别是接收信号由另一次调用清理、数据按来源隔�
 
 #### 没有核对的地方
 
-- 全部来自读代码和测试，没有编译或运行故障注入。Mooncake 是 `08c4b64`，SGLang 是 `4e7e837706`，MORI 是 `791ecd85e`，本节 vLLM 行号对应 `eea6499`（新版流程见 9.4）；NIXL、NCCL EP 的版本同附录 A。
+- 全部来自读代码和测试，没有编译或运行故障注入。Mooncake 是 `08c4b64`，SGLang 是 `4e7e837706`，MORI 是 `791ecd85e`，本节 vLLM 行号对应 `eea6499`（新版流程见 9.3）；NIXL、NCCL EP 的版本同附录 A。
 - buffer 轮换只核对了本地实现，没有验证跨 rank 在并发、交错调用或不同 CUDA graph 路径下始终一致。
 - RDMA QP 的销毁与重建已核对，但旧连接的在途写、已经落进幸存者 buffer 的旧信号，以及 P2P 映射失效和解除屏蔽之间的完整顺序，没有端到端验证。
 - MORI 只核对了 v1 intranode 的 kernel、恢复函数、API 契约和上述测试，没有核对 internode 和 v2 flydsl。
@@ -974,7 +973,7 @@ PyTorch 默认的 NCCL 后端在建组时就固定了成员，不能在原组上
 
 ![Mooncake PG 在框架里的作用：框架的操作分别落在 EP 库、进程组和 TCPStore 上](ep_pg_in_framework.svg)
 
-以 SGLang 为例，EPLB 汇总负载统计用 WORLD `all_reduce`，传 expert 权重用分布式点对点通信；缺席的 peer 会影响这些操作。扩容时分发 expert 位置表则优先用 TCPStore，扩缩容收尾的 `scale_ready` barrier 也走 TCPStore。**部分同步绕开 PG，不代表故障后所有同步都绕开了 PG**（见 9.4）。
+以 SGLang 为例，EPLB 汇总负载统计用 WORLD `all_reduce`，传 expert 权重用分布式点对点通信；缺席的 peer 会影响这些操作。扩容时分发 expert 位置表则优先用 TCPStore，扩缩容收尾的 `scale_ready` barrier 也走 TCPStore。**部分同步绕开 PG，不代表故障后所有同步都绕开了 PG**（见 9.3）。
 
 ![Mooncake PG 的位置、成员视图和固定槽位](ep_pg_role.svg)
 
@@ -1014,7 +1013,7 @@ EP kernel 用 `active_ranks` 跳过值为 0 的 rank。legacy 只有在调用方
 
 #### 接回和扩缩容：新进程顶替 rank 3
 
-接着上面的例子。故障 rank 重新加入和扩容复用**单个 PG 的激活协议**；SGLang 需要操作哪些组、如何重连 EP 则不同，见 9.4。
+接着上面的例子。故障 rank 重新加入和扩容复用**单个 PG 的激活协议**；SGLang 需要操作哪些组、如何重连 EP 则不同，见 9.3。
 
 ![rank 3 重新加入：加入方、协调者和现有成员各角色的交互时序](ep_pg_rejoin.svg)
 
@@ -1053,15 +1052,7 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 - **平台与测试范围有限。** PG 构建支持 CUDA、MUSA、MACA，没有 HIP / ROCm 分支；CI 以 CPU + TCP 为主，GPU 卡住、网络分区和协调者故障等场景未覆盖。
 - **操作返回不等于同步成功。** Release 构建可能移除自动同步路径中的 `PG_ASSERT` 检查，调用方不能把“操作返回”当成“新视图已同步成功”。
 
-### 9.3 MORI 不依赖外部库做扩缩容，需要做什么
-
-**问题**：如果 MORI 不依赖 Mooncake PG、NIXL 这类外部库，自己支持运行时扩缩容（加入新 rank、计划内离开、故障 rank 换进程接回），需要做哪些东西。
-
-**结论**：要补四层能力：① 启动、内存和连接能按 rank 增减；② EP kernel 按最大宽度构建，靠 mask 跳过未加入的 rank；③ 成员控制面；④ 成员可变的集合通信。只接 vLLM 需要 ①②，慢路径连 ① 都可以先不做。SGLang 的接回和扩缩容还需要 ③④，否则 MORI 只能跑在 Mooncake PG 上。
-
-逐层的现状、要对齐的接口和按目标的取舍要对着两个框架的流程看，所以放在 [9.4 的总结](#总结mori-要做什么)。
-
-### 9.4 SGLang 和 vLLM 的容错与扩缩容
+### 9.3 SGLang 和 vLLM 的容错与扩缩容
 
 **问题**：发生故障或收到扩缩容请求后，框架一步一步做了什么，哪几步落在 EP 库上。落在 EP 库上的那几步，就是 MORI 接进去要提供的东西。
 
@@ -1278,8 +1269,8 @@ vLLM 的 `mooncake_ep` 后端始终用 elastic buffer。worker 每步调用 `que
 | SGLang（初版） | main `1e14b05`（2026-12-08） | `/tmp/qizzhang_survey/sglang` |
 | vLLM、SGLang（1.3 的首次核对） | vLLM main `a7969e7`、SGLang main `c00c79d`（2026-12-10） | 重新克隆 |
 | SGLang（第 9 节及相关正文、图示复核） | main `4e7e837706`（2026-12-14） | `/apps/qizzhang/sglang` |
-| vLLM（9.3、9.4 及相关正文、图示复核） | main `7918d71537`（2026-12-16） | `/apps/qizzhang/vllm` |
-| MORI（9.3 和 9.4 总结的基线） | `dev/ep_telemety`，`d4b97b80f`，不含故障分支 | `/apps/qizzhang/mori/` |
+| vLLM（9.3 及相关正文、图示复核） | main `7918d71537`（2026-12-16） | `/apps/qizzhang/vllm` |
+| MORI（9.3 总结的基线） | `dev/ep_telemety`，`d4b97b80f`，不含故障分支 | `/apps/qizzhang/mori/` |
 | MORI（故障接口） | `origin/ep-intranode-fault-tolerance`（[PR #1134](https://github.com/ROCm/mori/pull/1134)，`791ecd85e`） | `/apps/qizzhang/mori/` |
 
 “路径”是调研时的本地位置，复查以提交号为准。vLLM 的 `docker/Dockerfile.rocm_base` 默认指定 MORI `v1.2.4`，`Dockerfile.rocm_base_gfx1250` 指定 `2958fce6`；不能把开发分支或未合入的故障接口当作镜像已有功能。所有结论来自静态阅读代码、文档和测试，没有编译或运行通信库。
@@ -1369,7 +1360,7 @@ Mooncake EP 的同一个 `Buffer` 还有 legacy 用法。SGLang 设置的 `max_e
 | 并发要求 | 调用方串行化 connect / disconnect | `connect_ranks` 可与 dispatch / combine 并发（`buffer.py:477-479`） |
 | 传输 | 节点间 IBGDA，节点内 CUDA-IPC / NVLink | NIXL 设备 API 经 UCX：有指针走 NVLink 直接读写，否则 RDMA |
 
-**故障 rank 重新加入：库提供的机制**（框架是否接通见 9.4）
+**故障 rank 重新加入：库提供的机制**（框架是否接通见 9.3）
 
 | | Mooncake | NIXL |
 |---|---|---|

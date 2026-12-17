@@ -15,7 +15,7 @@
 <rect x="285.0" y="112" width="470.0" height="42" rx="10" fill="#eff6ff"/>
 <text x="520.0" y="139" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">现有 rank</text>
 <rect x="765.0" y="112" width="230.0" height="42" rx="10" fill="#fffbeb"/>
-<text x="880.0" y="139" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">进程组</text>
+<text x="880.0" y="139" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">每个 rank 进程内都有</text>
 <rect x="1005.0" y="112" width="230.0" height="42" rx="10" fill="#ecfdf5"/>
 <text x="1120.0" y="139" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">新 rank</text>
 <rect x="59.0" y="166" width="202.0" height="40" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>

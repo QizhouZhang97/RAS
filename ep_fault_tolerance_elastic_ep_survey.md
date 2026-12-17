@@ -1064,7 +1064,7 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 - **vLLM 自己管成员，EP 库只需要实现几个钩子。** 扩缩容时 vLLM 按新规模另建一套进程组，暂停后切换。EP 库要做的是“先连上并屏蔽、提交时解除屏蔽或断开”。容错时 EP 库要做的是“报告故障、清 buffer、重新屏蔽”。
 - **两者对 expert 的处理顺序相反。** vLLM 计划缩容时先把 expert 迁走，退出方再退出。SGLang 让退出方先走，保留方自己从备份或磁盘补载。
 
-下面先讲 SGLang，再讲 vLLM，每个框架按容错、扩容、计划缩容的顺序。六张图的画法相同：每一列是一个参与方，从上到下是时间，编号是步骤。紫色是调用 EP 库，橙色是调用 Mooncake PG。EP 库一列按 Mooncake EP 画，箭头上写的是 Mooncake EP `Buffer` 的真实接口名；vLLM 的图写成“vLLM 的钩子 → Mooncake EP 的接口”。唯一的例外是 SGLang 计划缩容：Mooncake EP 在 SGLang 里不支持缩容，那张图按 NIXL EP 画。图按 SGLang `4e7e837706`、vLLM `7918d71537`、Mooncake `3c1cfbf6` 读代码整理，没有运行验证。
+下面先讲 SGLang，再讲 vLLM，每个框架按容错、扩容、计划缩容的顺序。六张图的画法相同：每一列是一个参与方，从上到下是时间，编号是步骤。紫色是调用 EP 库，橙色是调用 Mooncake PG。Mooncake PG 和 EP 库都不是独立的进程：它们是每个 rank 进程里的库，图里单独画成一列只是为了看清调用关系。指向 Mooncake PG 一列的箭头，表示该 rank 调用本进程里的 PG，再由 PG 经 RPC 找到 rank 0 进程里的协调者（见 9.2）。EP 库一列按 Mooncake EP 画，箭头上写的是 Mooncake EP `Buffer` 的真实接口名；vLLM 的图写成“vLLM 的钩子 → Mooncake EP 的接口”。唯一的例外是 SGLang 计划缩容：Mooncake EP 在 SGLang 里不支持缩容，那张图按 NIXL EP 画。图按 SGLang `4e7e837706`、vLLM `7918d71537`、Mooncake `3c1cfbf6` 读代码整理，没有运行验证。
 
 [SGLang 容错](#sglang-容错) · [SGLang 扩容](#sglang-扩容) · [SGLang 计划缩容](#sglang-计划缩容) · [vLLM 容错](#vllm-容错) · [vLLM 扩容](#vllm-扩容) · [vLLM 计划缩容](#vllm-计划缩容) · [对比](#两个框架的对比) · [总结：MORI 要做什么](#总结mori-要做什么)
 

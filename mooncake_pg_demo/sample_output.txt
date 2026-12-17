@@ -1,0 +1,62 @@
+[rank -] GPU: AMD Instinct MI355X
+[rank -] ROCm PyTorch 2.13.0+rocm10.0.0，HIP 7.15.26333
+===== 1. 建组：4 个 rank，容量 5 =====
+[rank 0] active_ranks=[1, 1, 1, 1, 0]  world_size=4  epoch=2
+===== 2. 集合通信和点对点 =====
+[rank 2] all_reduce(SUM) = 10（正确）
+[rank 1] all_reduce(SUM) = 10（正确）
+[rank 0] all_reduce(SUM) = 10（正确）
+[rank 3] all_reduce(SUM) = 10（正确）
+[rank 2] all_gather = [0, 10, 20, 30]
+[rank 1] all_gather = [0, 10, 20, 30]
+[rank 0] all_gather = [0, 10, 20, 30]
+[rank 3] all_gather = [0, 10, 20, 30]
+[rank 0] broadcast(src=0) = [42, 42, 42, 42]
+[rank 1] broadcast(src=0) = [42, 42, 42, 42]
+[rank 2] broadcast(src=0) = [42, 42, 42, 42]
+[rank 3] broadcast(src=0) = [42, 42, 42, 42]
+[rank 3] send → rank 0，recv ← rank 2 = 102
+[rank 3] 模拟故障：进程直接退出，不做任何清理
+[rank 0] send → rank 1，recv ← rank 3 = 103
+===== 3. 故障摘除：rank 3 的进程已退出 =====
+[rank 2] send → rank 3，recv ← rank 1 = 101
+[rank 1] send → rank 2，recv ← rank 0 = 100
+[rank 2] 失败的那次 all_reduce 用了 30.7 秒返回：get_local_success=False，get_failed_ranks_hint 指向 rank [3]，结果=6（不可用，要丢弃）
+[rank 0] 失败的那次 all_reduce 用了 30.8 秒返回：get_local_success=False，get_failed_ranks_hint 指向 rank [3]，结果=6（不可用，要丢弃）
+[rank 1] 失败的那次 all_reduce 用了 30.7 秒返回：get_local_success=False，get_failed_ranks_hint 指向 rank [3]，结果=6（不可用，要丢弃）
+[rank 0] active_ranks=[1, 1, 1, 0, 0]  world_size=3  epoch=3
+[rank 0] all_reduce(SUM) = 6（正确）
+===== 4. 原位接回：新进程顶替 rank 3 =====
+[rank 2] all_reduce(SUM) = 6（正确）
+[rank 1] all_reduce(SUM) = 6（正确）
+[rank 3] 新进程已建组（is_extension=True），调用 join_group 等待被激活
+[rank 3] join_group 返回，用了 0.5 秒
+[rank 0] recover_ranks([3]) → status=ProposalStatus.Applied，dropped_ranks=[]
+[rank 0] active_ranks=[1, 1, 1, 1, 0]  world_size=4  epoch=7
+[rank 2] recover_ranks([3]) → status=ProposalStatus.Applied，dropped_ranks=[]
+[rank 1] recover_ranks([3]) → status=ProposalStatus.Applied，dropped_ranks=[]
+[rank 1] all_reduce(SUM) = 10（正确）
+[rank 2] all_reduce(SUM) = 10（正确）
+[rank 0] all_reduce(SUM) = 10（正确）
+===== 5. 扩容：rank 4 加入空槽 =====
+[rank 3] all_reduce(SUM) = 10（正确）
+[rank 4] 新进程已建组（is_extension=True），调用 join_group 等待被激活
+[rank 4] join_group 返回，用了 0.7 秒
+[rank 1] recover_ranks([4]) → status=ProposalStatus.Applied，dropped_ranks=[]
+[rank 2] recover_ranks([4]) → status=ProposalStatus.Applied，dropped_ranks=[]
+[rank 0] recover_ranks([4]) → status=ProposalStatus.Applied，dropped_ranks=[]
+[rank 3] recover_ranks([4]) → status=ProposalStatus.Applied，dropped_ranks=[]
+[rank 0] active_ranks=[1, 1, 1, 1, 1]  world_size=5  epoch=11
+[rank 2] all_reduce(SUM) = 15（正确）
+[rank 1] all_reduce(SUM) = 15（正确）
+[rank 0] all_reduce(SUM) = 15（正确）
+[rank 3] all_reduce(SUM) = 15（正确）
+[rank 4] all_reduce(SUM) = 15（正确）
+[rank 4] deactivate_ranks([4]) → status=ProposalStatus.Applied
+===== 6. 计划缩容：rank 4 已主动离开 =====
+[rank 0] active_ranks=[1, 1, 1, 1, 0]  world_size=4  epoch=12
+[rank 0] all_reduce(SUM) = 10（正确）
+[rank 3] all_reduce(SUM) = 10（正确）
+[rank 2] all_reduce(SUM) = 10（正确）
+[rank 1] all_reduce(SUM) = 10（正确）
+演示完成：6 步全部通过。

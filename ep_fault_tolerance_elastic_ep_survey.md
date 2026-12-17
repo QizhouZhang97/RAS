@@ -972,6 +972,8 @@ PyTorch 默认的 NCCL 后端在建组时就固定了成员，不能在原组上
 
 #### 它在框架里的位置
 
+![Mooncake PG 在框架里的作用：框架的操作分别落在 EP 库、进程组和 TCPStore 上](ep_pg_in_framework.svg)
+
 以 SGLang 为例，EPLB 汇总负载统计用 WORLD `all_reduce`，传 expert 权重用分布式点对点通信；缺席的 peer 会影响这些操作。扩容时分发 expert 位置表则优先用 TCPStore，扩缩容收尾的 `scale_ready` barrier 也走 TCPStore。**部分同步绕开 PG，不代表故障后所有同步都绕开了 PG**（见 9.4）。
 
 ![Mooncake PG 的位置、成员视图和固定槽位](ep_pg_role.svg)
@@ -1055,110 +1057,9 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 
 **问题**：如果 MORI 不依赖 Mooncake PG、NIXL 这类外部库，自己支持运行时扩缩容（加入新 rank、计划内离开、故障 rank 换进程接回），需要做哪些东西。
 
-**结论**：如果要原位增减 rank，还要自己管理成员、让集合通信跟着变化，需要下面四层能力。接入具体框架时，先看哪些能力已由框架或进程组承担。
+**结论**：要补四层能力：① 启动、内存和连接能按 rank 增减；② EP kernel 按最大宽度构建，靠 mask 跳过未加入的 rank；③ 成员控制面；④ 成员可变的集合通信。只接 vLLM 需要 ①②，慢路径连 ① 都可以先不做。SGLang 的接回和扩缩容还需要 ③④，否则 MORI 只能跑在 Mooncake PG 上。
 
-1. **启动、对称内存和连接能按 rank 增减。** 这是最大的缺口：MORI 现在在初始化时把 rank 数固定，所有映射和连接靠一次全员交换建好。
-2. **EP kernel 按最大宽度构建，靠 mask 跳过未加入的 rank**，并提供连接、断开、改 mask 的接口。
-3. **成员控制面**：让所有 rank 对“现在有谁”一致，并能接纳和停用成员。MORI RAS 可以作基础，但现在只有心跳，没有成员视图。
-4. **成员可变的集合通信**：MORI 有集合通信，但参与者固定，也不是 `torch.distributed` 后端。
-
-**vLLM 可以换组，SGLang 走原位改成员。** vLLM 负责建备用组、切换和退役旧组。MORI 可做 ①② 来复用数据面，也可按新规模预建独立实例，但要允许新旧实例共存。SGLang 的接回和扩缩容绑定 Mooncake PG；即使只做故障降级，EPLB 仍依赖 WORLD 集合通信。若不用 Mooncake PG，就要提供等效能力或改框架，见 9.4。
-
-以下 MORI 的现状按 `d4b97b80f`（分支 `dev/ep_telemety`，不含 #1134）的代码整理，mask 部分按 #1134；没有运行验证。“要补什么”是本文的建议，不是 MORI 的既有计划。
-
-#### 为什么是这四层
-
-以 SGLang 配置 Mooncake PG 和弹性 EP 数据面为例：
-
-| 要做的事 | SGLang 现在由谁做 | 对应 MORI 的哪一层 |
-|---|---|---|
-| 新进程和现有成员交换地址、密钥，建立连接 | EP 库经 TCPStore 按 peer 交换（见附录 B.2） | ① |
-| 按当前宽度或预留容量 dispatch / combine，跳过缺席的 rank | Mooncake EP 或 NIXL EP 的 mask | ② |
-| 统一 PG 成员名单；接纳、停用 | Mooncake PG 的协调者和 Agent；不自动统一 EP mask | ③ |
-| 成员变化后仍能汇总负载、传 expert 权重 | WORLD 集合通信和分布式 P2P；扩容分发位置表和就绪同步另用 TCPStore | ④ |
-
-“不依赖外部库”要区分范围。MORI EP 可以不依赖别家的 EP 库，汇合点用自己的 TCP 启动方式或框架的 TCPStore。若还要求整个部署不装 NIXL，要另看 EPLB 的权重传输：启用 Elastic EP 时，vLLM 默认的异步 EPLB 在内置平台上要求 NIXL（ROCm 查 `nixl_rocm`），可改用同步 EPLB 和兼容的 `pynccl` 通信器。这样仍使用框架的进程组和通信库，不是整套系统只靠 MORI（`vllm/config/parallel.py:1301-1325`、`vllm/distributed/eplb/eplb_communicator.py:988-1001`）。
-
-#### 逐层：现状和要补的
-
-**① 启动、对称内存和连接**
-
-- **现状**：
-    - 启动接口依赖全员参与的 `Allgather` / `AllToAll` / `Barrier`，rank 和 world size 设一次就不变（`include/mori/application/bootstrap/base_bootstrap.hpp`）。实现有 MPI、TCP socket 和本地 Unix socket 三种。
-    - 每个对称内存对象的 peer 指针、IPC handle、rkey 数组都按 world size 分配，通过全员 `Allgather` 填好（`src/application/memory/symmetric_memory.cpp:110-354`）。
-    - 跨节点的 QP 按 world size 一次建全，用 `AllToAll` 交换（`src/application/context/context.cpp:124-192`）。之后可以补建 QP，但覆盖所有 peer，而且仍是全员操作（`context.cpp:579-622`）。
-    - 这条 SHMEM 路径没有按 peer 增删成员的接口。`ShmemFinalize()` 可以把状态重置为 `New`，但同一进程（多线程构建下为同一 GPU）共享一个状态槽，重复 `ShmemInit()` 会跳过，不能据此创建两个独立的组（`src/shmem/init.cpp:66-82, 742-749, 931-955`）。
-- **要补**：
-    - 按最大规模初始化，允许槽位为空。仅把 world size 设为最大规模会让全员交换等不到缺席的 rank（代码推断）。
-    - 单个 peer 的路径：发布和读取一个 peer 的元数据，只映射它的内存，只连它的 QP；离开时反过来。
-    - 进程重启后的重新映射：旧进程的 IPC handle 和 QP 失效，要能只替换这一个 peer。
-- **可以借鉴的**：MORI-IO 的点对点引擎已经能在运行时增删 peer（`RegisterRemoteEngine` / `DeregisterRemoteEngine`，`include/mori/io/engine.hpp:90-91`），RDMA 后端里也有 epoch 和世代计数。EP 和对称内存这条路径没有用到它。
-
-**② EP kernel 和接口**
-
-- **现状**：
-    - v1 的 world size 在配置里，buffer 按它分配（`include/mori/ops/dispatch_combine/dispatch_combine.hpp:136`）。
-    - v2 把 world size 编进了 kernel（`#define MORI_EP_WORLD_SIZE`，`src/ops/dispatch_combine_v2/ep_spec.cpp:308`），改变宽度就要使用另一份特化的 kernel。
-    - [#1134](https://github.com/ROCm/mori/pull/1134) 给节点内的部分 kernel 增加了每个 op 自己的故障 mask，可查询、修改和清除；它不是成员视图。
-- **要补**：
-    - kernel 按最大宽度构建，mask 的语义扩成“未加入或已离开的也屏蔽”，并补跨节点路径。
-    - 对齐 5.3(1) 那组接口：`update_memory_buffers`、`connect_ranks(activate=False)`、`update_mask_buffer`、`disconnect_ranks`。
-    - 按 rank 清零握手计数的入口，以及区分新旧进程的世代号（5.2(2)）。若要在旧组仍服务时准备新连接，不能在准备阶段要求全员静默；提交时仍要隔开新旧布局的 forward。
-
-**③ 成员控制面**
-
-- **现状**：
-    - RAS 是每进程一个的运行时，自己建 TCP 链路发心跳，有链路状态和进程身份（boot id 加启动时间），能区分同一 rank 号的新旧进程（`include/mori/ras/types.hpp:39,89-156`）。
-    - 协议只实现了 HELLO、LEAVE、HEARTBEAT 和它的应答；JOIN、PEER_SUSPECT 等类型已预留，但会被拒绝（`src/ras/protocol.hpp:41-43`）。
-    - peer 列表只来自 MORI-IO 的引擎事件，对称内存、EP、集合通信都没有接 RAS。
-    - 没有协调者、成员视图和 epoch，也没有 Python 绑定。
-- **要补**：
-    - 一个裁决者和带 epoch 的成员视图。9.2 的教训是单点：协调者固定在 rank 0，它退出后成员无法再变更。
-    - 加入和离开的协议：加入方声明准备好，现有成员都连好之后才提交，提交后各 rank 一起解除 mask。
-    - 把 EP 的 peer 接进 RAS，并给出按 rank 查询状态的接口（5.4(2)）。
-- **归属可选**：这一层可以留给框架。例如 vLLM 的计划扩缩容由框架和外部发起方协调，MORI 负责把指定的成员变化安全地落实到数据面。
-
-**④ 成员可变的集合通信**
-
-- **现状**：
-    - `mori.ccl` 有 all-to-all、all-gather、broadcast、all-reduce（`python/mori/ccl/collective.py`），`mori.cco` 是 NCCL 风格的 communicator，有 barrier。
-    - 参与者在构造时固定，没有 split、grow、shrink。
-    - 只是 MORI 自己的接口，不是 `torch.distributed` 后端。
-- **要补**（只在需要时）：
-    - 按成员视图跳过缺席的 rank。
-    - 包成 `torch.distributed` 后端，并提供 SGLang 用到的成员接口：`join_group`、`recover_ranks`、`deactivate_ranks`、`get_active_ranks`、`get_peer_state`（见 9.2 的 API 表）。
-- **什么时候不用 MORI 自己做**：框架能换组、已有能处理成员变化的 PG，或已改写相关集合通信。SGLang 的 TCPStore 心跳和表决不能替代故障重排里的 WORLD `all_reduce`。
-
-#### 一次扩容落在哪几层
-
-下面是建议的**预连接、再激活**方案，不是两个框架共用的调用顺序：
-
-| 步骤 | 做什么 | 层 |
-|---|---|---|
-| 1 | 新进程启动，发布自己的地址和密钥，读到现有成员的 | ① |
-| 2 | 现有成员逐个连接新 rank，保持屏蔽 | ①② |
-| 3 | 确认就绪，不再按旧布局发起 forward，排空在途操作，提交新的成员视图 | ③，或由框架协调 |
-| 4 | 隔离旧连接和旧写入，复位握手计数，安装新布局后统一解除屏蔽 | ①②，布局由框架负责 |
-| 5 | 同步就绪后恢复 forward；负载统计等集合通信也要适配新成员 | ④，或由框架换组 |
-
-缩容要先确认剩余槽位放得下全部逻辑 expert，排空在途操作，再按后端协议迁移或补载权重、屏蔽和断开。vLLM 在旧组上先迁移，SGLang 的 NIXL 路径则在退役后修复位置表，不能简单倒放扩容的步骤。
-
-#### 按目标取舍
-
-| 目标 | 需要的层 | 说明 |
-|---|---|---|
-| vLLM 复用 kernel / graph（快路径） | ①② | 还要适配无状态组，跨 manager 保持 buffer、地址和容量布局有效 |
-| vLLM 不复用 kernel（慢路径） | 可不做增量连接 | 预建独立实例，切换后再清理旧实例。若只能先销毁再初始化，须改 vLLM 时序 |
-| SGLang 故障后降级运行 | ② 的故障处理，另需解决成员一致和④ | 要确保 EPLB 等通信能跨过失效进程；默认固定组加 mask 不足以保证继续服务 |
-| SGLang 原位接回和扩缩容 | ①②，另需③④ | 复用或替代 Mooncake PG 的成员与通信能力，或改 SGLang。还需适配 ROCm、后端准入和 dispatcher |
-
-建议先验证 vLLM 无状态组下的冷启动和新旧实例共存，再决定做预建切换还是投入 ①②。若目标包括 SGLang 的进程退出容错，应同时确定谁负责成员一致、故障后的集合通信和 P2P。
-
-#### 没有核对的地方
-
-- MORI 现状来自读代码，其中启动、对称内存、集合通信和 RAS 的部分是先做了一遍全仓检索，再抽查了关键位置（world size 编进 kernel、按 world size 分配的 peer 数组、RAS 协议只实现四种消息、MORI-IO 的增删 peer 接口、没有 `torch.distributed` 后端）。没有逐行通读。
-- 读的是 `dev/ep_telemety` 分支，不是 main；故障接口另按 `791ecd85e` 核对。两者都不能直接当成部署镜像里的 MORI 版本。
-- “要补什么”和“一次扩容落在哪几层”是按别家做法推出来的建议，没有原型验证。特别是对称内存按 peer 重新映射在 HIP 上是否可行，5.3(3) 已经列为需要验证。
+逐层的现状、要对齐的接口和按目标的取舍要对着两个框架的流程看，所以放在 [9.4 的总结](#总结mori-要做什么)。
 
 ### 9.4 SGLang 和 vLLM 的容错与扩缩容
 
@@ -1172,7 +1073,7 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 
 下面先讲 SGLang，再讲 vLLM，每个框架按容错、扩容、计划缩容的顺序。六张图的画法相同：每一列是一个参与方，从上到下是时间，编号是步骤。紫色是调用 EP 库，橙色是调用 Mooncake PG。EP 库一列按 Mooncake EP 画，箭头上写的是 Mooncake EP `Buffer` 的真实接口名；vLLM 的图写成“vLLM 的钩子 → Mooncake EP 的接口”。唯一的例外是 SGLang 计划缩容：Mooncake EP 在 SGLang 里不支持缩容，那张图按 NIXL EP 画。图按 SGLang `4e7e837706`、vLLM `7918d71537`、Mooncake `3c1cfbf6` 读代码整理，没有运行验证。
 
-[SGLang 容错](#sglang-容错) · [SGLang 扩容](#sglang-扩容) · [SGLang 计划缩容](#sglang-计划缩容) · [vLLM 容错](#vllm-容错) · [vLLM 扩容](#vllm-扩容) · [vLLM 计划缩容](#vllm-计划缩容) · [对比](#两个框架的对比) · [MORI 要提供什么](#mori-接进去要提供什么)
+[SGLang 容错](#sglang-容错) · [SGLang 扩容](#sglang-扩容) · [SGLang 计划缩容](#sglang-计划缩容) · [vLLM 容错](#vllm-容错) · [vLLM 扩容](#vllm-扩容) · [vLLM 计划缩容](#vllm-计划缩容) · [对比](#两个框架的对比) · [总结：MORI 要做什么](#总结mori-要做什么)
 
 #### SGLang 容错
 
@@ -1306,45 +1207,62 @@ vLLM 的 `mooncake_ep` 后端始终用 elastic buffer。worker 每步调用 `que
 | 退出方怎么离开进程组 | 调用 Mooncake PG 的 `deactivate_ranks` 停用自己 | 丢弃自己的进程组；保留方已经在新组上 |
 | 限制 | Mooncake EP 不支持，只能用 NIXL EP；attention TP 为 1；剩余槽位要放得下全部 expert | 需要 EPLB 和 Ray 后端 |
 
-#### MORI 接进去要提供什么
+#### 总结：MORI 要做什么
 
-两个框架都已经接入 MORI 的普通收发（vLLM 的 `MoriAll2AllManager` 和 `MoriEPv2All2AllManager`，SGLang 的 `moriep.py`），但都没有实现上面图里的紫色步骤。把六张图里用到的 Mooncake EP 接口合在一起，就是 MORI 要对齐的清单：
+两个框架都已经接入 MORI 的普通收发（vLLM 的 `MoriAll2AllManager` 和 `MoriEPv2All2AllManager`，SGLang 的 `moriep.py`），但都没有实现上面图里的紫色步骤。vLLM 这边只要补 EP 库的接口；SGLang 这边还缺一个成员可变的进程组。
 
-| Mooncake EP 的接口 | 谁在用 | 用途 |
+下面的 MORI 现状按 `d4b97b80f`（分支 `dev/ep_telemety`）整理，mask 部分按 #1134（`791ecd85e`）。“要补”是本文的建议，不是 MORI 的既有计划。
+
+**MORI 缺的四层能力**
+
+| 层 | 现状 | 要补 |
+|---|---|---|
+| ① 启动、内存和连接按 rank 增减 | rank 数在初始化时固定，映射和连接靠一次全员交换建好。v1 走 SHMEM，一个进程只有一份状态；v2 走 `mori.cco` communicator，同一进程可以开多个，但每个的成员同样固定 | 按最大规模预留，允许空槽；能只连接、断开、重新映射一个 peer |
+| ② EP kernel 和接口 | world size 在 v1 的配置里，v2 编进了 kernel。#1134 的 mask 只覆盖节点内，超时为 0（默认）时不生效，v2 只有 flydsl 后端有 | kernel 按最大宽度构建，mask 兼表示“未加入”；下表的接口；区分新旧进程的世代号（5.2(2)） |
+| ③ 成员控制面 | RAS 只有心跳和链路状态，按引擎而不是按 rank 记 peer，没有成员视图，EP 也没有接入 | 带 epoch 的成员视图，加入和离开的协议。这一层可以留给框架（vLLM 就是） |
+| ④ 成员可变的集合通信 | `mori.ccl`、`mori.cco` 的参与者在构造时固定，也不是 `torch.distributed` 后端 | 只有 SGLang 不用 Mooncake PG 时才需要 |
+
+① 可以借鉴 MORI-IO：它的点对点引擎已经能在运行时增删 peer（`RegisterRemoteEngine` / `DeregisterRemoteEngine`）。代码位置：`src/shmem/init.cpp:66-82, 742-749`、`src/cco/cco_init.cpp:309-316, 509-528`、`src/ops/dispatch_combine_v2/ep_spec.cpp:308`、`include/mori/ras/types.hpp:37-39`、`python/mori/ccl/collective.py`。
+
+**要对齐的接口**
+
+六张图里用到的接口合在一起。NIXL EP 提供同名同参的一组（见附录 B.2），MORI 照此提供最省事。
+
+| 接口 | 谁在用 | 用途 |
 |---|---|---|
 | `update_memory_buffers(num_ranks=最大规模, …)` | vLLM 扩缩容、SGLang 扩容 | 启动时按最大规模预留 |
 | `connect_ranks(remote_ranks, activate=True/False)` | vLLM 扩容、SGLang 扩容 | 运行中连接新 rank；`activate=False` 表示连上但保持屏蔽 |
-| `disconnect_ranks(remote_ranks)` | vLLM 缩容 | 运行中断开 rank |
-| `update_mask_buffer(rank, mask)` | vLLM 扩容、vLLM 容错 | 屏蔽或解除屏蔽一个 rank |
+| `disconnect_ranks(remote_ranks)` | vLLM 缩容、SGLang 缩容 | 运行中断开 rank |
+| `update_mask_buffer(rank, mask)` | vLLM 扩容和容错、SGLang 缩容 | 屏蔽或解除屏蔽一个 rank |
 | `query_mask_buffer(mask)` | vLLM 容错、SGLang 扩容之后 | 读出 kernel 超时后置的故障 mask |
 | `clean_mask_buffer()`、`get_local_buffer_tensor()` | vLLM 容错 | 恢复前清空 mask 和本地 buffer |
 | `set_tcp_store_group(store)` | vLLM 换组、SGLang 扩容 | 换一个 TCP store 做元数据交换，buffer 不重建 |
-| `dispatch` / `combine` 的 `active_ranks`、`timeout_us` 参数 | SGLang 容错（legacy buffer） | 调用方传入名单；超时后 kernel 清位 |
-| `update_ep_member()` | SGLang 接回（legacy buffer） | 经进程组重新交换地址，重连 |
+| `dispatch` / `combine` 的 `active_ranks`、`timeout_us` | SGLang 容错（legacy buffer） | 调用方传入名单；超时后 kernel 清位 |
+| `update_ep_member()` | SGLang 接回（legacy buffer） | 全组经进程组重新交换地址，重建连接 |
 
-按目标分，要做的事如下。四层能力的编号见 9.3。
+**按目标取舍**
 
-| 目标 | 图里对应的步骤 | MORI 要提供 | 框架侧要改 |
+| 目标 | 需要的层 | MORI 要提供 | 框架侧要改 |
 |---|---|---|---|
-| vLLM 容错 | vLLM 容错图第 1、2、5、10、12 步 | kernel 超时后置 mask；`query_mask_buffer`、`clean_mask_buffer`、`update_mask_buffer` 的等价接口；能清空本地 buffer（② 的故障处理部分） | 实现 manager 的四个钩子，把 `mori` 加进容错后端名单 |
-| vLLM 扩缩容，慢路径 | 不经过 EP 库的钩子 | 同一进程里新旧两个实例能共存，旧实例能销毁 | 基本不用改；要验证 MORI 的初始化能重复进行 |
-| vLLM 扩缩容，快路径 | vLLM 扩容图第 4、6、7、12 步，缩容图第 8 步 | 按最大规模预留；`connect_ranks(…, activate=False)`、`update_mask_buffer`、`disconnect_ranks` 的等价接口；buffer 跨进程组存活（①②） | 实现 `stage_ep_size`、`commit_ep_size`、`mask_remote_ranks`，把 `mori` 加进可复用 kernel 的名单 |
-| SGLang 故障降级 | SGLang 容错图第 1 步 | `dispatch` / `combine` 接受调用方的 `active_ranks` 和超时，超时后清位（② 的故障处理部分） | MORI 的 dispatcher 传入 `active_ranks`。重排用的集合通信要能跨过已退出的进程，这一点取决于进程组 |
-| SGLang 接回 | SGLang 容错图第 11 步 | `update_ep_member()` 的等价接口：只和重启的那个进程重新建连（①） | 第 8、9 步是 Mooncake PG 的接口，见下一行 |
-| SGLang 扩容 | SGLang 扩容图第 3、15、16、17 步 | 按最大规模预留；运行中 `connect_ranks`；用 expert 总数表示宽度；`query_mask_buffer`（①②） | 放开对 Mooncake PG 的断言不现实。要么 MORI 的 rank 跑在 Mooncake PG 上，要么 MORI 提供同样接口的进程组（③④） |
+| vLLM 容错 | ② 的故障处理 | kernel 超时后置 mask；查询、清空、设置 mask；清空本地 buffer | 实现 manager 的四个钩子，置 `support_fault_tolerance`，把 `mori` 加进容错后端名单 |
+| vLLM 扩缩容，慢路径 | 无 | 新旧两个实例能在同一进程共存，旧实例能销毁。v2 已能开多个 communicator；v1 的 SHMEM 只有一份状态，要先销毁再初始化 | v2 待验证；v1 要改 vLLM 的切换时序 |
+| vLLM 扩缩容，快路径 | ①② | 按最大规模预留；`connect_ranks(…, activate=False)`、`update_mask_buffer`、`disconnect_ranks`；buffer 跨进程组存活 | 实现 `stage_ep_size`、`commit_ep_size`、`mask_remote_ranks`，把 `mori` 加进可复用 kernel 的名单 |
+| SGLang 故障降级 | ② 的故障处理，加④ | `dispatch` / `combine` 接受调用方的 `active_ranks` 和超时 | dispatcher 传入 `active_ranks`；EPLB 的 WORLD `all_reduce` 要能跨过已退出的进程，默认的固定组做不到 |
+| SGLang 接回 | ①，加③④ | `update_ep_member()` 的等价接口 | 接纳走 Mooncake PG 的接口 |
+| SGLang 扩容、缩容 | ①②，加③④ | 按最大规模预留；运行中 `connect_ranks` / `disconnect_ranks`；用 expert 总数表示宽度 | 扩缩容绑定 Mooncake PG。要么 MORI 跑在 Mooncake PG 上（缺 ROCm 支持），要么 MORI 提供同样接口的进程组 |
 
-**判断**：
+**建议的顺序**
 
-- vLLM 这边工作量小，而且可以分步做：先容错，再用慢路径跑通扩缩容，最后做快路径。慢路径最大的风险是 MORI 现在的 SHMEM 初始化在同一进程里只能做一次（见 9.3 ①）。
-- SGLang 这边 EP 库本身要做的不多，难点在进程组。图里橙色的步骤都是 Mooncake PG 的接口，MORI 不依赖它就要自己做成员控制面和成员可变的集合通信。
-- 接口上最省事的做法是让 MORI 的 buffer 直接提供和 Mooncake EP 同名同参的这组方法。NIXL EP 就是这么做的（见附录 B.2），两个框架里 NIXL 和 Mooncake 的接入代码因此几乎一样。
+- 先做 vLLM：容错，然后慢路径扩缩容，最后快路径。每一步都能单独交付。
+- SGLang 的 EP 库部分不多，难点在进程组。先决定用 Mooncake PG 还是自己做 ③④，再动 EP 库。
+- 整个部署是否还要装 NIXL 要另看：vLLM 启用 Elastic EP 时，默认的异步 EPLB 用 NIXL 传权重，可改用同步 EPLB（`vllm/config/parallel.py:1301-1325`）。
 
-**没有核对的地方**：
+**没有核对的地方**
 
-- 六张图都来自读代码，没有运行任何一个流程。SGLang 缩容的步骤是先做了一遍检索，再抽查了断开、退出方 `deactivate_ranks`、位置表修补这三处。
-- SGLang 的 elastic buffer 下故障 rank 能不能接回没有核对：`_refresh_ep_members` 在 elastic 模式下直接返回，不调用 `update_ep_member()`。容错图因此按 legacy buffer 画。
+- 六张图和 MORI 现状都来自读代码，没有运行任何流程，也没有原型验证。MORI 读的是开发分支，不能当成部署镜像里的版本。
+- SGLang 的 elastic buffer 不支持故障 rank 接回（启动参数有断言），容错图因此按 legacy buffer 画。
 - vLLM 的编排器怎么汇总各 engine 的 mask 不在 vLLM 仓库里，图里按接口和文档推断。
-- “MORI 要提供什么”是按调用位置推出来的，没有原型验证。
+- 对称内存按 peer 重新映射在 HIP 上是否可行没有验证（5.3(3)）。
 
 ---
 
@@ -1361,7 +1279,7 @@ vLLM 的 `mooncake_ep` 后端始终用 elastic buffer。worker 每步调用 `que
 | vLLM、SGLang（1.3 的首次核对） | vLLM main `a7969e7`、SGLang main `c00c79d`（2026-12-10） | 重新克隆 |
 | SGLang（第 9 节及相关正文、图示复核） | main `4e7e837706`（2026-12-14） | `/apps/qizzhang/sglang` |
 | vLLM（9.3、9.4 及相关正文、图示复核） | main `7918d71537`（2026-12-16） | `/apps/qizzhang/vllm` |
-| MORI（9.3 的基线） | `dev/ep_telemety`，`d4b97b80f`，不含故障分支 | `/apps/qizzhang/mori/` |
+| MORI（9.3 和 9.4 总结的基线） | `dev/ep_telemety`，`d4b97b80f`，不含故障分支 | `/apps/qizzhang/mori/` |
 | MORI（故障接口） | `origin/ep-intranode-fault-tolerance`（[PR #1134](https://github.com/ROCm/mori/pull/1134)，`791ecd85e`） | `/apps/qizzhang/mori/` |
 
 “路径”是调研时的本地位置，复查以提交号为准。vLLM 的 `docker/Dockerfile.rocm_base` 默认指定 MORI `v1.2.4`，`Dockerfile.rocm_base_gfx1250` 指定 `2958fce6`；不能把开发分支或未合入的故障接口当作镜像已有功能。所有结论来自静态阅读代码、文档和测试，没有编译或运行通信库。

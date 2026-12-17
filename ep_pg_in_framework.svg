@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Mooncake PG 在框架里的作用</title>
+<desc id="desc">以 SGLang 为例：框架里的操作分别落在 EP 库、进程组和 TCPStore 上，Mooncake PG 承接中间这一列。</desc>
+<defs>
+<marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+<marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
+<marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+<marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
+</defs>
+<rect width="1280" height="800" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Mooncake PG 在框架里的作用</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start">以 SGLang 为例：框架里的操作分别落在 EP 库、进程组和 TCPStore 上，Mooncake PG 承接中间这一列。</text>
+
+<!-- framework band -->
+<rect x="40" y="108" width="1200" height="272" rx="12" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
+<text x="64" y="142" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">框架 / SGLang</text>
+
+<text x="224" y="176" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">每层 MoE 的 token 收发</text>
+<rect x="64" y="190" width="320" height="50" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="224" y="221" font-size="17" fill="#1f2937" text-anchor="middle">dispatch / combine</text>
+
+<text x="640" y="176" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">所有 rank 一起做的操作</text>
+<rect x="450" y="190" width="380" height="50" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="640" y="221" font-size="17" fill="#1f2937" text-anchor="middle">EPLB 汇总负载：WORLD all_reduce</text>
+<rect x="450" y="250" width="380" height="50" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="640" y="281" font-size="17" fill="#1f2937" text-anchor="middle">迁移 expert 权重：isend / irecv</text>
+<rect x="450" y="310" width="380" height="50" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="640" y="341" font-size="17" fill="#1f2937" text-anchor="middle">接回和扩缩容：join_group 等成员接口</text>
+
+<text x="1056" y="176" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">绕开进程组的同步</text>
+<rect x="896" y="190" width="320" height="50" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1056" y="221" font-size="17" fill="#1f2937" text-anchor="middle">扩容时分发 expert 位置表</text>
+<rect x="896" y="250" width="320" height="50" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1056" y="281" font-size="17" fill="#1f2937" text-anchor="middle">扩缩容表决、scale_ready barrier</text>
+
+<!-- arrows down -->
+<path d="M224 380 L224 422" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
+<path d="M640 380 L640 422" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
+<path d="M1056 380 L1056 422" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
+
+<!-- components -->
+<rect x="64" y="426" width="320" height="118" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="224" y="462" font-size="21" fill="#059669" text-anchor="middle" font-weight="bold">Mooncake EP</text>
+<text x="224" y="494" font-size="17" fill="#1f2937" text-anchor="middle">token 收发不经过 PG</text>
+<text x="224" y="522" font-size="17" fill="#1f2937" text-anchor="middle">等待超时 → 置本地 mask</text>
+
+<rect x="450" y="426" width="380" height="118" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+<text x="640" y="462" font-size="21" fill="#2563eb" text-anchor="middle" font-weight="bold">Mooncake PG</text>
+<text x="640" y="494" font-size="17" fill="#1f2937" text-anchor="middle">成员可变的 torch.distributed 后端</text>
+<text x="640" y="522" font-size="17" fill="#1f2937" text-anchor="middle">故障摘除 · 原位接回 · 扩缩容</text>
+
+<rect x="896" y="426" width="320" height="118" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1056" y="462" font-size="21" fill="#d97706" text-anchor="middle" font-weight="bold">TCPStore</text>
+<text x="1056" y="494" font-size="17" fill="#1f2937" text-anchor="middle">键值存储</text>
+<text x="1056" y="522" font-size="17" fill="#1f2937" text-anchor="middle">不经过 PG</text>
+
+<path d="M384 485 L446 485" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a6b7280)"/>
+<text x="417" y="572" font-size="15" fill="#6b7280" text-anchor="middle">legacy 建连时借 PG 交换地址和密钥</text>
+
+<!-- what changes when a rank exits -->
+<text x="40" y="620" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">有 rank 退出时，中间这一列怎么办</text>
+<rect x="40" y="636" width="584" height="84" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="64" y="668" font-size="18" fill="#6b7280" text-anchor="start" font-weight="bold">默认的 NCCL 后端</text>
+<text x="64" y="698" font-size="17" fill="#1f2937" text-anchor="start">建组时固定成员，不能在原组上摘除、接回或增减 rank</text>
+<rect x="656" y="636" width="584" height="84" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="680" y="668" font-size="18" fill="#2563eb" text-anchor="start" font-weight="bold">Mooncake PG</text>
+<text x="680" y="698" font-size="17" fill="#1f2937" text-anchor="start">摘除该 rank，幸存者拿到同一份名单，之后的集合通信跳过它</text>
+
+<text x="40" y="766" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">PG 只统一成员：不补齐失败那次操作的数据，也不管 EP 的 mask 和连接，这两块仍由框架衔接。</text>
+</svg>

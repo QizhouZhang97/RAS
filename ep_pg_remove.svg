@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1502" viewBox="0 0 1280 1502" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">摘除 rank 3：8 个进程里，PG 的各个角色做了什么</title><desc id="desc">默认模式，一个 8 rank 的组；10 / 30 秒为默认值。按代码整理，没有运行验证。</desc><defs>
+<title id="title">摘除 rank 3：8 个进程里，PG 的各个角色做了什么</title><desc id="desc">默认模式，一个 8 rank 的组；10 / 30 秒为默认值。英文名是 Mooncake 源码里的函数和 RPC。按代码整理，没有运行验证。</desc><defs>
 <marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>
 <marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
 <marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker>
@@ -8,7 +8,7 @@
 </defs>
 <rect x="0" y="0" width="1280" height="1502" rx="0" fill="#fff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">摘除 rank 3：8 个进程里，PG 的各个角色做了什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">默认模式，一个 8 rank 的组；10 / 30 秒为默认值。按代码整理，没有运行验证。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">默认模式，一个 8 rank 的组；10 / 30 秒为默认值。英文名是 Mooncake 源码里的函数和 RPC。按代码整理，没有运行验证。</text>
 <text x="40" y="126" font-size="21" fill="#2563eb" text-anchor="start" font-weight="bold">① 谁是谁：每个进程里的 PG 角色</text>
 <rect x="40" y="144" width="140" height="206" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="110.0" y="171" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 0 进程</text>
@@ -103,42 +103,44 @@
 <path d="M410 664 L410 1280" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <path d="M670 664 L670 1280" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <path d="M930 664 L930 1280" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
-<rect x="40" y="682" width="232" height="87" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<rect x="40" y="682" width="262" height="87" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
 <text x="52" y="707" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">1. 等不到 rank 3</text>
-<text x="52" y="730" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">传输返回 FAILED，或等满</text>
-<text x="52" y="753" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">10 秒后探活，对端不在</text>
+<text x="52" y="730" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">getTransferStatus()：FAILED，</text>
+<text x="52" y="753" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">或 10 秒后 probePeerAliveByID()</text>
 <path d="M150 811 L670 811" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#adc2626)"/>
-<text x="164" y="802" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">2. 交给 Agent：到 rank 3 失败，到其余 peer 成功</text>
+<text x="164" y="802" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">2. pushLinkEvent()：rank 3 = Failure，其余 peer = Success</text>
 <path d="M670 857 L930 857" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#adc2626)"/>
-<text x="684" y="848" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">3. 上报链路报告</text>
+<text x="684" y="848" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">3. RPC reportLinkEvent</text>
 <path d="M150 909 L930 909" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
 <circle cx="410" cy="909" r="5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
 <circle cx="670" cy="909" r="5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
-<text x="164" y="900" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">4. 请求同步（sync_after_failure），经通信器和 Agent 发给协调者</text>
+<text x="164" y="900" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">4. syncAfterFailure()，经通信器和 Agent 发 RPC syncAfterFailure 给协调者</text>
 <rect x="946" y="795" width="294" height="87" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="958" y="820" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">协调者：开 30 秒汇总窗口</text>
-<text x="958" y="843" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">收到第一条“通变不通”时开启，</text>
+<text x="958" y="820" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">tryOpenReconciliationWindow()</text>
+<text x="958" y="843" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">收到第一条 Failure：开 30 秒窗口</text>
 <text x="958" y="866" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">窗口内继续收其余幸存者的报告</text>
-<rect x="946" y="943" width="294" height="110" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="958" y="968" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">5. 窗口关闭，裁决</text>
-<text x="958" y="991" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">健康集合 = {0,1,2,4,5,6,7}</text>
-<text x="958" y="1014" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 不在其中：停用它的槽位，</text>
-<text x="958" y="1037" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">组视图 epoch 加一</text>
+<rect x="946" y="943" width="294" height="133" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="958" y="968" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">5. tryCloseReconciliationWindow()</text>
+<text x="958" y="991" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">extendHealthySet() 得到健康集合</text>
+<text x="958" y="1014" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">{0,1,2,4,5,6,7}，不含 rank 3</text>
+<text x="958" y="1037" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">applyAutoDeactivate()：停用槽位，</text>
+<text x="958" y="1060" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">组视图 epoch 加一</text>
 <path d="M930 1097 L670 1097" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
-<text x="684" y="1088" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">6. 新视图（rank 3 已停用）</text>
-<text x="946" y="1102" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">同时推给每个在线成员的 Agent</text>
+<text x="684" y="1088" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">6. RPC onViewUpdate</text>
+<text x="946" y="1102" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">推给每个在线成员（rank 3 已停用）</text>
 <path d="M670 1143 L410 1143" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
-<text x="424" y="1134" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">7. 应用视图</text>
+<text x="424" y="1134" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">7. applyGroupState()</text>
 <path d="M410 1189 L150 1189" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
-<text x="164" y="1180" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">8. 同步返回</text>
+<text x="164" y="1180" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">8. 返回 Reconciled</text>
 <rect x="143" y="909" width="14" height="280" rx="3" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.2"/>
 <text x="166" y="1027.0" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">worker 阻塞等待</text>
 <text x="166" y="1049.0" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">失败的那次操作</text>
 <text x="166" y="1071.0" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">此时还没有返回</text>
 <text x="426" y="1169" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">active_ranks[3] = 0</text>
-<rect x="40" y="1203" width="232" height="64" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="40" y="1203" width="262" height="87" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="52" y="1228" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">9. 失败的那次操作返回</text>
 <text x="52" y="1251" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">结果缺 rank 3 的贡献</text>
+<text x="52" y="1274" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">get_local_success() 为 False</text>
 <text x="40" y="1324" font-size="21" fill="#2563eb" text-anchor="start" font-weight="bold">③ 结果：成员名单变了，编号没变</text>
 <text x="40" y="1377" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">摘除前</text>
 <rect x="102" y="1350" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
@@ -193,6 +195,6 @@
 <text x="918" y="1410" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">7</text>
 <text x="960" y="1368" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">active_ranks（下方是 rank 号）</text>
 <text x="960" y="1392" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">之后的集合通信跳过 rank 3</text>
-<text x="40" y="1446" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">另一条路径：rank 3 的 Agent 心跳停止满 30 秒时，协调者直接把它置为离线（Offline），不等汇总窗口。</text>
+<text x="40" y="1446" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">另一条路径：rank 3 的 Agent 心跳（RPC heartbeat）停止满 30 秒时，handleTimedOutAgent() 直接把它置为 Offline，不等汇总窗口。</text>
 <text x="40" y="1474" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">PG 只统一成员名单；失败那次操作是否重试、EP 的 mask 和 expert 布局怎么调整，由框架决定。</text>
 </svg>

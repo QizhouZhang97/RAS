@@ -9,7 +9,7 @@
 </defs>
 <rect x="0" y="0" width="1280" height="1476" rx="0" fill="#fff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">图示单个 PG 的激活协议；SGLang 扩容和故障接回涉及的组不同。紫色是框架调用的 API。20 / 300 秒为默认值。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">图示单个 PG 的激活协议；SGLang 扩容和故障接回涉及的组不同。紫色是框架调用的 Python API，其余英文名是源码里的 RPC 和函数。</text>
 <rect x="40" y="112" width="480" height="44" rx="10" fill="#eff6ff"/>
 <text x="280" y="140" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">新的 rank 3 进程（加入方）</text>
 <rect x="540" y="112" width="200" height="44" rx="10" fill="#fffbeb"/>
@@ -32,60 +32,60 @@
 <path d="M880 208 L880 1254" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <path d="M1130 208 L1130 1254" fill="none" stroke="#d1d5db" stroke-width="1.6" stroke-dasharray="5 5"/>
 <path d="M400 248 L640 248" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
-<text x="414" y="239" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">1. 注册 rank 3（新会话）</text>
+<text x="414" y="239" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">1. registerAgent（新会话）</text>
 <rect x="40" y="222" width="224" height="64" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="52" y="247" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">建组（扩展模式）</text>
+<text x="52" y="247" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">is_extension=True 建组</text>
 <text x="52" y="270" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">组里只有自己，可本地预热</text>
 <rect x="1016" y="222" width="224" height="64" rx="10" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1028" y="247" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">照常工作</text>
 <text x="1028" y="270" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">7 个成员继续集合通信</text>
 <rect x="532" y="270" width="216" height="87" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="544" y="295" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">2. 记为健康</text>
+<text x="544" y="295" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">2. Synced → Healthy</text>
 <text x="544" y="318" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 和各成员的链路</text>
 <text x="544" y="341" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">都互通之后</text>
 <rect x="40" y="387" width="224" height="87" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="52" y="412" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">join_group</text>
+<text x="52" y="412" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">join_group(pg)</text>
 <text x="52" y="435" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">3. 停止接收新操作，</text>
-<text x="52" y="458" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">排空已有任务</text>
+<text x="52" y="458" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">drainTasks() 排空已有任务</text>
 <path d="M150 508 L640 508" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#a2563eb)"/>
 <circle cx="400" cy="508" r="5" fill="#fff" stroke="#2563eb" stroke-width="2"/>
-<text x="164" y="499" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">4. 声明准备好，经 Agent 发给协调者</text>
+<text x="164" y="499" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">4. confirmReadyForActivation，经 Agent 发给协调者</text>
 <path d="M640 554 L880 554" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
-<text x="654" y="545" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">5. 视图：rank 3 待激活</text>
+<text x="654" y="545" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">5. rank 3：AwaitingActivation</text>
 <path d="M880 598 L1130 598" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
 <text x="894" y="589" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">记入本地缓存</text>
 <rect x="1016" y="620" width="224" height="87" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1028" y="645" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">get_peer_state</text>
+<text x="1028" y="645" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">get_peer_state(pg, [3])</text>
 <text x="1028" y="668" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">6. 读本地缓存：</text>
 <text x="1028" y="691" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 可以激活了</text>
 <rect x="1016" y="721" width="224" height="64" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1028" y="746" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">recover_ranks</text>
+<text x="1028" y="746" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">recover_ranks(pg, [3])</text>
 <text x="1028" y="769" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">7. 提议激活 rank 3</text>
 <path d="M1130 819 L640 819" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
 <circle cx="880" cy="819" r="5" fill="#fff" stroke="#059669" stroke-width="2"/>
-<text x="654" y="810" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">经 Agent 把提议发给协调者</text>
-<rect x="532" y="841" width="216" height="110" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="544" y="866" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">8. 检查并提交</text>
-<text x="544" y="889" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">8 个成员都健康、两两</text>
-<text x="544" y="912" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">互通、端点已发布：</text>
-<text x="544" y="935" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">激活 rank 3，epoch 加一</text>
+<text x="654" y="810" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">proposeViewUpdate(is_activation=true)</text>
+<rect x="512" y="841" width="256" height="110" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="524" y="866" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">8. tryAdmitPendingProposals()</text>
+<text x="524" y="889" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">isActivatableSet()：8 个成员</text>
+<text x="524" y="912" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">都健康、两两互通、端点已发布</text>
+<text x="524" y="935" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">提交：激活 rank 3，epoch 加一</text>
 <path d="M640 991 L400 991" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
-<text x="414" y="982" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">9. 新视图</text>
+<text x="414" y="982" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">9. onViewUpdate</text>
 <path d="M640 991 L880 991" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
-<text x="654" y="982" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">9. 新视图</text>
+<text x="654" y="982" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">9. onViewUpdate</text>
 <path d="M400 1035 L640 1035" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a059669)"/>
-<text x="414" y="1026" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">确认</text>
+<text x="414" y="1026" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">ViewUpdateAck</text>
 <path d="M880 1035 L640 1035" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#a059669)"/>
-<text x="654" y="1026" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">确认</text>
+<text x="654" y="1026" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">ViewUpdateAck</text>
 <path d="M400 1079 L150 1079" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
-<text x="164" y="1070" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">应用视图</text>
+<text x="164" y="1070" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState()</text>
 <path d="M880 1079 L1130 1079" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#a059669)"/>
-<text x="894" y="1070" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">应用视图</text>
+<text x="894" y="1070" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState()</text>
 <text x="166" y="1103" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">active_ranks[3] = 1</text>
 <text x="896" y="1103" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">active_ranks[3] = 1</text>
 <path d="M640 1141 L1130 1141" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#ad97706)"/>
 <circle cx="880" cy="1141" r="5" fill="#fff" stroke="#d97706" stroke-width="2"/>
-<text x="654" y="1132" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">10. 提议结果：Applied</text>
+<text x="654" y="1132" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">10. ProposeViewUpdateResponse：Applied</text>
 <text x="654" y="1163" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">收齐确认后才回复</text>
 <rect x="143" y="508" width="14" height="571" rx="3" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.2"/>
 <text x="166" y="584" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">join_group 阻塞</text>
@@ -100,7 +100,7 @@
 <text x="52" y="1190" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">可以参与集合通信</text>
 <rect x="1016" y="1181" width="224" height="64" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="1028" y="1206" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">recover_ranks 返回</text>
-<text x="1028" y="1229" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">检查状态和被丢掉的 rank</text>
+<text x="1028" y="1229" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">看 status / dropped_ranks</text>
 <text x="40" y="1298" font-size="21" fill="#2563eb" text-anchor="start" font-weight="bold">结果：rank 3 回到原来的槽位</text>
 <text x="40" y="1351" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">接回前</text>
 <rect x="102" y="1324" width="40" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
@@ -155,6 +155,6 @@
 <text x="918" y="1384" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">7</text>
 <text x="960" y="1342" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">active_ranks（下方是 rank 号）</text>
 <text x="960" y="1366" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">集合通信重新包含 rank 3</text>
-<text x="40" y="1420" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">第 8 步检查通过就提交，不回滚：之后 20 秒内没确认的 rank 被置为离线，提议返回 AppliedWithDroppedRanks。</text>
+<text x="40" y="1420" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">第 8 步检查通过就提交，不回滚：之后 20 秒（kViewUpdateAckTimeout）内没确认的 rank 被置为 Offline，提议返回 AppliedWithDroppedRanks。</text>
 <text x="40" y="1448" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">调用方应检查提议状态和 dropped_ranks，再处理 EP 连接、mask 和布局。当前 SGLang 未检查提议返回值。</text>
 </svg>

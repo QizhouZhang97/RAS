@@ -1002,6 +1002,8 @@ EP kernel 用 `active_ranks` 跳过值为 0 的 rank。legacy 只有在调用方
 
 ![8 个 rank 的组摘除 rank 3：各进程的 PG 角色与交互时序](ep_pg_remove.svg)
 
+本节两张时序图里的英文名都取自 Mooncake 源码：紫色的是框架调用的 Python 接口（`mooncake.pg`），`reportLinkEvent`、`syncAfterFailure`、`onViewUpdate`、`proposeViewUpdate` 等是 Agent 和协调者之间的 RPC（`mooncake-pg/include/control_plane/rpc.h`），其余是 worker、通信器和协调者的内部函数（`src/mooncake_worker_thread.cpp`、`src/mooncake_communicator.cpp`、`src/control_plane/coordinator.cpp`）。
+
 一句话：**worker 发现，Agent 上报，协调者裁决，Agent 和通信器落地。** 裁决算法的逐步说明见 [4.2](#42-mooncake-pg协调者看链路矩阵直接摘人)。有四点容易误解：
 
 - **10 秒和 30 秒管的是两件事。** 10 秒是 worker 等一个 peer 多久之后去探活；30 秒是协调者从第一条链路失败起，等多久再下结论，为的是让靠超时才发现问题的 rank 也来得及报告。

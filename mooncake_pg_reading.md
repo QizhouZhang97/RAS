@@ -84,15 +84,31 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ## 5. include/ 里的类怎么组织
 
-本节路径相对 `mooncake-pg/include/`。`control_plane/` 和 `device_comm/` 两个子目录没有逐个文件复核；oneshot 和 twoshot 的算法描述是按头文件推断的。
+本节路径相对 `mooncake-pg/include/`。目标是看懂“组怎么建、成员怎么变”，所以只展开核心对象和控制面；`control_plane/` 没有逐个文件复核。
 
-### 5.1 总图
+### 5.1 先读哪些，哪些先跳过
+
+| | 文件 | 为什么 |
+|---|---|---|
+| **先读** | `mooncake_pg.h` | C API，所有功能的入口清单 |
+| **先读** | `mooncake_communicator.h` | Context 和 Communicator，见 5.3、5.4 |
+| **先读** | `control_plane/`（10 个） | 成员管理全在这里，见 5.5 |
+| 用到再查 | `common_types.h`、`error_types.h` | rank 类型、`kMaxNumRanks = 64`；`PG_TRY(...)` 的意思是出错就立刻带着错误返回 |
+| 先跳过 | `mooncake_worker.cuh`、`mooncake_worker_kernels.cuh` | all_reduce 等集合通信的执行（主机线程驱动） |
+| 先跳过 | `device_comm/`（46 个） | 另一套集合通信实现（kernel 自己发起传输），仅 CUDA，HIP 分支没有打开 |
+| 先跳过 | `collective_peer_mappings.h`、`control_plane/collective_algorithm_policy.h` | 集合通信的显存映射和算法选择 |
+| 先跳过 | `p2p_proxy.h`、`p2p_progress_timeout.h` | send / recv 的执行 |
+| 先跳过 | `gpu_runtime.h`、`pg_utils.h`、`pg_assert.h`、`pg_host_ip_resolve.h` | 工具 |
+
+跳过数据面时只需要记住一个结构：**`TransferGroupMeta`**（`mooncake_worker.cuh:181`）。它是控制面和数据面的交汇点，Communicator 的 `applyGroupState` 把新的成员视图写进去，执行集合通信的线程从里面读。成员变化对数据面的全部影响都经过它。
+
+### 5.2 总图
 
 ![include/ 里的类：谁拥有谁](pgr_ownership.svg)
 
-规律只有一条：**按设备共享的东西放在 Context 里，按组独有的东西放在 Communicator 里。**
+规律只有一条：**按设备共享的东西放在 Context 里，按组独有的东西放在 Communicator 里。** 图里数据面的部分（Worker、P2P、device_comm）可以先不看。
 
-### 5.2 三层：Backend、Communicator、Context
+### 5.3 三层：Backend、Communicator、Context
 
 | 类 | 数量 | 是什么 | 位置 |
 |---|---|---|---|
@@ -102,7 +118,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 Backend 不直接持有 Communicator，中间隔着一层 C API（`mooncake_pg.h`）。三个不透明句柄 `mooncakePgContext_t`、`mooncakePgComm_t`、`mooncakePgCompletion_t` 分别包着 `MooncakePGContext`、`MooncakeCommunicator`、`WorkCompletion`（`../src/mooncake_pg.cpp:22-41`）。非 PyTorch 的框架可以跳过 Backend 直接用 C API。
 
-### 5.3 Context 在哪里初始化
+### 5.4 Context 在哪里初始化
 
 第一次建组时触发，入口在 `../torch/src/pg_py.cpp`，整个进程只跑一次：
 
@@ -123,48 +139,7 @@ dist.init_process_group(backend="mooncake")
 - **这里的 `rank` 被当作全局 rank。** 只有第一次调用的值生效，所以第一个建的组里的 rank 决定了谁是 rank 0。
 - **Coordinator 的地址靠 PyTorch 的 TCPStore 传递。** TCPStore 是 PyTorch 自带的键值服务，服务端在 rank 0，各进程按 `MASTER_ADDR` / `MASTER_PORT` 连上去，用来在进程互相还不认识时交换启动信息。NCCL 后端用它传 `ncclUniqueId`，Mooncake 用它传 Coordinator 地址，模式相同。这段关于 PyTorch 内部的描述没有对着源码核实。
 
-### 5.4 六组头文件
-
-| 组 | 文件 | 作用 |
-|---|---|---|
-| 对外接口 | `mooncake_pg.h` | C API，约 50 个函数 |
-| 核心对象 | `mooncake_communicator.h` | Context、Communicator、建组配置 |
-| 旧数据面 | `mooncake_worker.cuh`、`mooncake_worker_kernels.cuh` | 主机线程驱动的集合通信 |
-| 点对点 | `p2p_proxy.h`、`p2p_progress_timeout.h` | send / recv |
-| 控制面 | `control_plane/`（10 个） | Coordinator、Agent、RPC、成员视图 |
-| 新数据面 | `device_comm/`（46 个） | kernel 自己发起传输的 AllReduce，仅 CUDA |
-| 公共工具 | `common_types.h`、`error_types.h`、`pg_assert.h`、`pg_utils.h`、`gpu_runtime.h` | 类型、错误处理、GPU 封装 |
-
-约定：`.h` 是主机侧，`.cuh` 是主机和 GPU 都要看到的结构，或 kernel 侧的代码。
-
-### 5.5 旧数据面
-
-关系是“一个线程轮询一张任务表”。
-
-| 类型 | 位置 | 是什么 |
-|---|---|---|
-| `Task` | `mooncake_worker_kernels.cuh:15` | 一个任务槽，主机和 GPU 都能读写 |
-| `MooncakeWorker` | `mooncake_worker.cuh:271` | 4 个任务槽（CPU、GPU 各 2 个）加 1 个线程 |
-| `TransferGroupMeta` | `mooncake_worker.cuh:181` | 一个组在数据面的全部状态 |
-| `WorkCompletion` | `mooncake_worker.cuh:129` | 包着一个 future，调用方用它等操作完成 |
-| `MooncakeWorkerManager` | `mooncake_worker.cuh:347` | “设备号 → Worker”的表 |
-
-- `putTaskCpu` 由主机直接填槽；`putTaskCuda` 在用户的 CUDA stream 上排一个小 kernel 去填槽，这样任务顺序跟着 stream 走。
-- **`TransferGroupMeta` 是控制面和数据面的交汇点。** Communicator 的 `applyGroupState` 往里写，Worker 线程从里读。Communicator 创建它，Worker 和 P2PProxy 通过 `shared_ptr` 共用。
-- `SyncFlag`、`HalfRecvSync`、`HalfSendSync`、`ReadCounts` 定义的是“数据到了”这个标志的内存布局。对端按偏移量写它，所以布局是各 rank 之间的约定。
-
-### 5.6 点对点
-
-| 类型 | 位置 | 数量 | 持有什么 |
-|---|---|---|---|
-| `P2PProxy` | `p2p_proxy.h:272` | 每组 1 个 | 每个 peer 的收发队列，credit 和 ack 两块控制区 |
-| `P2PDeviceWorker` | `p2p_proxy.h:601` | 每设备 1 个 | 收发 2 个线程，2 个内存池 |
-| `P2PChunkPool` | `p2p_proxy.h:252` | — | 固定大小的内存块池 |
-| `CreditSlot` / `AckSlot` | `p2p_proxy.h:202` / `:230` | — | 控制消息的内存布局 |
-
-内存池和线程按设备共享，队列按组独有，所以组再多内存占用也不变（默认每设备收发各 128 MiB）。`p2p_proxy.h` 开头有一段注释用 ASCII 图画了协议的 5 步，值得直接读。
-
-### 5.7 控制面
+### 5.5 控制面
 
 核心设计是“纯状态机 + 宿主”的拆分，Agent 和 Coordinator 都这样做：
 
@@ -198,38 +173,3 @@ dist.init_process_group(backend="mooncake")
 
 - **Communicator 只认 `AgentInterface`**（`control_plane/agent_host.h:61`），它是 `AgentHost` 的抽象基类。反过来，`AgentHost` 有一张“组 → Communicator 指针”的表，新视图到了就按表回调 `applyGroupState`。
 - **失败观察不来自 LinkManager。** LinkManager 只报“链路通了”；“失败”是数据面报的，来源是 Worker 线程和 P2PProxy。
-
-### 5.8 新数据面（device_comm/）
-
-仅 CUDA 启用，HIP 分支没有打开。自底向上 6 层：
-
-| 层 | 目录 | 提供什么 |
-|---|---|---|
-| 1 | `device_utils/` | 主机和 GPU 之间的单槽信箱（D2H、H2D），kernel 里的超时判断 |
-| 2 | `device_transfer/` | kernel 里可用的 `put` / `signal` / `waitSignal`，屏蔽底下走哪条路 |
-| 3 | `device_primitives/` | 载荷写入器，归约的类型特化 |
-| 4 | `device_collective/protocols/` | 两种握手协议：`simple`（分块流水）和 `ll`（小消息低延迟） |
-| 5 | `device_collective/algorithms/` | 四种 AllReduce：ring、oneshot、twoshot、tree |
-| 6 | `device_collective/` 顶层 | 运行时：生命周期、成员视图下发、算法选择、故障恢复 |
-
-第 2 层有三条路由，每个 peer 按优先级取第一条可达的：
-
-| 路由 | 怎么传 |
-|---|---|
-| `p2p_route` | 把对端显存映射进来，kernel 直接写 |
-| `rdma_route` | kernel 直接向网卡提交请求（默认关） |
-| `host_proxy_route` | kernel 把请求写进信箱，主机线程代发（兜底） |
-
-所有权和旧数据面是同一个模式：进程级的四样在 Context 里，每组一个 `DeviceCollectiveRuntime`（`device_comm/device_collective/device_collective.h:36`）在 Communicator 里。
-
-### 5.9 公共工具
-
-| 文件 | 内容 |
-|---|---|
-| `common_types.h` | `GlobalRank` / `InGroupRank`、`OpType`、`DataType`、`ReduceOp`、`kMaxNumRanks = 64` |
-| `error_types.h` | `PGResult<T>`（要么是值，要么是错误）和 `PG_TRY` 系列宏。`PG_TRY(...)` 的意思是出错就立刻带着错误返回 |
-| `pg_assert.h` | `PG_ASSERT`，用于不该发生的情况 |
-| `gpu_runtime.h` | `GpuStream`、`GpuEvent`、`GpuDeviceGuard`，对 CUDA 对象的 RAII 封装。移植到 HIP 主要改这里 |
-| `pg_utils.h` | `BackoffWaiter`，轮询时的退避等待 |
-
-复刻到 HIP 时，`device_comm/` 可以整个先不管，要读细的是其余几组，头文件合计约 4500 行。

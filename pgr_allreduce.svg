@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="690" viewBox="0 0 1280 690" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">一次 all_reduce：数据面怎么走</title>
+<desc id="desc">3 个活跃 rank，只画了 rank 1 发出去的数据，其余 rank 同时做同样的事。全程不经过 Coordinator。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1280" height="690" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">一次 all_reduce：数据面怎么走</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">3 个活跃 rank，只画了 rank 1 发出去的数据，其余 rank 同时做同样的事。全程不经过 Coordinator。</text>
+<rect x="40" y="108" width="380" height="432" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="60" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 0 进程</text>
+<rect x="60" y="154" width="340" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="230.0" y="185.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">用户张量</text>
+<text x="60" y="248" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">已注册的缓冲区</text>
+<rect x="60" y="262" width="280" height="62" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="200.0" y="288.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">发送区</text>
+<text x="200.0" y="310.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">自己的数据</text>
+<rect x="60" y="336" width="280" height="62" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="200.0" y="362.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">接收格：来自 rank 1</text>
+<text x="200.0" y="384.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">数据已写入 · 标志已到</text>
+<rect x="60" y="410" width="280" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="200.0" y="436.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">接收格：来自 rank 2</text>
+<text x="200.0" y="458.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">（同理，未画）</text>
+<rect x="60" y="486" width="340" height="40" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="230.0" y="511.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Worker 线程驱动以上各步</text>
+<rect x="450" y="108" width="380" height="432" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="470" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 进程</text>
+<rect x="470" y="154" width="340" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="640.0" y="185.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">用户张量</text>
+<text x="470" y="248" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">已注册的缓冲区</text>
+<rect x="470" y="262" width="280" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="610.0" y="288.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">接收格：来自 rank 0</text>
+<text x="610.0" y="310.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">（同理，未画）</text>
+<rect x="470" y="336" width="280" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="610.0" y="362.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">发送区</text>
+<text x="610.0" y="384.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">自己的数据</text>
+<rect x="470" y="410" width="280" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="610.0" y="436.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">接收格：来自 rank 2</text>
+<text x="610.0" y="458.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">（同理，未画）</text>
+<rect x="470" y="486" width="340" height="40" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="640.0" y="511.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Worker 线程驱动以上各步</text>
+<rect x="860" y="108" width="380" height="432" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="880" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 2 进程</text>
+<rect x="880" y="154" width="340" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="1050.0" y="185.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">用户张量</text>
+<text x="880" y="248" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">已注册的缓冲区</text>
+<rect x="880" y="262" width="280" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1020.0" y="288.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">接收格：来自 rank 0</text>
+<text x="1020.0" y="310.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">（同理，未画）</text>
+<rect x="880" y="336" width="280" height="62" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1020.0" y="362.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">接收格：来自 rank 1</text>
+<text x="1020.0" y="384.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">数据已写入 · 标志已到</text>
+<rect x="880" y="410" width="280" height="62" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="1020.0" y="436.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">发送区</text>
+<text x="1020.0" y="458.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">自己的数据</text>
+<rect x="880" y="486" width="340" height="40" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1050.0" y="511.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Worker 线程驱动以上各步</text>
+<path d="M785 204 L785 352 L754 352" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<text x="797" y="290" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">①</text>
+<path d="M470 358 L344 358" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<path d="M470 382 L344 382" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ad97706)"/>
+<path d="M754 370 L876 370" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<path d="M754 388 L876 388" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ad97706)"/>
+<text x="407" y="348" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 数据</text>
+<text x="407" y="402" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">③ 标志</text>
+<text x="835" y="360" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 数据</text>
+<text x="835" y="408" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">③ 标志</text>
+<text x="40" y="578" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">①</text>
+<text x="66" y="578" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 把用户数据拷进发送区。</text>
+<text x="40" y="605" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">②</text>
+<text x="66" y="605" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">通过 Transfer Engine 把数据直接写进每个活跃 peer 的接收缓冲区里属于自己的那一格。</text>
+<text x="40" y="632" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">③</text>
+<text x="66" y="632" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">再给每个 peer 写一个同步标志，表示“我的数据到了”。</text>
+<text x="40" y="659" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">④</text>
+<text x="66" y="659" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">等所有活跃 peer 给自己的标志到齐，对各格数据做归约，写回用户张量。</text>
+<text x="800" y="632" font-size="16" fill="#dc2626" text-anchor="start" font-weight="normal">等不到标志（默认 10 秒）：记进 failed_ranks_hint，</text>
+<text x="800" y="659" font-size="16" fill="#dc2626" text-anchor="start" font-weight="normal">把观察交给 Agent。Worker 自己不改成员。</text>
+</svg>

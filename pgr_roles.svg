@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">每个进程里有什么，谁和谁说话</title>
+<desc id="desc">画了 3 个 rank。每个进程的内部结构相同，只有 rank 0 多一个 Coordinator。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1280" height="800" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">每个进程里有什么，谁和谁说话</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">画了 3 个 rank。每个进程的内部结构相同，只有 rank 0 多一个 Coordinator。</text>
+<rect x="40" y="108" width="380" height="560" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="60" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 0 进程</text>
+<rect x="60" y="154" width="340" height="66" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="230.0" y="182.5" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator（全局唯一）</text>
+<text x="230.0" y="205.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">裁决成员，下发 GroupView</text>
+<rect x="90" y="270" width="160" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="170.0" y="300.5" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<text x="170.0" y="323.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">注册、心跳、上报</text>
+<rect x="270" y="270" width="130" height="70" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="335.0" y="299.5" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">LinkManager</text>
+<text x="335.0" y="322.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">探测链路</text>
+<path d="M270 305 L254 305" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<rect x="90" y="376" width="310" height="70" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="245.0" y="406.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="bold">Communicator</text>
+<text x="245.0" y="429.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用，持有 active_ranks</text>
+<path d="M175 340 L175 372" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<text x="185" y="362" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">应用视图</text>
+<rect x="90" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="164.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">Worker</text>
+<text x="164.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信</text>
+<rect x="252" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="326.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">P2P Proxy</text>
+<text x="326.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">send / recv</text>
+<path d="M164 446 L164 478" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<path d="M326 446 L326 478" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<text x="245" y="468" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">任务</text>
+<rect x="90" y="588" width="310" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="245.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">Transfer Engine（RDMA）</text>
+<path d="M164 552 L164 584" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<path d="M326 552 L326 584" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<path d="M90 517 L66 517 L66 305 L86 305" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#adc2626)"/>
+<rect x="450" y="108" width="380" height="560" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="470" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 进程</text>
+<text x="810" y="138" font-size="15" fill="#6b7280" text-anchor="end" font-weight="normal">没有 Coordinator</text>
+<rect x="500" y="270" width="160" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="580.0" y="300.5" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<text x="580.0" y="323.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">注册、心跳、上报</text>
+<rect x="680" y="270" width="130" height="70" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="745.0" y="299.5" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">LinkManager</text>
+<text x="745.0" y="322.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">探测链路</text>
+<path d="M680 305 L664 305" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<rect x="500" y="376" width="310" height="70" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="655.0" y="406.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="bold">Communicator</text>
+<text x="655.0" y="429.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用，持有 active_ranks</text>
+<path d="M585 340 L585 372" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<text x="595" y="362" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">应用视图</text>
+<rect x="500" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="574.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">Worker</text>
+<text x="574.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信</text>
+<rect x="662" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="736.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">P2P Proxy</text>
+<text x="736.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">send / recv</text>
+<path d="M574 446 L574 478" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<path d="M736 446 L736 478" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<text x="655" y="468" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">任务</text>
+<rect x="500" y="588" width="310" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="655.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">Transfer Engine（RDMA）</text>
+<path d="M574 552 L574 584" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<path d="M736 552 L736 584" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<path d="M500 517 L476 517 L476 305 L496 305" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#adc2626)"/>
+<rect x="860" y="108" width="380" height="560" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="880" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 2 进程</text>
+<text x="1220" y="138" font-size="15" fill="#6b7280" text-anchor="end" font-weight="normal">没有 Coordinator</text>
+<rect x="910" y="270" width="160" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="990.0" y="300.5" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<text x="990.0" y="323.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">注册、心跳、上报</text>
+<rect x="1090" y="270" width="130" height="70" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1155.0" y="299.5" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">LinkManager</text>
+<text x="1155.0" y="322.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">探测链路</text>
+<path d="M1090 305 L1074 305" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<rect x="910" y="376" width="310" height="70" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="1065.0" y="406.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="bold">Communicator</text>
+<text x="1065.0" y="429.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用，持有 active_ranks</text>
+<path d="M995 340 L995 372" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)"/>
+<text x="1005" y="362" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">应用视图</text>
+<rect x="910" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="984.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">Worker</text>
+<text x="984.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信</text>
+<rect x="1072" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1146.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">P2P Proxy</text>
+<text x="1146.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">send / recv</text>
+<path d="M984 446 L984 478" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<path d="M1146 446 L1146 478" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<text x="1065" y="468" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">任务</text>
+<rect x="910" y="588" width="310" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1065.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">Transfer Engine（RDMA）</text>
+<path d="M984 552 L984 584" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<path d="M1146 552 L1146 584" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<path d="M910 517 L886 517 L886 305 L906 305" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#adc2626)"/>
+<path d="M145 270 L145 224" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)" marker-start="url(#a2563eb)"/>
+<path d="M545 270 L545 198 L404 198" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)" marker-start="url(#a2563eb)"/>
+<path d="M955 270 L955 176 L404 176" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a2563eb)" marker-start="url(#a2563eb)"/>
+<text x="640" y="166" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">RPC：上行 注册、心跳（1 秒）、链路报告</text>
+<text x="560" y="226" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">下行 GroupView（成员视图）</text>
+<path d="M400 616 L500 616" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)" marker-start="url(#a059669)"/>
+<path d="M810 616 L910 616" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)" marker-start="url(#a059669)"/>
+<path d="M245 644 L245 690 L1065 690 L1065 644" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)" marker-start="url(#a059669)"/>
+<text x="655" y="716" font-size="16" fill="#059669" text-anchor="middle" font-weight="normal">数据直接写进对端注册好的缓冲区，不经过 Coordinator</text>
+<rect x="40" y="738" width="14" height="14" rx="3" fill="#2563eb"/>
+<text x="62" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">控制面：决定谁在组里，走 RPC，秒级</text>
+<rect x="400" y="738" width="14" height="14" rx="3" fill="#059669"/>
+<text x="422" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">数据面：把数据送到，不做成员决定</text>
+<rect x="740" y="738" width="14" height="14" rx="3" fill="#dc2626"/>
+<text x="762" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">失败观察：Worker 和 P2P Proxy 只上报，不改成员</text>
+<text x="40" y="782" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每进程一个；Worker 每设备一个。</text>
+</svg>

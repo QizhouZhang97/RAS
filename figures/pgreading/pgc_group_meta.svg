@@ -81,7 +81,7 @@
 <text x="610" y="360" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">Worker 任务槽：裸指针</text>
 <text x="610" y="408" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">不发消息、不拷贝：控制面改的就是数据面正在读的内存。故障实验里成员表 rank 3 那位一清零，卡住的 all_reduce 就只算三</text>
 <text x="610" y="430" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">个 rank。</text>
-<text x="610" y="454" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">部分字段非原子；发布顺序不等于线程同步（见 5.12）。</text>
+<text x="610" y="454" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">部分字段非原子；发布顺序不等于线程同步（见 5.13）。</text>
 <circle cx="623" cy="496" r="13" fill="#1f2937"/>
 <text x="623" y="501" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <text x="646" y="502" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">两套下标</text>

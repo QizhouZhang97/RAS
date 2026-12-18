@@ -148,7 +148,7 @@ def finish(f, *ys):
 
 def fig_demos():
     f = Fig("pgc_demos", W, 100, "第五章用来举例的两个实验",
-            "后面每个组件都拿这两个实验里的进程和数字举例。完整流程在 5.11。")
+            "后面每个组件都拿这两个实验里的进程和数字举例。完整流程在 5.12。")
     half = (W - 100) / 2
     for i, (title, desc) in enumerate([
         ("实验一：两个 world（mooncake_pg_two_worlds）", "C API，CPU 张量。进程 A、B、X 每次 all_reduce 各贡献 1、100、10。"),
@@ -311,10 +311,10 @@ def fig_communicator():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.3 the three counters
+# ---------------------------------------------------------------- 5.5 the three counters
 
 def fig_counters():
-    f = start("pgc_counters", "三个计数器：集合通信靠什么对齐",
+    f = start("pgc_counters", "三个计数器：双缓冲和同步标志靠什么对齐",
               "都在 TransferGroupMeta 里，每个组、每个 rank 各有一份。前两个要求全组数得一样，第三个是各 rank 自己的事实。")
     y = where(f, 160, "include/mooncake_worker.cuh", [
         ("29–125", "同步标志和已读计数的内存布局", ORANGE),
@@ -334,10 +334,7 @@ def fig_counters():
         ("304–579", "写之前读对端的 halfReads", GREEN),
         ("652–662", "标志里写入轮次编号和 halfReads", ORANGE),
     ])
-    yl = where(f, y, "src/mooncake_communicator.cpp", [
-        ("1855–1893", "有人加入：bufferHalfRuns 归零并交接", ORANGE),
-        ("1920–1928", "成员表或模式变了：taskCount 清零", BLUE),
-    ])
+    yl = y
 
     x = RX
     y = head(f, x, 166, 1, "定义")
@@ -382,26 +379,15 @@ def fig_counters():
         f.text(x + hx[1], y, b, size=14, bold=hl)
         f.text(x + hx[2], y, xv, size=14, bold=hl)
 
-    y = head(f, x, y + 54, 3, "激活时清不清零")
-    for label, c, state, text in [
-        ("都不清", RED, "B：2 / [1,1]；X：1 / [1,0]", "B 用前半块，X 用后半块，互相等不到，卡死"),
-        ("只清 taskCount", RED, "B：0 / [1,1]；X：0 / [1,0]", "第 1 次碰巧对上；第 2 次标志编号 1 对 0，卡死"),
-        ("两个都清（源码）", GREEN, "B：0 / [0,0]；X：0 / [0,0]", "半块和编号每次都一致，实验得到 110"),
-    ]:
-        f.rect(x, y - 16, 150, 26, stroke=c, fill=SOFT[c], rx=6)
-        f.text(x + 75, y + 2, label, size=14, fill=c, anchor="middle", bold=True)
-        f.text(x + 166, y + 2, state, size=14, bold=True)
-        f.text(x + 420, y + 2, text, size=14, fill=c if c == RED else INK)
-        y += 38
-    y = note(f, x, y, "halfReads 不清零：B 归零前把旧轮次 [1,1] 交接给 X，X 读到 B 的已读计数不小于它才开始写。")
+    y = note(f, x, y + 34, "B 和 X 各数各的，数出来不一样。X 被激活后会怎样、源码怎么处理，见 5.6。")
     y = para(f, x, y, "数值按上游源码和实验的调用顺序推算，没有在运行时打印核对。", fill=MUTED)
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.3 applyGroupState
+# ---------------------------------------------------------------- 5.6 applyGroupState
 
 def fig_apply():
-    f = start("pgc_apply_group_state", "applyGroupState()：成员变化落到数据面的唯一入口",
+    f = start("pgc_apply_group_state", "applyGroupState()：成员变化怎么落到正在运行的数据面",
               "在 Agent 的执行线程上被调用。输入是 Coordinator 的一份 GroupView，输出是本地的 TransferGroupMeta。")
     yl = filemap(f, 160, "src/mooncake_communicator.cpp:1774–2006", 233, [
         (1780, 1784, "视图比已有的旧：直接丢弃", MUTED),
@@ -420,7 +406,50 @@ def fig_apply():
     yl += 30
 
     x = RX
-    y = head(f, x, 166, 1, "同一份视图，不同模式写出不同的成员表")
+    y = head(f, x, 166, 1, "只改成员表不够：B 和 X 的计数器对不上")
+    f.text(x, y, "X 被批准加入 group_D。激活视图到达之前（数值来自 5.5）：", size=14)
+    y += 14
+    f.text(x, y + 22, "成员表", size=13, fill=MUTED)
+    f.text(x + 70, y + 22, "B", size=13, fill=GREEN, bold=True)
+    cells(f, x + 90, y, [1, 0], GREEN)
+    f.text(x + 190, y + 22, "X", size=13, bold=True)
+    cells(f, x + 210, y, [0, 1], INK)
+    f.text(x + 330, y + 22, "计数器", size=13, fill=MUTED)
+    f.text(x + 400, y + 22, "B：taskCount 2，轮次 [1,1]", size=14, fill=GREEN, bold=True)
+    f.text(x + 620, y + 22, "X：taskCount 1，轮次 [1,0]", size=14, bold=True)
+    y += 62
+    f.text(x, y, "激活时怎么处理计数器（taskCount / 轮次）", size=13, fill=MUTED)
+    y += 30
+    for label, c, state, text in [
+        ("都不清", RED, "B：2 / [1,1]；X：1 / [1,0]", "B 用前半块，X 用后半块，互相等不到，卡死"),
+        ("只清 taskCount", RED, "B：0 / [1,1]；X：0 / [1,0]", "第 1 次碰巧对上；第 2 次标志编号 1 对 0，卡死"),
+        ("两个都清（源码）", GREEN, "B：0 / [0,0]；X：0 / [0,0]", "半块和编号每次都一致，实验得到 110"),
+    ]:
+        f.rect(x, y - 16, 150, 26, stroke=c, fill=SOFT[c], rx=6)
+        f.text(x + 75, y + 2, label, size=14, fill=c, anchor="middle", bold=True)
+        f.text(x + 166, y + 2, state, size=14, bold=True)
+        f.text(x + 420, y + 2, text, size=14, fill=c if c == RED else INK)
+        y += 38
+    y = note(f, x, y, "已读计数 halfReads 不清零：B 归零前把旧轮次 [1,1] 交接给 X，X 读到 B 的已读计数不小于它才开始写。")
+
+    y = head(f, x, y + 26, 2, "轮次计数的规则：加入归零，离开不归零")
+    f.text(x, y + 20, "加入", size=14, fill=GREEN, bold=True)
+    f.box(x + 50, y, 150, 30, "B 轮次 [1, 1]", color=MUTED, head_size=13)
+    f.box(x + 210, y, 150, 30, "X 轮次 [1, 0]", color=MUTED, head_size=13)
+    f.arrow([(x + 360, y + 15), (x + 420, y + 15)], GREEN)
+    f.box(x + 420, y, 150, 30, "都是 [0, 0]", color=GREEN, fill=SOFT[GREEN], head_size=13)
+    f.text(x + 584, y + 20, "全组一起归零，旧值交接给新人", size=13)
+    y += 42
+    f.text(x, y + 20, "离开", size=14, fill=RED, bold=True)
+    f.box(x + 50, y, 150, 30, "rank 0 轮次 [8, 7]", color=MUTED, head_size=13)
+    f.box(x + 210, y, 150, 30, "rank 1 轮次 [7, 7]", color=MUTED, head_size=13)
+    f.arrow([(x + 360, y + 15), (x + 420, y + 15)], MUTED)
+    f.box(x + 420, y, 150, 30, "保持不动", color=MUTED, head_size=13)
+    f.text(x + 584, y + 20, "视图落在两片之间，可差一轮", size=13)
+    y += 58
+    y = note(f, x, y, "taskCount 不同：成员表或模式一变就清零，加入和离开都清。")
+
+    y = head(f, x, y + 26, 3, "成员表：同一份视图，不同模式写出不同结果")
     f.rect(x, y, 380, 96, stroke=ORANGE, fill=SOFT[ORANGE])
     f.text(x + 14, y + 26, "GroupView（实验一，epoch 3）", size=15, fill=ORANGE, bold=True)
     f.text(x + 14, y + 52, "rank_order = [B, X]", size=13)
@@ -436,24 +465,7 @@ def fig_apply():
     y += 146
     y = note(f, x, y, "视图里自己是 Active 才进 Normal；否则模式不变，Isolated 和 Quiescing 的成员表固定为“只有自己”。")
 
-    y = head(f, x, y + 26, 2, "加入归零，离开不归零（bufferHalfRuns）")
-    f.text(x, y + 20, "加入", size=14, fill=GREEN, bold=True)
-    f.box(x + 50, y, 150, 30, "B [1, 1]", color=MUTED, head_size=13)
-    f.box(x + 210, y, 150, 30, "X [1, 0]", color=MUTED, head_size=13)
-    f.arrow([(x + 360, y + 15), (x + 420, y + 15)], GREEN)
-    f.box(x + 420, y, 150, 30, "都是 [0, 0]", color=GREEN, fill=SOFT[GREEN], head_size=13)
-    f.text(x + 584, y + 20, "全组一起归零，旧值交接给新人", size=13)
-    y += 42
-    f.text(x, y + 20, "离开", size=14, fill=RED, bold=True)
-    f.box(x + 50, y, 150, 30, "rank 0 [8, 7]", color=MUTED, head_size=13)
-    f.box(x + 210, y, 150, 30, "rank 1 [7, 7]", color=MUTED, head_size=13)
-    f.arrow([(x + 360, y + 15), (x + 420, y + 15)], MUTED)
-    f.box(x + 420, y, 150, 30, "保持不动", color=MUTED, head_size=13)
-    f.text(x + 584, y + 20, "视图落在两片之间，可差一轮", size=13)
-    y += 58
-    y = note(f, x, y, "taskCount 不同：成员表或模式一变就清零，加入和离开都清。")
-
-    y = head(f, x, y + 26, 3, "发布顺序：数据在前，epoch 和模式在后")
+    y = head(f, x, y + 26, 4, "发布顺序：数据在前，epoch 和模式在后")
     y = chain(f, x, y, [
         ("成员表", [], GREEN), ("地址、rank 状态", [], BLUE), ("activeSize", [], GREEN),
         ("镜像数组", [], MUTED), ("epoch", [], PURPLE), ("模式", [], PURPLE),
@@ -505,7 +517,7 @@ def fig_group_meta():
     f.text(x, y + 156, "Worker 任务槽：裸指针", size=13, fill=MUTED)
     y += 204
     y = note(f, x, y, "不发消息、不拷贝：控制面改的就是数据面正在读的内存。故障实验里成员表 rank 3 那位一清零，卡住的 all_reduce 就只算三个 rank。")
-    y = warn(f, x, y + 2, "部分字段非原子；发布顺序不等于线程同步（见 5.12）。")
+    y = warn(f, x, y + 2, "部分字段非原子；发布顺序不等于线程同步（见 5.13）。")
 
     y = head(f, x, y + 26, 2, "两套下标")
     cells(f, x + 150, y, [1, 1, 1, 0, 0], GREEN, label="按组内座位")
@@ -604,7 +616,7 @@ def fig_worker():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.6 P2P
+# ----------------------------------------------------------------  P2P
 
 def fig_p2p():
     f = start("pgc_p2p", "P2PProxy 和 P2PDeviceWorker：一次点对点通信怎么完成",
@@ -677,7 +689,7 @@ def fig_p2p():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.7 LinkManager
+# ----------------------------------------------------------------  LinkManager
 
 def fig_link_manager():
     f = start("pgc_link_manager", "LinkManager：链路怎么建立，断了谁来恢复",
@@ -738,7 +750,7 @@ def fig_link_manager():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.8 Agent
+# ----------------------------------------------------------------  Agent
 
 def fig_agent_host():
     f = start("pgc_agent_host", "AgentHost：把远处的决定落实到本地",
@@ -809,7 +821,7 @@ def fig_agent_host():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.9 Coordinator
+# ----------------------------------------------------------------  Coordinator
 
 def fig_coordinator_host():
     f = start("pgc_coordinator_host", "CoordinatorHost：成员由谁说了算",
@@ -885,7 +897,7 @@ def fig_coordinator_host():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.9 the arbitration rule
+# ----------------------------------------------------------------  the arbitration rule
 
 def fig_healthy_set():
     f = start("pgc_healthy_set", "裁决算法：对账窗口到期时，到底摘谁",
@@ -958,7 +970,7 @@ def fig_healthy_set():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.9 world-level health vs group-level membership
+# ----------------------------------------------------------------  world-level health vs group-level membership
 
 def fig_world_vs_group():
     f = start("pgc_world_vs_group", "一个组出故障，会不会影响另一个组",
@@ -1017,7 +1029,7 @@ def fig_world_vs_group():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.10 the four kinds of epoch
+# ----------------------------------------------------------------  the four kinds of epoch
 
 def fig_epochs():
     f = start("pgc_epochs", "四种编号：怎么认出“这是旧的”",
@@ -1070,7 +1082,7 @@ def fig_epochs():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.11 demo flows
+# ----------------------------------------------------------------  demo flows
 
 def flow(f, y, lanes, rows, box_w=400, row_h=74):
     """A sequence figure. lanes: (name, colour). rows: note string, or list of (lane, head, sub, [to lanes], red)."""

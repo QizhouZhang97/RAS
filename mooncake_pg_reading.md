@@ -135,3 +135,102 @@ Coordinator 每次改完成员，会生成一份新的 `GroupView`（带递增�
 - **`failed_ranks_hint` 和 `active_ranks` 不是一回事。** 前者是某个 rank 在某次操作里的单方面观察，后者是 Coordinator 对账后的结论。
 - **Coordinator 是单点。** 它固定在 global rank 0，没有高可用；rank 0 挂了，成员就没法再变。
 - **`size` 不是人数。** 它是最高活跃 rank 加一，中间可以有空位。要知道有几个人参与，得数 `active_ranks`。
+
+## 5. 和 NCCL 的对照
+
+对照的代码是 NCCL v2.32.7（`351f33fd`），本节路径相对 NCCL 仓库的 `src/`。
+
+### 5.1 NCCL 里的对应物
+
+NCCL 没有 process group 这个概念，对应物是 communicator（`struct ncclComm`，`include/comm.h:585`）。PyTorch 的 `ProcessGroupNCCL` 是 PyTorch 源码里的一层薄封装，位置相当于 Mooncake 的 `torch/src/mooncake_backend.cpp`。本机没有 PyTorch 源码，这一层没有读。
+
+### 5.2 代码分布
+
+| 部分 | 位置 | 规模 | 做什么 | 对应 Mooncake PG 的什么 |
+|---|---|---|---|---|
+| 组的结构 | `include/comm.h:585` | — | rank、peer 信息、通道、proxy、abort 标志 | `MooncakeCommunicator`、`TransferGroupMeta` |
+| 生命周期和成员变更 | `init.cc` | 4158 行 | 建组、Split、Shrink、Grow、Revoke、Abort、销毁 | `mooncake_communicator.cpp` 加 Coordinator |
+| 握手 | `bootstrap.cc` | 1594 行 | 建组时交换地址 | Agent 注册和端点发布 |
+| 拓扑和算法图 | `graph/` | 约 8 千行 | 探测本机拓扑，算 ring / tree 等 | 无（旧数据面是全连接直写） |
+| 操作入队 | `collectives.cc`、`enqueue/`、`group.cc` | 约 7 千行 | API 入口、选算法、启动 kernel | `putTaskCpu` / `putTaskCuda` |
+| 算法选择 | `tuning/` | — | 代价模型 | `collective_algorithm_policy.h`（仅 v2） |
+| GPU kernel | `device/` | 约 1.4 万行 | 数据收发和归约 | `mooncake_worker.cu`、`device_comm/` |
+| 主机进度线程 | `proxy.cc` | 2233 行 | 走网络时推进收发 | `MooncakeWorker` 线程 |
+| 传输 | `transport.cc`、`transport/` | 约 4.7 万行 | P2P、SHM、NET、CollNet、NVLS | Transfer Engine、`LinkManager` |
+| 带外观测 | `ras/` | 约 1.4 万行 | 进程间保活、判死、状态查询 | 无直接对应 |
+
+### 5.3 建组
+
+入口是 `ncclCommInitRank`（`init.cc:3071`）。它把建组包成一个异步任务 `ncclCommInitRankFunc`（`init.cc:2229`），依次做三件事：
+
+1. **`commAlloc`**（`init.cc:513`）：分配 comm，建或复用共享资源。
+2. **`bootstrapInit`**（`bootstrap.cc:754`）：握手。
+   - 调用 `ncclGetUniqueId` 的进程起一个一次性的 root 线程（`bootstrap.cc:408`）。
+   - 每个 rank 向 root 报到，root 只告诉它下一个 rank 的地址，配完就退出。
+   - 各 rank 连成一个 TCP 环，在环上做一次 AllGather，拿到所有 peer 的地址表。
+3. **`initTransportsRank`**（`init.cc:1219-2119`）：主体。
+   - 第一次 AllGather 交换 peer 信息，校验版本和能力。
+   - 探测本机拓扑，计算 ring / tree / collnet / nvls 各算法的图。
+   - 第二次 AllGather 交换图信息，合并出全局的环和树。
+   - 启动 proxy 线程，建通道，连接传输。开了 `NCCL_RUNTIME_CONNECT` 时连接推迟到首次使用。
+
+建组完成后留下的是一条 TCP 环（每个 rank 两个长连接）和一张地址表。**没有常驻的协调者，也没有心跳。**
+
+### 5.4 成员变更
+
+所有成员变更都是从旧 comm 派生一个新 comm，旧 comm 不会被原地修改。入口都在 `init.cc`。
+
+| 接口 | 位置 | 语义 |
+|---|---|---|
+| `ncclCommSplit` | 4028 | 所有 rank 交换 `(color, key)`，同 color 的组成新 comm |
+| `ncclCommShrink` | 3804 | 所有幸存者各自调用，传同一份排除名单。新编号是本地按升序压缩出来的，NCCL 不做跨 rank 校验 |
+| `ncclCommGrow` | 3851 | 一个现有 rank 先调 `ncclCommGetUniqueId`，把 id 带外发给新 rank；现有 rank 和新 rank 再分别调 Grow。现有 rank 保持原编号，proxy 和传输全部重建 |
+| `ncclCommRevoke` | 3551 | 停掉 comm 但保留对象，方便随后 Shrink。纯本地操作，不通知其他 rank |
+| `ncclCommAbort` | 3616 | 中止并销毁 |
+
+Split 和 Shrink 的握手走 `bootstrapSplit`（`bootstrap.cc:966`），借父 comm 的通道交换新环地址，不需要 root。Grow 走 `bootstrapInit`，会临时再起一个 root 给新 rank 报到。
+
+`NCCL_SHRINK_ABORT` 标志会先中止在跑的操作，再建新 comm，并且不和父 comm 共享任何资源。
+
+### 5.5 故障检测
+
+- **靠传输层报错。** NCCL 自己没有心跳和超时。IB 上是 QP 重试耗尽后返回 `ncclRemoteError`（`transport/net_ib/p2p.cc:971`），socket 上是对端关闭连接。
+- **GPU kernel 不检测故障。** 它只轮询 abort 标志（`device/primitives.h:154`）。
+- **proxy 出错不会中止 kernel。** proxy 把错误记进异步结果（`proxy.cc:985`）后退出，kernel 继续自旋等待，要调用方自己调 `ncclCommAbort`。这条只做了 grep，没有逐个排查网络插件内部。
+- **用户只能拿到一个 comm 级的错误码。** `ncclCommGetAsyncError`（`init.cc:4085`）不说是哪个 peer 坏了。
+- **对方静默挂起时没有出口。** bootstrap 的等待没有超时，只有 abort 标志能打断。
+
+所以 rank 故障后，框架要自己做完这些事：轮询异步错误并自带超时，带外判定谁死了，在幸存者之间对齐名单，然后全体调 `ncclCommShrink(..., NCCL_SHRINK_ABORT)`，或者全体 Abort 后重建。
+
+### 5.6 RAS
+
+RAS 是一套独立的带外网络，**只观测，不改成员**。
+
+- **结构**：每进程一个线程（`ras/ras.cc`），在 bootstrap 里启动。进程之间连成无中心的双向环，每个进程只和两个邻居保活，死亡消息靠广播传播（`ras/rasnet.cc`、`ras/peers.cc`）。
+- **判死时间**（`ras/ras_internal.h:215-249`）：1 秒保活；5 秒无消息告警并建备用链路；20 秒断开重连；重连 60 秒不成功宣告死亡。实际约 60 到 80 秒。
+- **它知道什么**：每个 comm 的标识、各 rank 的集合操作计数、abort 和异步错误标志（只读）。能报出哪个 rank 掉队、哪个进程已死。
+- **怎么取**：每进程监听 `localhost:28028`，用 `ncclras` 工具或文本协议查询，也可以订阅 `PEER_DEAD` 等事件（`ras/client_support.cc`）。
+- **它不做什么**：不写 abort 标志，不写异步错误，不触发 Shrink。公共 API（`nccl.h.in`）里没有任何 RAS 相关的符号，死亡名单在 `ras/` 之外没有代码引用。
+
+### 5.7 对照表
+
+| | NCCL | Mooncake PG |
+|---|---|---|
+| 成员变更 | 每次新建 comm，Shrink 后 rank 重新编号 | 同一个组改 `active_ranks`，rank 不变 |
+| 谁决定成员 | 框架带外判定，幸存者用相同名单各自调 Shrink | rank 0 的 Coordinator |
+| 常驻控制面 | 无。bootstrap 只在建组时用 | Coordinator 加 Agent，持续运行 |
+| 故障检测 | 传输层报错，无心跳无超时 | 操作超时 10 秒，Agent 心跳超时 30 秒 |
+| 告诉用户什么 | 一个 comm 级错误码 | `failed_ranks_hint` 给出具体 rank |
+| 判死 | RAS 约 60 到 80 秒，结果只能用 `ncclras` 查 | Coordinator 对账 30 秒后下发新视图 |
+| 判死之后 | 不可恢复，进程级 | 可原位接回或替换 |
+| 发送方 | GPU kernel，靠 head / tail 计数器同步 | 主机 Worker 线程写数据再等标志（旧数据面） |
+| 出错后 | kernel 继续自旋，等调用方 Abort | 操作带着失败结果返回 |
+| 单点 | 无中心 | Coordinator 在 rank 0 |
+
+一句话：NCCL 把“发现谁死了”（RAS）和“把它去掉”（Shrink）做成了两套互不相连的机制，中间要框架接起来。Mooncake 用 Coordinator 把这两件事合在了一起，代价是多了一个单点。
+
+### 5.8 本地框架怎么用 NCCL 进程组
+
+- vLLM 直接构造 `ProcessGroupNCCL`（`vllm/platforms/cuda.py:677-690`、`vllm/platforms/rocm.py:1376-1381`）。
+- SGLang 按是否 elastic 在 nccl 和 mooncake 之间切换（`python/sglang/srt/distributed/parallel_state.py:477-512`）。
+- 两个仓库都没有调用 `ncclCommShrink`。

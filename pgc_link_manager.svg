@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="960" viewBox="0 0 1480 960" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">LinkManager：两个 rank 之间的链路</title>
+<desc id="desc">每个 Context 1 个，1 个轮询线程。它只报“通了”，从不报“断了”。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="960" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">LinkManager：两个 rank 之间的链路</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个 Context 1 个，1 个轮询线程。它只报“通了”，从不报“断了”。</text>
+<text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/link_manager.cpp</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">555 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">19–43</text>
+<rect x="138" y="177" width="22.5" height="14" rx="2" fill="#6b7280"/>
+<text x="168.5" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">是否可以跳过握手（fabric 显存）</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">45–82</text>
+<rect x="138" y="202" width="34.2" height="14" rx="2" fill="#059669"/>
+<text x="180.2" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">init()：分配并注册签到表</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">84–107</text>
+<rect x="138" y="227" width="21.6" height="14" rx="2" fill="#059669"/>
+<text x="167.6" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">start()：自己连自己，起线程</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">109–157</text>
+<rect x="138" y="252" width="44.1" height="14" rx="2" fill="#6b7280"/>
+<text x="190.1" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">stop()、shutdown()</text>
+<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">159–164</text>
+<rect x="138" y="277" width="5.4" height="14" rx="2" fill="#6b7280"/>
+<text x="151.4" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">本机引擎地址、签到表地址</text>
+<text x="128" y="314" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">166–233</text>
+<rect x="138" y="302" width="61.2" height="14" rx="2" fill="#2563eb"/>
+<text x="207.2" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Agent 下的 4 个命令</text>
+<text x="128" y="339" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">235–261</text>
+<rect x="138" y="327" width="24.3" height="14" rx="2" fill="#d97706"/>
+<text x="170.3" y="339" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">isConnected、resolvePeer：无锁读</text>
+<text x="128" y="364" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">263–281</text>
+<rect x="138" y="352" width="17.1" height="14" rx="2" fill="#2563eb"/>
+<text x="163.1" y="364" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">refreshPeerSegment</text>
+<text x="128" y="389" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">283–330</text>
+<rect x="138" y="377" width="43.2" height="14" rx="2" fill="#7c3aed"/>
+<text x="189.2" y="389" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发布通 / 断、拆链路、发事件</text>
+<text x="128" y="414" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">332–381</text>
+<rect x="138" y="402" width="45.0" height="14" rx="2" fill="#dc2626"/>
+<text x="191.0" y="414" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">pollerLoop()</text>
+<text x="128" y="439" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">383–436</text>
+<rect x="138" y="427" width="48.6" height="14" rx="2" fill="#dc2626"/>
+<text x="194.6" y="439" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">advanceHealthCheck()</text>
+<text x="128" y="464" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">438–553</text>
+<rect x="138" y="452" width="104.4" height="14" rx="2" fill="#dc2626"/>
+<text x="250.4" y="464" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">advanceConnection()：状态机</text>
+<text x="40" y="496" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/control_plane/link_manager.h</text>
+<text x="560" y="496" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">161 行</text>
+<text x="128" y="525" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">23–26</text>
+<rect x="138" y="513" width="3.6" height="14" rx="2" fill="#6b7280"/>
+<text x="149.6" y="525" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">TELinkUpEvent</text>
+<text x="128" y="550" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">82–110</text>
+<rect x="138" y="538" width="26.1" height="14" rx="2" fill="#7c3aed"/>
+<text x="172.1" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">PeerLinkState、PeerLink</text>
+<text x="128" y="575" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">115–121</text>
+<rect x="138" y="563" width="6.3" height="14" rx="2" fill="#d97706"/>
+<text x="152.3" y="575" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">PeerReadState：给数据面读的原子量</text>
+<text x="128" y="600" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">155–156</text>
+<rect x="138" y="588" width="3" height="14" rx="2" fill="#6b7280"/>
+<text x="149" y="600" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">轮询间隔：空闲 200 ms，有活 10 ms</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每个对端一个状态机（link_manager.cpp:438–553）</text>
+<text x="910" y="160" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="normal">写入失败：关 segment，退避时间翻倍（1 s 起，最多 10 s）</text>
+<rect x="610" y="240" width="180" height="64" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="700.0" y="267.5" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">Idle</text>
+<text x="700.0" y="288.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">没连，或等退避到期</text>
+<rect x="940" y="190" width="220" height="64" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1050.0" y="217.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">WaitingWarmupTransfer</text>
+<text x="1050.0" y="238.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">我写了对端的签到表</text>
+<rect x="940" y="290" width="220" height="64" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1050.0" y="317.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">WaitingPeerWarmup</text>
+<text x="1050.0" y="338.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">等对端写我的签到表</text>
+<rect x="1270" y="240" width="170" height="64" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1355.0" y="267.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">Connected</text>
+<text x="1355.0" y="288.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">发 TELinkUpEvent</text>
+<polygon points="940.0,222.0 929.0,227.0 929.0,217.0" fill="#6b7280"/>
+<path d="M790.0 258.0 L825.0 258.0 L825.0 222.0 L932.0 222.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="940.0,322.0 929.0,327.0 929.0,317.0" fill="#6b7280"/>
+<path d="M790.0 286.0 L825.0 286.0 L825.0 322.0 L932.0 322.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="836" y="214" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">对端 rank ≤ 我</text>
+<text x="836" y="340" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">对端 rank ＞ 我</text>
+<polygon points="1270.0,258.0 1259.0,263.0 1259.0,253.0" fill="#059669"/>
+<path d="M1160.0 222.0 L1215.0 222.0 L1215.0 258.0 L1262.0 258.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1270.0,286.0 1259.0,291.0 1259.0,281.0" fill="#059669"/>
+<path d="M1160.0 322.0 L1215.0 322.0 L1215.0 286.0 L1262.0 286.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1166" y="214" font-size="12" fill="#059669" text-anchor="start" font-weight="normal">写入完成</text>
+<text x="1166" y="340" font-size="12" fill="#059669" text-anchor="start" font-weight="normal">看到非 0</text>
+<polygon points="700.0,240.0 695.0,229.0 705.0,229.0" fill="#dc2626"/>
+<path d="M1050.0 190.0 L1050.0 170.0 L700.0 170.0 L700.0 232.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polygon points="700.0,304.0 705.0,315.0 695.0,315.0" fill="#dc2626"/>
+<path d="M1355.0 304.0 L1355.0 384.0 L700.0 384.0 L700.0 312.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="1028" y="404" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="normal">拆链路（对端换了 epoch、Agent 要求断开）：仍是候选，轮询线程会重连</text>
+<text x="610" y="440" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">离开 Idle 的第一步是 openSegment(对端引擎地址)。可跳过握手时，打开成功就直接 Connected。</text>
+<text x="610" y="464" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">WaitingPeerWarmup 没有超时。</text>
+<text x="610" y="514" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">握手就是往对方的“签到表”写 4 个字节（:467–482、:528–546）</text>
+<text x="610" y="552" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 的签到表：int32[world 容量]</text>
+<rect x="610" y="562" width="56" height="40" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="638" y="588" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="638" y="620" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[0]</text>
+<rect x="672" y="562" width="56" height="40" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="700" y="588" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="700" y="620" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[1]</text>
+<rect x="734" y="562" width="56" height="40" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="762" y="588" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="762" y="620" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[2]</text>
+<rect x="796" y="562" width="56" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="824" y="588" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="824" y="620" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[3]</text>
+<rect x="1090" y="554" width="200" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1190.0" y="577.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="1190.0" y="598.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 号大的一方写</text>
+<polygon points="860.0,582.0 871.0,577.0 871.0,587.0" fill="#d97706"/>
+<path d="M1090.0 582.0 L868.0 582.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="975" y="572" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">引擎 WRITE，4 字节</text>
+<text x="610" y="654" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 靠“写入完成”知道通了；rank 1 靠轮询自己的表知道通了，看到后把格子清零。</text>
+<text x="610" y="678" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写入位置 = 对端签到表地址 + 我的 rank × 4。签到表地址是对端进程里的裸地址，注册 Agent 时上报。</text>
+<text x="610" y="728" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">谁调它，它调谁</text>
+<text x="610" y="758" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost → enablePeerProbe</text>
+<text x="880" y="758" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">给出对端的引擎地址、签到表地址、rank epoch，开始探测（:166–192）</text>
+<text x="610" y="783" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost → disconnect</text>
+<text x="880" y="783" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">拆链路，但轮询线程之后会重连（:194–200）</text>
+<text x="610" y="808" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost → stopReconnect</text>
+<text x="880" y="808" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">不再探测，但已有链路保留（:221–233）</text>
+<text x="610" y="833" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost → requestHealthCheck</text>
+<text x="880" y="833" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">再写一次签到表；失败只退避重试，不拆链路（:383–436）</text>
+<text x="610" y="858" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">它 → AgentHost</text>
+<text x="880" y="858" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">TELinkUpEvent 回调，在轮询线程上、持锁时调用，回调里不能再调它</text>
+<text x="610" y="883" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">数据面 → resolvePeer</text>
+<text x="880" y="883" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">读 read_state_ 里的原子量拿 segment ID，不加锁（:246–261）</text>
+<text x="610" y="922" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">轮询线程每轮只处理一个对端，rank 号小的优先（:334–381）。</text>
+</svg>

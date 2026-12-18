@@ -51,12 +51,24 @@ class Fig:
             self.text(tx, ty + (i + 1) * gap, ln, size=line_size, fill=INK, anchor=align)
 
     def arrow(self, pts, color=MUTED, dash=False, both=False, sw=2.2):
-        d = "M" + " L".join(f"{x} {y}" for x, y in pts)
+        # Heads are drawn as polygons, not SVG markers: some renderers ignore marker orientation.
+        def head(tip, back):
+            (x, y), (bx, by) = tip, back
+            d = ((x - bx) ** 2 + (y - by) ** 2) ** 0.5 or 1
+            ux, uy = (x - bx) / d, (y - by) / d
+            ax, ay = x - ux * 11, y - uy * 11
+            self.add(f'<polygon points="{x:.1f},{y:.1f} {ax - uy * 5:.1f},{ay + ux * 5:.1f} '
+                     f'{ax + uy * 5:.1f},{ay - ux * 5:.1f}" fill="{color}"/>')
+            return (x - ux * 8, y - uy * 8)
+
+        pts = list(pts)
+        end = head(pts[-1], pts[-2])
+        start = head(pts[0], pts[1]) if both else pts[0]
+        pts = [start] + pts[1:-1] + [end]
+        d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
         da = ' stroke-dasharray="7 5"' if dash else ""
-        mid = f"a{color[1:]}"
-        start = f' marker-start="url(#{mid})"' if both else ""
         self.add(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{sw}" '
-                 f'stroke-linejoin="round"{da} marker-end="url(#{mid})"{start}/>')
+                 f'stroke-linejoin="round"{da}/>')
 
     def line(self, pts, color=LINE, dash=False, sw=1.8):
         d = "M" + " L".join(f"{x} {y}" for x, y in pts)

@@ -16,24 +16,28 @@
 <text x="294" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">各 rank 向 root 报到，</text>
 <text x="294" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">只拿到下一个 rank 的地址，</text>
 <text x="294" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">连成一个 TCP 环</text>
-<path d="M271 210.0 L281 210.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="281.0,210.0 270.0,215.0 270.0,205.0" fill="#6b7280"/>
+<path d="M271.0 210.0 L273.0 210.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="524" y="154" width="232" height="112" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="536" y="180" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">③ 环上交换信息</text>
 <text x="536" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">两次 AllGather：</text>
 <text x="536" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">peer 信息、算法图</text>
 <text x="536" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">（ring / tree 等）</text>
-<path d="M513 210.0 L523 210.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="523.0,210.0 512.0,215.0 512.0,205.0" fill="#6b7280"/>
+<path d="M513.0 210.0 L515.0 210.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="766" y="154" width="232" height="112" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="778" y="180" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">④ 连传输</text>
 <text x="778" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">启动 proxy 线程，</text>
 <text x="778" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">建通道，连 P2P / 网络</text>
-<path d="M755 210.0 L765 210.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="765.0,210.0 754.0,215.0 754.0,205.0" fill="#6b7280"/>
+<path d="M755.0 210.0 L757.0 210.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="1008" y="154" width="232" height="112" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1020" y="180" font-size="14" fill="#6b7280" text-anchor="start" font-weight="bold">建完之后</text>
 <text x="1020" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">root 已退出。留下 TCP 环</text>
 <text x="1020" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">和地址表。没有协调者，</text>
 <text x="1020" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">没有心跳</text>
-<path d="M997 210.0 L1007 210.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="1007.0,210.0 996.0,215.0 996.0,205.0" fill="#6b7280"/>
+<path d="M997.0 210.0 L999.0 210.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="40" y="326" font-size="21" fill="#d97706" text-anchor="start" font-weight="bold">Mooncake PG</text>
 <text x="295" y="326" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">MooncakePGContext::initialize → MooncakeCommunicator::initialize</text>
 <rect x="40" y="344" width="232" height="112" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
@@ -44,25 +48,29 @@
 <text x="294" y="370" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">② Agent 注册</text>
 <text x="294" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">每个进程的 Agent 注册，</text>
 <text x="294" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">开始每 1 秒发心跳</text>
-<path d="M271 400.0 L281 400.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="281.0,400.0 270.0,405.0 270.0,395.0" fill="#6b7280"/>
+<path d="M271.0 400.0 L273.0 400.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="524" y="344" width="232" height="112" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="536" y="370" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">③ 建链路</text>
 <text x="536" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">LinkManager 建 TE 链路，</text>
 <text x="536" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 把互通的 rank</text>
 <text x="536" y="440" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">标成 Healthy</text>
-<path d="M513 400.0 L523 400.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="523.0,400.0 512.0,405.0 512.0,395.0" fill="#6b7280"/>
+<path d="M513.0 400.0 L515.0 400.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="766" y="344" width="232" height="112" rx="12" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
 <text x="778" y="370" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">④ 登记组</text>
 <text x="778" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator 注册缓冲区，</text>
 <text x="778" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">发布端点，登记组，</text>
 <text x="778" y="440" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">收到第一份 GroupView</text>
-<path d="M755 400.0 L765 400.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="765.0,400.0 754.0,405.0 754.0,395.0" fill="#6b7280"/>
+<path d="M755.0 400.0 L757.0 400.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="1008" y="344" width="232" height="112" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="1020" y="370" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">建完之后</text>
 <text x="1020" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 和 Agent</text>
 <text x="1020" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">一直运行：心跳、链路报告、</text>
 <text x="1020" y="440" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">成员裁决</text>
-<path d="M997 400.0 L1007 400.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="1007.0,400.0 996.0,405.0 996.0,395.0" fill="#6b7280"/>
+<path d="M997.0 400.0 L999.0 400.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <path d="M40 498 L1240 498" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="530" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">NCCL 的握手是一次性的，所以之后的成员变更（Split / Shrink / Grow）都要重新握手、新建一个 comm。</text>
 <text x="40" y="556" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">Mooncake 的控制面常驻，所以成员变更只是 Coordinator 下发一份新视图。</text>

@@ -16,31 +16,36 @@
 <text x="254" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">把错误记进异步结果。</text>
 <text x="254" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">GPU kernel 还在</text>
 <text x="254" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">自旋等待</text>
-<path d="M229 213.0 L241 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="241.0,213.0 230.0,218.0 230.0,208.0" fill="#6b7280"/>
+<path d="M229.0 213.0 L233.0 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="444" y="154" width="190" height="118" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="456" y="180" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">③ 框架</text>
 <text x="456" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">轮询</text>
 <text x="456" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">ncclCommGetAsyncError</text>
 <text x="456" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">只知道 comm 出错了</text>
-<path d="M431 213.0 L443 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="443.0,213.0 432.0,218.0 432.0,208.0" fill="#6b7280"/>
+<path d="M431.0 213.0 L435.0 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="646" y="154" width="190" height="118" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="658" y="180" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">④ 框架</text>
 <text x="658" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">带外判定是谁死了，</text>
 <text x="658" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">在幸存者之间</text>
 <text x="658" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">对齐排除名单</text>
-<path d="M633 213.0 L645 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="645.0,213.0 634.0,218.0 634.0,208.0" fill="#6b7280"/>
+<path d="M633.0 213.0 L637.0 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="848" y="154" width="190" height="118" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="860" y="180" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">⑤ 框架</text>
 <text x="860" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">每个幸存者各自调</text>
 <text x="860" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">ncclCommShrink，</text>
 <text x="860" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">带 SHRINK_ABORT</text>
-<path d="M835 213.0 L847 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="847.0,213.0 836.0,218.0 836.0,208.0" fill="#6b7280"/>
+<path d="M835.0 213.0 L839.0 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="1050" y="154" width="190" height="118" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1062" y="180" font-size="14" fill="#6b7280" text-anchor="start" font-weight="bold">⑥ 结果</text>
 <text x="1062" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">得到一个新 comm，</text>
 <text x="1062" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">rank 重新编号；</text>
 <text x="1062" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">旧 comm 由框架销毁</text>
-<path d="M1037 213.0 L1049 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="1049.0,213.0 1038.0,218.0 1038.0,208.0" fill="#6b7280"/>
+<path d="M1037.0 213.0 L1041.0 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <text x="40" y="326" font-size="21" fill="#d97706" text-anchor="start" font-weight="bold">Mooncake PG</text>
 <text x="295" y="326" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">默认模式：库判定、库摘除</text>
 <rect x="40" y="344" width="190" height="118" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
@@ -52,31 +57,36 @@
 <text x="254" y="370" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">② Agent</text>
 <text x="254" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">把观察上报给</text>
 <text x="254" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator</text>
-<path d="M229 403.0 L241 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="241.0,403.0 230.0,408.0 230.0,398.0" fill="#6b7280"/>
+<path d="M229.0 403.0 L233.0 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="444" y="344" width="190" height="118" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="456" y="370" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">③ Coordinator</text>
 <text x="456" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">开 30 秒对账窗口，</text>
 <text x="456" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">等其他 rank 的报告</text>
 <text x="456" y="440" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">也到</text>
-<path d="M431 403.0 L443 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="443.0,403.0 432.0,408.0 432.0,398.0" fill="#6b7280"/>
+<path d="M431.0 403.0 L435.0 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="646" y="344" width="190" height="118" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="658" y="370" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">④ Coordinator</text>
 <text x="658" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">算出互相连通的</text>
 <text x="658" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">健康集合，把 rank 1</text>
 <text x="658" y="440" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">改成 Inactive</text>
-<path d="M633 403.0 L645 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="645.0,403.0 634.0,408.0 634.0,398.0" fill="#6b7280"/>
+<path d="M633.0 403.0 L637.0 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="848" y="344" width="190" height="118" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="860" y="370" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">⑤ Agent</text>
 <text x="860" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">收到新 GroupView，</text>
 <text x="860" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">更新本地的</text>
 <text x="860" y="440" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">active_ranks</text>
-<path d="M835 403.0 L847 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="847.0,403.0 836.0,408.0 836.0,398.0" fill="#6b7280"/>
+<path d="M835.0 403.0 L839.0 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="1050" y="344" width="190" height="118" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1062" y="370" font-size="14" fill="#6b7280" text-anchor="start" font-weight="bold">⑥ 结果</text>
 <text x="1062" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">失败的操作返回。</text>
 <text x="1062" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">还是同一个组，</text>
 <text x="1062" y="440" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">rank 编号不变</text>
-<path d="M1037 403.0 L1049 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a6b7280)"/>
+<polygon points="1049.0,403.0 1038.0,408.0 1038.0,398.0" fill="#6b7280"/>
+<path d="M1037.0 403.0 L1041.0 403.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <path d="M40 500 L1240 500" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="536" font-size="21" fill="#1f2937" text-anchor="start" font-weight="bold">结果对比</text>
 <text x="40" y="606" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">NCCL：新 comm</text>

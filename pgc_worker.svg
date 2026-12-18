@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1050" viewBox="0 0 1480 1050" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">MooncakeWorkerManager 和 MooncakeWorker：集合通信的执行者</title>
+<desc id="desc">Manager 是“设备号 → Worker”的表。Worker 是 4 个任务槽加 1 个线程，同一设备上所有组共用。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1050" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">MooncakeWorkerManager 和 MooncakeWorker：集合通信的执行者</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">Manager 是“设备号 → Worker”的表。Worker 是 4 个任务槽加 1 个线程，同一设备上所有组共用。</text>
+<text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/mooncake_worker.cuh</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">365 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">29–125</text>
+<rect x="138" y="177" width="40.74" height="14" rx="2" fill="#d97706"/>
+<text x="186.74" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">缓冲区大小、同步标志的内存布局</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">129–155</text>
+<rect x="138" y="202" width="11.34" height="14" rx="2" fill="#6b7280"/>
+<text x="157.34" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">WorkCompletion</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">157–179</text>
+<rect x="138" y="227" width="9.66" height="14" rx="2" fill="#6b7280"/>
+<text x="155.66" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">CollectiveExtensionState</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">181–261</text>
+<rect x="138" y="252" width="34.019999999999996" height="14" rx="2" fill="#7c3aed"/>
+<text x="180.01999999999998" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">TransferGroupMeta</text>
+<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">271–345</text>
+<rect x="138" y="277" width="31.5" height="14" rx="2" fill="#059669"/>
+<text x="177.5" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeWorker</text>
+<text x="128" y="314" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">347–361</text>
+<rect x="138" y="302" width="6.3" height="14" rx="2" fill="#2563eb"/>
+<text x="152.3" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeWorkerManager</text>
+<text x="40" y="346" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/mooncake_worker_kernels.cuh</text>
+<text x="560" y="346" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">99 行</text>
+<text x="128" y="375" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">12–30</text>
+<rect x="138" y="363" width="7.9799999999999995" height="14" rx="2" fill="#059669"/>
+<text x="153.98" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Task：一个任务槽</text>
+<text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">32–95</text>
+<rect x="138" y="388" width="26.88" height="14" rx="2" fill="#6b7280"/>
+<text x="172.88" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 声明</text>
+<text x="40" y="432" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_worker_host.cpp</text>
+<text x="560" y="432" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">353 行</text>
+<text x="128" y="461" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">17–143</text>
+<rect x="138" y="449" width="53.339999999999996" height="14" rx="2" fill="#6b7280"/>
+<text x="199.34" y="461" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约：GPU 分发、CPU 实现</text>
+<text x="128" y="486" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">145–183</text>
+<rect x="138" y="474" width="16.38" height="14" rx="2" fill="#059669"/>
+<text x="162.38" y="486" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">构造、析构：分配 4 个槽</text>
+<text x="128" y="511" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">185–257</text>
+<rect x="138" y="499" width="30.66" height="14" rx="2" fill="#059669"/>
+<text x="176.66" y="511" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">putTaskCpu()</text>
+<text x="128" y="536" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">259–351</text>
+<rect x="138" y="524" width="39.059999999999995" height="14" rx="2" fill="#059669"/>
+<text x="185.06" y="536" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">putTaskCuda()</text>
+<text x="40" y="568" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_worker_thread.cpp</text>
+<text x="560" y="568" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">934 行</text>
+<text x="128" y="597" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">14–101</text>
+<rect x="138" y="585" width="36.96" height="14" rx="2" fill="#6b7280"/>
+<text x="182.96" y="597" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">状态枚举、读计数辅助</text>
+<text x="128" y="622" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">103–169</text>
+<rect x="138" y="610" width="28.14" height="14" rx="2" fill="#059669"/>
+<text x="174.14" y="622" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Start、drainTasks、等任务提交</text>
+<text x="128" y="647" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">171–244</text>
+<rect x="138" y="635" width="31.08" height="14" rx="2" fill="#dc2626"/>
+<text x="177.07999999999998" y="647" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">线程入口、扫描 4 个槽</text>
+<text x="128" y="672" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">246–302</text>
+<rect x="138" y="660" width="23.939999999999998" height="14" rx="2" fill="#dc2626"/>
+<text x="169.94" y="672" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">IDLE</text>
+<text x="128" y="697" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">304–579</text>
+<rect x="138" y="685" width="115.92" height="14" rx="2" fill="#dc2626"/>
+<text x="261.92" y="697" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">AWAITING_READERS</text>
+<text x="128" y="722" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">580–692</text>
+<rect x="138" y="710" width="47.46" height="14" rx="2" fill="#dc2626"/>
+<text x="193.46" y="722" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">TRANSFERRED_1</text>
+<text x="128" y="747" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">693–773</text>
+<rect x="138" y="735" width="34.019999999999996" height="14" rx="2" fill="#dc2626"/>
+<text x="180.01999999999998" y="747" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">SIGNALED_1</text>
+<text x="128" y="772" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">774–911</text>
+<rect x="138" y="760" width="57.96" height="14" rx="2" fill="#dc2626"/>
+<text x="203.96" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">任务收尾</text>
+<text x="128" y="797" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">913–932</text>
+<rect x="138" y="785" width="8.4" height="14" rx="2" fill="#2563eb"/>
+<text x="154.4" y="797" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Manager：查找或创建 Worker</text>
+<text x="40" y="829" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_worker.cu</text>
+<text x="560" y="829" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">246 行</text>
+<text x="128" y="858" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">19–65</text>
+<rect x="138" y="846" width="19.74" height="14" rx="2" fill="#059669"/>
+<text x="165.74" y="858" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">填槽 kernel、读计数 kernel</text>
+<text x="128" y="883" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">67–145</text>
+<rect x="138" y="871" width="33.18" height="14" rx="2" fill="#6b7280"/>
+<text x="179.18" y="883" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约 kernel</text>
+<text x="128" y="908" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">160–244</text>
+<rect x="138" y="896" width="35.699999999999996" height="14" rx="2" fill="#6b7280"/>
+<text x="181.7" y="908" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">launch 包装、预加载</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">Manager：设备号 → Worker（mooncake_worker_thread.cpp:913–932）</text>
+<rect x="610" y="146" width="60" height="48" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="640" y="177" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">-1</text>
+<polygon points="700.0,170.0 689.0,175.0 689.0,165.0" fill="#2563eb"/>
+<path d="M670.0 170.0 L692.0 170.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="700" y="146" width="150" height="48" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="775.0" y="175.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">CPU Worker</text>
+<rect x="880" y="146" width="60" height="48" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="910" y="177" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">0</text>
+<polygon points="970.0,170.0 959.0,175.0 959.0,165.0" fill="#2563eb"/>
+<path d="M940.0 170.0 L962.0 170.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="970" y="146" width="150" height="48" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1045.0" y="175.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">cuda:0 Worker</text>
+<rect x="1150" y="146" width="60" height="48" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1180" y="177" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<polygon points="1240.0,170.0 1229.0,175.0 1229.0,165.0" fill="#2563eb"/>
+<path d="M1210.0 170.0 L1232.0 170.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1240" y="146" width="150" height="48" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1315.0" y="175.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">cuda:1 Worker</text>
+<text x="610" y="222" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所有 CPU 组共用一个 Worker，每块 GPU 一个 Worker。表只增不删，Worker 活到 Context 销毁。</text>
+<text x="610" y="246" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">查到的 Worker 还没起线程；Communicator 建组时调 Start() 才起（幂等）。</text>
+<text x="610" y="296" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一个 Worker = 4 个任务槽 + 1 个线程（mooncake_worker.cuh:322–344）</text>
+<rect x="860" y="316" width="76" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="898" y="347" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">槽 0</text>
+<rect x="944" y="316" width="76" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="982" y="347" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">槽 1</text>
+<rect x="1028" y="316" width="76" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1066" y="347" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">槽 2</text>
+<rect x="1112" y="316" width="76" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1150" y="347" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">槽 3</text>
+<text x="944" y="388" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">CPU 任务</text>
+<text x="1112" y="388" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">CUDA 任务</text>
+<rect x="610" y="316" width="200" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="710.0" y="336.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">putTaskCpu / putTaskCuda</text>
+<text x="710.0" y="356.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">往槽里填任务</text>
+<polygon points="860.0,341.0 849.0,346.0 849.0,336.0" fill="#6b7280"/>
+<path d="M810.0 341.0 L852.0 341.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1240" y="316" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1340.0" y="336.0" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">Worker 线程</text>
+<text x="1340.0" y="356.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">不停扫描 4 个槽</text>
+<polygon points="1196.0,341.0 1207.0,336.0 1207.0,346.0" fill="#dc2626"/>
+<path d="M1240.0 341.0 L1204.0 341.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="424" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">CPU 任务怎么进槽</text>
+<text x="780" y="424" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">第一个分片由调用线程填；之后每个分片由 Worker 线程在上一片的回调里填</text>
+<text x="610" y="449" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">CUDA 任务怎么进槽</text>
+<text x="780" y="449" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">在 CUDA stream 上排一个小 kernel，它填槽后原地空转，等 Worker 线程清掉 active</text>
+<text x="610" y="474" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">怎么分片</text>
+<text x="780" y="474" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每片 = 16 MiB ÷ 座位数，向下取整到 256 字节（mooncake_worker_host.cpp:193）</text>
+<text x="610" y="499" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">调用方怎么知道完成</text>
+<text x="780" y="499" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">CPU：WorkCompletion 里的 future；CUDA：靠 stream 上的先后顺序</text>
+<text x="610" y="524" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">一个槽属于哪个组</text>
+<text x="780" y="524" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">槽里存着 TransferGroupMeta 的指针，Worker 本身不分组</text>
+<text x="610" y="579" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每个槽的状态机（mooncake_worker_thread.cpp:246–911）</text>
+<rect x="610" y="599" width="154" height="54" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="687.0" y="621.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">IDLE</text>
+<text x="687.0" y="641.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">246–302</text>
+<rect x="778" y="599" width="154" height="54" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="855.0" y="621.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">AWAITING_READERS</text>
+<text x="855.0" y="641.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">304–579</text>
+<polygon points="778.0,626.0 767.0,631.0 767.0,621.0" fill="#6b7280"/>
+<path d="M764.0 626.0 L770.0 626.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="946" y="599" width="154" height="54" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1023.0" y="621.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">TRANSFERRED_1</text>
+<text x="1023.0" y="641.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">580–692</text>
+<polygon points="946.0,626.0 935.0,631.0 935.0,621.0" fill="#6b7280"/>
+<path d="M932.0 626.0 L938.0 626.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1114" y="599" width="154" height="54" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1191.0" y="621.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">SIGNALED_1</text>
+<text x="1191.0" y="641.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">693–773</text>
+<polygon points="1114.0,626.0 1103.0,631.0 1103.0,621.0" fill="#6b7280"/>
+<path d="M1100.0 626.0 L1106.0 626.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1282" y="599" width="154" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1359.0" y="621.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">收尾</text>
+<text x="1359.0" y="641.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">774–911</text>
+<polygon points="1282.0,626.0 1271.0,631.0 1271.0,621.0" fill="#6b7280"/>
+<path d="M1268.0 626.0 L1274.0 626.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="687.0,653.0 692.0,664.0 682.0,664.0" fill="#6b7280"/>
+<path d="M1359.0 653.0 L1359.0 673.0 L687.0 673.0 L687.0 661.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="610" y="707" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">IDLE</text>
+<text x="780" y="707" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">清本次的失败记录，选用哪一组同步标志；不调引擎</text>
+<text x="610" y="731" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AWAITING_READERS</text>
+<text x="780" y="731" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">读对端的“已读计数”，确认对端已读完这半缓冲区上一轮的数据；</text>
+<text x="610" y="755" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold"></text>
+<text x="780" y="755" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">确认后把自己的数据 WRITE 到每个成员（含自己）的接收缓冲区</text>
+<text x="610" y="779" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">TRANSFERRED_1</text>
+<text x="780" y="779" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">等数据 WRITE 完成；然后给每个成员 WRITE 一个 16 字节的同步标志</text>
+<text x="610" y="803" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">SIGNALED_1</text>
+<text x="780" y="803" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">等标志 WRITE 完成，并且收到每个成员本轮的标志</text>
+<text x="610" y="827" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">收尾</text>
+<text x="780" y="827" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写失败提示数组 → 向 Agent 推链路事件 → 可选 syncAfterFailure →</text>
+<text x="610" y="851" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold"></text>
+<text x="780" y="851" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">槽回到 IDLE、清 active → 跑回调（CPU：归约并拷到用户缓冲区，再发下一片）</text>
+<text x="610" y="905" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">什么时候判对端失败</text>
+<text x="610" y="935" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">判失败</text>
+<text x="780" y="935" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">引擎报这次传输 FAILED；或者等待超过集合通信超时，并且探测对端不是存活</text>
+<text x="610" y="960" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">不判失败</text>
+<text x="780" y="960" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">对端活着但没响应：只打警告并重新计时，任务一直等下去</text>
+<text x="610" y="985" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">失败之后</text>
+<text x="780" y="985" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">本次任务里跳过这个对端；任务照常完成，不返回错误</text>
+<text x="610" y="1024" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写入位置：对端接收缓冲区 + 我的组内 rank × 本片字节数（广播和 scatter 不加偏移）。每个 rank 写自己那一格。</text>
+</svg>

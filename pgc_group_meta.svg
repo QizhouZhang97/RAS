@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="950" viewBox="0 0 1480 950" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">TransferGroupMeta：控制面和数据面的交汇点</title>
+<desc id="desc">每个组 1 个，由 Communicator 创建。成员变化对数据面的全部影响都经过这个结构。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="950" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">TransferGroupMeta：控制面和数据面的交汇点</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个组 1 个，由 Communicator 创建。成员变化对数据面的全部影响都经过这个结构。</text>
+<text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/mooncake_worker.cuh（结构定义）</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">365 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">182–189</text>
+<rect x="138" y="177" width="24.0" height="14" rx="2" fill="#6b7280"/>
+<text x="170.0" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">身份和大小</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">190–222</text>
+<rect x="138" y="202" width="99.0" height="14" rx="2" fill="#dc2626"/>
+<text x="245.0" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">数据面计数</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">227–242</text>
+<rect x="138" y="227" width="48.0" height="14" rx="2" fill="#dc2626"/>
+<text x="194.0" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">peerReads[]：对端读到哪了</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">244–246</text>
+<rect x="138" y="252" width="9.0" height="14" rx="2" fill="#d97706"/>
+<text x="155.0" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组 ID、epoch、模式</text>
+<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">249–254</text>
+<rect x="138" y="277" width="18.0" height="14" rx="2" fill="#059669"/>
+<text x="164.0" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员表、rank 状态</text>
+<text x="128" y="314" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">255–257</text>
+<rect x="138" y="302" width="9.0" height="14" rx="2" fill="#2563eb"/>
+<text x="155.0" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">引擎、对端地址</text>
+<text x="128" y="339" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">258–260</text>
+<rect x="138" y="327" width="9.0" height="14" rx="2" fill="#6b7280"/>
+<text x="155.0" y="339" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">回指和配置</text>
+<text x="40" y="371" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_communicator.cpp（写它的代码）</text>
+<text x="560" y="371" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2045 行</text>
+<text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">661–729</text>
+<rect x="138" y="388" width="28.98" height="14" rx="2" fill="#6b7280"/>
+<text x="174.98" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">建组时填初值</text>
+<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1774–2006</text>
+<rect x="138" y="413" width="97.86" height="14" rx="2" fill="#059669"/>
+<text x="243.86" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState()</text>
+<text x="128" y="450" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2008–2021</text>
+<rect x="138" y="438" width="5.88" height="14" rx="2" fill="#059669"/>
+<text x="151.88" y="450" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyRankStateUpdate()</text>
+<text x="128" y="475" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2023–2037</text>
+<rect x="138" y="463" width="6.3" height="14" rx="2" fill="#2563eb"/>
+<text x="152.3" y="475" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">onPeerLinkReset()、refreshSegmentID()</text>
+<text x="40" y="507" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">读它的代码：mooncake_worker_thread.cpp、p2p_proxy.cpp、</text>
+<text x="40" y="529" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">归约 kernel、Communicator 的各个接口。</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">谁写</text>
+<text x="860" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">字段</text>
+<text x="1170" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">谁读</text>
+<rect x="860" y="146" width="270" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="874" y="170" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">成员表</text>
+<text x="1116" y="170" font-size="12" fill="#6b7280" text-anchor="end" font-weight="normal">按组内 rank 下标</text>
+<text x="874" y="192" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">activeRanks</text>
+<text x="874" y="212" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">maybeActivatable</text>
+<text x="874" y="232" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank_order、activeSize</text>
+<text x="610" y="176" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState</text>
+<text x="610" y="198" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">（Agent 执行线程）</text>
+<text x="1170" y="176" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程每一步都重读</text>
+<text x="1170" y="198" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约时决定算哪些 rank</text>
+<text x="1170" y="220" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">checkOpState、getActiveRanks</text>
+<polygon points="860.0,194.0 849.0,199.0 849.0,189.0" fill="#059669"/>
+<path d="M832.0 194.0 L852.0 194.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1158.0,194.0 1147.0,199.0 1147.0,189.0" fill="#059669"/>
+<path d="M1130.0 194.0 L1150.0 194.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860" y="254" width="270" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="874" y="278" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">rank 状态</text>
+<text x="1116" y="278" font-size="12" fill="#6b7280" text-anchor="end" font-weight="normal">按 global rank 下标</text>
+<text x="874" y="300" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rankStates</text>
+<text x="874" y="320" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rankEpochs</text>
+<text x="610" y="284" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState</text>
+<text x="610" y="306" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyRankStateUpdate</text>
+<text x="1170" y="284" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">checkOpState：Offline 就拒绝</text>
+<text x="1170" y="306" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">同步标志里的 tag</text>
+<text x="1170" y="328" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">链路事件里带的 epoch</text>
+<polygon points="860.0,302.0 849.0,307.0 849.0,297.0" fill="#059669"/>
+<path d="M832.0 302.0 L852.0 302.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1158.0,302.0 1147.0,307.0 1147.0,297.0" fill="#059669"/>
+<path d="M1130.0 302.0 L1150.0 302.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860" y="362" width="270" height="96" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="874" y="386" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">对端地址</text>
+<text x="1116" y="386" font-size="12" fill="#6b7280" text-anchor="end" font-weight="normal">按组内 rank 下标</text>
+<text x="874" y="408" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">segmentIDs</text>
+<text x="874" y="428" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">segmentInfos</text>
+<text x="610" y="392" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">refreshSegmentID</text>
+<text x="610" y="414" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">onPeerLinkReset：置 -1</text>
+<text x="610" y="436" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState：缓冲区地址</text>
+<text x="1170" y="392" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker、P2P 发起传输的目标</text>
+<text x="1170" y="414" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">探测对端是否存活</text>
+<polygon points="860.0,410.0 849.0,415.0 849.0,405.0" fill="#2563eb"/>
+<path d="M832.0 410.0 L852.0 410.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1158.0,410.0 1147.0,415.0 1147.0,405.0" fill="#2563eb"/>
+<path d="M1130.0 410.0 L1150.0 410.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860" y="470" width="270" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="874" y="494" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">版本和模式</text>
+<text x="874" y="516" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">epoch</text>
+<text x="874" y="536" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">extensionMode</text>
+<text x="874" y="556" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">group_id</text>
+<text x="610" y="500" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState：最后才写</text>
+<text x="610" y="522" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">joinGroup：改成 Quiescing</text>
+<text x="1170" y="500" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">checkOpState</text>
+<text x="1170" y="522" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">P2P：credit 里带 epoch</text>
+<text x="1170" y="544" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">getCurrentEpoch</text>
+<polygon points="860.0,518.0 849.0,523.0 849.0,513.0" fill="#d97706"/>
+<path d="M832.0 518.0 L852.0 518.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1158.0,518.0 1147.0,523.0 1147.0,513.0" fill="#d97706"/>
+<path d="M1130.0 518.0 L1150.0 518.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860" y="578" width="270" height="96" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="874" y="602" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">数据面计数</text>
+<text x="874" y="624" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">taskCount、bufferHalfRuns</text>
+<text x="874" y="644" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">halfReads、peerReads[]</text>
+<text x="874" y="664" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">admissionTag</text>
+<text x="610" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">putTask、Worker 线程</text>
+<text x="610" y="630" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState：成员表变了</text>
+<text x="610" y="652" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">就把 taskCount 清零</text>
+<text x="1170" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程：选哪半缓冲区、</text>
+<text x="1170" y="630" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">哪组标志、等谁读完</text>
+<polygon points="860.0,626.0 849.0,631.0 849.0,621.0" fill="#dc2626"/>
+<path d="M832.0 626.0 L852.0 626.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1158.0,626.0 1147.0,631.0 1147.0,621.0" fill="#dc2626"/>
+<path d="M1130.0 626.0 L1150.0 626.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860" y="686" width="270" height="96" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="874" y="710" font-size="15" fill="#6b7280" text-anchor="start" font-weight="bold">回指和配置</text>
+<text x="874" y="732" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">communicator</text>
+<text x="874" y="752" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">autoSyncOnFailure</text>
+<text x="874" y="772" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">collectiveTimeoutUs、engine</text>
+<text x="610" y="716" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">建组时填</text>
+<text x="610" y="738" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">销毁时把 communicator 置空</text>
+<text x="1170" y="716" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker、P2P：上报失败、</text>
+<text x="1170" y="738" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">调 syncAfterFailure</text>
+<polygon points="860.0,734.0 849.0,739.0 849.0,729.0" fill="#6b7280"/>
+<path d="M832.0 734.0 L852.0 734.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1158.0,734.0 1147.0,739.0 1147.0,729.0" fill="#6b7280"/>
+<path d="M1130.0 734.0 L1150.0 734.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="820" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">三件容易错的事</text>
+<text x="610" y="850" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">没有锁</text>
+<text x="720" y="850" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这些数组在 Agent 执行线程上写，在应用线程和 Worker 线程上读，都不是原子量</text>
+<text x="610" y="875" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">靠写入顺序</text>
+<text x="720" y="875" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState 先写成员表和地址，再写 activeSize，epoch 和模式放在最后</text>
+<text x="610" y="900" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">两套下标</text>
+<text x="720" y="900" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rankStates、rankEpochs 按 global rank；其余数组按组内 rank。失败提示数组也按组内 rank</text>
+</svg>

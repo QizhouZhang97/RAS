@@ -53,12 +53,17 @@
 <text x="1020.0" y="458.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">自己的数据</text>
 <rect x="880" y="486" width="340" height="40" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="1050.0" y="511.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Worker 线程驱动以上各步</text>
-<path d="M785 204 L785 352 L754 352" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#a059669)"/>
+<polygon points="754.0,352.0 765.0,347.0 765.0,357.0" fill="#059669"/>
+<path d="M785.0 204.0 L785.0 352.0 L762.0 352.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="797" y="290" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">①</text>
-<path d="M470 358 L344 358" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a059669)"/>
-<path d="M470 382 L344 382" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ad97706)"/>
-<path d="M754 370 L876 370" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#a059669)"/>
-<path d="M754 388 L876 388" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#ad97706)"/>
+<polygon points="344.0,358.0 355.0,353.0 355.0,363.0" fill="#059669"/>
+<path d="M470.0 358.0 L352.0 358.0" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="344.0,382.0 355.0,377.0 355.0,387.0" fill="#d97706"/>
+<path d="M470.0 382.0 L352.0 382.0" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="876.0,370.0 865.0,375.0 865.0,365.0" fill="#059669"/>
+<path d="M754.0 370.0 L868.0 370.0" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="876.0,388.0 865.0,393.0 865.0,383.0" fill="#d97706"/>
+<path d="M754.0 388.0 L868.0 388.0" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linejoin="round"/>
 <text x="407" y="348" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 数据</text>
 <text x="407" y="402" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">③ 标志</text>
 <text x="835" y="360" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 数据</text>

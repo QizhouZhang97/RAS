@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1050" viewBox="0 0 1480 1050" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">CoordinatorHost：全世界唯一的决策者</title>
+<desc id="desc">每个 world 1 个，跑在 global rank 0 的进程里。宿主只管线程和收发，所有判断都在状态机里。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1050" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">CoordinatorHost：全世界唯一的决策者</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个 world 1 个，跑在 global rank 0 的进程里。宿主只管线程和收发，所有判断都在状态机里。</text>
+<text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/coordinator_host.cpp</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">372 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">12–65</text>
+<rect x="138" y="177" width="16.2" height="14" rx="2" fill="#2563eb"/>
+<text x="162.2" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">RPC 入口：10 个 handler，只转发</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">67–87</text>
+<rect x="138" y="202" width="6.3" height="14" rx="2" fill="#6b7280"/>
+<text x="152.3" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">构造、设置对账窗口</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">89–125</text>
+<rect x="138" y="227" width="11.1" height="14" rx="2" fill="#6b7280"/>
+<text x="157.1" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">start()</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">127–151</text>
+<rect x="138" y="252" width="7.5" height="14" rx="2" fill="#6b7280"/>
+<text x="153.5" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">shutdown()</text>
+<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">153–259</text>
+<rect x="138" y="277" width="32.1" height="14" rx="2" fill="#2563eb"/>
+<text x="178.1" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">post*()：10 种请求进执行线程</text>
+<text x="128" y="314" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">261–276</text>
+<rect x="138" y="302" width="4.8" height="14" rx="2" fill="#2563eb"/>
+<text x="150.8" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">两种回执进执行线程</text>
+<text x="128" y="339" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">278–325</text>
+<rect x="138" y="327" width="14.399999999999999" height="14" rx="2" fill="#d97706"/>
+<text x="160.4" y="339" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">runEffects()：执行 7 种 effect</text>
+<text x="128" y="364" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">327–372</text>
+<rect x="138" y="352" width="13.799999999999999" height="14" rx="2" fill="#d97706"/>
+<text x="159.8" y="364" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">带回执的两种推送</text>
+<text x="40" y="396" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/coordinator.cpp（状态机）</text>
+<text x="560" y="396" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2175 行</text>
+<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">16–135</text>
+<rect x="138" y="413" width="11.16" height="14" rx="2" fill="#6b7280"/>
+<text x="157.16" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">校验辅助、构造</text>
+<text x="128" y="450" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">137–343</text>
+<rect x="138" y="438" width="19.251" height="14" rx="2" fill="#059669"/>
+<text x="165.251" y="450" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Agent 注册、心跳、注销</text>
+<text x="128" y="475" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">345–478</text>
+<rect x="138" y="463" width="12.462" height="14" rx="2" fill="#059669"/>
+<text x="158.462" y="475" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组注册、确认可激活、退组</text>
+<text x="128" y="500" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">480–574</text>
+<rect x="138" y="488" width="8.834999999999999" height="14" rx="2" fill="#059669"/>
+<text x="154.835" y="500" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发布端点</text>
+<text x="128" y="525" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">576–737</text>
+<rect x="138" y="513" width="15.066" height="14" rx="2" fill="#059669"/>
+<text x="161.066" y="525" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">提案入队、链路报告、对账窗口</text>
+<text x="128" y="550" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">740–795</text>
+<rect x="138" y="538" width="5.208" height="14" rx="2" fill="#059669"/>
+<text x="151.208" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">两种回执</text>
+<text x="128" y="575" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">797–887</text>
+<rect x="138" y="563" width="8.463" height="14" rx="2" fill="#dc2626"/>
+<text x="154.463" y="575" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">tick()：全部超时检查</text>
+<text x="128" y="600" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">889–1088</text>
+<rect x="138" y="588" width="18.6" height="14" rx="2" fill="#dc2626"/>
+<text x="164.6" y="600" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">判 Offline、关停、设备端点</text>
+<text x="128" y="625" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1090–1249</text>
+<rect x="138" y="613" width="14.879999999999999" height="14" rx="2" fill="#7c3aed"/>
+<text x="160.88" y="625" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">健康集合、自动摘除</text>
+<text x="128" y="650" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1251–1483</text>
+<rect x="138" y="638" width="21.669" height="14" rx="2" fill="#7c3aed"/>
+<text x="167.669" y="650" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">提案准入、等回执</text>
+<text x="128" y="675" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1485–1661</text>
+<rect x="138" y="663" width="16.461" height="14" rx="2" fill="#7c3aed"/>
+<text x="162.461" y="675" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">能否激活、选 GPU 后端</text>
+<text x="128" y="700" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1663–1710</text>
+<rect x="138" y="688" width="4.464" height="14" rx="2" fill="#7c3aed"/>
+<text x="150.464" y="700" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组 Bootstrapping → Ready</text>
+<text x="128" y="725" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1712–2031</text>
+<rect x="138" y="713" width="29.759999999999998" height="14" rx="2" fill="#7c3aed"/>
+<text x="175.76" y="725" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">建组：校验、两种策略、删组</text>
+<text x="128" y="750" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2033–2175</text>
+<rect x="138" y="738" width="13.299" height="14" rx="2" fill="#7c3aed"/>
+<text x="159.299" y="750" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">回执到齐后提交、回复 sync</text>
+<text x="40" y="782" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">头文件：coordinator_host.h（201 行），coordinator.h（374 行）</text>
+<text x="40" y="806" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">两个文件的条形比例尺不同。</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">三类线程，一条流水线</text>
+<rect x="610" y="150" width="150" height="96" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="685.0" y="193.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">各进程的 Agent</text>
+<text x="685.0" y="215.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">发 10 种请求</text>
+<rect x="820" y="150" width="200" height="96" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="920.0" y="182.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">RPC 服务端</text>
+<text x="920.0" y="204.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">端口由系统分配</text>
+<text x="920.0" y="226.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">2 个线程</text>
+<polygon points="820.0,198.0 809.0,203.0 809.0,193.0" fill="#2563eb"/>
+<path d="M760.0 198.0 L812.0 198.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1080" y="150" width="360" height="250" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1260" y="178" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">执行线程 “CoordinatorHost”</text>
+<rect x="1100" y="192" width="320" height="74" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="1260.0" y="213.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">状态机</text>
+<text x="1260.0" y="234.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">handleXxx(请求) → 响应 + effects</text>
+<text x="1260.0" y="255.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">不做 I/O，不开线程，无锁</text>
+<rect x="1100" y="276" width="320" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="1260.0" y="296.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">runEffects(effects)</text>
+<text x="1260.0" y="317.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">先执行 effect，再回复请求</text>
+<rect x="1100" y="336" width="320" height="50" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1260.0" y="356.0" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">tick()</text>
+<text x="1260.0" y="377.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">每批任务后调用；空闲时最多隔 50 ms</text>
+<polygon points="1080.0,198.0 1069.0,203.0 1069.0,193.0" fill="#6b7280"/>
+<path d="M1020.0 198.0 L1072.0 198.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1050" y="188" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">post</text>
+<rect x="820" y="290" width="200" height="96" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="920.0" y="322.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">RPC 客户端</text>
+<text x="920.0" y="344.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">连接 3 s 超时</text>
+<text x="920.0" y="366.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">请求 30 s 超时，不重试</text>
+<polygon points="1020.0,338.0 1031.0,333.0 1031.0,343.0" fill="#d97706"/>
+<path d="M1080.0 338.0 L1028.0 338.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="610" y="290" width="150" height="96" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="685.0" y="333.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">各进程的 Agent</text>
+<text x="685.0" y="355.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">收 4 种推送</text>
+<polygon points="760.0,338.0 771.0,333.0 771.0,343.0" fill="#d97706"/>
+<path d="M820.0 338.0 L768.0 338.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="420" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">无回执：onRankStateUpdate、onPeerJoined。</text>
+<text x="610" y="444" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">有回执：onViewUpdate、onTransferEndpointUpdate；回执再 post 回执行线程。推送失败不重试。</text>
+<text x="610" y="494" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">7 种 effect，宿主各做什么（coordinator_host.cpp:278–325）</text>
+<text x="610" y="524" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">BroadcastRankState</text>
+<text x="850" y="524" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">给所有非 Offline 的 rank 发 onRankStateUpdate</text>
+<text x="610" y="549" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">BroadcastPeerJoined</text>
+<text x="850" y="549" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">给新人以外所有非 Offline 的 rank 发 onPeerJoined</text>
+<text x="610" y="574" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">PushViewUpdate</text>
+<text x="850" y="574" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">给组里非 None / Left、非 Offline 的成员发整份新视图（:327–351）</text>
+<text x="610" y="599" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">PushTransferEndpointUpdate</text>
+<text x="850" y="599" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">给设备端点快照里的 rank 发 onTransferEndpointUpdate（:353–370）</text>
+<text x="610" y="624" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">ReplyProposal</text>
+<text x="850" y="624" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">按 propose_id 找出之前存下的请求，到这时才回复提案者</text>
+<text x="610" y="649" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">ReplySync</text>
+<text x="850" y="649" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">按 sync_id 找出之前存下的请求，到这时才回复 syncAfterFailure</text>
+<text x="610" y="674" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">ShutdownCoordinatorHost</text>
+<text x="850" y="674" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所有 rank 都 Offline 了，通知 shutdown() 可以停</text>
+<text x="610" y="729" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">宿主自己只存这些（coordinator_host.h:153–181）</text>
+<text x="610" y="759" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">state_machine_</text>
+<text x="850" y="759" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">全部业务状态：rank 表、组表、等回执的更新、排队的提案、对账窗口</text>
+<text x="610" y="784" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">executor_</text>
+<text x="850" y="784" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">上面那个执行线程</text>
+<text x="610" y="809" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">pending_proposal_resps_</text>
+<text x="850" y="809" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">propose_id → 还没回复的提案请求</text>
+<text x="610" y="834" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">pending_sync_resps_</text>
+<text x="850" y="834" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">sync_id → 还没回复的 syncAfterFailure 请求</text>
+<text x="610" y="889" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">tick() 里按顺序检查（coordinator.cpp:797–887）</text>
+<text x="610" y="919" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">①</text>
+<text x="644" y="919" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">30 s 没心跳的 rank → Offline</text>
+<text x="610" y="944" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">②</text>
+<text x="644" y="944" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">设备端点安装 20 s 没回执 → Offline</text>
+<text x="610" y="969" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">③</text>
+<text x="644" y="969" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员变更 20 s 没回执 → 没回的 rank Offline，变更照样提交</text>
+<text x="610" y="994" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">④</text>
+<text x="644" y="994" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">对账窗口到期 → 重算健康集合、自动摘除、回复等待的 sync</text>
+<text x="610" y="1019" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">⑤</text>
+<text x="644" y="1019" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个组队首的提案再试一次；⑥ 关停是否可以完成</text>
+</svg>

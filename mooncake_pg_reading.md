@@ -2,7 +2,7 @@
 
 代码版本：Mooncake 上游 `main`（`3c1cfbf6`），NCCL v2.32.7（`351f33fd`）。路径相对 `mooncake-pg/`。
 
-图由 `mooncake_pg_reading_figs.py` 生成；`ep_pg_*.svg` 和 `ep_ras_arch.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
+图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py` 和 `mooncake_pg_components_figs.py` 生成；`figures/survey/` 里的 `ep_pg_*.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
 
 ## 1. PG 是什么
 
@@ -10,13 +10,13 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 做法是把“有几个座位”和“谁在座位上”分开：
 
-![座位固定，人可以不在](pgr_seats.svg)
+![座位固定，人可以不在](figures/pgreading/pgr_seats.svg)
 
 摘人、接回、扩容、缩容，都只是改 `active_ranks` 这张掩码。
 
 ## 2. 有哪些角色
 
-![每个进程里有什么，谁和谁说话](pgr_roles.svg)
+![每个进程里有什么，谁和谁说话](figures/pgreading/pgr_roles.svg)
 
 | 角色 | 一句话 | 代码 |
 |---|---|---|
@@ -32,7 +32,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ## 3. Coordinator 管的两套状态
 
-![Coordinator 手里的两套状态](pgr_states.svg)
+![Coordinator 手里的两套状态](figures/pgreading/pgr_states.svg)
 
 后面所有流程，都是在这两套状态上走箭头。
 
@@ -40,7 +40,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 4.1 建组
 
-![建组：NCCL 和 Mooncake PG 各做了什么](pgr_build.svg)
+![建组：NCCL 和 Mooncake PG 各做了什么](figures/pgreading/pgr_build.svg)
 
 看下面那一行即可，上面一行是 NCCL 的做法，放在一起是为了对比最后一格。
 
@@ -48,7 +48,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 只走数据面，不经过 Coordinator。
 
-![一次 all_reduce：数据面怎么走](pgr_allreduce.svg)
+![一次 all_reduce：数据面怎么走](figures/pgreading/pgr_allreduce.svg)
 
 点对点（`send` / `recv`）是另一套协议，由接收方驱动：
 
@@ -58,17 +58,17 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 4.3 故障摘除
 
-![摘除 rank 3：8 个进程里，PG 的各个角色做了什么](ep_pg_remove.svg)
+![摘除 rank 3：8 个进程里，PG 的各个角色做了什么](figures/survey/ep_pg_remove.svg)
 
 上图是默认模式。失败的操作要不要等对账、由谁决定摘人，有三种配置：
 
-![三个模式：谁决定摘除，谁等待成员同步](ep_pg_modes.svg)
+![三个模式：谁决定摘除，谁等待成员同步](figures/survey/ep_pg_modes.svg)
 
 ### 4.4 加入
 
 扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 侧是 `recover_ranks`）。
 
-![接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么](ep_pg_rejoin.svg)
+![接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么](figures/survey/ep_pg_rejoin.svg)
 
 三种情形只在开头不同：
 
@@ -85,11 +85,11 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 ## 5. 源码分析
 
 按组件读。每个组件一张图：左半边是“代码在哪”（行号范围，条形长度是行数），右半边是它怎么工作。
-行号对应上游 `main`（`3c1cfbf6`），路径相对 `mooncake-pg/`。图由 `mooncake_pg_components_figs.py` 生成。
+行号对应上游 `main`（`3c1cfbf6`），路径相对 `mooncake-pg/`。
 
 ### 5.1 组件总览
 
-![include/ 里的类：谁拥有谁](pgr_ownership.svg)
+![include/ 里的类：谁拥有谁](figures/pgreading/pgr_ownership.svg)
 
 | 组件 | 数量 | 线程 | 实现 | 行数 |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 5.2 CoordinatorHost
 
-![CoordinatorHost](pgc_coordinator_host.svg)
+![CoordinatorHost](figures/pgreading/pgc_coordinator_host.svg)
 
 - 宿主只有 372 行，全是“收请求 → 丢进执行线程 → 执行状态机返回的 effect”。业务逻辑都在 2175 行的状态机里。
 - 状态机只在执行线程上被调用，所以内部没有锁。
@@ -112,7 +112,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 5.3 AgentHost
 
-![AgentHost](pgc_agent_host.svg)
+![AgentHost](figures/pgreading/pgc_agent_host.svg)
 
 - 四路输入都排进同一个执行线程，状态机算出 effect，宿主再分四路执行。
 - 新视图到达后，先让 Communicator 应用，再唤醒等待者，最后才给 Coordinator 发回执。
@@ -121,7 +121,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 5.4 LinkManager
 
-![LinkManager](pgc_link_manager.svg)
+![LinkManager](figures/pgreading/pgc_link_manager.svg)
 
 - 它不自己发现对端，地址都是 Agent 给的。
 - 只报“通了”。“断了”由数据面（MooncakeWorker、P2PProxy）发现并上报。
@@ -129,7 +129,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 5.5 MooncakeWorkerManager 和 MooncakeWorker
 
-![MooncakeWorker](pgc_worker.svg)
+![MooncakeWorker](figures/pgreading/pgc_worker.svg)
 
 - Worker 不属于任何组。任务槽里带着 `TransferGroupMeta` 的指针，线程按这个指针找到组。
 - 一次 all_reduce 的三次传输：读对端的已读计数（可能跳过）→ 写数据 → 写同步标志。自己也是写入目标之一。
@@ -138,14 +138,14 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 5.6 TransferGroupMeta
 
-![TransferGroupMeta](pgc_group_meta.svg)
+![TransferGroupMeta](figures/pgreading/pgc_group_meta.svg)
 
 - 它没有方法，只是一块共享状态：Communicator 和 P2PProxy 用 `shared_ptr` 持有，Worker 的任务槽里存的是裸指针。
 - 控制面只通过 `applyGroupState` 等四个函数写它，这四个函数都在 Agent 的执行线程上跑。
 
 ### 5.7 P2PDeviceWorkerManager 和 P2PDeviceWorker
 
-![P2PDeviceWorker](pgc_p2p_worker.svg)
+![P2PDeviceWorker](figures/pgreading/pgc_p2p_worker.svg)
 
 - 和 MooncakeWorkerManager 的区别：这张表存弱引用，Worker 会随最后一个 Communicator 销毁。
 - 内存池按设备共享，所以组再多，点对点占用的内存也不变（默认每设备 256 MiB）。
@@ -153,7 +153,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 5.8 P2PProxy
 
-![P2PProxy](pgc_p2p_proxy.svg)
+![P2PProxy](figures/pgreading/pgc_p2p_proxy.svg)
 
 - 三次传输全是单向 WRITE，收发双方都靠轮询自己的控制区来发现对方的动作。
 - 发方写完 ack 就算完成，不等收方把数据拷给用户。

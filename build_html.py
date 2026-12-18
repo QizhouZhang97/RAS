@@ -92,7 +92,7 @@ def main() -> None:
 
     # Inline the figures so the page is a single file that can be copied anywhere.
     def inline(match: re.Match) -> str:
-        data = base64.b64encode(SRC.with_name(match.group(1)).read_bytes()).decode()
+        data = base64.b64encode((SRC.parent / match.group(1)).read_bytes()).decode()
         return f'src="data:image/svg+xml;base64,{data}"'
 
     body = re.sub(r'src="([^"]+\.svg)"', inline, body)

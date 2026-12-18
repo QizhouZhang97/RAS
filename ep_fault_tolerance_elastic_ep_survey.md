@@ -95,7 +95,7 @@ RAS 是 Reliability, Availability, Serviceability 的缩写。广义的 RAS 包�
 
 在不重建 EP 数据面的方案中，故障屏蔽和计划扩缩容可以共用 mask。
 
-![同一个 mask 的两种用法](ep_mask_concept.svg)
+![同一个 mask 的两种用法](figures/survey/ep_mask_concept.svg)
 
 mask 是通信库里的一个数组，每个 rank 一位。被屏蔽的 rank，kernel 不向它发 token，也不等它回数据。kernel 超时后自己屏蔽是 Fault Tolerance（图左），框架按计划改是 Elastic EP（图右）。
 
@@ -114,7 +114,7 @@ mask:   0  0  0  1      rank 3 被屏蔽，发给它的 token 被丢掉
 
 一个 rank 被屏蔽后，它持有的 expert 不能再参与计算。若某个逻辑 expert 已没有可用副本，框架要在幸存 rank 上腾出冗余槽位、补载权重并更新路由。下图以从磁盘重载为例。
 
-![丢失的 expert 怎么补回来](ep_expert_recover.svg)
+![丢失的 expert 怎么补回来](figures/survey/ep_expert_recover.svg)
 
 | | vLLM | SGLang |
 |---|---|---|
@@ -130,7 +130,7 @@ mask:   0  0  0  1      rank 3 被屏蔽，发给它的 token 被丢掉
 
 ### 1.4 各库的分层
 
-![各库的分层](ep_layers.svg)
+![各库的分层](figures/survey/ep_layers.svg)
 
 竖着看一列，就是一家库有哪几层：
 
@@ -208,7 +208,7 @@ Mooncake PG 的做法：
 
 ### 2.0 总览：框架和 EP 通信库怎么配合
 
-![EP 通信的 Fault Tolerance 流程](ep_ft_flow.svg)
+![EP 通信的 Fault Tolerance 流程](figures/survey/ep_ft_flow.svg)
 
 以 rank 3 挂掉为例。图上方是处理这类故障需要考虑的 ①–⑧，不是两个框架都已实现的固定时序。中间比较通信库，最下面比较框架，详见 2.4 和 9.3。
 
@@ -229,7 +229,7 @@ Mooncake PG 的做法：
 
 下图并列的是三种不同范围的判断：Mooncake PG 裁决自己的成员；SGLang 在 NIXL 路径上用 TCPStore 心跳过滤 EP 标记；vLLM 在引擎内汇总可用的 worker mask 作为诊断信息，由外部编排器决定是否移除 DP rank。
 
-![谁复核故障、谁决定摘除](ep_ft_judge.svg)
+![谁复核故障、谁决定摘除](figures/survey/ep_ft_judge.svg)
 
 ### 2.1 NCCL EP
 
@@ -245,7 +245,7 @@ NCCL EP 是 NVIDIA 自己的 EP 库，建在 NCCL communicator 之上（介绍�
 
 两者的 kernel 行为几乎相同，都沿用 DeepEP 低延迟 kernel 的协议（NIXL 的文件头有 DeepSeek 版权声明，`examples/device/ep/csrc/kernels/nixl_ep_ll.cu:2-5`；Mooncake 文档写的是 “follows the DeepEP low-latency programming model”，`docs/source/design/mooncake-ep.md:4-5`）。差别在 kernel 之外。
 
-![kernel 超时加本地 mask](ep_ft_mask.svg)
+![kernel 超时加本地 mask](figures/survey/ep_ft_mask.svg)
 
 **kernel 内：两者一致**
 
@@ -308,7 +308,7 @@ Mooncake PG 的协调者不是高可用的，固定在 rank 0（`docs/source/des
 
 ### 3.0 总览：运行时怎么加入一个 rank
 
-![Elastic EP 流程](ep_elastic_flow.svg)
+![Elastic EP 流程](figures/survey/ep_elastic_flow.svg)
 
 **谁发起扩容。** 两个框架都有 `POST /scale_elastic_ep`，由运维或外部系统指定目标规模。vLLM 传 `new_data_parallel_size`，SGLang 传 `new_ep_size`，两者单位不同。
 
@@ -320,7 +320,7 @@ Mooncake PG 的协调者不是高可用的，固定在 rank 0（`docs/source/des
 
 图的上半部分以 vLLM 复用 NIXL EP / Mooncake EP 数据面为例：旧 rank 先连新 peer，提交时再激活。SGLang 按需建连，顺序见 3.4。NCCL EP 加入新 rank 要新建 communicator 和 EP group，见 3.1。下图比较的是 **EP 数据面**；框架能否换进程组是另一个问题。
 
-![成员变化的两种模型](ep_elastic_models.svg)
+![成员变化的两种模型](figures/survey/ep_elastic_models.svg)
 
 成员变化有三种：缩容、扩容、故障 rank 重新加入。下表是第一张图中“通信库的对比”的文字版：
 
@@ -470,7 +470,7 @@ Mooncake 和 NIXL 提供的是预留、连接、断开、改 mask 这几个动�
 
 ### 4.0 总览：从证据到诊断
 
-![RAS 流程](ep_ras_flow.svg)
+![RAS 流程](figures/survey/ep_ras_flow.svg)
 
 图的结构和 2.0 的图相同：上面是 ①–⑦ 的流程，中间是各通信库的做法，最下面是框架自己做的部分，正文不展开。
 
@@ -492,7 +492,7 @@ RAS 在后台持续运行，走独立的带外链路，不在数据通路上。
 
 三种结构画出来是这样：
 
-![存活探测的三种结构](ep_ras_arch.svg)
+![存活探测的三种结构](figures/survey/ep_ras_arch.svg)
 
 ### 4.1 NCCL RAS：只报告，不动作
 
@@ -632,7 +632,7 @@ Mooncake 没有叫 RAS 的模块，承担这个职责的是 PG 的控制面。EP
 
 **(4) 超时和静默期要成体系。** 现有量级：
 
-![各家的超时和判定时间](ep_timers.svg)
+![各家的超时和判定时间](figures/survey/ep_timers.svg)
 
 图中数值的出处和其余几项见下表：
 
@@ -874,7 +874,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 
 #### 思路
 
-![超时后如何避免读取故障来源的残留](ep_clean_idea.svg)
+![超时后如何避免读取故障来源的残留](figures/survey/ep_clean_idea.svg)
 
 出错后会留下三样东西，每样各有一道防线：
 
@@ -892,7 +892,7 @@ EP v1 已修复的弹性相关缺陷可以当作检查清单：全局 barrier �
 
 #### 一次故障从头到尾
 
-![一次故障从头到尾](ep_clean_timeline.svg)
+![一次故障从头到尾](figures/survey/ep_clean_timeline.svg)
 
 - ①②③ 发生在同一次 forward 里，都是 EP kernel 做的。
 - ④ 是 SGLang 在 forward 收尾时的处理。图示假设已开启 EPLB、幸存槽位足够、相关集合通信仍可完成。代码只重跑一次 `_forward_raw`，不会循环检查到成功，也不会补算此前已交付的结果（见 9.3）。
@@ -971,11 +971,11 @@ PyTorch 默认的 NCCL 后端在建组时就固定了成员，不能在原组上
 
 #### 它在框架里的位置
 
-![Mooncake PG 在框架里的作用：框架的操作分别落在 EP 库、进程组和 TCPStore 上](ep_pg_in_framework.svg)
+![Mooncake PG 在框架里的作用：框架的操作分别落在 EP 库、进程组和 TCPStore 上](figures/survey/ep_pg_in_framework.svg)
 
 以 SGLang 为例，EPLB 汇总负载统计用 WORLD `all_reduce`，传 expert 权重用分布式点对点通信；缺席的 peer 会影响这些操作。扩容时分发 expert 位置表则优先用 TCPStore，扩缩容收尾的 `scale_ready` barrier 也走 TCPStore。**部分同步绕开 PG，不代表故障后所有同步都绕开了 PG**（见 9.3）。
 
-![Mooncake PG 的位置、成员视图和固定槽位](ep_pg_role.svg)
+![Mooncake PG 的位置、成员视图和固定槽位](figures/survey/ep_pg_role.svg)
 
 PG 内部有四个角色：
 
@@ -990,7 +990,7 @@ PG 内部有四个角色：
 
 #### 正常时：dispatch / combine 和 PG 各角色各做什么
 
-![正常运行时 EP 的 dispatch / combine 与 PG 各角色的分工](ep_pg_normal.svg)
+![正常运行时 EP 的 dispatch / combine 与 PG 各角色的分工](figures/survey/ep_pg_normal.svg)
 
 **原生 EP kernel 的 token 收发不经过 PG。** PG 负责另行调用的集合通信：通信器检查本 rank 能否发起操作，再把任务交给 host worker 执行。legacy 建连时仍会借 PG 交换地址和密钥；Python fallback 也会调用 PG，不在图示的原生路径内。
 
@@ -1000,7 +1000,7 @@ EP kernel 用 `active_ranks` 跳过值为 0 的 rank。legacy 只有在调用方
 
 下图上半部分是每个进程里的 PG 角色，下半部分以一个幸存进程为例，画出它的 worker、通信器、Agent 和 rank 0 上的协调者各自做了什么。
 
-![8 个 rank 的组摘除 rank 3：各进程的 PG 角色与交互时序](ep_pg_remove.svg)
+![8 个 rank 的组摘除 rank 3：各进程的 PG 角色与交互时序](figures/survey/ep_pg_remove.svg)
 
 本节两张时序图里的英文名都取自 Mooncake 源码：紫色的是框架调用的 Python 接口（`mooncake.pg`），`reportLinkEvent`、`syncAfterFailure`、`onViewUpdate`、`proposeViewUpdate` 等是 Agent 和协调者之间的 RPC（`mooncake-pg/include/control_plane/rpc.h`），其余是 worker、通信器和协调者的内部函数（`src/mooncake_worker_thread.cpp`、`src/mooncake_communicator.cpp`、`src/control_plane/coordinator.cpp`）。
 
@@ -1017,7 +1017,7 @@ EP kernel 用 `active_ranks` 跳过值为 0 的 rank。legacy 只有在调用方
 
 接着上面的例子。故障 rank 重新加入和扩容复用**单个 PG 的激活协议**；SGLang 需要操作哪些组、如何重连 EP 则不同，见 9.3。
 
-![rank 3 重新加入：加入方、协调者和现有成员各角色的交互时序](ep_pg_rejoin.svg)
+![rank 3 重新加入：加入方、协调者和现有成员各角色的交互时序](figures/survey/ep_pg_rejoin.svg)
 
 一句话：**加入方声明准备好，现有成员提议，协调者检查后提交。** 图中加入方调用 `join_group`，现有成员用 `get_peer_state` 看本地缓存，再用 `recover_ranks` 提议。几点说明：
 
@@ -1072,7 +1072,7 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 
 没有配置扩缩容时，SGLang 用的是 Mooncake EP 的 legacy buffer。框架把自己的 `active_ranks` 传进每次 `dispatch` / `combine`，kernel 等某个 rank 超过 10 秒，就把它在 `active_ranks` 里的位清零。框架在每步 forward 之后比较这个 tensor 和上一步的快照，发现变化就把 expert 重排到幸存 rank，把这一步重跑一次，然后以缩小的规模继续服务，不需要外部介入。故障 rank 的进程重启后可以接回原来的槽位，最后一步是 `update_ep_member()` 重连。
 
-![SGLang 容错：一个 rank 故障之后框架、Mooncake EP、TCP store 和 Mooncake PG 各做什么](ep_sglang_ft.svg)
+![SGLang 容错：一个 rank 故障之后框架、Mooncake EP、TCP store 和 Mooncake PG 各做什么](figures/survey/ep_sglang_ft.svg)
 
 用到的 Mooncake EP 接口：
 
@@ -1087,7 +1087,7 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 
 配置了 `--max-ep-size` 之后，SGLang 改用 Mooncake EP 的 elastic buffer，启动时就按最大规模 `update_memory_buffers`。扩容不暂停，也不换组。新进程调用 Mooncake PG 的 `join_group` 等待；现有 rank 在每步 forward 之后推进一点，先在 TCP store 上表决，再调用 `recover_ranks` 把新 rank 激活进原来的 WORLD 组。提交时框架只记下新宽度，不调用 Mooncake EP；到下一次 dispatch 之前才 `connect_ranks` 连接新 rank。
 
-![SGLang 扩容：EP 从 2 到 4，现有 rank、Mooncake EP、Mooncake PG 和新 rank 各做什么](ep_sglang_scale.svg)
+![SGLang 扩容：EP 从 2 到 4，现有 rank、Mooncake EP、Mooncake PG 和新 rank 各做什么](figures/survey/ep_sglang_scale.svg)
 
 用到的 Mooncake EP 接口：
 
@@ -1107,7 +1107,7 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 
 先停止向退出方派请求，等它排空。全员在同一步停止调度后，保留方调用 `disconnect_ranks` 断开退出方，退出方在 Mooncake PG 里停用自己并退出。保留方确认对方已离开，再修补 expert 位置表：只在退出方上有的 expert，用保留方上重复副本的槽位顶上，权重从备份或磁盘重载。
 
-![SGLang 计划缩容：EP 从 4 到 2，保留的 rank、NIXL EP、Mooncake PG 和退出的 rank 各做什么](ep_sglang_shrink.svg)
+![SGLang 计划缩容：EP 从 4 到 2，保留的 rank、NIXL EP、Mooncake PG 和退出的 rank 各做什么](figures/survey/ep_sglang_shrink.svg)
 
 用到的 NIXL EP 接口：
 
@@ -1122,7 +1122,7 @@ SGLang 也没有直接使用每次操作的失败提示和 `sync_after_failure`�
 
 vLLM 的 `mooncake_ep` 后端始终用 elastic buffer。worker 每步调用 `query_fault`，它用 `query_mask_buffer` 读出 mask 并和上次比较。有变化就抛异常，engine 丢弃这一步并上报。之后由外部编排器决定 `retry`（原规模重建）还是 `scale_down`（移除故障 rank 所在的 DP）。恢复时先清空本地 buffer 和 mask，再把累计的故障 rank 重新屏蔽。故障 rank 不会被接回，连接也不断开。
 
-![vLLM 容错：一个 rank 故障之后编排器、engine、worker 和 Mooncake EP 各做什么](ep_vllm_ft.svg)
+![vLLM 容错：一个 rank 故障之后编排器、engine、worker 和 Mooncake EP 各做什么](figures/survey/ep_vllm_ft.svg)
 
 用到的 Mooncake EP 接口：
 
@@ -1138,7 +1138,7 @@ vLLM 的 `mooncake_ep` 后端始终用 elastic buffer。worker 每步调用 `que
 
 分准备和提交两段。准备阶段照常服务：现有 rank 按新规模另建一套备用进程组，用 `connect_ranks(…, activate=False)` 连上新 rank 但保持屏蔽；新 rank 建好自己的 buffer，用 `update_mask_buffer` 屏蔽所有远端后自己预热。全员就绪后进入提交阶段：新请求返回 503，engine 暂停调度，换组，用 `update_mask_buffer(…, mask=False)` 解除屏蔽，然后恢复。
 
-![vLLM 扩容：DP 从 2 到 4，API server、现有 rank 和新 rank 在准备和提交两个阶段各做什么](ep_vllm_scale.svg)
+![vLLM 扩容：DP 从 2 到 4，API server、现有 rank 和新 rank 在准备和提交两个阶段各做什么](figures/survey/ep_vllm_scale.svg)
 
 用到的 Mooncake EP 接口：
 
@@ -1155,7 +1155,7 @@ vLLM 的 `mooncake_ep` 后端始终用 elastic buffer。worker 每步调用 `que
 
 还是准备加提交。保留方先建好只含自己的备用组，这时不调用 Mooncake EP。提交时全员在旧组上做一次 EPLB 重排，把退出方的 expert 迁到保留方，所以退出方必须活着配合。之后退出方丢弃进程组并退出，保留方换组，用 `disconnect_ranks` 断开退出的 rank。
 
-![vLLM 计划缩容：DP 从 4 到 2，API server、保留的 rank 和退出的 rank 各做什么](ep_vllm_shrink.svg)
+![vLLM 计划缩容：DP 从 4 到 2，API server、保留的 rank 和退出的 rank 各做什么](figures/survey/ep_vllm_shrink.svg)
 
 用到的 Mooncake EP 接口：
 
@@ -1442,7 +1442,7 @@ Agent 按 epoch 应用视图，通信器维护主机侧成员数组及调用方�
 
 **三种故障处理模式**
 
-![Mooncake PG 的三种故障处理模式与调用方责任](ep_pg_modes.svg)
+![Mooncake PG 的三种故障处理模式与调用方责任](figures/survey/ep_pg_modes.svg)
 
 两个开关分别控制“是否自动摘除”和“失败操作是否等待同步”，默认都开。SGLang 使用张量形式的 `MooncakeBackendOptions`，这种构造方式不暴露这两个开关，走默认模式。
 

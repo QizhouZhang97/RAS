@@ -5,7 +5,7 @@ Usage: python3 mooncake_pg_reading_figs.py   (no dependencies; writes pgr_*.svg 
 
 from pathlib import Path
 
-OUT = Path(__file__).parent
+OUT = Path(__file__).parent / "figures" / "pgreading"
 FONT = "'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif"
 
 INK, MUTED, LINE = "#1f2937", "#6b7280", "#d1d5db"

@@ -50,7 +50,7 @@
 <text x="286.40000000000003" y="572" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">等标志时核对轮次</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每种编号配一个旧消息（故障实验第④步：新进程顶替 rank 3）</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每种编号配一个旧消息（例：rank 3 的进程挂了，新进程顶替 rank 3）</text>
 <text x="626" y="198" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">编号：回答的问题</text>
 <text x="910" y="198" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">范围，谁加 1</text>
 <text x="1150" y="198" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">它挡住的旧东西</text>

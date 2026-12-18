@@ -147,8 +147,8 @@ def finish(f, *ys):
 # ---------------------------------------------------------------- chapter opening: the two experiments
 
 def fig_demos():
-    f = Fig("pgc_demos", W, 100, "第五章用来举例的两个实验",
-            "后面每个组件都拿这两个实验里的进程和数字举例。完整流程在 5.12。")
+    f = Fig("pgc_demos", W, 100, "两个可以实跑的实验",
+            "前面的图都不依赖它们；这里是实跑结果，用来对照。")
     half = (W - 100) / 2
     for i, (title, desc) in enumerate([
         ("实验一：两个 world（mooncake_pg_two_worlds）", "C API，CPU 张量。进程 A、B、X 每次 all_reduce 各贡献 1、100、10。"),
@@ -239,7 +239,7 @@ def fig_create():
         ("publishLocalEndpoint", ["公布缓冲区地址"], ORANGE),
         ("等组就绪", ["阻塞，最多 300 s"], RED),
     ], 196, h=56, gap=15, head_size=14, line_size=13) + 28
-    y = note(f, x, y, "组就绪 = 所有创始成员都健康、两两互通、都公布了地址。实验一里 A 和 X 必须同时建 group_P，否则先到的卡在这里。")
+    y = note(f, x, y, "组就绪 = 所有创始成员都健康、两两互通、都公布了地址。创始成员缺一个，先到的就卡在这里，最多等 300 s。")
     finish(f, yl, y)
 
 
@@ -291,11 +291,11 @@ def fig_communicator():
     f.text(x + 595, y + 168, "读", size=12, fill=GREEN, anchor="middle")
     y += 228
 
-    y = head(f, x, y, 2, "三个模式（第三行是实验一的结果）")
+    y = head(f, x, y, 2, "三个模式（第三行：此时 all_reduce 的范围）")
     y = chain(f, x, y, [
-        ("Isolated", ["刚建好，成员表 = 只有自己", "B = 100，X = 10"], MUTED),
-        ("Quiescing", ["调了 joinGroup：拒绝新操作，排空", "X 阻塞在 join"], ORANGE),
-        ("Normal", ["视图里自己是 Active，成员表照抄", "B = X = 110"], GREEN),
+        ("Isolated", ["刚建好，成员表 = 只有自己", "all_reduce 只算自己"], MUTED),
+        ("Quiescing", ["调了 joinGroup：拒绝新操作，排空", "调用方阻塞在 join"], ORANGE),
+        ("Normal", ["视图里自己是 Active，成员表照抄", "all_reduce 算全组"], GREEN),
     ], 264, h=84, gap=19, head_size=16, line_size=13) + 28
     y = note(f, x, y, "被摘除的 rank 不退回 Isolated：留在 Normal，自己那位是 0，下一次集合通信直接报错。")
 
@@ -359,18 +359,18 @@ def fig_counters():
         f.text(x + 500, y, inc, size=14)
     y = note(f, x, y + 32, "收发双方没有握手，各数各的：taskCount 和 bufferHalfRuns 必须全组一致，halfReads 放在注册内存里供对端读。")
 
-    y = head(f, x, y + 26, 2, "实验一里 group_D 上的数值")
+    y = head(f, x, y + 26, 2, "例子：rank 0 是老成员，rank 1 是登记了但还没激活的新人")
     hx = (0, 330, 590)
     f.text(x + hx[0], y, "操作（方括号 = [前半块, 后半块]）", size=13, fill=MUTED)
-    f.text(x + hx[1], y, "B：taskCount / 轮次 / 已读", size=13, fill=GREEN, bold=True)
-    f.text(x + hx[2], y, "X：taskCount / 轮次 / 已读", size=13, fill=PURPLE, bold=True)
+    f.text(x + hx[1], y, "rank 0：taskCount / 轮次 / 已读", size=13, fill=GREEN, bold=True)
+    f.text(x + hx[2], y, "rank 1：taskCount / 轮次 / 已读", size=13, fill=PURPLE, bold=True)
     for op, b, xv, hl in [
-        ("B 建 group_D", "0 / [0,0] / [0,0]", "", False),
-        ("B all_reduce（前半块）= 100", "1 / [1,0] / [1,0]", "", False),
-        ("X 以扩展方式建 group_D", "", "0 / [0,0] / [0,0]", False),
-        ("X 本地 all_reduce（前半块）= 10", "", "1 / [1,0] / [1,0]", False),
-        ("B all_reduce（后半块）= 100", "2 / [1,1] / [1,1]", "", False),
-        ("激活视图到达之前", "2 / [1,1] / [1,1]", "1 / [1,0] / [1,0]", True),
+        ("rank 0 建组", "0 / [0,0] / [0,0]", "", False),
+        ("rank 0 all_reduce（前半块）", "1 / [1,0] / [1,0]", "", False),
+        ("rank 1 登记进组，未激活", "", "0 / [0,0] / [0,0]", False),
+        ("rank 1 all_reduce（前半块，只算自己）", "", "1 / [1,0] / [1,0]", False),
+        ("rank 0 all_reduce（后半块）", "2 / [1,1] / [1,1]", "", False),
+        ("rank 1 被激活之前", "2 / [1,1] / [1,1]", "1 / [1,0] / [1,0]", True),
     ]:
         y += 26
         if hl:
@@ -379,8 +379,8 @@ def fig_counters():
         f.text(x + hx[1], y, b, size=14, bold=hl)
         f.text(x + hx[2], y, xv, size=14, bold=hl)
 
-    y = note(f, x, y + 34, "B 和 X 各数各的，数出来不一样。X 被激活后会怎样、源码怎么处理，见 5.6。")
-    y = para(f, x, y, "数值按上游源码和实验的调用顺序推算，没有在运行时打印核对。", fill=MUTED)
+    y = note(f, x, y + 34, "两个 rank 各数各的，数出来不一样。rank 1 被激活后会怎样、源码怎么处理，见 5.6。")
+    y = para(f, x, y, "数值按上游源码推算，没有在运行时打印核对。", fill=MUTED)
     finish(f, yl, y)
 
 
@@ -406,36 +406,36 @@ def fig_apply():
     yl += 30
 
     x = RX
-    y = head(f, x, 166, 1, "只改成员表不够：B 和 X 的计数器对不上")
-    f.text(x, y, "X 被批准加入 group_D。激活视图到达之前（数值来自 5.5）：", size=14)
+    y = head(f, x, 166, 1, "只改成员表不够：两个 rank 的计数器对不上")
+    f.text(x, y, "rank 1 被批准加入 rank 0 的组。激活视图到达之前（数值来自 5.5）：", size=14)
     y += 14
     f.text(x, y + 22, "成员表", size=13, fill=MUTED)
-    f.text(x + 70, y + 22, "B", size=13, fill=GREEN, bold=True)
-    cells(f, x + 90, y, [1, 0], GREEN)
-    f.text(x + 190, y + 22, "X", size=13, bold=True)
-    cells(f, x + 210, y, [0, 1], INK)
+    f.text(x + 52, y + 22, "rank 0", size=13, fill=GREEN, bold=True)
+    cells(f, x + 98, y, [1, 0], GREEN)
+    f.text(x + 186, y + 22, "rank 1", size=13, bold=True)
+    cells(f, x + 232, y, [0, 1], INK)
     f.text(x + 330, y + 22, "计数器", size=13, fill=MUTED)
-    f.text(x + 400, y + 22, "B：taskCount 2，轮次 [1,1]", size=14, fill=GREEN, bold=True)
-    f.text(x + 620, y + 22, "X：taskCount 1，轮次 [1,0]", size=14, bold=True)
+    f.text(x + 384, y + 22, "rank 0：taskCount 2，轮次 [1,1]", size=14, fill=GREEN, bold=True)
+    f.text(x + 614, y + 22, "rank 1：taskCount 1，轮次 [1,0]", size=14, bold=True)
     y += 62
-    f.text(x, y, "激活时怎么处理计数器（taskCount / 轮次）", size=13, fill=MUTED)
+    f.text(x, y, "激活时怎么处理计数器（rank 0 ‖ rank 1，各是 taskCount / 轮次）", size=13, fill=MUTED)
     y += 30
     for label, c, state, text in [
-        ("都不清", RED, "B：2 / [1,1]；X：1 / [1,0]", "B 用前半块，X 用后半块，互相等不到，卡死"),
-        ("只清 taskCount", RED, "B：0 / [1,1]；X：0 / [1,0]", "第 1 次碰巧对上；第 2 次标志编号 1 对 0，卡死"),
-        ("两个都清（源码）", GREEN, "B：0 / [0,0]；X：0 / [0,0]", "半块和编号每次都一致，实验得到 110"),
+        ("都不清", RED, "2 / [1,1]  ‖  1 / [1,0]", "rank 0 用前半块，rank 1 用后半块，互相等不到，卡死"),
+        ("只清 taskCount", RED, "0 / [1,1]  ‖  0 / [1,0]", "第 1 次碰巧对上；第 2 次标志编号 1 对 0，卡死"),
+        ("两个都清（源码）", GREEN, "0 / [0,0]  ‖  0 / [0,0]", "半块和编号每次都一致"),
     ]:
         f.rect(x, y - 16, 150, 26, stroke=c, fill=SOFT[c], rx=6)
         f.text(x + 75, y + 2, label, size=14, fill=c, anchor="middle", bold=True)
         f.text(x + 166, y + 2, state, size=14, bold=True)
         f.text(x + 420, y + 2, text, size=14, fill=c if c == RED else INK)
         y += 38
-    y = note(f, x, y, "已读计数 halfReads 不清零：B 归零前把旧轮次 [1,1] 交接给 X，X 读到 B 的已读计数不小于它才开始写。")
+    y = note(f, x, y, "已读计数 halfReads 不清零：rank 0 归零前把旧轮次 [1,1] 交接给 rank 1，rank 1 读到 rank 0 的已读计数不小于它才开始写。")
 
     y = head(f, x, y + 26, 2, "轮次计数的规则：加入归零，离开不归零")
     f.text(x, y + 20, "加入", size=14, fill=GREEN, bold=True)
-    f.box(x + 50, y, 150, 30, "B 轮次 [1, 1]", color=MUTED, head_size=13)
-    f.box(x + 210, y, 150, 30, "X 轮次 [1, 0]", color=MUTED, head_size=13)
+    f.box(x + 50, y, 150, 30, "rank 0 轮次 [1, 1]", color=MUTED, head_size=13)
+    f.box(x + 210, y, 150, 30, "rank 1 轮次 [1, 0]", color=MUTED, head_size=13)
     f.arrow([(x + 360, y + 15), (x + 420, y + 15)], GREEN)
     f.box(x + 420, y, 150, 30, "都是 [0, 0]", color=GREEN, fill=SOFT[GREEN], head_size=13)
     f.text(x + 584, y + 20, "全组一起归零，旧值交接给新人", size=13)
@@ -451,15 +451,15 @@ def fig_apply():
 
     y = head(f, x, y + 26, 3, "成员表：同一份视图，不同模式写出不同结果")
     f.rect(x, y, 380, 96, stroke=ORANGE, fill=SOFT[ORANGE])
-    f.text(x + 14, y + 26, "GroupView（实验一，epoch 3）", size=15, fill=ORANGE, bold=True)
-    f.text(x + 14, y + 52, "rank_order = [B, X]", size=13)
-    f.text(x + 14, y + 76, "members：B = Active，X = Inactive", size=13)
+    f.text(x + 14, y + 26, "GroupView（rank 1 登记后、激活前）", size=15, fill=ORANGE, bold=True)
+    f.text(x + 14, y + 52, "rank_order = [0, 1]", size=13)
+    f.text(x + 14, y + 76, "members：rank 0 = Active，rank 1 = Inactive", size=13)
     f.arrow([(x + 380, y + 28), (x + 470, y + 28)], GREEN)
     f.arrow([(x + 380, y + 70), (x + 470, y + 90)], MUTED)
-    f.text(x + 480, y + 14, "B：Normal", size=13, fill=GREEN, bold=True)
+    f.text(x + 480, y + 14, "rank 0：Normal", size=13, fill=GREEN, bold=True)
     cells(f, x + 480, y + 22, [1, 0], GREEN)
     f.text(x + 580, y + 43, "照抄视图", size=13)
-    f.text(x + 480, y + 78, "X：Isolated", size=13, bold=True)
+    f.text(x + 480, y + 78, "rank 1：Isolated", size=13, bold=True)
     cells(f, x + 480, y + 86, [0, 1], INK)
     f.text(x + 580, y + 107, "不看视图，只有自己", size=13)
     y += 146
@@ -516,7 +516,7 @@ def fig_group_meta():
     f.text(x, y + 134, "shared_ptr", size=13, fill=MUTED)
     f.text(x, y + 156, "Worker 任务槽：裸指针", size=13, fill=MUTED)
     y += 204
-    y = note(f, x, y, "不发消息、不拷贝：控制面改的就是数据面正在读的内存。故障实验里成员表 rank 3 那位一清零，卡住的 all_reduce 就只算三个 rank。")
+    y = note(f, x, y, "不发消息、不拷贝：控制面改的就是数据面正在读的内存。例：rank 3 被摘，成员表里它那位一清零，卡住的 all_reduce 就只算剩下的 rank。")
     y = warn(f, x, y + 2, "部分字段非原子；发布顺序不等于线程同步（见 5.13）。")
 
     y = head(f, x, y + 26, 2, "两套下标")
@@ -1056,7 +1056,7 @@ def fig_epochs():
     ])
 
     x = RX
-    y = head(f, x, 166, 1, "每种编号配一个旧消息（故障实验第④步：新进程顶替 rank 3）")
+    y = head(f, x, 166, 1, "每种编号配一个旧消息（例：rank 3 的进程挂了，新进程顶替 rank 3）")
     for dx, h in ((16, "编号：回答的问题"), (300, "范围，谁加 1"), (540, "它挡住的旧东西")):
         f.text(x + dx, y, h, size=13, fill=MUTED)
     y += 30
@@ -1115,31 +1115,31 @@ def flow(f, y, lanes, rows, box_w=400, row_h=74):
 
 
 def fig_flow_join():
-    f = Fig("pgc_flow_join", W, 100, "一次加入，从头到尾（实验一的第 2、3 步）",
-            "X 是新人，B 是 group_D 的老成员。括号里的 epoch 和实验输出一致。")
-    lanes = [("X：新人", BLUE), ("Coordinator_D", ORANGE), ("B：老成员", GREEN)]
+    f = Fig("pgc_flow_join", W, 100, "一次加入，从头到尾",
+            "rank 0 一个人建的组（就绪时 epoch = 2），rank 1 是新人。成员表按座位写：[rank 0, rank 1]。")
+    lanes = [("rank 1：新人", BLUE), ("Coordinator", ORANGE), ("rank 0：老成员", GREEN)]
     y = flow(f, 110, lanes, [
         [(0, "CommCreate（扩展方式）", "登记入组：registerGroup", [1])],
-        [(1, "processGroupRegistration（epoch 3）", "X：None → Inactive", [0, 2])],
+        [(1, "processGroupRegistration（epoch 3）", "rank 1：None → Inactive", [0, 2])],
         [(0, "applyGroupState", "模式 Isolated，成员表 [0,1]", []),
          (2, "applyGroupState", "成员表 [1,0]", [])],
         [(0, "publishLocalEndpoint（epoch 4）", "公布缓冲区地址；CommCreate 返回", [1])],
-        "B 求和 = 100，X 求和 = 10",
+        "这时两边的 all_reduce 都只算自己",
         [(0, "CommJoin", "声明就绪；Isolated → Quiescing", [1], "阻塞，最多 300 s")],
-        [(1, "handleConfirmReadyForActivation（epoch 5）", "X：Inactive → AwaitingActivation", [])],
+        [(1, "handleConfirmReadyForActivation（epoch 5）", "rank 1：Inactive → AwaitingActivation", [])],
         [(2, "CommActivateRanks([1])", "提案激活；可与 CommJoin 并发，先到就排队", [1], "准入最多等 20 s")],
-        [(1, "tryAdmitPendingProposals（epoch 6）", "批准激活；X：AwaitingActivation → Active", [0, 2], "回执最多等 20 s")],
+        [(1, "tryAdmitPendingProposals（epoch 6）", "批准激活；rank 1：AwaitingActivation → Active", [0, 2], "回执最多等 20 s")],
         [(0, "applyGroupState", "Quiescing → Normal，[1,1]；CommJoin 返回", [1]),
          (2, "applyGroupState", "成员表 [1,0] → [1,1]", [1])],
-        [(1, "commitBarrier", "收齐回执；回复 B：Applied", [2])],
-        "B 和 X 求和都 = 110",
+        [(1, "commitBarrier", "收齐回执；回复 rank 0：Applied", [2])],
+        "此后两边的 all_reduce 都算 rank 0 + rank 1",
     ])
     finish(f, y)
 
 
 def fig_flow_fault():
-    f = Fig("pgc_flow_fault", W, 100, "一次故障摘除，从头到尾（实验二）",
-            "rank 3 的进程直接退出后，rank 0、1、2 各发起一次 all_reduce。画的是其中一个幸存者。")
+    f = Fig("pgc_flow_fault", W, 100, "一次故障摘除，从头到尾",
+            "组里有 rank 0–3，每个 rank 贡献 rank + 1。rank 3 的进程直接退出后，其余三个各发起一次 all_reduce。画的是其中一个幸存者。")
     lanes = [("幸存 rank 的 Worker 线程", GREEN), ("同一进程的 Agent", BLUE), ("Coordinator", ORANGE)]
     y = flow(f, 110, lanes, [
         [(0, "到 rank 3 的传输失败", "标记、跳过，其余照常", [])],
@@ -1149,10 +1149,10 @@ def fig_flow_fault():
         [(0, "syncAfterFailure", "请求裁决，经 Agent 发出；可捎带未确认的链路报告", [1])],
         [(1, "AgentHost::syncAfterFailure", "同步 RPC，在执行线程之外发；Worker 线程阻塞到返回", [2])],
         [(2, "窗口期内", "其他幸存者的报告陆续到；sync 先存着", [], "默认 30 s")],
-        [(2, "tryCloseReconciliationWindow（epoch 3）", "关窗裁决；健康集合 {0,1,2}；rank 3 → Inactive", [1])],
-        [(1, "applyGroupState", "应用裁决后的视图；[1,1,1,1,0] → [1,1,1,0,0]", [0])],
+        [(2, "tryCloseReconciliationWindow（epoch 加 1）", "关窗裁决；健康集合 {0,1,2}；rank 3 → Inactive", [1])],
+        [(1, "applyGroupState", "应用裁决后的视图；[1,1,1,1] → [1,1,1,0]", [0])],
         [(0, "syncAfterFailure 返回，放开任务槽", "归约按新成员表：1+2+3 = 6", [])],
-        "第一次返回：约 30.7 s，结果 6，local_success = False，失败提示指向 rank 3",
+        "第一次返回：等了约一个对账窗口，结果 6，local_success = False，失败提示指向 rank 3",
         [(0, "第二次 all_reduce", "新成员表下全部传输成功：6", [])],
     ])
     y += 20
@@ -1165,9 +1165,9 @@ def fig_flow_fault():
     finish(f, y + 64)
 
 
-FIGS = [fig_demos, fig_create, fig_communicator, fig_counters, fig_apply, fig_group_meta, fig_worker, fig_p2p,
+FIGS = [fig_create, fig_communicator, fig_counters, fig_apply, fig_group_meta, fig_worker, fig_p2p,
         fig_link_manager, fig_agent_host, fig_coordinator_host, fig_healthy_set, fig_world_vs_group, fig_epochs,
-        fig_flow_join, fig_flow_fault]
+        fig_flow_join, fig_flow_fault, fig_demos]
 
 if __name__ == "__main__":
     for old in OUT.glob("pgc_*.svg"):

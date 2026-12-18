@@ -107,5 +107,5 @@
 <text x="1341.0" y="607.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">阻塞，最多 300 s</text>
 <polygon points="1243.0,592.0 1232.0,597.0 1232.0,587.0" fill="#6b7280"/>
 <path d="M1228.0 592.0 L1235.0 592.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="648" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组就绪 = 所有创始成员都健康、两两互通、都公布了地址。实验一里 A 和 X 必须同时建 group_P，否则先到的卡在这里。</text>
+<text x="610" y="648" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组就绪 = 所有创始成员都健康、两两互通、都公布了地址。创始成员缺一个，先到的就卡在这里，最多等 300 s。</text>
 </svg>

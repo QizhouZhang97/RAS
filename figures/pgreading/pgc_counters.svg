@@ -79,29 +79,29 @@
 <text x="610" y="398" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收发双方没有握手，各数各的：taskCount 和 bufferHalfRuns 必须全组一致，halfReads 放在注册内存里供对端读。</text>
 <circle cx="623" cy="440" r="13" fill="#1f2937"/>
 <text x="623" y="445" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="446" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">实验一里 group_D 上的数值</text>
+<text x="646" y="446" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">例子：rank 0 是老成员，rank 1 是登记了但还没激活的新人</text>
 <text x="610" y="478" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">操作（方括号 = [前半块, 后半块]）</text>
-<text x="940" y="478" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">B：taskCount / 轮次 / 已读</text>
-<text x="1200" y="478" font-size="13" fill="#7c3aed" text-anchor="start" font-weight="bold">X：taskCount / 轮次 / 已读</text>
-<text x="610" y="504" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">B 建 group_D</text>
+<text x="940" y="478" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0：taskCount / 轮次 / 已读</text>
+<text x="1200" y="478" font-size="13" fill="#7c3aed" text-anchor="start" font-weight="bold">rank 1：taskCount / 轮次 / 已读</text>
+<text x="610" y="504" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 建组</text>
 <text x="940" y="504" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">0 / [0,0] / [0,0]</text>
 <text x="1200" y="504" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
-<text x="610" y="530" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">B all_reduce（前半块）= 100</text>
+<text x="610" y="530" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 all_reduce（前半块）</text>
 <text x="940" y="530" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1 / [1,0] / [1,0]</text>
 <text x="1200" y="530" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
-<text x="610" y="556" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">X 以扩展方式建 group_D</text>
+<text x="610" y="556" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 1 登记进组，未激活</text>
 <text x="940" y="556" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
 <text x="1200" y="556" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">0 / [0,0] / [0,0]</text>
-<text x="610" y="582" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">X 本地 all_reduce（前半块）= 10</text>
+<text x="610" y="582" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 1 all_reduce（前半块，只算自己）</text>
 <text x="940" y="582" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
 <text x="1200" y="582" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1 / [1,0] / [1,0]</text>
-<text x="610" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">B all_reduce（后半块）= 100</text>
+<text x="610" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 all_reduce（后半块）</text>
 <text x="940" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">2 / [1,1] / [1,1]</text>
 <text x="1200" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
 <rect x="602" y="616" width="838" height="26" rx="4" fill="#fef2f2"/>
-<text x="610" y="634" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">激活视图到达之前</text>
+<text x="610" y="634" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 被激活之前</text>
 <text x="940" y="634" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">2 / [1,1] / [1,1]</text>
 <text x="1200" y="634" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">1 / [1,0] / [1,0]</text>
-<text x="610" y="668" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">B 和 X 各数各的，数出来不一样。X 被激活后会怎样、源码怎么处理，见 5.6。</text>
-<text x="610" y="690" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">数值按上游源码和实验的调用顺序推算，没有在运行时打印核对。</text>
+<text x="610" y="668" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">两个 rank 各数各的，数出来不一样。rank 1 被激活后会怎样、源码怎么处理，见 5.6。</text>
+<text x="610" y="690" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">数值按上游源码推算，没有在运行时打印核对。</text>
 </svg>

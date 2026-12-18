@@ -71,9 +71,9 @@
 <text x="767" y="292" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">context_</text>
 <text x="40" y="600" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">三条主线怎么穿过这些类</text>
 <text x="40" y="634" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">一次 all_reduce</text>
-<text x="190" y="634" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">Backend → Communicator → MooncakeWorker 填任务槽 → Worker 线程读 TransferGroupMeta，调 TransferEngine</text>
+<text x="190" y="634" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">Backend → Communicator → MooncakeWorker → TransferGroupMeta → TransferEngine</text>
 <text x="40" y="664" font-size="16" fill="#d97706" text-anchor="start" font-weight="bold">一次成员变更</text>
-<text x="190" y="664" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">CoordinatorHost → AgentHost → Communicator::applyGroupState → 写进 TransferGroupMeta</text>
+<text x="190" y="664" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">CoordinatorHost → AgentHost → Communicator → TransferGroupMeta</text>
 <text x="40" y="694" font-size="16" fill="#dc2626" text-anchor="start" font-weight="bold">一次失败上报</text>
-<text x="190" y="694" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程或 P2PProxy → AgentHost → CoordinatorHost 开对账窗口</text>
+<text x="190" y="694" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeWorker / P2PProxy → AgentHost → CoordinatorHost</text>
 </svg>

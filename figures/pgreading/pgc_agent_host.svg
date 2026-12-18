@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1006" viewBox="0 0 1480 1006" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="840" viewBox="0 0 1480 840" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">AgentHost：把远处的决定落实到本地</title>
 <desc id="desc">每个 Context 1 个。它是这个进程在 Coordinator 那里的代表，也是 Coordinator 在这个进程里的执行人。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="1006" fill="#ffffff"/>
+<rect width="1480" height="840" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost：把远处的决定落实到本地</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个 Context 1 个。它是这个进程在 Coordinator 那里的代表，也是 Coordinator 在这个进程里的执行人。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
-<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么这样设计</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/agent_host.cpp</text>
 <text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">844 行</text>
@@ -63,7 +63,7 @@
 <text x="40" y="632" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">头文件：agent_host.h（278 行），agent.h（106 行）</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么每个进程都要有一个 Agent？</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一个进程一个 Agent，所有组共用</text>
 <rect x="610" y="198" width="560" height="150" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="624" y="222" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">一个进程</text>
 <rect x="630" y="234" width="520" height="50" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
@@ -88,74 +88,61 @@
 <polygon points="1150.0,259.0 1161.0,254.0 1161.0,264.0" fill="#6b7280"/>
 <path d="M1158.0 259.0 L1252.0 259.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="1205" y="250" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">RPC</text>
-<text x="610" y="376" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="376" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 要知道“这个进程还活着吗”，这是进程的事，和它加入了几个组无关。所以注册、心跳、健康状态、链路</text>
-<text x="686" y="398" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">观察在每个进程里只有一份，放在 Agent；每个组只留一个 Communicator 接收自己那个组的视图。</text>
-<text x="610" y="420" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
-<text x="686" y="420" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 Communicator 各自连 Coordinator：一个进程有几个组就发几份心跳，同一条链路的失败被报好几遍，进程死</text>
-<text x="686" y="442" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">了还得每个组各自超时一次。</text>
-<text x="610" y="468" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">会话号由进程自己生成。Coordinator 靠它区分“同一个进程重发的请求”和“顶替进来的新进程”。</text>
-<circle cx="623" cy="510" r="13" fill="#1f2937"/>
-<text x="623" y="515" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="516" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">Coordinator 的一份新视图，在本地是怎么落实的？</text>
-<rect x="610" y="548" width="154" height="56" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="687.0" y="571.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">① 刷新链路</text>
-<text x="687.0" y="591.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">地址变了的对端</text>
-<rect x="779" y="548" width="154" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="856.0" y="571.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 改数据面</text>
-<text x="856.0" y="591.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">applyGroupState</text>
-<polygon points="779.0,576.0 768.0,581.0 768.0,571.0" fill="#6b7280"/>
-<path d="M764.0 576.0 L771.0 576.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="948" y="548" width="154" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1025.0" y="571.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">③ 唤醒 join</text>
-<text x="1025.0" y="591.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等“我被激活”的</text>
-<polygon points="948.0,576.0 937.0,581.0 937.0,571.0" fill="#6b7280"/>
-<path d="M933.0 576.0 L940.0 576.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1117" y="548" width="154" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1194.0" y="571.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">④ 唤醒建组</text>
-<text x="1194.0" y="591.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等“组就绪”的</text>
-<polygon points="1117.0,576.0 1106.0,581.0 1106.0,571.0" fill="#6b7280"/>
-<path d="M1102.0 576.0 L1109.0 576.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1286" y="548" width="154" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1363.0" y="571.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">⑤ 回执</text>
-<text x="1363.0" y="591.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">告诉 Coordinator</text>
-<polygon points="1286.0,576.0 1275.0,581.0 1275.0,571.0" fill="#6b7280"/>
-<path d="M1271.0 576.0 L1278.0 576.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="630" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="630" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">顺序是写死的。②在③④之前：joinGroup、建组返回给应用时，数据面已经是新成员表，应用可以立刻通信。⑤在②之后：</text>
-<text x="686" y="652" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 收齐回执才认为变更完成，所以“完成”的意思是每个 rank 的数据面都换好了。</text>
-<text x="610" y="674" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
-<text x="686" y="674" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">先回执再改数据面：提案者收到 Applied 就开始通信，这时某个 rank 可能还在用旧成员表。</text>
-<circle cx="623" cy="716" r="13" fill="#1f2937"/>
-<text x="623" y="721" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="722" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">输入来自好几个线程，为什么不用加锁？</text>
-<rect x="610" y="754" width="210" height="28" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="715.0" y="772.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">Coordinator 的推送</text>
-<polygon points="890.0,819.0 878.2,816.6 884.1,808.5" fill="#2563eb"/>
-<path d="M820.0 768.0 L883.5 814.3" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="610" y="788" width="210" height="28" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="715.0" y="806.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">应用线程的调用</text>
-<polygon points="890.0,819.0 878.1,821.3 880.5,811.5" fill="#059669"/>
-<path d="M820.0 802.0 L882.2 817.1" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="610" y="822" width="210" height="28" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="715.0" y="840.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">LinkManager 的回调</text>
-<polygon points="890.0,819.0 880.5,826.5 878.1,816.7" fill="#6b7280"/>
-<path d="M820.0 836.0 L882.2 820.9" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="610" y="856" width="210" height="28" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="715.0" y="874.5" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">Worker、P2P 的上报</text>
-<polygon points="890.0,819.0 884.1,829.5 878.2,821.4" fill="#dc2626"/>
-<path d="M820.0 870.0 L883.5 823.7" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="890" y="774" width="250" height="90" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1015.0" y="793.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">一个执行线程</text>
-<text x="1015.0" y="814.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">排队，一个一个处理</text>
-<text x="1015.0" y="835.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">状态机：输入 → 要做的事（effect）</text>
-<text x="1015.0" y="856.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">宿主：执行这些 effect</text>
-<polygon points="1210.0,819.0 1199.0,824.0 1199.0,814.0" fill="#d97706"/>
-<path d="M1140.0 819.0 L1202.0 819.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1220" y="802" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">发 RPC、回调 Communicator、</text>
-<text x="1220" y="824" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">指挥 LinkManager、唤醒等待者</text>
-<text x="610" y="906" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="906" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所有输入先排进同一个线程，状态机一次只处理一件事，自然不需要锁。状态机只算“该做什么”，不碰网络和线程，所</text>
-<text x="686" y="928" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">以可以脱离网络单独测试。</text>
-<text x="610" y="954" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">心跳每秒一次。心跳请求失败被直接忽略（agent_host.cpp:711），Coordinator 挂掉 Agent 不会察觉。</text>
+<text x="610" y="376" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">“进程是否活着、链路是否通”是进程的事，只存一份；每个组只留一个 Communicator 接收自己那个组的视图。</text>
+<circle cx="623" cy="418" r="13" fill="#1f2937"/>
+<text x="623" y="423" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="424" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">收到新视图：先更新数据面，再唤醒等待者，最后回执</text>
+<rect x="610" y="456" width="154" height="56" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="687.0" y="479.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">① 刷新链路</text>
+<text x="687.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">地址变了的对端</text>
+<rect x="779" y="456" width="154" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="856.0" y="479.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 改数据面</text>
+<text x="856.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">applyGroupState</text>
+<polygon points="779.0,484.0 768.0,489.0 768.0,479.0" fill="#6b7280"/>
+<path d="M764.0 484.0 L771.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="948" y="456" width="154" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1025.0" y="479.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">③ 唤醒 join</text>
+<text x="1025.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等“我被激活”的</text>
+<polygon points="948.0,484.0 937.0,489.0 937.0,479.0" fill="#6b7280"/>
+<path d="M933.0 484.0 L940.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1117" y="456" width="154" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1194.0" y="479.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">④ 唤醒建组</text>
+<text x="1194.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等“组就绪”的</text>
+<polygon points="1117.0,484.0 1106.0,489.0 1106.0,479.0" fill="#6b7280"/>
+<path d="M1102.0 484.0 L1109.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1286" y="456" width="154" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1363.0" y="479.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">⑤ 回执</text>
+<text x="1363.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">告诉 Coordinator</text>
+<polygon points="1286.0,484.0 1275.0,489.0 1275.0,479.0" fill="#6b7280"/>
+<path d="M1271.0 484.0 L1278.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="540" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好；join 和建组返回时应用可以立刻通信。</text>
+<circle cx="623" cy="582" r="13" fill="#1f2937"/>
+<text x="623" y="587" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="588" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">单线程执行：所有输入排进一个队列</text>
+<rect x="610" y="620" width="210" height="28" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="715.0" y="638.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">Coordinator 的推送</text>
+<polygon points="890.0,685.0 878.2,682.6 884.1,674.5" fill="#2563eb"/>
+<path d="M820.0 634.0 L883.5 680.3" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="610" y="654" width="210" height="28" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="715.0" y="672.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">应用线程的调用</text>
+<polygon points="890.0,685.0 878.1,687.3 880.5,677.5" fill="#059669"/>
+<path d="M820.0 668.0 L882.2 683.1" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="610" y="688" width="210" height="28" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="715.0" y="706.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">LinkManager 的回调</text>
+<polygon points="890.0,685.0 880.5,692.5 878.1,682.7" fill="#6b7280"/>
+<path d="M820.0 702.0 L882.2 686.9" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="610" y="722" width="210" height="28" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="715.0" y="740.5" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">Worker、P2P 的上报</text>
+<polygon points="890.0,685.0 884.1,695.5 878.2,687.4" fill="#dc2626"/>
+<path d="M820.0 736.0 L883.5 689.7" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="890" y="640" width="250" height="90" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1015.0" y="669.5" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">一个执行线程</text>
+<text x="1015.0" y="690.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">状态机：输入 → 要做的事</text>
+<text x="1015.0" y="711.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">宿主：去执行</text>
+<polygon points="1210.0,685.0 1199.0,690.0 1199.0,680.0" fill="#d97706"/>
+<path d="M1140.0 685.0 L1202.0 685.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1220" y="668" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">发 RPC、回调 Communicator、</text>
+<text x="1220" y="690" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">指挥 LinkManager、唤醒等待者</text>
+<text x="610" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">状态机不碰网络和线程，所以不需要锁，也能脱离网络单独测试。</text>
+<text x="610" y="794" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">心跳每秒一次，失败被直接忽略（agent_host.cpp:711）：Coordinator 挂掉，Agent 不会察觉。</text>
 </svg>

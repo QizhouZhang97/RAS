@@ -411,11 +411,9 @@ def fig_ownership():
 
     f.text(40, 600, "三条主线怎么穿过这些类", size=19, bold=True)
     rows = [
-        ("一次 all_reduce", GREEN,
-         "Backend → Communicator → MooncakeWorker 填任务槽 → Worker 线程读 TransferGroupMeta，调 TransferEngine"),
-        ("一次成员变更", ORANGE,
-         "CoordinatorHost → AgentHost → Communicator::applyGroupState → 写进 TransferGroupMeta"),
-        ("一次失败上报", RED, "Worker 线程或 P2PProxy → AgentHost → CoordinatorHost 开对账窗口"),
+        ("一次 all_reduce", GREEN, "Backend → Communicator → MooncakeWorker → TransferGroupMeta → TransferEngine"),
+        ("一次成员变更", ORANGE, "CoordinatorHost → AgentHost → Communicator → TransferGroupMeta"),
+        ("一次失败上报", RED, "MooncakeWorker / P2PProxy → AgentHost → CoordinatorHost"),
     ]
     for i, (h, c, t) in enumerate(rows):
         y = 634 + i * 30

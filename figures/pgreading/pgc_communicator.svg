@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1077" viewBox="0 0 1480 1077" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="794" viewBox="0 0 1480 794" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">Communicator：控制面和数据面之间的桥</title>
 <desc id="desc">每组 1 个。往上接应用的调用，往旁边听 Agent 的成员决定，往下把任务交给 Worker 和 P2PProxy。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="1077" fill="#ffffff"/>
+<rect width="1480" height="794" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Communicator：控制面和数据面之间的桥</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个。往上接应用的调用，往旁边听 Agent 的成员决定，往下把任务交给 Worker 和 P2PProxy。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
-<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么这样设计</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/mooncake_communicator.h</text>
 <text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">355 行</text>
@@ -59,7 +59,7 @@
 <text x="156.08" y="575" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 状态、对端地址的回调</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">它夹在谁和谁中间？</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">位置：数据面只认 TransferGroupMeta</text>
 <rect x="880" y="198" width="290" height="50" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1025.0" y="228.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">应用（PyTorch 或 C API）</text>
 <rect x="610" y="294" width="200" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
@@ -82,7 +82,7 @@
 <path d="M810.0 316.0 L872.0 316.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="810.0,348.0 821.0,343.0 821.0,353.0" fill="#d97706"/>
 <path d="M880.0 348.0 L818.0 348.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="845" y="306" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">回调</text>
+<text x="845" y="306" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">视图</text>
 <text x="845" y="366" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">请求</text>
 <polygon points="1240.0,316.0 1229.0,321.0 1229.0,311.0" fill="#059669"/>
 <path d="M1170.0 316.0 L1232.0 316.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
@@ -90,54 +90,37 @@
 <path d="M1240.0 348.0 L1178.0 348.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <text x="1205" y="306" font-size="12" fill="#059669" text-anchor="middle" font-weight="normal">任务</text>
 <text x="1205" y="366" font-size="12" fill="#059669" text-anchor="middle" font-weight="normal">读</text>
-<text x="610" y="408" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">回调（蓝）：applyGroupState 等，把新成员表写进 TransferGroupMeta。请求（橙）：建组、join、提案、</text>
-<text x="610" y="430" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">syncAfterFailure。数据面不认识 Agent 和 Coordinator，它只读 TransferGroupMeta。</text>
-<text x="610" y="452" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="452" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员怎么变是慢的、要全局一致的事；传数据是快的、每个 rank 自己做的事。中间隔一个 Communicator，数据面就</text>
-<text x="686" y="474" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">不用懂成员协议，控制面也不用懂传输。</text>
-<circle cx="623" cy="520" r="13" fill="#1f2937"/>
-<text x="623" y="525" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="526" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">新人已经建了组，为什么只能和自己通信？</text>
-<rect x="610" y="558" width="264" height="78" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="742.0" y="582.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">Isolated</text>
-<text x="742.0" y="603.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">刚建好</text>
-<text x="742.0" y="624.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">成员表 = 只有自己</text>
-<rect x="893" y="558" width="264" height="78" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1025.0" y="582.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Quiescing</text>
-<text x="1025.0" y="603.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">调了 joinGroup</text>
-<text x="1025.0" y="624.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">不接新操作，排空旧的</text>
-<polygon points="893.0,597.0 882.0,602.0 882.0,592.0" fill="#6b7280"/>
-<path d="M874.0 597.0 L885.0 597.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1176" y="558" width="264" height="78" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1308.0" y="582.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">Normal</text>
-<text x="1308.0" y="603.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">收到“自己是 Active”的视图</text>
-<text x="1308.0" y="624.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">成员表 = Coordinator 给的</text>
-<polygon points="1176.0,597.0 1165.0,602.0 1165.0,592.0" fill="#6b7280"/>
-<path d="M1157.0 597.0 L1168.0 597.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="662" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">实验</text>
-<text x="686" y="662" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Isolated：X 建好 group_D 后，B 求和得 100，X 求和得 10，各算各的。Quiescing：X 调 join，等待期间什么</text>
-<text x="686" y="684" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">操作都发不出去。Normal：B 的激活提案通过，两边求和都得 110。</text>
-<text x="610" y="706" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="706" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">新人建组那一刻，老成员的成员表里还没有它，不会给它写数据，也不会等它的数据。所以新人先用“只有自己”的成员</text>
-<text x="686" y="728" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">表，等所有人在同一个视图里承认它，再一起切换。</text>
-<text x="610" y="750" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
-<text x="686" y="750" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">新人一建组就按全组通信：它等老成员的数据永远等不到；它写给老成员的数据也没人算，因为老成员按自己的成员表</text>
-<text x="686" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约，那张表里新人的座位还是 0（座位早就预留了，只是没激活）。</text>
-<text x="610" y="798" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">被摘除的 rank 不会退回 Isolated：它留在 Normal，成员表里自己那位是 0，下一次集合通信立刻报“rank is not active”，</text>
-<text x="610" y="820" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">而不是悄悄在本地算。</text>
-<circle cx="623" cy="866" r="13" fill="#1f2937"/>
-<text x="623" y="871" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="872" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一个操作发出去之前查什么？（checkOpState，:839–864）</text>
-<text x="610" y="904" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">正在销毁</text>
-<text x="740" y="904" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">拒绝</text>
-<text x="610" y="927" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">自己是 Offline</text>
-<text x="740" y="927" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">拒绝</text>
-<text x="610" y="950" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Quiescing</text>
-<text x="740" y="950" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">拒绝，集合通信和点对点都不行</text>
-<text x="610" y="973" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">集合通信</text>
-<text x="740" y="973" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">要求 Isolated，或者成员表里自己是 1</text>
-<text x="610" y="996" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">点对点</text>
-<text x="740" y="996" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只要求组注册成功；被摘除的 rank 仍然可以点对点</text>
-<text x="610" y="1025" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="1025" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员表可能在任意时刻被换掉，所以每次发操作都当场查，而不是缓存一个“我在组里”的结论。</text>
+<circle cx="623" cy="420" r="13" fill="#1f2937"/>
+<text x="623" y="425" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="426" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">三个模式（第三行是实验一的结果）</text>
+<rect x="610" y="458" width="264" height="84" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="742.0" y="485.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">Isolated</text>
+<text x="742.0" y="506.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">刚建好，成员表 = 只有自己</text>
+<text x="742.0" y="527.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">B = 100，X = 10</text>
+<rect x="893" y="458" width="264" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1025.0" y="485.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Quiescing</text>
+<text x="1025.0" y="506.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">调了 joinGroup：拒绝新操作，排空</text>
+<text x="1025.0" y="527.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">X 阻塞在 join</text>
+<polygon points="893.0,500.0 882.0,505.0 882.0,495.0" fill="#6b7280"/>
+<path d="M874.0 500.0 L885.0 500.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1176" y="458" width="264" height="84" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1308.0" y="485.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">Normal</text>
+<text x="1308.0" y="506.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">视图里自己是 Active，成员表照抄</text>
+<text x="1308.0" y="527.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">B = X = 110</text>
+<polygon points="1176.0,500.0 1165.0,505.0 1165.0,495.0" fill="#6b7280"/>
+<path d="M1157.0 500.0 L1168.0 500.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="570" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被摘除的 rank 不退回 Isolated：留在 Normal，自己那位是 0，下一次集合通信直接报错。</text>
+<circle cx="623" cy="612" r="13" fill="#1f2937"/>
+<text x="623" y="617" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="618" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每次操作前的检查（checkOpState，:839–864）</text>
+<text x="610" y="650" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">正在销毁</text>
+<text x="740" y="650" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
+<text x="610" y="674" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">自己是 Offline</text>
+<text x="740" y="674" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
+<text x="610" y="698" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Quiescing</text>
+<text x="740" y="698" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝，集合通信和点对点都不行</text>
+<text x="610" y="722" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">集合通信</text>
+<text x="740" y="722" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">要求 Isolated，或成员表里自己是 1</text>
+<text x="610" y="746" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">点对点</text>
+<text x="740" y="746" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只要求组注册成功；被摘除的 rank 仍可点对点</text>
 </svg>

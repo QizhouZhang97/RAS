@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1152" viewBox="0 0 1480 1152" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">一次故障摘除，从头到尾（mooncake_pg_demo 的第 3 步）</title>
-<desc id="desc">4 个 rank，每个贡献 rank + 1。rank 3 的进程直接退出后，rank 0、1、2 各发起一次 all_reduce。画的是其中一个幸存者。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1064" viewBox="0 0 1480 1064" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">一次故障摘除，从头到尾（实验二）</title>
+<desc id="desc">rank 3 的进程直接退出后，rank 0、1、2 各发起一次 all_reduce。画的是其中一个幸存者。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="1152" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">一次故障摘除，从头到尾（mooncake_pg_demo 的第 3 步）</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">4 个 rank，每个贡献 rank + 1。rank 3 的进程直接退出后，rank 0、1、2 各发起一次 all_reduce。画的是其中一个幸存者。</text>
+<rect width="1480" height="1064" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">一次故障摘除，从头到尾（实验二）</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 的进程直接退出后，rank 0、1、2 各发起一次 all_reduce。画的是其中一个幸存者。</text>
 <rect x="200.0" y="110" width="300" height="40" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="350.0" y="136.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">幸存 rank 的 Worker 线程</text>
 <path d="M350.0 150 L350.0 974" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="6 5"/>
@@ -15,32 +15,33 @@
 <text x="1130.0" y="136.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator</text>
 <path d="M1130.0 150 L1130.0 974" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="150.0" y="170" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="162.0" y="194" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">1  发给 rank 3 的传输失败</text>
-<text x="162.0" y="216" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">本次任务里标记 rank 3 失败、跳过它，其余照常做完</text>
+<text x="162.0" y="194" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">1  到 rank 3 的传输失败</text>
+<text x="162.0" y="216" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">标记、跳过，其余照常</text>
 <rect x="150.0" y="244" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="162.0" y="268" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">2  收尾：失败提示数组[3] = 1</text>
-<text x="162.0" y="290" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">pushLinkEvent：我到 rank 3 不通</text>
+<text x="162.0" y="268" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">2  pushLinkEvent</text>
+<text x="162.0" y="290" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">失败提示数组[3] = 1</text>
 <polygon points="740.0,274.0 729.0,279.0 729.0,269.0" fill="#059669"/>
 <path d="M550.0 274.0 L732.0 274.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="540.0" y="318" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="552.0" y="342" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">3  记下这条观察</text>
-<text x="552.0" y="364" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">reportLinkEvent 上报</text>
+<text x="552.0" y="342" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">3  reportLinkEvent</text>
+<text x="552.0" y="364" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">上报给 Coordinator</text>
 <polygon points="1130.0,348.0 1119.0,353.0 1119.0,343.0" fill="#2563eb"/>
 <path d="M940.0 348.0 L1122.0 348.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="930.0" y="392" width="400" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="942.0" y="416" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">4  只记下“这条链路不通”，打开对账窗口</text>
-<text x="942.0" y="438" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">此刻不摘人</text>
+<text x="942.0" y="416" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">4  processLinkEventReport</text>
+<text x="942.0" y="438" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">矩阵一格变 0，开对账窗口</text>
 <rect x="150.0" y="466" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="162.0" y="490" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">5  syncAfterFailure（默认自动调）</text>
-<text x="162.0" y="512" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程阻塞在这里，all_reduce 还没返回</text>
+<text x="162.0" y="490" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">5  syncAfterFailure</text>
+<text x="162.0" y="512" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程阻塞</text>
 <polygon points="1130.0,496.0 1119.0,501.0 1119.0,491.0" fill="#059669"/>
 <path d="M550.0 496.0 L1122.0 496.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="930.0" y="540" width="400" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="942.0" y="564" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">6  窗口期内：其他幸存者的报告和 sync 陆续到</text>
-<text x="942.0" y="586" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">sync 请求先存着，不回复</text>
+<text x="942.0" y="564" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">6  窗口期内</text>
+<text x="942.0" y="586" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">其他幸存者的报告陆续到；sync 先存着</text>
+<text x="1318.0" y="586" font-size="13" fill="#dc2626" text-anchor="end" font-weight="bold">默认 30 s</text>
 <rect x="930.0" y="614" width="400" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="942.0" y="638" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">7  窗口到期：两两互通的一组是 {0, 1, 2}</text>
-<text x="942.0" y="660" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 → Inactive（epoch 3）；发视图，回复 sync</text>
+<text x="942.0" y="638" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">7  tryCloseReconciliationWindow（epoch 3）</text>
+<text x="942.0" y="660" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">健康集合 {0,1,2}；rank 3 → Inactive</text>
 <polygon points="740.0,644.0 751.0,639.0 751.0,649.0" fill="#d97706"/>
 <path d="M930.0 644.0 L748.0 644.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="540.0" y="688" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
@@ -50,18 +51,14 @@
 <path d="M540.0 718.0 L358.0 718.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="150.0" y="762" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
 <text x="162.0" y="786" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">9  syncAfterFailure 返回，放开任务槽</text>
-<text x="162.0" y="808" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">随后的归约 kernel 按此刻的成员表只算 rank 0、1、2 → 6</text>
+<text x="162.0" y="808" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">归约按新成员表：1+2+3 = 6</text>
 <rect x="40" y="842" width="1400" height="48" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="740.0" y="875.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">第一次 all_reduce 返回：约 30.7 秒，结果 6，local_success = False，失败提示指向 rank 3。</text>
+<text x="740.0" y="875.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">第一次返回：约 30.7 s，结果 6，local_success = False，失败提示指向 rank 3</text>
 <rect x="150.0" y="910" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
 <text x="162.0" y="934" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">10  第二次 all_reduce</text>
-<text x="162.0" y="956" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">成员表一致，传输全部成功 → 6（正确）</text>
-<text x="40" y="1004" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么两次都是 6，第一次要丢弃，第二次却是对的？</text>
-<text x="40" y="1034" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">第一次</text>
-<text x="116" y="1034" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">local_success = False 的意思是：这次操作里有传输没成功。各 rank 是在不同时刻发现故障的，这次操作在每个 rank 上并不是按同一张成员表做完的，所以没有人能保证每个 rank 都得到同一个结果。</text>
-<text x="116" y="1056" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这里得到 6，是因为默认配置下 Worker 先等成员表更新、再放开任务槽（第 8、9 步），归约在这之后才做，那时 rank 3 已经不算了。这是时序带来的，不是协议保证的。</text>
-<text x="40" y="1078" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">第二次</text>
-<text x="116" y="1078" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">三个幸存者的成员表来自同一份视图（epoch 3），每个 rank 都只往三个人那里写、只等三个人、只算三格，所有传输成功。这个 6 是有保证的。</text>
-<text x="40" y="1100" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">三个组件</text>
-<text x="116" y="1100" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 只负责说“我这次失败了，疑似 rank 3”；Coordinator 负责决定摘谁；Agent 负责把决定写进本地成员表。30 秒主要花在等对账窗口（从耗时推断，没有逐段计时）。</text>
+<text x="162.0" y="956" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">新成员表下全部传输成功：6</text>
+<text x="40" y="1004" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">第一次 6</text>
+<text x="130" y="1004" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">传输失败，结果作废。数值碰巧对，是因为归约排在成员表更新之后。</text>
+<text x="40" y="1032" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">第二次 6</text>
+<text x="130" y="1032" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">新成员表下通信成功，结果有效。</text>
 </svg>

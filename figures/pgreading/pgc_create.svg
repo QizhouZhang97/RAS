@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="994" viewBox="0 0 1480 994" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Context 和 Communicator 是怎么建起来的</title>
+<desc id="desc">Context 每进程一个，装进程级的东西；Communicator 每组一个，建它的时候才真正“进组”。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="994" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Context 和 Communicator 是怎么建起来的</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">Context 每进程一个，装进程级的东西；Communicator 每组一个，建它的时候才真正“进组”。</text>
+<text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么这样设计</text>
+<path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">torch/src/pg_py.cpp（PyTorch 入口）</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">403 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">31–42</text>
+<rect x="138" y="177" width="5.04" height="14" rx="2" fill="#6b7280"/>
+<text x="151.04" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">进程级单例 g_ctx</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">45–83</text>
+<rect x="138" y="202" width="16.38" height="14" rx="2" fill="#059669"/>
+<text x="162.38" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">initControlPlane()：下面三步</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">84–110</text>
+<rect x="138" y="227" width="11.34" height="14" rx="2" fill="#059669"/>
+<text x="157.34" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">createMooncakeBackend()</text>
+<text x="40" y="271" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_communicator.cpp</text>
+<text x="560" y="271" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2045 行</text>
+<text x="128" y="300" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">211–287</text>
+<rect x="138" y="288" width="32.339999999999996" height="14" rx="2" fill="#059669"/>
+<text x="178.34" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context::initialize()</text>
+<text x="128" y="325" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">289–341</text>
+<rect x="138" y="313" width="22.259999999999998" height="14" rx="2" fill="#059669"/>
+<text x="168.26" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">launchCoordinator、connectCoordinator</text>
+<text x="128" y="350" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">343–447</text>
+<rect x="138" y="338" width="44.1" height="14" rx="2" fill="#6b7280"/>
+<text x="190.1" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">各种设置项、Communicator 计数</text>
+<text x="128" y="375" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">449–483</text>
+<rect x="138" y="363" width="14.7" height="14" rx="2" fill="#dc2626"/>
+<text x="160.7" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context::shutdown()</text>
+<text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">488–518</text>
+<rect x="138" y="388" width="13.02" height="14" rx="2" fill="#2563eb"/>
+<text x="159.02" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator::create()</text>
+<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">520–816</text>
+<rect x="138" y="413" width="124.74" height="14" rx="2" fill="#2563eb"/>
+<text x="270.74" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator::initialize()</text>
+<text x="128" y="450" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1510–1609</text>
+<rect x="138" y="438" width="42.0" height="14" rx="2" fill="#dc2626"/>
+<text x="188.0" y="450" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator::shutdown()</text>
+<circle cx="623" cy="160" r="13" fill="#1f2937"/>
+<text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">Context 分三步建，顺序为什么不能换？</text>
+<rect x="610" y="198" width="264" height="78" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="742.0" y="221.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">① initialize</text>
+<text x="742.0" y="242.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">起 Transfer Engine</text>
+<text x="742.0" y="263.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">起 LinkManager，分配签到表</text>
+<rect x="893" y="198" width="264" height="78" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1025.0" y="221.5" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">② launchCoordinator</text>
+<text x="1025.0" y="242.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">只有 global rank 0 做</text>
+<text x="1025.0" y="263.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">起 CoordinatorHost，返回地址</text>
+<polygon points="893.0,237.0 882.0,242.0 882.0,232.0" fill="#6b7280"/>
+<path d="M874.0 237.0 L885.0 237.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1176" y="198" width="264" height="78" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1308.0" y="221.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">③ connectCoordinator</text>
+<text x="1308.0" y="242.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">起 AgentHost</text>
+<text x="1308.0" y="263.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">立刻向 Coordinator 注册</text>
+<polygon points="1176.0,237.0 1165.0,242.0 1165.0,232.0" fill="#6b7280"/>
+<path d="M1157.0 237.0 L1168.0 237.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="304" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="304" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Agent 一启动就发注册请求，请求里要带本机的引擎地址和签到表地址，这两样是①产生的；要注册就得先有</text>
+<text x="686" y="326" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 的地址，这是②产生的。</text>
+<text x="610" y="348" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
+<text x="686" y="348" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">注册时带的地址是空的，别的 rank 拿到后无法和这个进程建链路。</text>
+<text x="610" y="374" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">PyTorch 里这三步包在 call_once 里，一个进程只跑一次，所以一个进程只能属于一个 world。直接用 C API 没有这个限制</text>
+<text x="610" y="396" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">（见 mooncake_pg_two_worlds 实验）。</text>
+<circle cx="623" cy="442" r="13" fill="#1f2937"/>
+<text x="623" y="447" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="448" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">建一个 Communicator 做哪几件事，哪里会阻塞？</text>
+<rect x="610" y="480" width="196" height="96" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="708.0" y="502.0" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">分配缓冲区</text>
+<text x="708.0" y="523.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">收、发、同步标志</text>
+<text x="708.0" y="544.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">注册给引擎</text>
+<text x="708.0" y="565.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">600–637</text>
+<rect x="821" y="480" width="196" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="919.0" y="502.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">接上执行者</text>
+<text x="919.0" y="523.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">向两个 Manager 要 Worker</text>
+<text x="919.0" y="544.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">新建 P2PProxy</text>
+<text x="919.0" y="565.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">640–659</text>
+<polygon points="821.0,528.0 810.0,533.0 810.0,523.0" fill="#6b7280"/>
+<path d="M806.0 528.0 L813.0 528.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1032" y="480" width="196" height="96" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1130.0" y="502.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">填 TransferGroupMeta</text>
+<text x="1130.0" y="523.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">座位表初值</text>
+<text x="1130.0" y="544.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">自己的缓冲区地址</text>
+<text x="1130.0" y="565.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">661–729</text>
+<polygon points="1032.0,528.0 1021.0,533.0 1021.0,523.0" fill="#6b7280"/>
+<path d="M1017.0 528.0 L1024.0 528.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1243" y="480" width="196" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1341.0" y="502.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">控制面握手</text>
+<text x="1341.0" y="523.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">下面四步</text>
+<text x="1341.0" y="544.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">两处会长时间阻塞</text>
+<text x="1341.0" y="565.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">772–816</text>
+<polygon points="1243.0,528.0 1232.0,533.0 1232.0,523.0" fill="#6b7280"/>
+<path d="M1228.0 528.0 L1235.0 528.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="610" y="598" width="196" height="56" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="708.0" y="620.5" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">等 Agent 注册成功</text>
+<text x="708.0" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">最多 30 s</text>
+<rect x="821" y="598" width="196" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="919.0" y="620.5" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">registerGroup</text>
+<text x="919.0" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">拿到组 ID 和当前视图</text>
+<polygon points="821.0,626.0 810.0,631.0 810.0,621.0" fill="#6b7280"/>
+<path d="M806.0 626.0 L813.0 626.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1032" y="598" width="196" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1130.0" y="620.5" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">publishLocalEndpoint</text>
+<text x="1130.0" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">公布缓冲区地址</text>
+<polygon points="1032.0,626.0 1021.0,631.0 1021.0,621.0" fill="#6b7280"/>
+<path d="M1017.0 626.0 L1024.0 626.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1243" y="598" width="196" height="56" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1341.0" y="620.5" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">等组就绪</text>
+<text x="1341.0" y="641.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">最多 300 s</text>
+<polygon points="1243.0,626.0 1232.0,631.0 1232.0,621.0" fill="#6b7280"/>
+<path d="M1228.0 626.0 L1235.0 626.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="682" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="682" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">缓冲区必须先分配并注册，因为握手的第三步要把它们的地址公布出去，别人才能直接写进来。“组就绪”要等所有创始</text>
+<text x="686" y="704" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员都健康、两两互通、都公布了地址。</text>
+<text x="610" y="726" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">实验</text>
+<text x="686" y="726" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">两个 world 的实验里 A 和 X 必须同时建 group_P：建组时两人都算创始成员，只来一个的话它会在“等组就绪”卡</text>
+<text x="686" y="748" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">满 300 秒。</text>
+<text x="610" y="770" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
+<text x="686" y="770" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">如果建组不等组就绪就返回，第一次集合通信会写向还没公布地址的对端。</text>
+<circle cx="623" cy="816" r="13" fill="#1f2937"/>
+<text x="623" y="821" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="822" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">谁活得比谁久？</text>
+<text x="610" y="854" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Context</text>
+<text x="840" y="854" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">销毁前必须先销毁它的所有 Communicator，否则返回 ResourceBusy</text>
+<text x="610" y="876" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">MooncakeWorker</text>
+<text x="840" y="876" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Manager 强引用，活到 Context 销毁</text>
+<text x="610" y="898" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">P2PDeviceWorker</text>
+<text x="840" y="898" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Manager 弱引用，该设备上最后一个 Communicator 销毁时它也销毁</text>
+<text x="610" y="920" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">TransferGroupMeta、P2PProxy</text>
+<text x="840" y="920" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">shared_ptr。Communicator 销毁后，还没排空的任务可能继续用它们</text>
+<text x="610" y="942" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Communicator 销毁</text>
+<text x="840" y="942" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">先从 Agent 的回调表里摘掉 → 排空任务（各 5 s）→ 释放缓冲区 → 最后才退组</text>
+</svg>

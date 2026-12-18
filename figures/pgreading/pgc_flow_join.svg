@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1152" viewBox="0 0 1480 1152" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">一次加入，从头到尾（两个 world 实验的第 2、3 步）</title>
+<desc id="desc">X 是新人，B 是 group_D 的老成员。括号里的 epoch 和实验输出一致。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1152" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">一次加入，从头到尾（两个 world 实验的第 2、3 步）</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">X 是新人，B 是 group_D 的老成员。括号里的 epoch 和实验输出一致。</text>
+<rect x="200.0" y="110" width="300" height="40" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="350.0" y="136.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">X：新人</text>
+<path d="M350.0 150 L350.0 1048" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="590.0" y="110" width="300" height="40" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="740.0" y="136.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator_D</text>
+<path d="M740.0 150 L740.0 1048" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="980.0" y="110" width="300" height="40" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1130.0" y="136.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">B：老成员</text>
+<path d="M1130.0 150 L1130.0 1048" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="150.0" y="170" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="162.0" y="194" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">1  CommCreate（扩展方式）</text>
+<text x="162.0" y="216" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">registerGroup：rank_order = [B, X]</text>
+<polygon points="740.0,200.0 729.0,205.0 729.0,195.0" fill="#2563eb"/>
+<path d="M550.0 200.0 L732.0 200.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="540.0" y="244" width="400" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="552.0" y="268" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">2  X 记为 Inactive，rank_order 变长（epoch 3）</text>
+<text x="552.0" y="290" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">组早已 Ready，把视图发给 B 和 X</text>
+<polygon points="350.0,274.0 361.0,269.0 361.0,279.0" fill="#d97706"/>
+<path d="M540.0 274.0 L358.0 274.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1130.0,274.0 1119.0,279.0 1119.0,269.0" fill="#d97706"/>
+<path d="M940.0 274.0 L1122.0 274.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="150.0" y="318" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="162.0" y="342" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">3  applyGroupState：自己不是 Active</text>
+<text x="162.0" y="364" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">模式留在 Isolated，成员表 = 只有自己</text>
+<rect x="930.0" y="318" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="942.0" y="342" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">4  applyGroupState：X 不是 Active</text>
+<text x="942.0" y="364" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">成员表还是 [1,0]</text>
+<rect x="150.0" y="392" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="162.0" y="416" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">5  公布缓冲区地址（epoch 4），CommCreate 返回</text>
+<text x="162.0" y="438" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">不用等 B：组就绪是组的状态，早就满足</text>
+<polygon points="740.0,422.0 729.0,427.0 729.0,417.0" fill="#2563eb"/>
+<path d="M550.0 422.0 L732.0 422.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="472" width="1400" height="48" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="740.0" y="505.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">此时 B 求和 = 100，X 求和 = 10。X 已在组里登记，但两边各算各的。</text>
+<rect x="150.0" y="540" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="162.0" y="564" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">6  CommJoin：模式改成 Quiescing，排空旧任务</text>
+<text x="162.0" y="586" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">confirmReadyForActivation，然后阻塞等待</text>
+<polygon points="740.0,570.0 729.0,575.0 729.0,565.0" fill="#2563eb"/>
+<path d="M550.0 570.0 L732.0 570.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="540.0" y="614" width="400" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="552.0" y="638" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">7  X：Inactive → AwaitingActivation（epoch 5）</text>
+<text x="552.0" y="660" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只是“X 准备好了”，还没人批准</text>
+<rect x="930.0" y="688" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="942.0" y="712" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">8  CommActivateRanks([1])</text>
+<text x="942.0" y="734" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">发提案：激活座位 1</text>
+<polygon points="740.0,718.0 751.0,713.0 751.0,723.0" fill="#059669"/>
+<path d="M930.0 718.0 L748.0 718.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="540.0" y="762" width="400" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="552.0" y="786" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">9  检查 X：Healthy、公布了地址、和 B 互通</text>
+<text x="552.0" y="808" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">X → Active（epoch 6），发视图给 B 和 X，等回执</text>
+<polygon points="350.0,792.0 361.0,787.0 361.0,797.0" fill="#d97706"/>
+<path d="M540.0 792.0 L358.0 792.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1130.0,792.0 1119.0,797.0 1119.0,787.0" fill="#d97706"/>
+<path d="M940.0 792.0 L1122.0 792.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="150.0" y="836" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="162.0" y="860" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">10  applyGroupState：自己是 Active → Normal</text>
+<text x="162.0" y="882" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">成员表 [1,1]；唤醒 CommJoin；回执</text>
+<polygon points="740.0,866.0 729.0,871.0 729.0,861.0" fill="#2563eb"/>
+<path d="M550.0 866.0 L732.0 866.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="930.0" y="836" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="942.0" y="860" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">11  applyGroupState：成员表 [1,0] → [1,1]</text>
+<text x="942.0" y="882" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">回执</text>
+<polygon points="740.0,866.0 751.0,861.0 751.0,871.0" fill="#059669"/>
+<path d="M930.0 866.0 L748.0 866.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="540.0" y="910" width="400" height="60" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="552.0" y="934" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">12  回执到齐，变更完成</text>
+<text x="552.0" y="956" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">回复 B：Applied，epoch = 6</text>
+<polygon points="1130.0,940.0 1119.0,945.0 1119.0,935.0" fill="#d97706"/>
+<path d="M940.0 940.0 L1122.0 940.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="990" width="1400" height="48" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="740.0" y="1023.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">此时 B 和 X 求和都 = 110。</text>
+<text x="40" y="1078" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">要点：加入是两段式。新人说“我准备好了”（join），老成员说“让它进来”（activate），Coordinator 检查条件后改成员表，等两边数据面都换好才算完成。只有一方动作，另一方会一直等：新人不 join，老成员的激</text>
+<text x="40" y="1100" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">活提案 20 秒后被拒；老成员不 activate，新人的 join 最多等 300 秒。</text>
+</svg>

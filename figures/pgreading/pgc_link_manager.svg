@@ -1,16 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="960" viewBox="0 0 1480 960" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">LinkManager：两个 rank 之间的链路</title>
-<desc id="desc">每个 Context 1 个，1 个轮询线程。它只报“通了”，从不报“断了”。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="914" viewBox="0 0 1480 914" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">LinkManager：链路怎么建立，断了谁来恢复</title>
+<desc id="desc">每个 Context 1 个，1 个轮询线程。它管“这个进程到每个 global rank 的链路”，所有组共用。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="960" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">LinkManager：两个 rank 之间的链路</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个 Context 1 个，1 个轮询线程。它只报“通了”，从不报“断了”。</text>
+<rect width="1480" height="914" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">LinkManager：链路怎么建立，断了谁来恢复</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个 Context 1 个，1 个轮询线程。它管“这个进程到每个 global rank 的链路”，所有组共用。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么这样设计</text>
+<path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/link_manager.cpp</text>
 <text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">555 行</text>
 <text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">19–43</text>
 <rect x="138" y="177" width="22.5" height="14" rx="2" fill="#6b7280"/>
-<text x="168.5" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">是否可以跳过握手（fabric 显存）</text>
+<text x="168.5" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">能否跳过握手（fabric 显存）</text>
 <text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">45–82</text>
 <rect x="138" y="202" width="34.2" height="14" rx="2" fill="#059669"/>
 <text x="180.2" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">init()：分配并注册签到表</text>
@@ -46,85 +48,84 @@
 <text x="250.4" y="464" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">advanceConnection()：状态机</text>
 <text x="40" y="496" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/control_plane/link_manager.h</text>
 <text x="560" y="496" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">161 行</text>
-<text x="128" y="525" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">23–26</text>
-<rect x="138" y="513" width="3.6" height="14" rx="2" fill="#6b7280"/>
-<text x="149.6" y="525" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">TELinkUpEvent</text>
-<text x="128" y="550" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">82–110</text>
-<rect x="138" y="538" width="26.1" height="14" rx="2" fill="#7c3aed"/>
-<text x="172.1" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">PeerLinkState、PeerLink</text>
-<text x="128" y="575" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">115–121</text>
-<rect x="138" y="563" width="6.3" height="14" rx="2" fill="#d97706"/>
-<text x="152.3" y="575" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">PeerReadState：给数据面读的原子量</text>
-<text x="128" y="600" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">155–156</text>
-<rect x="138" y="588" width="3" height="14" rx="2" fill="#6b7280"/>
-<text x="149" y="600" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">轮询间隔：空闲 200 ms，有活 10 ms</text>
-<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每个对端一个状态机（link_manager.cpp:438–553）</text>
-<text x="910" y="160" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="normal">写入失败：关 segment，退避时间翻倍（1 s 起，最多 10 s）</text>
-<rect x="610" y="240" width="180" height="64" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="700.0" y="267.5" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">Idle</text>
-<text x="700.0" y="288.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">没连，或等退避到期</text>
-<rect x="940" y="190" width="220" height="64" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1050.0" y="217.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">WaitingWarmupTransfer</text>
-<text x="1050.0" y="238.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">我写了对端的签到表</text>
-<rect x="940" y="290" width="220" height="64" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1050.0" y="317.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">WaitingPeerWarmup</text>
-<text x="1050.0" y="338.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">等对端写我的签到表</text>
-<rect x="1270" y="240" width="170" height="64" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1355.0" y="267.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">Connected</text>
-<text x="1355.0" y="288.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">发 TELinkUpEvent</text>
-<polygon points="940.0,222.0 929.0,227.0 929.0,217.0" fill="#6b7280"/>
-<path d="M790.0 258.0 L825.0 258.0 L825.0 222.0 L932.0 222.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="940.0,322.0 929.0,327.0 929.0,317.0" fill="#6b7280"/>
-<path d="M790.0 286.0 L825.0 286.0 L825.0 322.0 L932.0 322.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="836" y="214" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">对端 rank ≤ 我</text>
-<text x="836" y="340" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">对端 rank ＞ 我</text>
-<polygon points="1270.0,258.0 1259.0,263.0 1259.0,253.0" fill="#059669"/>
-<path d="M1160.0 222.0 L1215.0 222.0 L1215.0 258.0 L1262.0 258.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1270.0,286.0 1259.0,291.0 1259.0,281.0" fill="#059669"/>
-<path d="M1160.0 322.0 L1215.0 322.0 L1215.0 286.0 L1262.0 286.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1166" y="214" font-size="12" fill="#059669" text-anchor="start" font-weight="normal">写入完成</text>
-<text x="1166" y="340" font-size="12" fill="#059669" text-anchor="start" font-weight="normal">看到非 0</text>
-<polygon points="700.0,240.0 695.0,229.0 705.0,229.0" fill="#dc2626"/>
-<path d="M1050.0 190.0 L1050.0 170.0 L700.0 170.0 L700.0 232.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<polygon points="700.0,304.0 705.0,315.0 695.0,315.0" fill="#dc2626"/>
-<path d="M1355.0 304.0 L1355.0 384.0 L700.0 384.0 L700.0 312.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="1028" y="404" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="normal">拆链路（对端换了 epoch、Agent 要求断开）：仍是候选，轮询线程会重连</text>
-<text x="610" y="440" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">离开 Idle 的第一步是 openSegment(对端引擎地址)。可跳过握手时，打开成功就直接 Connected。</text>
-<text x="610" y="464" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">WaitingPeerWarmup 没有超时。</text>
-<text x="610" y="514" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">握手就是往对方的“签到表”写 4 个字节（:467–482、:528–546）</text>
-<text x="610" y="552" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 的签到表：int32[world 容量]</text>
-<rect x="610" y="562" width="56" height="40" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="638" y="588" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
-<text x="638" y="620" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[0]</text>
-<rect x="672" y="562" width="56" height="40" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="700" y="588" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
-<text x="700" y="620" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[1]</text>
-<rect x="734" y="562" width="56" height="40" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="762" y="588" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
-<text x="762" y="620" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[2]</text>
-<rect x="796" y="562" width="56" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="824" y="588" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<text x="824" y="620" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[3]</text>
-<rect x="1090" y="554" width="200" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1190.0" y="577.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">rank 3</text>
-<text x="1190.0" y="598.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 号大的一方写</text>
-<polygon points="860.0,582.0 871.0,577.0 871.0,587.0" fill="#d97706"/>
-<path d="M1090.0 582.0 L868.0 582.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="975" y="572" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">引擎 WRITE，4 字节</text>
-<text x="610" y="654" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 靠“写入完成”知道通了；rank 1 靠轮询自己的表知道通了，看到后把格子清零。</text>
-<text x="610" y="678" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写入位置 = 对端签到表地址 + 我的 rank × 4。签到表地址是对端进程里的裸地址，注册 Agent 时上报。</text>
-<text x="610" y="728" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">谁调它，它调谁</text>
-<text x="610" y="758" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost → enablePeerProbe</text>
-<text x="880" y="758" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">给出对端的引擎地址、签到表地址、rank epoch，开始探测（:166–192）</text>
-<text x="610" y="783" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost → disconnect</text>
-<text x="880" y="783" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">拆链路，但轮询线程之后会重连（:194–200）</text>
-<text x="610" y="808" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost → stopReconnect</text>
-<text x="880" y="808" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">不再探测，但已有链路保留（:221–233）</text>
-<text x="610" y="833" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">AgentHost → requestHealthCheck</text>
-<text x="880" y="833" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">再写一次签到表；失败只退避重试，不拆链路（:383–436）</text>
-<text x="610" y="858" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">它 → AgentHost</text>
-<text x="880" y="858" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">TELinkUpEvent 回调，在轮询线程上、持锁时调用，回调里不能再调它</text>
-<text x="610" y="883" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">数据面 → resolvePeer</text>
-<text x="880" y="883" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">读 read_state_ 里的原子量拿 segment ID，不加锁（:246–261）</text>
-<text x="610" y="922" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">轮询线程每轮只处理一个对端，rank 号小的优先（:334–381）。</text>
+<text x="128" y="525" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">82–110</text>
+<rect x="138" y="513" width="26.1" height="14" rx="2" fill="#7c3aed"/>
+<text x="172.1" y="525" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个对端的链路状态</text>
+<text x="128" y="550" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">115–121</text>
+<rect x="138" y="538" width="6.3" height="14" rx="2" fill="#d97706"/>
+<text x="152.3" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">给数据面读的原子量</text>
+<circle cx="623" cy="160" r="13" fill="#1f2937"/>
+<text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">已经知道对端地址了，为什么还要握手？</text>
+<text x="610" y="198" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">怎么做</text>
+<text x="686" y="198" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个进程有一张“签到表”：一个 int32 数组，每个 global rank 一格，注册给引擎。握手就是用引擎往对方签到表</text>
+<text x="686" y="220" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">里“自己那一格”真的写 4 个字节。</text>
+<text x="610" y="268" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 的签到表</text>
+<rect x="740" y="246" width="46" height="36" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="763" y="270" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="763" y="298" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[0]</text>
+<rect x="792" y="246" width="46" height="36" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="815" y="270" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="815" y="298" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[1]</text>
+<rect x="844" y="246" width="46" height="36" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="867" y="270" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="867" y="298" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[2]</text>
+<rect x="896" y="246" width="46" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="919" y="270" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="919" y="298" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[3]</text>
+<rect x="1130" y="244" width="170" height="40" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1215.0" y="269.5" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">rank 3</text>
+<polygon points="950.0,264.0 961.0,259.0 961.0,269.0" fill="#d97706"/>
+<path d="M1130.0 264.0 L958.0 264.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1040" y="256" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">WRITE 4 字节</text>
+<text x="610" y="326" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="326" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">拿到地址、打开对端的 segment，只说明知道它在哪，不说明数据真的写得过去。握手是一次和正式通信走同一条路的</text>
+<text x="686" y="348" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">真实写入，写通了才把链路报成“通”。（代码里它叫 warmup；“顺便把连接预先建好”是我从名字推的。）</text>
+<text x="610" y="370" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
+<text x="686" y="370" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只凭“打开成功”就算通：Coordinator 会把一条实际不通的链路算进健康集合，建组成功后第一次集合通信才暴露问题。</text>
+<circle cx="623" cy="412" r="13" fill="#1f2937"/>
+<text x="623" y="417" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="418" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么 rank 号大的一方写，小的一方等？</text>
+<rect x="610" y="450" width="250" height="60" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="735.0" y="465.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">rank 号大的一方</text>
+<text x="735.0" y="485.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">写对方的签到表</text>
+<text x="735.0" y="505.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">引擎报“写入完成” → 通了</text>
+<rect x="1030" y="450" width="250" height="60" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1155.0" y="465.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 号小的一方</text>
+<text x="1155.0" y="485.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">什么都不发</text>
+<text x="1155.0" y="505.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">看到自己表里那格非 0 → 通了</text>
+<polygon points="1030.0,480.0 1019.0,485.0 1019.0,475.0" fill="#d97706"/>
+<path d="M860.0 480.0 L1022.0 480.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="945" y="472" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">一次写入</text>
+<text x="610" y="538" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="538" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每一对 rank 只需要一次写入，两边就都能确认。按 rank 号定一个固定的先后，两边不用商量就知道谁写谁等。源码</text>
+<text x="686" y="560" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">注释的原话是“避免双方同时发起握手”。</text>
+<text x="610" y="586" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">等的一方没有超时，会一直等到对方写过来。</text>
+<circle cx="623" cy="628" r="13" fill="#1f2937"/>
+<text x="623" y="633" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="634" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">链路断了，谁发现、谁决定、谁重连？</text>
+<rect x="610" y="666" width="264" height="76" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="742.0" y="688.5" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">数据面发现</text>
+<text x="742.0" y="709.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">Worker、P2PProxy</text>
+<text x="742.0" y="730.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">传输失败 → 报给 Agent</text>
+<rect x="893" y="666" width="264" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1025.0" y="688.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent 决定</text>
+<text x="1025.0" y="709.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">对端 Offline：停止重连</text>
+<text x="1025.0" y="730.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">对端换了进程：用新地址重新探测</text>
+<polygon points="893.0,704.0 882.0,709.0 882.0,699.0" fill="#6b7280"/>
+<path d="M874.0 704.0 L885.0 704.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1176" y="666" width="264" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1308.0" y="688.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">LinkManager 重连</text>
+<text x="1308.0" y="709.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">轮询线程退避重试</text>
+<text x="1308.0" y="730.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">1 s 起，最多 10 s</text>
+<polygon points="1176.0,704.0 1165.0,709.0 1165.0,699.0" fill="#6b7280"/>
+<path d="M1157.0 704.0 L1168.0 704.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="770" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="770" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">LinkManager 只会“试着连”，它不知道对端是暂时抖动、已经死了、还是换了一个新进程。这些只有 Coordinator</text>
+<text x="686" y="792" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">知道，由 Agent 转达。所以它只报“通了”，从不报“断了”。</text>
+<text x="610" y="814" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">怎么做</text>
+<text x="686" y="814" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">它对外只有四个命令：开始探测（给地址和进程代数）、拆链路、停止重连、再检查一次。</text>
+<text x="610" y="836" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
+<text x="686" y="836" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">让 LinkManager 自己判断断没断：一次瞬时失败就会让它和 Coordinator 对“谁健康”产生分歧。</text>
+<text x="610" y="862" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">拆链路之后它仍会重连，要彻底不连得调“停止重连”。数据面查链路时不加锁，只读几个原子量。</text>
 </svg>

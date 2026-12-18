@@ -144,28 +144,17 @@ NCCL 也有探活（RAS），但它只观测，结果到不了应用：
 - “proxy 出错不会中止 kernel”只做了 grep，没有逐个排查网络插件内部。
 - Mooncake 建组（4.1）的步骤是按设计文档和函数结构整理的，没有逐行读实现。
 
-## 6. 读代码的顺序
-
-1. 设计文档 `docs/source/design/mooncake-backend-pg.md`。
-2. 数据结构：`include/control_plane/control_types.h`（`GroupView`）、`include/control_plane/rpc.h`（全部控制面消息）、`include/mooncake_worker.cuh:181`（`TransferGroupMeta`）。
-3. 一次 `all_reduce`：`torch/src/mooncake_backend.cpp` → `src/mooncake_communicator.cpp:1016` → `src/mooncake_worker_host.cpp:185` → `src/mooncake_worker_thread.cpp:171`。对应 4.2 的图。
-4. 建组：`src/mooncake_communicator.cpp:211` 和 `:520`。对应 4.1 的图。
-5. 控制面：`src/control_plane/coordinator.cpp`，按 4.3 和 4.4 图里的函数名找。
-6. 视图落地：`src/mooncake_communicator.cpp:1774` 的 `applyGroupState`。
-7. 点对点：`src/p2p_proxy.cpp`。
-8. `src/device_comm/` 是 CUDA 专用的新数据面，约 1.1 万行，第一遍可以跳过。
-
-## 7. include/ 里的类怎么组织
+## 6. include/ 里的类怎么组织
 
 本节路径相对 `mooncake-pg/include/`。`control_plane/` 和 `device_comm/` 两个子目录没有逐个文件复核；oneshot 和 twoshot 的算法描述是按头文件推断的。
 
-### 7.1 总图
+### 6.1 总图
 
 ![include/ 里的类：谁拥有谁](pgr_ownership.svg)
 
 规律只有一条：**按设备共享的东西放在 Context 里，按组独有的东西放在 Communicator 里。**
 
-### 7.2 三层：Backend、Communicator、Context
+### 6.2 三层：Backend、Communicator、Context
 
 | 类 | 数量 | 是什么 | 位置 |
 |---|---|---|---|
@@ -175,7 +164,7 @@ NCCL 也有探活（RAS），但它只观测，结果到不了应用：
 
 Backend 不直接持有 Communicator，中间隔着一层 C API（`mooncake_pg.h`）。三个不透明句柄 `mooncakePgContext_t`、`mooncakePgComm_t`、`mooncakePgCompletion_t` 分别包着 `MooncakePGContext`、`MooncakeCommunicator`、`WorkCompletion`（`../src/mooncake_pg.cpp:22-41`）。非 PyTorch 的框架可以跳过 Backend 直接用 C API。
 
-### 7.3 Context 在哪里初始化
+### 6.3 Context 在哪里初始化
 
 第一次建组时触发，入口在 `../torch/src/pg_py.cpp`，整个进程只跑一次：
 
@@ -196,7 +185,7 @@ dist.init_process_group(backend="mooncake")
 - **这里的 `rank` 被当作全局 rank。** 只有第一次调用的值生效，所以第一个建的组里的 rank 决定了谁是 rank 0。
 - **Coordinator 的地址靠 PyTorch 的 TCPStore 传递。** TCPStore 是 PyTorch 自带的键值服务，服务端在 rank 0，各进程按 `MASTER_ADDR` / `MASTER_PORT` 连上去，用来在进程互相还不认识时交换启动信息。NCCL 后端用它传 `ncclUniqueId`，Mooncake 用它传 Coordinator 地址，模式相同。这段关于 PyTorch 内部的描述没有对着源码核实。
 
-### 7.4 六组头文件
+### 6.4 六组头文件
 
 | 组 | 文件 | 作用 |
 |---|---|---|
@@ -210,7 +199,7 @@ dist.init_process_group(backend="mooncake")
 
 约定：`.h` 是主机侧，`.cuh` 是主机和 GPU 都要看到的结构，或 kernel 侧的代码。
 
-### 7.5 旧数据面
+### 6.5 旧数据面
 
 关系是“一个线程轮询一张任务表”。
 
@@ -226,7 +215,7 @@ dist.init_process_group(backend="mooncake")
 - **`TransferGroupMeta` 是控制面和数据面的交汇点。** Communicator 的 `applyGroupState` 往里写，Worker 线程从里读。Communicator 创建它，Worker 和 P2PProxy 通过 `shared_ptr` 共用。
 - `SyncFlag`、`HalfRecvSync`、`HalfSendSync`、`ReadCounts` 定义的是“数据到了”这个标志的内存布局。对端按偏移量写它，所以布局是各 rank 之间的约定。
 
-### 7.6 点对点
+### 6.6 点对点
 
 | 类型 | 位置 | 数量 | 持有什么 |
 |---|---|---|---|
@@ -237,7 +226,7 @@ dist.init_process_group(backend="mooncake")
 
 内存池和线程按设备共享，队列按组独有，所以组再多内存占用也不变（默认每设备收发各 128 MiB）。`p2p_proxy.h` 开头有一段注释用 ASCII 图画了协议的 5 步，值得直接读。
 
-### 7.7 控制面
+### 6.7 控制面
 
 核心设计是“纯状态机 + 宿主”的拆分，Agent 和 Coordinator 都这样做：
 
@@ -272,7 +261,7 @@ dist.init_process_group(backend="mooncake")
 - **Communicator 只认 `AgentInterface`**（`control_plane/agent_host.h:61`），它是 `AgentHost` 的抽象基类。反过来，`AgentHost` 有一张“组 → Communicator 指针”的表，新视图到了就按表回调 `applyGroupState`。
 - **失败观察不来自 LinkManager。** LinkManager 只报“链路通了”；“失败”是数据面报的，来源是 Worker 线程和 P2PProxy。
 
-### 7.8 新数据面（device_comm/）
+### 6.8 新数据面（device_comm/）
 
 仅 CUDA 启用，HIP 分支没有打开。自底向上 6 层：
 
@@ -295,7 +284,7 @@ dist.init_process_group(backend="mooncake")
 
 所有权和旧数据面是同一个模式：进程级的四样在 Context 里，每组一个 `DeviceCollectiveRuntime`（`device_comm/device_collective/device_collective.h:36`）在 Communicator 里。
 
-### 7.9 公共工具
+### 6.9 公共工具
 
 | 文件 | 内容 |
 |---|---|

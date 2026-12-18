@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1022" viewBox="0 0 1480 1022" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1368" viewBox="0 0 1480 1368" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">MooncakeWorker：一次集合通信怎么完成</title>
 <desc id="desc">每设备 1 个 Worker（4 个任务槽 + 1 个线程），同一设备上所有组共用。数据直接写进对端的缓冲区。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="1022" fill="#ffffff"/>
+<rect width="1480" height="1368" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">MooncakeWorker：一次集合通信怎么完成</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每设备 1 个 Worker（4 个任务槽 + 1 个线程），同一设备上所有组共用。数据直接写进对端的缓冲区。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
@@ -92,56 +92,82 @@
 <text x="610" y="302" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">② 写标志</text>
 <text x="690" y="302" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">数据写完后，再给每个成员写一个 16 字节的同步标志</text>
 <text x="610" y="324" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">③ 归约</text>
-<text x="690" y="324" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一个 rank 收齐所有成员的标志后，把各格逐元素归约进用户缓冲区，然后把“已读计数”加 1</text>
-<circle cx="623" cy="366" r="13" fill="#1f2937"/>
-<text x="623" y="371" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="372" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么写完数据还要再写一个标志？</text>
-<text x="610" y="404" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="404" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">数据是用引擎的单向 WRITE 写过去的：写的一方知道写完了，被写的一方什么通知都收不到。标志就是那个通知，意</text>
-<text x="686" y="426" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">思是“我这一轮的数据已经落在你那儿了”。</text>
-<text x="610" y="448" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
-<text x="686" y="448" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被写的一方只能猜数据到没到，归约时可能读到别人写了一半的格子。</text>
-<text x="610" y="474" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">标志里还带着轮次编号：晚到的旧标志对不上号，不会被当成这一轮的。</text>
-<circle cx="623" cy="516" r="13" fill="#1f2937"/>
-<text x="623" y="521" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="522" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么下一轮写之前，还要等对端读完？</text>
-<text x="610" y="554" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="554" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标志只说明“数据到了”，不说明“对方读走了”。对方的归约可能还没做，这时再往同一格写，就把它没读的数据盖掉了。</text>
-<text x="610" y="576" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">怎么做</text>
-<text x="686" y="576" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 维护一个“已读计数”，放在对端读得到的内存里。要往某个对端的某一半写之前，先用引擎 READ 读它的计</text>
-<text x="686" y="598" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">数，确认已经超过上一轮标志里带的那个数。这就是 AWAITING_READERS 状态。</text>
-<text x="610" y="620" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
-<text x="686" y="620" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">快的 rank 连发几次 all_reduce，会把慢的 rank 还没归约的数据覆盖，结果算错而且没有任何报错。</text>
-<circle cx="623" cy="662" r="13" fill="#1f2937"/>
-<text x="623" y="667" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="668" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么缓冲区要分两半？</text>
-<text x="610" y="720" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">分片</text>
-<rect x="660" y="700" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="705" y="720" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 0 片 → 前半</text>
-<rect x="758" y="700" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="803" y="720" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 1 片 → 后半</text>
-<rect x="856" y="700" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="901" y="720" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 2 片 → 前半</text>
-<rect x="954" y="700" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="999" y="720" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 3 片 → 后半</text>
-<rect x="1052" y="700" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1097" y="720" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 4 片 → 前半</text>
-<rect x="1150" y="700" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1195" y="720" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 5 片 → 后半</text>
-<text x="610" y="754" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">怎么做</text>
-<text x="686" y="754" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每发一片，就换另一半（taskCount 的奇偶）。大张量按 16 MiB ÷ 座位数 分片。</text>
-<text x="610" y="776" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="776" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写第 N+1 片用的是另一半，不会碰到对端还没读的第 N 片；只需要对端已经读完同一半上的第 N−1 片。这样读和写</text>
-<text x="686" y="798" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">可以错开一片进行。（源码没有明说这个意图，这是我从“两半交替 + 只等同一半读完”推出来的。）</text>
-<text x="610" y="820" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
-<text x="686" y="820" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只有一个缓冲区：每一片都得等所有对端把上一片读完才能写，所有人被最慢的那个 rank 一片一片地卡住。</text>
-<circle cx="623" cy="862" r="13" fill="#1f2937"/>
-<text x="623" y="867" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
-<text x="646" y="868" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">对端挂了，这次集合通信怎么收场？</text>
-<text x="610" y="900" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">怎么做</text>
-<text x="686" y="900" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">引擎报传输失败，或者等过了集合通信超时并且探测对端已不在：本次任务里标记它失败、跳过它，其余照常做完。收</text>
-<text x="686" y="922" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">尾时把失败的 rank 写进调用方的失败提示数组，再把观察到的链路情况报给 Agent。</text>
-<text x="610" y="944" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="944" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 只看得到自己这一侧的链路，没资格决定谁出局。它只提供证据，决定由 Coordinator 做。</text>
-<text x="610" y="970" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">两个后果：集合通信本身不返回错误，调用方必须看失败提示数组；对端活着但卡住时不算失败，任务会一直等。</text>
+<text x="690" y="324" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一个 rank 收齐所有成员的标志后，把各格逐元素归约进用户缓冲区，然后把“已读计数”加 1。CPU 路径在 Worker</text>
+<text x="690" y="346" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">线程的回调里做，GPU 路径由排在同一个 stream 上的 kernel 做</text>
+<circle cx="623" cy="388" r="13" fill="#1f2937"/>
+<text x="623" y="393" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="646" y="394" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么写完数据还要再写一个标志？</text>
+<text x="610" y="426" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="426" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">数据是用引擎的单向 WRITE 写过去的：写的一方知道写完了，被写的一方什么通知都收不到。标志就是那个通知，意</text>
+<text x="686" y="448" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">思是“我这一轮的数据已经落在你那儿了”。</text>
+<text x="610" y="470" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
+<text x="686" y="470" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被写的一方只能猜数据到没到，归约时可能读到别人写了一半的格子。</text>
+<text x="610" y="496" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">标志里还带着轮次编号：晚到的旧标志对不上号，不会被当成这一轮的。</text>
+<circle cx="623" cy="538" r="13" fill="#1f2937"/>
+<text x="623" y="543" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="544" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么下一轮写之前，还要等对端读完？</text>
+<text x="610" y="576" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="576" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标志只说明“数据到了”，不说明“对方读走了”。对方的归约可能还没做，这时再往同一格写，就把它没读的数据盖掉了。</text>
+<text x="610" y="598" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">怎么做</text>
+<text x="686" y="598" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 维护一个“已读计数”，放在对端读得到的内存里。要往某个对端的某一半写之前，先用引擎 READ 读它的计</text>
+<text x="686" y="620" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">数，确认已经超过上一轮标志里带的那个数。这就是 AWAITING_READERS 状态。</text>
+<text x="610" y="642" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
+<text x="686" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">快的 rank 连发几次 all_reduce，会把慢的 rank 还没归约的数据覆盖，结果算错而且没有任何报错。</text>
+<circle cx="623" cy="684" r="13" fill="#1f2937"/>
+<text x="623" y="689" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="690" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">座位是固定的，为什么还会盖掉别人的数据？</text>
+<text x="610" y="722" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">固定的是 rank 编号，不是数据在缓冲区里的位置。位置 = rank × 这一片的大小，每次通信的片大小可以不同。下面是 rank 1</text>
+<text x="610" y="744" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">的同一半接收缓冲区，连续两次通信：</text>
+<text x="610" y="782" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">第一次：rank 0、1，每人 6 个元素</text>
+<rect x="880" y="762" width="272" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1016.0" y="783" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：0–5</text>
+<rect x="1156" y="762" width="272" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1292.0" y="783" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：6–11</text>
+<text x="610" y="844" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">第二次：rank 2 加入，每人 4 个元素</text>
+<rect x="880" y="824" width="180" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="970.0" y="845" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：0–3</text>
+<rect x="1064" y="824" width="180" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1154.0" y="845" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：4–7</text>
+<rect x="1248" y="824" width="180" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1338.0" y="845" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 2：8–11</text>
+<polygon points="1340.0,794.0 1345.0,805.0 1335.0,805.0" fill="#dc2626"/>
+<path d="M1340.0 824.0 L1340.0 802.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="874" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">第二次 rank 2 写进位置 8–11，那里是第一次 rank 1 的数据的后一半。如果 rank 1 还没把第一次的结果读走，就被盖掉了。</text>
+<text x="610" y="896" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="896" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以“等对端读完”对新人也成立：rank 2 没参加第一次通信，没收到过任何标志，不知道 rank 1 读到哪了，但它的</text>
+<text x="686" y="918" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写入一样会盖到旧数据。这就是加入时老成员要把“我已经开始了几轮”交接给新人的原因（见三个计数器那张图）。</text>
+<text x="610" y="944" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">而且加入本身就会让两次通信落在同一半：成员表一变 taskCount 清零，下一次又从前半块开始。上游有专门的测试</text>
+<text x="610" y="966" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">tests/test_pg_half_reuse.py，覆盖回放、摘人、加人这几种“同一半连着用两次”的情况。图里的 6 和 4 是示意数字。</text>
+<circle cx="623" cy="1008" r="13" fill="#1f2937"/>
+<text x="623" y="1013" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="646" y="1014" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么缓冲区要分两半？</text>
+<text x="610" y="1066" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">分片</text>
+<rect x="660" y="1046" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="705" y="1066" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 0 片 → 前半</text>
+<rect x="758" y="1046" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="803" y="1066" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 1 片 → 后半</text>
+<rect x="856" y="1046" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="901" y="1066" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 2 片 → 前半</text>
+<rect x="954" y="1046" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="999" y="1066" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 3 片 → 后半</text>
+<rect x="1052" y="1046" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1097" y="1066" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 4 片 → 前半</text>
+<rect x="1150" y="1046" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1195" y="1066" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 5 片 → 后半</text>
+<text x="610" y="1100" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">怎么做</text>
+<text x="686" y="1100" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每发一片，就换另一半（taskCount 的奇偶）。大张量按 16 MiB ÷ 座位数 分片。</text>
+<text x="610" y="1122" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="1122" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写第 N+1 片用的是另一半，不会碰到对端还没读的第 N 片；只需要对端已经读完同一半上的第 N−1 片。这样读和写</text>
+<text x="686" y="1144" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">可以错开一片进行。（源码没有明说这个意图，这是我从“两半交替 + 只等同一半读完”推出来的。）</text>
+<text x="610" y="1166" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
+<text x="686" y="1166" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只有一个缓冲区：每一片都得等所有对端把上一片读完才能写，所有人被最慢的那个 rank 一片一片地卡住。</text>
+<circle cx="623" cy="1208" r="13" fill="#1f2937"/>
+<text x="623" y="1213" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="646" y="1214" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">对端挂了，这次集合通信怎么收场？</text>
+<text x="610" y="1246" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">怎么做</text>
+<text x="686" y="1246" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">引擎报传输失败，或者等过了集合通信超时并且探测对端已不在：本次任务里标记它失败、跳过它，其余照常做完。收</text>
+<text x="686" y="1268" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">尾时把失败的 rank 写进调用方的失败提示数组，再把观察到的链路情况报给 Agent。</text>
+<text x="610" y="1290" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="1290" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 只看得到自己这一侧的链路，没资格决定谁出局。它只提供证据，决定由 Coordinator 做。</text>
+<text x="610" y="1316" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">两个后果：集合通信本身不返回错误，调用方必须看失败提示数组；对端活着但卡住时不算失败，任务会一直等。</text>
 </svg>

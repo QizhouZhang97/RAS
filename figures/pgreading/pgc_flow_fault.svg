@@ -49,8 +49,8 @@
 <polygon points="350.0,718.0 361.0,713.0 361.0,723.0" fill="#2563eb"/>
 <path d="M540.0 718.0 L358.0 718.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="150.0" y="762" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="162.0" y="786" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">9  syncAfterFailure 返回，归约</text>
-<text x="162.0" y="808" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">按此刻的成员表只算 rank 0、1、2 → 6</text>
+<text x="162.0" y="786" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">9  syncAfterFailure 返回，放开任务槽</text>
+<text x="162.0" y="808" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">随后的归约 kernel 按此刻的成员表只算 rank 0、1、2 → 6</text>
 <rect x="40" y="842" width="1400" height="48" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="740.0" y="875.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">第一次 all_reduce 返回：约 30.7 秒，结果 6，local_success = False，失败提示指向 rank 3。</text>
 <rect x="150.0" y="910" width="400" height="60" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
@@ -59,7 +59,7 @@
 <text x="40" y="1004" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么两次都是 6，第一次要丢弃，第二次却是对的？</text>
 <text x="40" y="1034" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">第一次</text>
 <text x="116" y="1034" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">local_success = False 的意思是：这次操作里有传输没成功。各 rank 是在不同时刻发现故障的，这次操作在每个 rank 上并不是按同一张成员表做完的，所以没有人能保证每个 rank 都得到同一个结果。</text>
-<text x="116" y="1056" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这里得到 6，是因为默认配置下 Worker 先等成员表更新、再做归约（第 8、9 步），归约时 rank 3 已经不算了。这是时序带来的，不是协议保证的。</text>
+<text x="116" y="1056" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这里得到 6，是因为默认配置下 Worker 先等成员表更新、再放开任务槽（第 8、9 步），归约在这之后才做，那时 rank 3 已经不算了。这是时序带来的，不是协议保证的。</text>
 <text x="40" y="1078" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">第二次</text>
 <text x="116" y="1078" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">三个幸存者的成员表来自同一份视图（epoch 3），每个 rank 都只往三个人那里写、只等三个人、只算三格，所有传输成功。这个 6 是有保证的。</text>
 <text x="40" y="1100" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">三个组件</text>

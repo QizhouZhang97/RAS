@@ -76,17 +76,17 @@
 <circle cx="623" cy="454" r="13" fill="#1f2937"/>
 <text x="623" y="459" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <text x="646" y="460" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">有人加入要把计数归零，有人离开为什么不归零？</text>
-<text x="610" y="492" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 给缓冲区的每一半记“已经跑了几轮”，轮次的奇偶决定这一轮用哪一组同步标志，所以各 rank 必须数得一样。</text>
+<text x="610" y="492" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这里说的计数是 bufferHalfRuns：缓冲区每一半各记“用到第几轮”，各 rank 必须数得一样。三个计数器各管什么见上一张图。</text>
 <text x="610" y="540" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">加入</text>
 <rect x="660" y="520" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="735.0" y="539.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">老成员 [7, 6]</text>
+<text x="735.0" y="539.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">B [1, 1]</text>
 <rect x="820" y="520" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="895.0" y="539.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">新人 [0, 0]</text>
+<text x="895.0" y="539.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">X [1, 0]</text>
 <polygon points="1030.0,535.0 1019.0,540.0 1019.0,530.0" fill="#059669"/>
 <path d="M970.0 535.0 L1022.0 535.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1030" y="520" width="150" height="30" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1105.0" y="539.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">所有人 [0, 0]</text>
-<text x="1194" y="540" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">归零前的数留给新人查</text>
+<text x="1105.0" y="539.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">B、X 都是 [0, 0]</text>
+<text x="1194" y="540" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">实验里激活那一刻的值</text>
 <text x="610" y="582" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">离开</text>
 <rect x="660" y="562" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
 <text x="735.0" y="581.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 0 [8, 7]</text>
@@ -98,8 +98,8 @@
 <text x="1105.0" y="581.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">保持不动</text>
 <text x="1194" y="582" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">两人此刻可以差一轮</text>
 <text x="610" y="618" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="618" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">新人从 0 数起，老成员不归零就永远对不上，所以加入时所有人一起归零。归零前每个老成员把“我已经开始了几轮”写</text>
-<text x="686" y="640" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">进一块对端可读的内存，新人据此等老成员把旧数据读完，再往它的缓冲区里写。</text>
+<text x="686" y="618" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">激活前 B 和 X 各算各的，数出来的轮次不一样。不归零就永远对不上，所以加入时所有人一起归零。归零前每个老成</text>
+<text x="686" y="640" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">员把“我已经开始了几轮”写进一块对端可读的内存，新人据此等老成员把旧数据读完，再往它的缓冲区里写。</text>
 <text x="610" y="662" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
 <text x="686" y="662" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">离开的视图可能落在两片数据之间，留下的 rank 应用它的时候可以相差一轮。这时归零，两个 rank 对“下一轮用哪</text>
 <text x="686" y="684" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组标志”会选得不一样。</text>
@@ -131,9 +131,9 @@
 <polygon points="1315.0,833.0 1304.0,838.0 1304.0,828.0" fill="#6b7280"/>
 <path d="M1299.0 833.0 L1307.0 833.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="610" y="878" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
-<text x="686" y="878" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这个函数不加锁。应用线程通过 getCurrentEpoch() 观察成员有没有变；epoch 放在数据之后写，看到新 epoch</text>
-<text x="686" y="900" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">的线程读到的一定是完整的新成员表。模式放最后，是因为它一变成 Normal，checkOpState 就开始放行全组的集合</text>
-<text x="686" y="922" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">通信。</text>
+<text x="686" y="878" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这个函数不加锁。应用线程通过 getCurrentEpoch() 观察成员有没有变；epoch 放在数据之后写，按源码注释的说</text>
+<text x="686" y="900" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">法，看到新 epoch 的线程读到的是完整的新成员表（这靠的是写入顺序，不是锁，见下一节）。模式放最后，是因为</text>
+<text x="686" y="922" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">它一变成 Normal，checkOpState 就开始放行全组的集合通信。</text>
 <text x="610" y="944" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
 <text x="686" y="944" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">先写 epoch：应用线程看到 epoch 变了就发操作，Worker 却可能读到一半新一半旧的成员表。</text>
 <text x="610" y="970" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">配套的另一半保证在 Agent：它等这个函数返回之后才给 Coordinator 发回执，所以 Coordinator 认为“变更完成”时，每个</text>

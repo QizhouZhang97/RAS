@@ -87,7 +87,11 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 按组件读。每个组件一张图：左半边是“代码在哪”（行号范围，条形长度是行数），右半边回答几个设计问题，每个问题按“怎么做 / 为什么 / 不这样会怎样”来讲。
 行号对应上游 `main`（`3c1cfbf6`），路径相对 `mooncake-pg/`。
 
-阅读顺序是从应用往下：先看对象怎么建起来（5.1–5.2），再看一个组内部（5.3–5.6），最后看进程级和全局的控制面（5.7–5.9），5.10 用两个实验把它们串起来。
+阅读顺序是从应用往下：先看对象怎么建起来（5.1–5.2），再看一个组内部（5.3–5.6），然后是进程级和全局的控制面（5.7–5.9），5.10 集中讲四种编号，5.11 用两个实验把它们串起来，5.12 是复刻指南。
+
+后面每个组件都拿下面两个实验举例，先认一下里面的进程和数字：
+
+![第五章用来举例的两个实验](figures/pgreading/pgc_demos.svg)
 
 ### 5.1 组件总览和对象生命周期
 
@@ -129,7 +133,11 @@ dist.init_process_group(backend="mooncake")
 
 ![Communicator：控制面和数据面之间的桥](figures/pgreading/pgc_communicator.svg)
 
-`applyGroupState()` 是成员变化进入数据面的唯一入口，单独一张图：
+集合通信靠三个计数器对齐。成员变化时怎么处理它们，是 `applyGroupState()` 里最难懂的部分，所以先单独讲计数器：
+
+![三个计数器](figures/pgreading/pgc_counters.svg)
+
+`applyGroupState()` 是成员变化进入数据面的唯一入口：
 
 ![applyGroupState()](figures/pgreading/pgc_apply_group_state.svg)
 
@@ -141,7 +149,7 @@ dist.init_process_group(backend="mooncake")
 
 ![MooncakeWorker](figures/pgreading/pgc_worker.svg)
 
-Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，线程按这个指针找到组。归约发生在收尾的回调里，在 Worker 线程上，直接算进用户缓冲区。
+Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，线程按这个指针找到组。归约在 CPU 路径上由 Worker 线程的收尾回调做；GPU 路径上由排在同一个 stream 上的 kernel 做，Worker 线程只负责传输和放开任务槽。
 
 ### 5.6 P2P：一次点对点通信怎么完成
 
@@ -161,7 +169,19 @@ Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，�
 
 ![CoordinatorHost](figures/pgreading/pgc_coordinator_host.svg)
 
-### 5.10 对照 demo 串起完整流程
+对账窗口到期时具体摘谁，由 `extendHealthySet()` 决定：
+
+![裁决算法](figures/pgreading/pgc_healthy_set.svg)
+
+健康集合是整个 world 一份，所以一个组里发现的故障会影响所有组：
+
+![一个组出故障，会不会影响另一个组](figures/pgreading/pgc_world_vs_group.svg)
+
+### 5.10 四种编号：怎么认出“这是旧的”
+
+![四种编号](figures/pgreading/pgc_epochs.svg)
+
+### 5.11 对照 demo 串起完整流程
 
 **加入**：[mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步。
 
@@ -198,20 +218,49 @@ Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，�
 | 7 | X 调 `CommJoin` |
 | 8 | A 激活 X |
 
-### 5.11 复刻时需要注意的问题
+### 5.12 复刻指南
 
-1. **建组成功不等于进了组。** 注册被拒时 Communicator 静默退化成只有自己的本地模式（`mooncake_communicator.cpp:791-805`）。
-2. **集合通信和点对点都不会因为对端挂了而报错。** 只能看失败提示数组和 `local_success`。
+分三类：不管怎么设计都必须保证的；Mooncake 选的实现方式，可以换；Mooncake 自己没做好、可以改进的。分类是我的判断。
+
+**一、必须保证的正确性条件**
+
+| 条件 | 不满足会怎样 | Mooncake 怎么做到的 |
+|---|---|---|
+| 一次集合通信里，所有参与者用同一张成员表 | 有的 rank 算三个数、有的算四个，或者有人等一个别人已放弃的对端 | 成员只由 Coordinator 改；带 epoch 的视图；所有相关 rank 回执后变更才算完成（5.8、5.9） |
+| 新成员表生效前，本地数据面已经换好 | 提案者收到“完成”就通信，对端还在用旧表 | Agent 先调 `applyGroupState` 再回执；epoch 最后发布（5.3） |
+| 所有参与者对“用哪半块、等几号标志”数得一样 | 互相等不到，卡死 | 加入时全组一起把 `taskCount`、`bufferHalfRuns` 归零（5.3） |
+| 对端没读完的数据不能被覆盖，新人也不例外 | 结果算错且没有报错 | 已读计数；写之前读对端的计数；加入时交接旧轮次（5.3、5.5） |
+| 换掉的进程、旧视图、旧地址、上一轮的标志都要能认出来 | 新进程被旧证据摘掉，或数据写进已释放的内存 | 四种编号各挡一类（5.10） |
+| 留下的成员两两互通 | 集合通信里每个 rank 都要直接写每个成员 | 健康集合算法（5.9） |
+| 故障观察只是证据，不能本地改成员 | 各 rank 看法不同，成员表分叉 | Worker 和 P2PProxy 只上报，Coordinator 等一个窗口后统一决定（5.9） |
+
+**二、Mooncake 的实现选择（可以换）**
+
+| 选择 | 换来了什么 | 代价 |
+|---|---|---|
+| 集中式 Coordinator，跑在 rank 0 | 成员一致变得简单：一个人说了算 | 单点；rank 0 挂了整个 world 不能再变更 |
+| 控制面是“纯状态机 + 单线程宿主” | 没有锁，状态机可以脱离网络测试 | 阻塞调用占住执行线程时，这个 Agent 处理不了别的消息 |
+| 健康状态 world 级，成员状态 group 级 | 一处发现故障，所有组受益 | 一个组的链路故障会让所有开了自动摘除的组各少一个 rank |
+| 健康集合用贪心，平局摘编号大的 | 确定、简单 | 不区分节点坏还是链路坏；不保证留下的人最多 |
+| 座位固定，`rank_order` 只增不减 | rank 编号永远稳定，缓冲区按座位预留 | 座位不回收；只有同一个 global rank 能坐回来 |
+| Worker 和点对点内存池按设备共享 | 组再多，线程和内存也不涨 | 一个组卡住会拖住同设备上其他组 |
+| 数据面全用单向 WRITE + 轮询 | 不需要对端 CPU 参与收数据 | 需要标志、计数、credit、ack 这一整套来补“被写方不知情” |
+| `TransferGroupMeta` 不加锁 | 数据面读成员表没有开销 | 正确性靠约定，不是线程同步（5.4） |
+| 加入是两段式：新人 join，老成员 activate | 新人排空、老成员同意，两边都准备好才切换 | 任何一方不动，另一方只能等到超时 |
+
+**三、可以改进的地方**
+
+1. **Coordinator 是单点。** 没有备份，也没有选主。
+2. **Agent 不处理心跳失败**（`agent_host.cpp:711`）。Coordinator 挂掉后 Agent 没有任何反应。
 3. **只是慢的对端不会被判失败。** 活着但卡住的对端会让集合通信无限等待。
-4. **Agent 不处理心跳失败。** Coordinator 挂掉后 Agent 没有任何反应。
-5. **提案超时不回滚。** 没回执的 rank 被判 Offline，变更照样生效。
-6. **创始成员在注册之前就是 Active。** 任何一个没来，组到不了 Ready，其他人等满 300 s。
-7. **座位永不回收。** `rank_order` 只增不减，离开的 rank 留着座位，只有同一个 global rank 能坐回来。
-8. **`unregisterGroup` 不通知其他成员**（`coordinator.cpp:469-472`）；Agent 正常退出也不改任何组的成员状态（`:332-334`）。
-9. **`joinGroup` 失败后这个 Communicator 就废了**，模式停在 Quiescing，只能销毁重建。
-10. **`TransferGroupMeta` 没有锁。** 它靠写入顺序、加入前排空、每步重读来保证正确（5.4），重新实现时要么原样保留，要么自己加同步。
-11. **加入和离开对计数的处理不对称。** 加入时所有 rank 一起把轮次计数归零，离开时不归零（5.3）。漏掉任何一份“有人加入”的视图，这个 rank 的计数就和别人对不上。
-12. **不要在 Agent 回调里调用会阻塞的 Agent 接口**，它们用 `postAndWait`，会死锁。
+4. **集合通信和点对点都不因对端故障报错。** 只能看失败提示数组和 `local_success`，漏看就会用到不可信的结果。
+5. **建组被拒不报错。** Communicator 静默退化成只有自己的本地模式（`mooncake_communicator.cpp:791-805`）。
+6. **`joinGroup` 失败后这个 Communicator 就废了**，模式停在 Quiescing，只能销毁重建。
+7. **回执超时不回滚。** 视图已经推出去，20 秒内没回执的 rank 被判 Offline，变更照样提交。注意这和提案准入超时是两回事：提案在队列里等了 20 秒仍不满足条件（比如目标还没 join），结果是拒绝，什么都不改。
+8. **创始成员缺一个，其他人等满 300 秒。** 建组时所有创始成员在注册之前就算 Active。
+9. **`unregisterGroup` 不通知其他成员**（`coordinator.cpp:469-472`）；Agent 正常退出也不改任何组的成员状态（`:332-334`）。
+10. **Agent 回调里不能调会阻塞的 Agent 接口**，它们用 `postAndWait`，会死锁。
+11. **同步标志不核对发送进程。** 等标志时只看轮次号，靠“加入前排空”排除巧合（5.10）。
 
 **这一章哪些核实过，哪些没有**
 
@@ -219,5 +268,8 @@ Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，�
 - “怎么做”：对着源码或源码注释写的。
 - “为什么”：有三种来源。源码注释里写明的（握手方向、收发池分开、计数归零的不对称、epoch 最后发布）；设计文档 `docs/source/design/mooncake-backend-pg.md` 里写明的（对账窗口、失败提示只是证据）；其余是我从代码行为推的，其中“缓冲区分两半是为了读写错开”和“握手顺便预建连接”在图里已标明是推断。
 - “不这样会怎样”：全部是我的推演，没有改代码验证过。
+- 三个计数器那张图里 B、X 的数值，是按上游源码和实验的调用顺序推算的，没有在运行时打印核对。
+- 裁决算法的五个场景是按 `extendHealthySet()` 手算的；“一个组出故障影响另一个组”的例子没有跑过。
+- `TransferGroupMeta` “存在数据竞争”是读代码的判断，没有用工具验证。
 - 两张流程图：加入流程的 epoch 和实验输出一致。故障流程的步骤顺序来自源码，“30 秒主要花在对账窗口”是从耗时推断的，没有逐段计时。
 - 实验用的是 Mooncake-hip 分支，它和上游有差异（例如 `coordinator.cpp` 多 14 行），所以图里的行号在 hip 分支上会有偏移。

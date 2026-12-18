@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1274" viewBox="0 0 1480 1274" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">三个计数器：集合通信靠什么对齐</title>
+<desc id="desc">都在 TransferGroupMeta 里，每个组、每个 rank 各有一份。前两个要求全组数得一样，第三个是各 rank 自己的事实。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1274" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">三个计数器：集合通信靠什么对齐</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">都在 TransferGroupMeta 里，每个组、每个 rank 各有一份。前两个要求全组数得一样，第三个是各 rank 自己的事实。</text>
+<text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么这样设计</text>
+<path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/mooncake_worker.cuh</text>
+<rect x="40" y="177" width="6" height="14" rx="2" fill="#d97706"/>
+<text x="56" y="189" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">29–125</text>
+<text x="160" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">同步标志和已读计数的内存布局</text>
+<rect x="40" y="202" width="6" height="14" rx="2" fill="#2563eb"/>
+<text x="56" y="214" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">190</text>
+<text x="160" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">taskCount</text>
+<rect x="40" y="227" width="6" height="14" rx="2" fill="#d97706"/>
+<text x="56" y="239" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">191–202</text>
+<text x="160" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">bufferHalfRuns[2]，带注释</text>
+<rect x="40" y="252" width="6" height="14" rx="2" fill="#059669"/>
+<text x="56" y="264" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">203–215</text>
+<text x="160" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">halfReads，带注释</text>
+<rect x="40" y="277" width="6" height="14" rx="2" fill="#6b7280"/>
+<text x="56" y="289" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">216–242</text>
+<text x="160" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">admissionTag、peerReads[]</text>
+<text x="40" y="321" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_worker_host.cpp</text>
+<rect x="40" y="338" width="6" height="14" rx="2" fill="#2563eb"/>
+<text x="56" y="350" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">221、306</text>
+<text x="160" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">taskCount % 2：选哪半块</text>
+<rect x="40" y="363" width="6" height="14" rx="2" fill="#2563eb"/>
+<text x="56" y="375" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">251、329</text>
+<text x="160" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">++taskCount</text>
+<rect x="40" y="388" width="6" height="14" rx="2" fill="#059669"/>
+<text x="56" y="400" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">241</text>
+<text x="160" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">CPU：拷出后 halfReads 加 1</text>
+<rect x="40" y="413" width="6" height="14" rx="2" fill="#059669"/>
+<text x="56" y="425" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">326</text>
+<text x="160" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">GPU：排一个 kernel 给 halfReads 加 1</text>
+<text x="40" y="457" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_worker_thread.cpp</text>
+<rect x="40" y="474" width="6" height="14" rx="2" fill="#d97706"/>
+<text x="56" y="486" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">258–262</text>
+<text x="160" y="486" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">bufferHalfRuns 加 1，奇偶选标志组</text>
+<rect x="40" y="499" width="6" height="14" rx="2" fill="#059669"/>
+<text x="56" y="511" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">304–579</text>
+<text x="160" y="511" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写之前读对端的 halfReads</text>
+<rect x="40" y="524" width="6" height="14" rx="2" fill="#d97706"/>
+<text x="56" y="536" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">652–662</text>
+<text x="160" y="536" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标志里写入轮次编号和 halfReads</text>
+<text x="40" y="568" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_communicator.cpp</text>
+<rect x="40" y="585" width="6" height="14" rx="2" fill="#d97706"/>
+<text x="56" y="597" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">1855–1893</text>
+<text x="160" y="597" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">有人加入：bufferHalfRuns 归零并交接</text>
+<rect x="40" y="610" width="6" height="14" rx="2" fill="#2563eb"/>
+<text x="56" y="622" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">1920–1928</text>
+<text x="160" y="622" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员表或模式变了：taskCount 清零</text>
+<circle cx="623" cy="160" r="13" fill="#1f2937"/>
+<text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">三个计数器各回答什么问题？</text>
+<text x="610" y="202" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一个 rank 的接收缓冲区分成两半，每一半配两组同步标志：</text>
+<rect x="610" y="216" width="400" height="62" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="622" y="240" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">前半块</text>
+<text x="622" y="262" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">数据：每个座位一格</text>
+<rect x="800" y="226" width="95" height="42" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="847.5" y="251.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 0</text>
+<rect x="905" y="226" width="95" height="42" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="952.5" y="251.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 1</text>
+<rect x="1030" y="216" width="400" height="62" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1042" y="240" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">后半块</text>
+<text x="1042" y="262" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">数据：每个座位一格</text>
+<rect x="1220" y="226" width="95" height="42" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1267.5" y="251.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 0</text>
+<rect x="1325" y="226" width="95" height="42" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1372.5" y="251.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 1</text>
+<text x="610" y="304" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">计数器</text>
+<text x="760" y="304" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">它回答的问题</text>
+<text x="1040" y="304" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">什么时候加 1</text>
+<text x="1250" y="304" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">谁需要它</text>
+<text x="610" y="330" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
+<text x="760" y="330" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这一片数据用哪半块？看它的奇偶</text>
+<text x="1040" y="330" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">应用线程每提交一片</text>
+<text x="1250" y="330" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只有自己读。但全组必须选同</text>
+<text x="1250" y="352" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一半</text>
+<text x="610" y="380" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns[2]</text>
+<text x="760" y="380" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这半块用到第几轮？本轮用哪组标志、标</text>
+<text x="760" y="402" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">志上写几号</text>
+<text x="1040" y="380" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程开始处理一片</text>
+<text x="1250" y="380" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">编号写进发给别人的标志。接</text>
+<text x="1250" y="402" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收方只认自己这一轮的编号</text>
+<text x="610" y="430" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">halfReads[2]</text>
+<text x="760" y="430" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这半块我已经读完几轮？别人现在能不能</text>
+<text x="760" y="452" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">覆盖</text>
+<text x="1040" y="430" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约拷出完成后</text>
+<text x="1250" y="430" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">放在注册内存里，对端写之前</text>
+<text x="1250" y="452" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">用 READ 来读</text>
+<text x="610" y="482" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="482" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">数据是单向 WRITE 写过去的，双方没有“这是第几次通信”的握手。发送方凭自己的 taskCount 决定写进对方的哪半</text>
+<text x="686" y="504" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">块，凭自己的 bufferHalfRuns 给标志编号；接收方凭自己的计数决定去哪半块等、等几号标志。两边各数各的，数</text>
+<text x="686" y="526" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">得一样才对得上。</text>
+<circle cx="623" cy="568" r="13" fill="#1f2937"/>
+<text x="623" y="573" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="574" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">用两个 world 实验数一遍</text>
+<text x="610" y="606" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">group_D 上的操作，按实验的调用顺序。方括号是 [前半块, 后半块]。</text>
+<text x="610" y="634" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">操作</text>
+<text x="940" y="634" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">B：taskCount / 轮次 / 已读</text>
+<text x="1200" y="634" font-size="13" fill="#7c3aed" text-anchor="start" font-weight="bold">X：taskCount / 轮次 / 已读</text>
+<text x="610" y="660" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">B 建 group_D</text>
+<text x="940" y="660" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">0 / [0,0] / [0,0]</text>
+<text x="1200" y="660" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<text x="610" y="686" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">B 做 all_reduce（用前半块）= 100</text>
+<text x="940" y="686" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1 / [1,0] / [1,0]</text>
+<text x="1200" y="686" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<text x="610" y="712" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">X 以扩展方式建 group_D，Isolated</text>
+<text x="940" y="712" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<text x="1200" y="712" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">0 / [0,0] / [0,0]</text>
+<text x="610" y="738" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">X 做本地 all_reduce（用前半块）= 10</text>
+<text x="940" y="738" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<text x="1200" y="738" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1 / [1,0] / [1,0]</text>
+<text x="610" y="764" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">B 做 all_reduce（用后半块）= 100</text>
+<text x="940" y="764" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">2 / [1,1] / [1,1]</text>
+<text x="1200" y="764" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<rect x="602" y="772" width="838" height="26" rx="4" fill="#fef2f2"/>
+<text x="610" y="790" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">X join，B activate：激活视图到达之前</text>
+<text x="940" y="790" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">2 / [1,1] / [1,1]</text>
+<text x="1200" y="790" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">1 / [1,0] / [1,0]</text>
+<text x="610" y="820" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">激活之前两人各算各的，计数自然不同。激活之后的第一次 all_reduce 要两人对得上。</text>
+<circle cx="623" cy="862" r="13" fill="#1f2937"/>
+<text x="623" y="867" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="868" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">激活时清不清零，后果分别是什么？</text>
+<rect x="610" y="884" width="150" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="685" y="902" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">都不清</text>
+<text x="780" y="902" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">B：2 / [1,1]；X：1 / [1,0]</text>
+<text x="780" y="926" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">下一次 B 用前半块（2 是偶数），X 用后半块（1 是奇数）。B 把数据写进 X 的前半块，然后在自己</text>
+<text x="780" y="948" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">的前半块等 X；X 写的却是 B 的后半块。两边都等不到，对端又活着，不会被判失败，于是一直卡住。</text>
+<rect x="610" y="968" width="150" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="685" y="986" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">只清 taskCount</text>
+<text x="780" y="986" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">B：0 / [1,1]；X：0 / [1,0]</text>
+<text x="780" y="1010" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">第 1 次都用前半块，两人这半块的轮次都是 1，碰巧对上。第 2 次都用后半块：B 的标志编号是 1，</text>
+<text x="780" y="1032" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">X 等的是 0 号。X 不认 B 的标志，卡住。</text>
+<rect x="610" y="1052" width="150" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="685" y="1070" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">两个都清</text>
+<text x="780" y="1070" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">B：0 / [0,0]；X：0 / [0,0]</text>
+<text x="780" y="1094" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">源码的做法。之后每一次两人选的半块、标志编号都一样。实验里激活后两边都得到 110。</text>
+<text x="610" y="1130" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">halfReads 不清零。它记的是“我读完了几轮”这个事实，对端靠它判断能不能覆盖旧数据。B 归零 bufferHalfRuns 之前，先把</text>
+<text x="610" y="1152" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧值 [1,1] 连同这次视图的 epoch 写进一块 X 读得到的内存；X 第一次往 B 写之前读回 B 的 halfReads = [1,1]，不小于</text>
+<text x="610" y="1174" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">[1,1]，说明 B 激活前的数据都读完了，可以写。</text>
+<text x="610" y="1200" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">离开时为什么只清 taskCount、不清 bufferHalfRuns，见下一张图。上表的数值是按上游源码和实验的调用顺序推算的，没有在</text>
+<text x="610" y="1222" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">运行时打印出来核对。</text>
+</svg>

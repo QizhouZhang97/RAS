@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1118" viewBox="0 0 1480 1118" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">一个组出故障，会不会影响另一个组</title>
+<desc id="desc">会。健康状态是整个 world 一份，成员状态是每个组一份。前者变了，所有组都跟着变。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1118" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">一个组出故障，会不会影响另一个组</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">会。健康状态是整个 world 一份，成员状态是每个组一份。前者变了，所有组都跟着变。</text>
+<text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">为什么这样设计</text>
+<path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/control_plane/coordinator.h</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">374 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">137–158</text>
+<rect x="138" y="177" width="22.0" height="14" rx="2" fill="#d97706"/>
+<text x="168.0" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">world 层：RankInfo、ranks_</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">188–188</text>
+<rect x="138" y="202" width="3" height="14" rx="2" fill="#2563eb"/>
+<text x="149" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">group 层：group_views_</text>
+<text x="40" y="246" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/coordinator.cpp</text>
+<text x="560" y="246" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2175 行</text>
+<text x="128" y="275" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">610–625</text>
+<rect x="138" y="263" width="8.0" height="14" rx="2" fill="#dc2626"/>
+<text x="154.0" y="275" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">窗口到期：先改 rank，再扫所有组</text>
+<text x="128" y="300" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1115–1192</text>
+<rect x="138" y="288" width="39.0" height="14" rx="2" fill="#7c3aed"/>
+<text x="185.0" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">extendHealthySet()：只看 world</text>
+<text x="128" y="325" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1194–1215</text>
+<rect x="138" y="313" width="11.0" height="14" rx="2" fill="#d97706"/>
+<text x="157.0" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">updateRankStates()：改 world 层</text>
+<text x="128" y="350" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1217–1249</text>
+<rect x="138" y="338" width="16.5" height="14" rx="2" fill="#059669"/>
+<text x="162.5" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyAutoDeactivate()：遍历每个组</text>
+<text x="128" y="375" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1251–1483</text>
+<rect x="138" y="363" width="116.5" height="14" rx="2" fill="#2563eb"/>
+<text x="262.5" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">提案：只改提案所在的那个组</text>
+<circle cx="623" cy="160" r="13" fill="#1f2937"/>
+<text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">Coordinator 的状态分哪两层？</text>
+<rect x="610" y="198" width="830" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="624" y="222" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">world 层：每个 global rank 一份</text>
+<text x="624" y="246" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">会话、心跳时间、rank 状态（Offline / Synced / Healthy）、rank_epoch、链路矩阵的一行</text>
+<rect x="624" y="256" width="110" height="28" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="679.0" y="274.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 0：Healthy</text>
+<rect x="744" y="256" width="110" height="28" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="799.0" y="274.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：Healthy</text>
+<rect x="864" y="256" width="110" height="28" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="919.0" y="274.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 2：Healthy</text>
+<rect x="984" y="256" width="110" height="28" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1039.0" y="274.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 3：Healthy</text>
+<rect x="610" y="308" width="410" height="92" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="624" y="332" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">group 层：组 A，成员 [0, 1, 2]</text>
+<text x="624" y="354" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">每个成员：成员状态、端点；整组：epoch、rank_order</text>
+<rect x="624" y="364" width="120" height="28" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="684.0" y="382.0" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：Active</text>
+<rect x="754" y="364" width="120" height="28" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="814.0" y="382.0" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 1：Active</text>
+<rect x="884" y="364" width="120" height="28" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="944.0" y="382.0" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2：Active</text>
+<rect x="1030" y="308" width="410" height="92" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1044" y="332" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">group 层：组 B，成员 [1, 2, 3]</text>
+<text x="1044" y="354" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">每个成员：成员状态、端点；整组：epoch、rank_order</text>
+<rect x="1044" y="364" width="120" height="28" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1104.0" y="382.0" font-size="12" fill="#7c3aed" text-anchor="middle" font-weight="bold">rank 1：Active</text>
+<rect x="1174" y="364" width="120" height="28" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1234.0" y="382.0" font-size="12" fill="#7c3aed" text-anchor="middle" font-weight="bold">rank 2：Active</text>
+<rect x="1304" y="364" width="120" height="28" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1364.0" y="382.0" font-size="12" fill="#7c3aed" text-anchor="middle" font-weight="bold">rank 3：Active</text>
+<circle cx="623" cy="442" r="13" fill="#1f2937"/>
+<text x="623" y="447" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="448" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">组 A 里发现 1–2 不通，组 B 会怎样？</text>
+<rect x="610" y="480" width="196" height="78" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="708.0" y="504.0" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">组 A 的 all_reduce</text>
+<text x="708.0" y="524.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 1 到 rank 2 传输失败</text>
+<text x="708.0" y="544.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">报告里只有 rank 号</text>
+<rect x="821" y="480" width="196" height="78" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="919.0" y="504.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">链路矩阵</text>
+<text x="919.0" y="524.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">1→2 那格变 0</text>
+<text x="919.0" y="544.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">报告不带组 ID</text>
+<polygon points="821.0,519.0 810.0,524.0 810.0,514.0" fill="#6b7280"/>
+<path d="M806.0 519.0 L813.0 519.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1032" y="480" width="196" height="78" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1130.0" y="504.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">健康集合</text>
+<text x="1130.0" y="524.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">1 和 2 平局，摘 2</text>
+<text x="1130.0" y="544.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 2：Synced</text>
+<polygon points="1032.0,519.0 1021.0,524.0 1021.0,514.0" fill="#6b7280"/>
+<path d="M1017.0 519.0 L1024.0 519.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1243" y="480" width="196" height="78" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1341.0" y="504.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">扫所有组</text>
+<text x="1341.0" y="524.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">组 A：rank 2 → Inactive</text>
+<text x="1341.0" y="544.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">组 B：rank 2 → Inactive</text>
+<polygon points="1243.0,519.0 1232.0,524.0 1232.0,514.0" fill="#6b7280"/>
+<path d="M1228.0 519.0 L1235.0 519.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="586" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">组 B 一次通信都没失败，2–3、1–3 的链路也都好，但它的 rank 2 一样被摘，组 B 的 epoch 也加 1。条件是组 B 已经</text>
+<text x="610" y="608" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">Ready 且开了 auto_deactivate；没开的组不动，但它的 rank 2 在 world 层已经不是 Healthy 了。</text>
+<text x="610" y="630" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="630" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">链路是进程和进程之间的，不是组和组之间的。LinkManager 每个进程一个，组 A 和组 B 走的是同一条 1–2 连接。</text>
+<text x="686" y="652" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组 A 撞上的故障，组 B 下一次通信也会撞上，所以证据记在 world 层，结论对所有组生效。</text>
+<text x="610" y="674" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">不这样</text>
+<text x="686" y="674" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个组各自判断：组 B 要等自己的通信也失败、再等一个窗口才摘人；同一个 rank 在组 A 里算坏、在组 B 里算好，</text>
+<text x="686" y="696" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">上层很难推理。</text>
+<circle cx="623" cy="738" r="13" fill="#1f2937"/>
+<text x="623" y="743" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="744" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">反过来，组 A 主动 deactivate rank 2 呢？</text>
+<rect x="610" y="776" width="264" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="742.0" y="795.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">world 层</text>
+<text x="742.0" y="816.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 2 仍是 Healthy</text>
+<text x="742.0" y="837.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">链路矩阵不变</text>
+<rect x="893" y="776" width="264" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1025.0" y="795.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">组 A</text>
+<text x="1025.0" y="816.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 2：Active → Inactive</text>
+<text x="1025.0" y="837.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">epoch 加 1</text>
+<rect x="1176" y="776" width="264" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1308.0" y="795.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">组 B</text>
+<text x="1308.0" y="816.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">不变</text>
+<text x="1308.0" y="837.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">不会收到任何视图</text>
+<text x="610" y="872" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">为什么</text>
+<text x="686" y="872" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">提案说的是“这个组不要这个成员了”，是组自己的安排，和这个进程健不健康无关。所以提案只改一个组的成员状态，</text>
+<text x="686" y="894" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">不碰 world 层。</text>
+<circle cx="623" cy="936" r="13" fill="#1f2937"/>
+<text x="623" y="941" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="646" y="942" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">这个设计的边界在哪？</text>
+<text x="610" y="974" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">故障会扩散</text>
+<text x="720" y="974" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一个组里的一次链路失败，可以让同一 world 里所有开了自动摘除的组各少一个 rank</text>
+<text x="610" y="996" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">恢复不对称</text>
+<text x="720" y="996" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">链路好了，rank 2 在 world 层自动回到 Healthy；但每个组都要各自 join + activate 才能把它加回来</text>
+<text x="610" y="1018" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">隔离靠 world</text>
+<text x="720" y="1018" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">想让两个业务互不影响，要放进两个 world（各有 Coordinator），放在同一 world 的两个组里不够</text>
+<text x="610" y="1044" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">这张图里的例子没有跑过，是按 applyAutoDeactivate 遍历所有组的代码推的。第三条是我的推论：两个 world 实验里</text>
+<text x="610" y="1066" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">group_P 和 group_D 互不影响，正是因为它们在不同的 world。</text>
+</svg>

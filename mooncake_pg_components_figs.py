@@ -269,7 +269,7 @@ def fig_communicator():
                       "Normal：B 的激活提案通过，两边求和都得 110。")
     y = why(f, x, y, "新人建组那一刻，老成员的成员表里还没有它，不会给它写数据，也不会等它的数据。"
                      "所以新人先用“只有自己”的成员表，等所有人在同一个视图里承认它，再一起切换。")
-    y = otherwise(f, x, y, "新人一建组就按全组通信：它等老成员的数据永远等不到，老成员的缓冲区里也没留它的位置。")
+    y = otherwise(f, x, y, "新人一建组就按全组通信：它等老成员的数据永远等不到；它写给老成员的数据也没人算，因为老成员按自己的成员表归约，那张表里新人的座位还是 0（座位早就预留了，只是没激活）。")
     y = para(f, x, y + 4, "被摘除的 rank 不会退回 Isolated：它留在 Normal，成员表里自己那位是 0，"
                           "下一次集合通信立刻报“rank is not active”，而不是悄悄在本地算。", fill=MUTED)
 
@@ -331,14 +331,14 @@ def fig_apply():
     y = demo(f, x, y, "实验输出里这一步 B 的 active 是 [1,0]，X 的是 [0,1]。同一份视图，两边写出的成员表不一样。")
 
     y = question(f, x, y + 28, 2, "有人加入要把计数归零，有人离开为什么不归零？")
-    y = para(f, x, y, "每个 rank 给缓冲区的每一半记“已经跑了几轮”，轮次的奇偶决定这一轮用哪一组同步标志，"
-                      "所以各 rank 必须数得一样。") + 6
+    y = para(f, x, y, "这里说的计数是 bufferHalfRuns：缓冲区每一半各记“用到第几轮”，各 rank 必须数得一样。"
+                      "三个计数器各管什么见上一张图。") + 6
     f.text(x, y + 20, "加入", size=14, fill=GREEN, bold=True)
-    f.box(x + 50, y, 150, 30, "老成员 [7, 6]", color=MUTED, head_size=13)
-    f.box(x + 210, y, 150, 30, "新人 [0, 0]", color=MUTED, head_size=13)
+    f.box(x + 50, y, 150, 30, "B [1, 1]", color=MUTED, head_size=13)
+    f.box(x + 210, y, 150, 30, "X [1, 0]", color=MUTED, head_size=13)
     f.arrow([(x + 360, y + 15), (x + 420, y + 15)], GREEN)
-    f.box(x + 420, y, 150, 30, "所有人 [0, 0]", color=GREEN, fill=SOFT[GREEN], head_size=13)
-    f.text(x + 584, y + 20, "归零前的数留给新人查", size=13, fill=MUTED)
+    f.box(x + 420, y, 150, 30, "B、X 都是 [0, 0]", color=GREEN, fill=SOFT[GREEN], head_size=13)
+    f.text(x + 584, y + 20, "实验里激活那一刻的值", size=13, fill=MUTED)
     y += 42
     f.text(x, y + 20, "离开", size=14, fill=RED, bold=True)
     f.box(x + 50, y, 150, 30, "rank 0 [8, 7]", color=MUTED, head_size=13)
@@ -347,7 +347,7 @@ def fig_apply():
     f.box(x + 420, y, 150, 30, "保持不动", color=MUTED, head_size=13)
     f.text(x + 584, y + 20, "两人此刻可以差一轮", size=13, fill=MUTED)
     y += 56
-    y = why(f, x, y, "新人从 0 数起，老成员不归零就永远对不上，所以加入时所有人一起归零。"
+    y = why(f, x, y, "激活前 B 和 X 各算各的，数出来的轮次不一样。不归零就永远对不上，所以加入时所有人一起归零。"
                      "归零前每个老成员把“我已经开始了几轮”写进一块对端可读的内存，"
                      "新人据此等老成员把旧数据读完，再往它的缓冲区里写。")
     y = why(f, x, y, "离开的视图可能落在两片数据之间，留下的 rank 应用它的时候可以相差一轮。"
@@ -361,7 +361,7 @@ def fig_apply():
         ("镜像数组", [], MUTED), ("epoch", [], PURPLE), ("模式", [], PURPLE),
     ], 125, h=38, gap=16, head_size=13) + 26
     y = why(f, x, y, "这个函数不加锁。应用线程通过 getCurrentEpoch() 观察成员有没有变；"
-                     "epoch 放在数据之后写，看到新 epoch 的线程读到的一定是完整的新成员表。"
+                     "epoch 放在数据之后写，按源码注释的说法，看到新 epoch 的线程读到的是完整的新成员表（这靠的是写入顺序，不是锁，见下一节）。"
                      "模式放最后，是因为它一变成 Normal，checkOpState 就开始放行全组的集合通信。")
     y = otherwise(f, x, y, "先写 epoch：应用线程看到 epoch 变了就发操作，Worker 却可能读到一半新一半旧的成员表。")
     y = para(f, x, y + 4, "配套的另一半保证在 Agent：它等这个函数返回之后才给 Coordinator 发回执，"
@@ -421,17 +421,23 @@ def fig_group_meta():
     y = otherwise(f, x, y, "数据面自己存一份成员表：每次变更都要通知每个执行线程并等它确认，"
                            "正在等某个对端的任务也不知道该不该放弃它。")
 
-    y = question(f, x, y + 28, 2, "没有锁，凭什么不出错？")
+    y = question(f, x, y + 28, 2, "没有锁，它靠什么？哪些其实没有保证？")
+    y = para(f, x, y, "先说结论：这不是线程同步。下面四条是协议层面的约定，它们让“读到新旧混合的状态”不容易造成错误结果，"
+                      "但没有让并发读写本身变得安全。") + 4
     for a, b in [
-        ("写的顺序", "成员表和地址先写，epoch 和模式最后写。看到新 epoch 的线程读到的是完整的新状态"),
-        ("读的方式", "Worker 不缓存成员表，状态机每前进一步都重新读一次对应的那一位"),
-        ("加入前排空", "新人在 joinGroup 里先把自己的任务排空，成员表从“只有自己”换成“全组”时没有任务在跑"),
-        ("离开落在片间", "只摘人的视图不重置轮次计数，所以它可以落在两片数据之间"),
+        ("原子量", "activeSize、epoch、模式、bufferHalfRuns、admissionTag 是 std::atomic，单个值的读写是安全的"),
+        ("发布顺序", "epoch 和模式最后写。只对“先看 epoch 再读成员表”的读者有用，比如应用线程"),
+        ("加入前排空", "新人在 joinGroup 里先排空自己的任务，所以它的成员表从“只有自己”换成“全组”时，本 rank 没有任务在跑"),
+        ("离开落在片间", "只摘人的视图不动轮次计数；Worker 每一步重新读成员表里对应的那一位，读到 0 就不再等那个对端"),
     ]:
         f.text(x, y, a, size=14, bold=True)
         y = para(f, x + 110, y, b, RW - 110)
-    y = para(f, x, y + 4, "代价是这些约束都靠约定维持，编译器和运行时都不检查。重新实现时要么原样保留这些顺序，要么自己加同步。",
-             fill=MUTED)
+    y = para(f, x, y + 4, "没有保证的部分：activeRanks[]、taskCount、rank_order、segmentInfos、rankStates 是普通变量，"
+                          "Agent 线程写它们的同时 Worker 线程和应用线程在读，没有任何同步，按 C++ 标准这是数据竞争。"
+                          "加入时代码只排空新人自己；老成员那边我没有找到强制排空的代码，注释只说加入时需要静默（quiescence required at an admission）。"
+                          "代码能工作，依赖的是单个 bool 或对齐的字写入在实际硬件上不会被读到一半，以及协议对“晚一步看到新成员表”的容忍。"
+                          "这是我读代码的判断，没有用 TSan 之类的工具验证。", fill=RED)
+    y = para(f, x, y + 4, "重新实现时不要照搬“无锁”，至少给成员表加一个版本号或读写锁。", fill=MUTED)
 
     y = question(f, x, y + 28, 3, "为什么有两套下标？")
     cells(f, x + 150, y, [1, 1, 1, 0, 0], GREEN, label="按组内座位")
@@ -495,7 +501,8 @@ def fig_worker():
     for a, b in [
         ("① 写数据", "每个 rank 把自己的数据写进每个成员（包括自己）的接收缓冲区里“自己那一格”"),
         ("② 写标志", "数据写完后，再给每个成员写一个 16 字节的同步标志"),
-        ("③ 归约", "一个 rank 收齐所有成员的标志后，把各格逐元素归约进用户缓冲区，然后把“已读计数”加 1"),
+        ("③ 归约", "一个 rank 收齐所有成员的标志后，把各格逐元素归约进用户缓冲区，然后把“已读计数”加 1。"
+                   "CPU 路径在 Worker 线程的回调里做，GPU 路径由排在同一个 stream 上的 kernel 做"),
     ]:
         f.text(x, y, a, size=14, fill=ORANGE, bold=True)
         y = para(f, x + 80, y, b, RW - 80)
@@ -514,7 +521,32 @@ def fig_worker():
                      "这就是 AWAITING_READERS 状态。")
     y = otherwise(f, x, y, "快的 rank 连发几次 all_reduce，会把慢的 rank 还没归约的数据覆盖，结果算错而且没有任何报错。")
 
-    y = question(f, x, y + 26, 3, "为什么缓冲区要分两半？")
+    y = question(f, x, y + 26, 3, "座位是固定的，为什么还会盖掉别人的数据？")
+    y = para(f, x, y, "固定的是 rank 编号，不是数据在缓冲区里的位置。位置 = rank × 这一片的大小，每次通信的片大小可以不同。"
+                      "下面是 rank 1 的同一半接收缓冲区，连续两次通信：") + 4
+    cw = 46
+    for row, (label, spans) in enumerate([
+        ("第一次：rank 0、1，每人 6 个元素", [(0, 6, "rank 0", BLUE), (6, 6, "rank 1", GREEN)]),
+        ("第二次：rank 2 加入，每人 4 个元素", [(0, 4, "rank 0", BLUE), (4, 4, "rank 1", GREEN), (8, 4, "rank 2", RED)]),
+    ]):
+        yy = y + row * 62
+        f.text(x, yy + 12, label, size=13, bold=True)
+        for st, n, name, c in spans:
+            f.rect(x + 270 + st * cw, yy - 8, n * cw - 4, 32, stroke=c, fill=SOFT[c], rx=6)
+            f.text(x + 270 + st * cw + n * cw / 2 - 2, yy + 13, f"{name}：{st}–{st + n - 1}", size=13, fill=c,
+                   anchor="middle", bold=True)
+    f.arrow([(x + 270 + 10 * cw, y + 54), (x + 270 + 10 * cw, y + 24)], RED)
+    y += 104
+    y = para(f, x, y, "第二次 rank 2 写进位置 8–11，那里是第一次 rank 1 的数据的后一半。"
+                      "如果 rank 1 还没把第一次的结果读走，就被盖掉了。", fill=RED)
+    y = why(f, x, y, "所以“等对端读完”对新人也成立：rank 2 没参加第一次通信，没收到过任何标志，"
+                     "不知道 rank 1 读到哪了，但它的写入一样会盖到旧数据。"
+                     "这就是加入时老成员要把“我已经开始了几轮”交接给新人的原因（见三个计数器那张图）。")
+    y = para(f, x, y + 4, "而且加入本身就会让两次通信落在同一半：成员表一变 taskCount 清零，下一次又从前半块开始。"
+                          "上游有专门的测试 tests/test_pg_half_reuse.py，覆盖回放、摘人、加人这几种“同一半连着用两次”的情况。"
+                          "图里的 6 和 4 是示意数字。", fill=MUTED)
+
+    y = question(f, x, y + 26, 4, "为什么缓冲区要分两半？")
     f.text(x, y + 20, "分片", size=13, fill=MUTED)
     for i in range(6):
         c = BLUE if i % 2 == 0 else ORANGE
@@ -527,7 +559,7 @@ def fig_worker():
                      "（源码没有明说这个意图，这是我从“两半交替 + 只等同一半读完”推出来的。）")
     y = otherwise(f, x, y, "只有一个缓冲区：每一片都得等所有对端把上一片读完才能写，所有人被最慢的那个 rank 一片一片地卡住。")
 
-    y = question(f, x, y + 26, 4, "对端挂了，这次集合通信怎么收场？")
+    y = question(f, x, y + 26, 5, "对端挂了，这次集合通信怎么收场？")
     y = how(f, x, y, "引擎报传输失败，或者等过了集合通信超时并且探测对端已不在：本次任务里标记它失败、跳过它，其余照常做完。"
                      "收尾时把失败的 rank 写进调用方的失败提示数组，再把观察到的链路情况报给 Agent。")
     y = why(f, x, y, "Worker 只看得到自己这一侧的链路，没资格决定谁出局。它只提供证据，决定由 Coordinator 做。")
@@ -845,7 +877,7 @@ def fig_coordinator_host():
     y = how(f, x, y, "第一份失败报告只打开一个窗口。窗口到期时，用所有报告算出“两两互通的一组 rank”，不在里面的降为 Inactive，"
                      "新视图一次发出。窗口必须比集合通信的超时长。")
     y = otherwise(f, x, y, "来一份报告摘一个人：可能摘错人，也可能一次故障连发好几版成员表，每一版都要所有 rank 停下来确认。")
-    y = para(f, x, y + 4, "心跳超时（30 s 没心跳）不走窗口：进程没了是确定的事，直接判 Offline 并摘除。", fill=MUTED)
+    y = para(f, x, y + 4, "心跳超时（30 s 没收到心跳）不走窗口，直接判 Offline 并摘除。Coordinator 能确定的只是这个 Agent 会话失联：进程死了、它到 Coordinator 的网络断了，看起来一样。", fill=MUTED)
 
     y = question(f, x, y + 26, 3, "一次成员变更，什么时候才算完成？")
     y = chain(f, x, y, [
@@ -938,7 +970,7 @@ def fig_flow_fault():
         [(2, "窗口期内：其他幸存者的报告和 sync 陆续到", "sync 请求先存着，不回复", [])],
         [(2, "窗口到期：两两互通的一组是 {0, 1, 2}", "rank 3 → Inactive（epoch 3）；发视图，回复 sync", [1])],
         [(1, "applyGroupState", "成员表 [1,1,1,1,0] → [1,1,1,0,0]", [0])],
-        [(0, "syncAfterFailure 返回，归约", "按此刻的成员表只算 rank 0、1、2 → 6", [])],
+        [(0, "syncAfterFailure 返回，放开任务槽", "随后的归约 kernel 按此刻的成员表只算 rank 0、1、2 → 6", [])],
         "第一次 all_reduce 返回：约 30.7 秒，结果 6，local_success = False，失败提示指向 rank 3。",
         [(0, "第二次 all_reduce", "成员表一致，传输全部成功 → 6（正确）", [])],
     ])
@@ -948,7 +980,7 @@ def fig_flow_fault():
     y = labelled(f, 40, y, "第一次", "local_success = False 的意思是：这次操作里有传输没成功。"
                                    "各 rank 是在不同时刻发现故障的，这次操作在每个 rank 上并不是按同一张成员表做完的，"
                                    "所以没有人能保证每个 rank 都得到同一个结果。"
-                                   "这里得到 6，是因为默认配置下 Worker 先等成员表更新、再做归约（第 8、9 步），归约时 rank 3 已经不算了。"
+                                   "这里得到 6，是因为默认配置下 Worker 先等成员表更新、再放开任务槽（第 8、9 步），归约在这之后才做，那时 rank 3 已经不算了。"
                                    "这是时序带来的，不是协议保证的。", RED, width=W - 80)
     y = labelled(f, 40, y, "第二次", "三个幸存者的成员表来自同一份视图（epoch 3），每个 rank 都只往三个人那里写、只等三个人、只算三格，"
                                    "所有传输成功。这个 6 是有保证的。", GREEN, width=W - 80)
@@ -957,8 +989,458 @@ def fig_flow_fault():
     finish(f, y)
 
 
-FIGS = [fig_create, fig_communicator, fig_apply, fig_group_meta, fig_worker, fig_p2p, fig_link_manager,
-        fig_agent_host, fig_coordinator_host, fig_flow_join, fig_flow_fault]
+# ---------------------------------------------------------------- chapter opening: the two experiments
+
+def fig_demos():
+    f = Fig("pgc_demos", W, 100, "第五章用来举例的两个实验",
+            "后面每个组件都拿这两个实验里的进程和数字举例。两个实验都实际跑过，输出在各自目录的 sample_output.txt。")
+    half = (W - 100) / 2
+    for i, (title, sub) in enumerate([
+        ("实验一：两个 world（mooncake_pg_two_worlds）", "C API，CPU 张量。3 个进程 A、B、X，每次 all_reduce 各贡献 1、100、10。"),
+        ("实验二：故障摘除（mooncake_pg_demo）", "Python，GPU 张量。1 个 world，4 个 rank，每次 all_reduce 贡献 rank + 1。"),
+    ]):
+        x = 40 + i * (half + 20)
+        f.rect(x, 110, half, 560, stroke=LINE, fill="#ffffff")
+        f.text(x + 20, 142, title, size=18, bold=True)
+        f.text(x + 20, 168, sub, size=14, fill=MUTED)
+
+    # experiment 1
+    x = 60
+    f.rect(x, 190, 310, 104, stroke=BLUE, fill=SOFT[BLUE])
+    f.text(x + 14, 214, "world P：group_P，2 个座位", size=14, fill=BLUE, bold=True)
+    f.box(x + 14, 228, 130, 52, "座位 0：A", ["Coordinator_P 在这"], color=BLUE, head_size=14, line_size=12)
+    f.box(x + 164, 228, 130, 52, "座位 1：X", [], color=PURPLE, head_size=14)
+    f.rect(x + 340, 190, 310, 104, stroke=GREEN, fill=SOFT[GREEN])
+    f.text(x + 354, 214, "world D：group_D，2 个座位", size=14, fill=GREEN, bold=True)
+    f.box(x + 354, 228, 130, 52, "座位 0：B", ["Coordinator_D 在这"], color=GREEN, head_size=14, line_size=12)
+    f.box(x + 504, 228, 130, 52, "座位 1：空", ["后来给 X"], color=MUTED, dash=True, head_size=14, line_size=12)
+    f.text(x, 318, "X 在两个 world 里各有一个 Context。它从 P 的成员变成 D 的成员，再变回来。", size=14)
+    rows = [("① 起步", "A、X 建 group_P；B 独自建 group_D", "P = 11，D = 100"),
+            ("② X 登记", "X 以扩展方式建 group_D（Isolated）", "B = 100，X 本地 = 10"),
+            ("③ X 加入 D", "X 调 join，B 调 activate", "D = 110，P 仍是 11"),
+            ("④ X 离开 P", "A 调 deactivate，X 销毁 group_P 的 Communicator", "P = 1"),
+            ("⑤ X 回到 P", "X 重新建 group_P、join，A activate", "P = 11"),
+            ("⑥ X 离开 D", "B 调 deactivate，X 销毁 group_D 的 Communicator", "D = 100")]
+    y = 352
+    f.text(x, y, "步骤", size=13, fill=MUTED)
+    f.text(x + 110, y, "谁做了什么", size=13, fill=MUTED)
+    f.text(x + 480, y, "all_reduce 的结果", size=13, fill=MUTED)
+    for a, b, c in rows:
+        y += 30
+        f.text(x, y, a, size=14, fill=ORANGE, bold=True)
+        f.text(x + 110, y, b, size=14)
+        f.text(x + 480, y, c, size=14, bold=True)
+    f.text(x, y + 50, "后文用到的：“B 求和 100、X 求和 10 → 都是 110”是第②③步；", size=14, fill=MUTED)
+    f.text(x, y + 72, "group_D 的 epoch 从 3 到 6 也是这两步。", size=14, fill=MUTED)
+
+    # experiment 2
+    x = 60 + half + 20
+    f.text(x, 214, "一个组，5 个座位，开始时 4 个有人：", size=14)
+    for i in range(5):
+        on = i < 4
+        f.box(x + i * 96, 228, 86, 52, f"rank {i}", [f"贡献 {i + 1}"] if on else ["空位"], color=GREEN if on else MUTED,
+              fill=SOFT[GREEN] if on else "#f3f4f6", dash=not on, head_size=14, line_size=12)
+    f.text(x, 318, "Coordinator 在 rank 0 的进程里。成员表就是这 5 个座位上的 0/1。", size=14)
+    rows = [("① 正常", "4 个 rank 做 all_reduce", "[1,1,1,1,0]", "2", "10"),
+            ("② 故障", "rank 3 的进程直接退出，其余三个做 all_reduce", "", "", "6，要丢弃"),
+            ("", "这次调用约 30.7 秒才返回，local_success = False", "[1,1,1,0,0]", "3", ""),
+            ("", "再做一次 all_reduce", "", "", "6，正确"),
+            ("③ 接回", "新进程顶替 rank 3：join，老成员 recover", "[1,1,1,1,0]", "7", "10"),
+            ("④ 扩容", "新进程坐进 rank 4 的空位", "[1,1,1,1,1]", "11", "15"),
+            ("⑤ 缩容", "deactivate rank 4", "[1,1,1,1,0]", "12", "10")]
+    y = 352
+    for dx, h in ((0, "步骤"), (80, "发生了什么"), (410, "成员表"), (520, "epoch"), (580, "结果")):
+        f.text(x + dx, y, h, size=13, fill=MUTED)
+    for a, b, c, d, e in rows:
+        y += 30
+        f.text(x, y, a, size=14, fill=ORANGE, bold=True)
+        f.text(x + 80, y, b, size=14)
+        f.text(x + 410, y, c, size=13)
+        f.text(x + 520, y, d, size=14)
+        f.text(x + 580, y, e, size=14, bold=True, fill=RED if "丢弃" in e else INK)
+    f.text(x, y + 50, "后文用到的：第②步。“两次都是 6，第一次为什么要丢弃”", size=14, fill=MUTED)
+    f.text(x, y + 72, "在 5.11 回答。", size=14, fill=MUTED)
+    finish(f, 670)
+
+
+# ---------------------------------------------------------------- 5.3 the three counters
+
+def where(f, y, title, rows):
+    """Left panel for figures that point at single lines: (location, what happens there, colour)."""
+    f.text(MAP_X, y, title, size=16, bold=True)
+    y += 12
+    for loc, label, c in rows:
+        f.rect(MAP_X, y + 5, 6, 14, stroke=None, fill=c, rx=2)
+        f.text(MAP_X + 16, y + 17, loc, size=13, fill=MUTED)
+        f.text(MAP_X + 120, y + 17, label, size=14)
+        y += 25
+    return y + 24
+
+
+def fig_counters():
+    f = start("pgc_counters", "三个计数器：集合通信靠什么对齐",
+              "都在 TransferGroupMeta 里，每个组、每个 rank 各有一份。前两个要求全组数得一样，第三个是各 rank 自己的事实。")
+    y = where(f, 160, "include/mooncake_worker.cuh", [
+        ("29–125", "同步标志和已读计数的内存布局", ORANGE),
+        ("190", "taskCount", BLUE),
+        ("191–202", "bufferHalfRuns[2]，带注释", ORANGE),
+        ("203–215", "halfReads，带注释", GREEN),
+        ("216–242", "admissionTag、peerReads[]", MUTED),
+    ])
+    y = where(f, y, "src/mooncake_worker_host.cpp", [
+        ("221、306", "taskCount % 2：选哪半块", BLUE),
+        ("251、329", "++taskCount", BLUE),
+        ("241", "CPU：拷出后 halfReads 加 1", GREEN),
+        ("326", "GPU：排一个 kernel 给 halfReads 加 1", GREEN),
+    ])
+    y = where(f, y, "src/mooncake_worker_thread.cpp", [
+        ("258–262", "bufferHalfRuns 加 1，奇偶选标志组", ORANGE),
+        ("304–579", "写之前读对端的 halfReads", GREEN),
+        ("652–662", "标志里写入轮次编号和 halfReads", ORANGE),
+    ])
+    yl = where(f, y, "src/mooncake_communicator.cpp", [
+        ("1855–1893", "有人加入：bufferHalfRuns 归零并交接", ORANGE),
+        ("1920–1928", "成员表或模式变了：taskCount 清零", BLUE),
+    ])
+
+    x = RX
+    y = question(f, x, 166, 1, "三个计数器各回答什么问题？")
+    f.text(x, y + 4, "一个 rank 的接收缓冲区分成两半，每一半配两组同步标志：", size=14)
+    y += 18
+    for i, name in enumerate(("前半块", "后半块")):
+        xx = x + i * 420
+        f.rect(xx, y, 400, 62, stroke=LINE, fill="#f9fafb", rx=8)
+        f.text(xx + 12, y + 24, name, size=14, bold=True)
+        f.text(xx + 12, y + 46, "数据：每个座位一格", size=12, fill=MUTED)
+        f.box(xx + 190, y + 10, 95, 42, "标志组 0", color=ORANGE, fill=SOFT[ORANGE], head_size=13)
+        f.box(xx + 295, y + 10, 95, 42, "标志组 1", color=ORANGE, fill=SOFT[ORANGE], head_size=13)
+    y += 88
+    cols = [(0, "计数器"), (150, "它回答的问题"), (430, "什么时候加 1"), (640, "谁需要它")]
+    for dx, h in cols:
+        f.text(x + dx, y, h, size=13, fill=MUTED)
+    y += 26
+    for name, c, q, inc, who in [
+        ("taskCount", BLUE, "这一片数据用哪半块？看它的奇偶", "应用线程每提交一片", "只有自己读。但全组必须选同一半"),
+        ("bufferHalfRuns[2]", ORANGE, "这半块用到第几轮？本轮用哪组标志、标志上写几号",
+         "Worker 线程开始处理一片", "编号写进发给别人的标志。接收方只认自己这一轮的编号"),
+        ("halfReads[2]", GREEN, "这半块我已经读完几轮？别人现在能不能覆盖", "归约拷出完成后",
+         "放在注册内存里，对端写之前用 READ 来读"),
+    ]:
+        f.text(x, y, name, size=14, fill=c, bold=True)
+        y1 = para(f, x + 150, y, q, 270)
+        y2 = para(f, x + 430, y, inc, 200)
+        y3 = para(f, x + 640, y, who, 200)
+        y = max(y1, y2, y3) + 6
+    y = why(f, x, y + 2, "数据是单向 WRITE 写过去的，双方没有“这是第几次通信”的握手。"
+                         "发送方凭自己的 taskCount 决定写进对方的哪半块，凭自己的 bufferHalfRuns 给标志编号；"
+                         "接收方凭自己的计数决定去哪半块等、等几号标志。两边各数各的，数得一样才对得上。")
+
+    y = question(f, x, y + 26, 2, "用两个 world 实验数一遍")
+    f.text(x, y, "group_D 上的操作，按实验的调用顺序。方括号是 [前半块, 后半块]。", size=14)
+    y += 28
+    hx = (0, 330, 590)
+    f.text(x + hx[0], y, "操作", size=13, fill=MUTED)
+    f.text(x + hx[1], y, "B：taskCount / 轮次 / 已读", size=13, fill=GREEN, bold=True)
+    f.text(x + hx[2], y, "X：taskCount / 轮次 / 已读", size=13, fill=PURPLE, bold=True)
+    for op, b, xv, hl in [
+        ("B 建 group_D", "0 / [0,0] / [0,0]", "", False),
+        ("B 做 all_reduce（用前半块）= 100", "1 / [1,0] / [1,0]", "", False),
+        ("X 以扩展方式建 group_D，Isolated", "", "0 / [0,0] / [0,0]", False),
+        ("X 做本地 all_reduce（用前半块）= 10", "", "1 / [1,0] / [1,0]", False),
+        ("B 做 all_reduce（用后半块）= 100", "2 / [1,1] / [1,1]", "", False),
+        ("X join，B activate：激活视图到达之前", "2 / [1,1] / [1,1]", "1 / [1,0] / [1,0]", True),
+    ]:
+        y += 26
+        if hl:
+            f.rect(x - 8, y - 18, RW + 8, 26, stroke=None, fill=SOFT[RED], rx=4)
+        f.text(x + hx[0], y, op, size=14, bold=hl)
+        f.text(x + hx[1], y, b, size=14, bold=hl)
+        f.text(x + hx[2], y, xv, size=14, bold=hl)
+    y += 30
+    y = para(f, x, y, "激活之前两人各算各的，计数自然不同。激活之后的第一次 all_reduce 要两人对得上。", fill=MUTED)
+
+    y = question(f, x, y + 26, 3, "激活时清不清零，后果分别是什么？")
+    for label, c, state, text in [
+        ("都不清", RED, "B：2 / [1,1]；X：1 / [1,0]",
+         "下一次 B 用前半块（2 是偶数），X 用后半块（1 是奇数）。B 把数据写进 X 的前半块，然后在自己的前半块等 X；"
+         "X 写的却是 B 的后半块。两边都等不到，对端又活着，不会被判失败，于是一直卡住。"),
+        ("只清 taskCount", RED, "B：0 / [1,1]；X：0 / [1,0]",
+         "第 1 次都用前半块，两人这半块的轮次都是 1，碰巧对上。第 2 次都用后半块：B 的标志编号是 1，X 等的是 0 号。"
+         "X 不认 B 的标志，卡住。"),
+        ("两个都清", GREEN, "B：0 / [0,0]；X：0 / [0,0]",
+         "源码的做法。之后每一次两人选的半块、标志编号都一样。实验里激活后两边都得到 110。"),
+    ]:
+        f.rect(x, y - 16, 150, 26, stroke=c, fill=SOFT[c], rx=6)
+        f.text(x + 75, y + 2, label, size=14, fill=c, anchor="middle", bold=True)
+        f.text(x + 170, y + 2, state, size=14, bold=True)
+        y = para(f, x + 170, y + 26, text, RW - 170) + 14
+    y = para(f, x, y, "halfReads 不清零。它记的是“我读完了几轮”这个事实，对端靠它判断能不能覆盖旧数据。"
+                      "B 归零 bufferHalfRuns 之前，先把旧值 [1,1] 连同这次视图的 epoch 写进一块 X 读得到的内存；"
+                      "X 第一次往 B 写之前读回 B 的 halfReads = [1,1]，不小于 [1,1]，说明 B 激活前的数据都读完了，可以写。")
+    y = para(f, x, y + 4, "离开时为什么只清 taskCount、不清 bufferHalfRuns，见下一张图。"
+                          "上表的数值是按上游源码和实验的调用顺序推算的，没有在运行时打印出来核对。", fill=MUTED)
+    finish(f, yl, y)
+
+
+# ---------------------------------------------------------------- 5.9 the arbitration rule
+
+def fig_healthy_set():
+    f = start("pgc_healthy_set", "裁决算法：对账窗口到期时，到底摘谁",
+              "extendHealthySet() 算出一组两两互通的 rank。不在里面的降为 Synced，并从开了自动摘除的组里移出。")
+    yl = filemap(f, 160, "src/control_plane/coordinator.cpp", 2175, [
+        (601, 608, "打开对账窗口", MUTED),
+        (610, 625, "窗口到期：依次调下面几步", RED),
+        (627, 688, "收链路报告：只改矩阵的一格", GREEN),
+        (1090, 1113, "isMutuallyConnected()：什么叫互通", BLUE),
+        (1115, 1124, "① 从现在的 Healthy 集合出发", PURPLE),
+        (1126, 1152, "② 反复摘掉连接数最少的", PURPLE),
+        (1154, 1169, "③ 只剩一个且谁也连不上：清空", PURPLE),
+        (1171, 1192, "④ 把和所有人都互通的补进来", PURPLE),
+        (1194, 1215, "updateRankStates()：改 rank 状态", ORANGE),
+        (1217, 1249, "applyAutoDeactivate()：改组成员", ORANGE),
+    ], 2.2)
+
+    x = RX
+    y = question(f, x, 166, 1, "Coordinator 手里有什么？")
+    f.text(x, y + 2, "一张链路矩阵：每个 rank 报告自己这一行。例子：4 个 rank，只有 1 和 3 之间不通，rank 1 报了上来。", size=14)
+    y += 22
+    cw = 40
+    f.text(x + 96 + 2 * cw, y + 14, "到谁", size=12, fill=MUTED, anchor="middle")
+    for j in range(4):
+        f.text(x + 96 + j * cw + cw / 2, y + 34, str(j), size=13, fill=MUTED, anchor="middle")
+    for i in range(4):
+        f.text(x + 86, y + 62 + i * 34, f"rank {i} 报告", size=13, anchor="end")
+        for j in range(4):
+            bad = (i, j) == (1, 3)
+            c = RED if bad else GREEN
+            f.rect(x + 96 + j * cw, y + 42 + i * 34, cw - 4, 30, stroke=c, fill=SOFT[c], rx=5)
+            f.text(x + 96 + j * cw + cw / 2 - 2, y + 62 + i * 34, "0" if bad else "1", size=14, fill=c, anchor="middle",
+                   bold=True)
+    gx, gy = x + 430, y + 40
+    pos = {0: (gx, gy), 1: (gx + 150, gy), 2: (gx, gy + 110), 3: (gx + 150, gy + 110)}
+    for a in range(4):
+        for b in range(a + 1, 4):
+            bad = (a, b) == (1, 3)
+            f.line([pos[a], pos[b]], RED if bad else GREEN, dash=bad, sw=2.4)
+    for r, (px, py) in pos.items():
+        f.add(f'<circle cx="{px}" cy="{py}" r="19" fill="#ffffff" stroke="{INK}" stroke-width="2"/>')
+        f.text(px, py + 5, str(r), size=15, anchor="middle", bold=True)
+    f.text(gx + 190, gy + 10, "连接数", size=13, fill=MUTED)
+    for i, d in enumerate((3, 2, 3, 2)):
+        f.text(gx + 190, gy + 36 + i * 24, f"rank {i}：{d}", size=14, fill=RED if d == 2 else INK, bold=d == 2)
+    y += 196
+    y = how(f, x, y, "a 和 b “互通”要求：两个都不是 Offline，而且矩阵里 a 到 b、b 到 a 两格都是 1。"
+                     "所以只要一方报告不通，这条边就断了，不需要另一方也报。")
+
+    y = question(f, x, y + 26, 2, "怎么算出摘谁？")
+    y = chain(f, x, y, [
+        ("① 起点", ["现在的 Healthy 集合", "{0, 1, 2, 3}"], MUTED),
+        ("② 数连接数", ["0:3  1:2  2:3  3:2", "都该是 3"], BLUE),
+        ("③ 摘最少的", ["1 和 3 并列最少", "编号大的走：摘 3"], RED),
+        ("④ 再数", ["{0, 1, 2} 每人 2", "都够了，停"], GREEN),
+        ("⑤ 补人", ["3 和 1 不通", "补不进来"], MUTED),
+    ], 154, h=78, gap=15, head_size=14, line_size=12) + 26
+    y = para(f, x, y, "结果 {0, 1, 2}。rank 3：Healthy → Synced（不是 Offline）。"
+                      "在已经 Ready 且开了 auto_deactivate 的组里，它从 Active 变成 Inactive，端点被清掉，组 epoch 加 1，新视图推给大家。")
+    y = why(f, x, y, "集合通信里每个 rank 都要直接写每个成员的缓冲区，所以留下的人必须两两互通，少一条边都不行。"
+                     "算法每轮摘掉一个连接最少的，直到剩下的人两两互通。")
+
+    y = question(f, x, y + 26, 3, "为什么摘的是 rank 3，不是 rank 1？")
+    y = para(f, x, y, "只因为 3 的编号大。两人连接数一样，算法手里没有任何信息能说明是谁的问题，平局时固定摘编号大的。") + 6
+    for dx, h in ((0, "场景"), (300, "连接数"), (520, "摘谁，为什么")):
+        f.text(x + dx, y, h, size=13, fill=MUTED)
+    for a, b, c in [
+        ("rank 3 进程死了，0、1、2 都报了", "3 是 0，其余是 2", "摘 3：证据一致"),
+        ("只有 1–3 不通", "1 和 3 是 2", "摘 3：平局，编号大"),
+        ("只有 0–1 不通", "0 和 1 是 2", "摘 1：rank 0 在平局里永远留下"),
+        ("0–3、1–3 都不通", "3 是 1", "摘 3：它连接最少"),
+        ("0–1、2–3 都不通", "四人都是 2", "先摘 3，再摘 1，剩 {0, 2}"),
+    ]:
+        y += 25
+        f.text(x, y, a, size=14)
+        f.text(x + 300, y, b, size=14)
+        f.text(x + 520, y, c, size=14, bold=True)
+    y += 30
+    y = why(f, x, y, "规则是确定的：同一张矩阵永远得出同一个结果，不依赖报告到达的先后。"
+                     "偏向小编号还有一个效果：Coordinator 所在的 rank 0 不会因为平局被摘。"
+                     "（这两条是我从代码读出来的效果，源码注释只说“只看连接密度”。）")
+    y = para(f, x, y + 4, "它是贪心，不保证留下的是人数最多的那一组。最后一行就是例子：一次摘一个，结果只剩两人。", fill=MUTED)
+
+    y = question(f, x, y + 26, 4, "如果 rank 3 没坏，只是 1–3 这条链路坏了？")
+    y = para(f, x, y, "照样被摘。算法保证的是“留下的人能互相通信”，不是“被摘的人有错”。一条链路的故障，代价是一个完整的 rank。")
+    y = how(f, x, y, "但 rank 3 没有被判死：它的 Agent 还连着，状态是 Synced，LinkManager 继续重试那条链路。"
+                     "握手重新成功后会上报一条“通了”，这种正面报告不开窗口，立刻重算，rank 3 回到 Healthy。")
+    y = otherwise(f, x, y, "组成员不会自动回来。applyAutoDeactivate 只摘不加，rank 3 要重新 join，再由组里的人 activate。")
+    y = para(f, x, y + 4, "对自己实现的参考：这个规则简单、确定，但不区分“节点坏”和“链路坏”，也不看谁被多少人投诉。"
+                          "如果要更准，可以在平局时参考报告数量或心跳延迟，或者先只隔离那条链路。这是我的建议，源码里没有。", fill=MUTED)
+    finish(f, yl, y)
+
+
+# ---------------------------------------------------------------- 5.9 world-level health vs group-level membership
+
+def fig_world_vs_group():
+    f = start("pgc_world_vs_group", "一个组出故障，会不会影响另一个组",
+              "会。健康状态是整个 world 一份，成员状态是每个组一份。前者变了，所有组都跟着变。")
+    y = filemap(f, 160, "include/control_plane/coordinator.h", 374, [
+        (137, 158, "world 层：RankInfo、ranks_", ORANGE),
+        (188, 188, "group 层：group_views_", BLUE),
+    ], 1.0)
+    yl = filemap(f, y, "src/control_plane/coordinator.cpp", 2175, [
+        (610, 625, "窗口到期：先改 rank，再扫所有组", RED),
+        (1115, 1192, "extendHealthySet()：只看 world", PURPLE),
+        (1194, 1215, "updateRankStates()：改 world 层", ORANGE),
+        (1217, 1249, "applyAutoDeactivate()：遍历每个组", GREEN),
+        (1251, 1483, "提案：只改提案所在的那个组", BLUE),
+    ], 0.5)
+
+    x = RX
+    y = question(f, x, 166, 1, "Coordinator 的状态分哪两层？")
+    f.rect(x, y, RW, 96, stroke=ORANGE, fill=SOFT[ORANGE])
+    f.text(x + 14, y + 24, "world 层：每个 global rank 一份", size=14, fill=ORANGE, bold=True)
+    f.text(x + 14, y + 48, "会话、心跳时间、rank 状态（Offline / Synced / Healthy）、rank_epoch、链路矩阵的一行", size=13)
+    for i, st in enumerate(("Healthy", "Healthy", "Healthy", "Healthy")):
+        f.box(x + 14 + i * 120, y + 58, 110, 28, f"rank {i}：{st}", color=GREEN, head_size=12)
+    y += 110
+    for i, (name, seats, c) in enumerate((("组 A", (0, 1, 2), BLUE), ("组 B", (1, 2, 3), PURPLE))):
+        xx = x + i * 420
+        f.rect(xx, y, 410, 92, stroke=c, fill=SOFT[c])
+        f.text(xx + 14, y + 24, f"group 层：{name}，成员 {list(seats)}", size=14, fill=c, bold=True)
+        f.text(xx + 14, y + 46, "每个成员：成员状态、端点；整组：epoch、rank_order", size=12)
+        for k, r in enumerate(seats):
+            f.box(xx + 14 + k * 130, y + 56, 120, 28, f"rank {r}：Active", color=c, head_size=12)
+    y += 140
+
+    y = question(f, x, y, 2, "组 A 里发现 1–2 不通，组 B 会怎样？")
+    y = chain(f, x, y, [
+        ("组 A 的 all_reduce", ["rank 1 到 rank 2 传输失败", "报告里只有 rank 号"], RED),
+        ("链路矩阵", ["1→2 那格变 0", "报告不带组 ID"], ORANGE),
+        ("健康集合", ["1 和 2 平局，摘 2", "rank 2：Synced"], ORANGE),
+        ("扫所有组", ["组 A：rank 2 → Inactive", "组 B：rank 2 → Inactive"], PURPLE),
+    ], 196, h=78, gap=15, head_size=14, line_size=12) + 28
+    y = para(f, x, y, "组 B 一次通信都没失败，2–3、1–3 的链路也都好，但它的 rank 2 一样被摘，组 B 的 epoch 也加 1。"
+                      "条件是组 B 已经 Ready 且开了 auto_deactivate；没开的组不动，但它的 rank 2 在 world 层已经不是 Healthy 了。",
+             fill=RED)
+    y = why(f, x, y, "链路是进程和进程之间的，不是组和组之间的。LinkManager 每个进程一个，组 A 和组 B 走的是同一条 1–2 连接。"
+                     "组 A 撞上的故障，组 B 下一次通信也会撞上，所以证据记在 world 层，结论对所有组生效。")
+    y = otherwise(f, x, y, "每个组各自判断：组 B 要等自己的通信也失败、再等一个窗口才摘人；"
+                           "同一个 rank 在组 A 里算坏、在组 B 里算好，上层很难推理。")
+
+    y = question(f, x, y + 26, 3, "反过来，组 A 主动 deactivate rank 2 呢？")
+    for i, (h, ls, c) in enumerate([
+        ("world 层", ["rank 2 仍是 Healthy", "链路矩阵不变"], GREEN),
+        ("组 A", ["rank 2：Active → Inactive", "epoch 加 1"], BLUE),
+        ("组 B", ["不变", "不会收到任何视图"], GREEN),
+    ]):
+        f.box(x + i * 283, y, 264, 70, h, ls, color=c, fill=SOFT[c], head_size=15, line_size=13)
+    y += 96
+    y = why(f, x, y, "提案说的是“这个组不要这个成员了”，是组自己的安排，和这个进程健不健康无关。"
+                     "所以提案只改一个组的成员状态，不碰 world 层。")
+
+    y = question(f, x, y + 26, 4, "这个设计的边界在哪？")
+    for a, b in [
+        ("故障会扩散", "一个组里的一次链路失败，可以让同一 world 里所有开了自动摘除的组各少一个 rank"),
+        ("恢复不对称", "链路好了，rank 2 在 world 层自动回到 Healthy；但每个组都要各自 join + activate 才能把它加回来"),
+        ("隔离靠 world", "想让两个业务互不影响，要放进两个 world（各有 Coordinator），放在同一 world 的两个组里不够"),
+    ]:
+        f.text(x, y, a, size=14, bold=True)
+        y = para(f, x + 110, y, b, RW - 110)
+    y = para(f, x, y + 4, "这张图里的例子没有跑过，是按 applyAutoDeactivate 遍历所有组的代码推的。"
+                          "第三条是我的推论：两个 world 实验里 group_P 和 group_D 互不影响，正是因为它们在不同的 world。", fill=MUTED)
+    finish(f, yl, y)
+
+
+# ---------------------------------------------------------------- 5.10 the four kinds of epoch
+
+def fig_epochs():
+    f = start("pgc_epochs", "四种编号：怎么认出“这是旧的”",
+              "每种编号挡一类过期的东西：换掉的进程、旧的组视图、旧的缓冲区地址、上一次操作的标志。")
+    y = where(f, 160, "rank_epoch", [
+        ("coordinator.cpp:198", "", ORANGE),
+        ("", "Agent 新会话注册时加 1", ORANGE),
+        ("coordinator.cpp:634、660", "", ORANGE),
+        ("", "链路报告：报告人和目标都要对得上", ORANGE),
+        ("link_manager.cpp:177–180", "", ORANGE),
+        ("", "探测命令：旧的丢，新的先拆旧链路", ORANGE),
+        ("agent.cpp:144、188", "", ORANGE),
+        ("", "rank 状态推送：旧的丢", ORANGE),
+    ])
+    y = where(f, y, "组 epoch", [
+        ("agent.cpp:234", "", BLUE),
+        ("", "Agent：比已有的旧就丢", BLUE),
+        ("mooncake_communicator.cpp:1780", "", BLUE),
+        ("", "applyGroupState：再挡一次", BLUE),
+        ("p2p_proxy.cpp:300、771", "", BLUE),
+        ("", "点对点：重置前发的 credit 丢掉", BLUE),
+    ])
+    y = where(f, y, "endpoint_epoch", [
+        ("coordinator.cpp:563", "", GREEN),
+        ("", "每次公布地址时由 Coordinator 加 1", GREEN),
+        ("agent.cpp:39–60", "", GREEN),
+        ("", "新旧视图里不同：刷新到这个对端的地址", GREEN),
+    ])
+    yl = where(f, y, "通信轮次", [
+        ("mooncake_worker.cuh:60–75", "", PURPLE),
+        ("", "标志里的 tag：轮次 23 位 + rank_epoch 低 8 位", PURPLE),
+        ("mooncake_worker_thread.cpp:258、656", "", PURPLE),
+        ("", "取号、写进标志", PURPLE),
+    ])
+
+    x = RX
+    y = question(f, x, 166, 1, "四种编号各回答什么问题？")
+    cols = [(0, "编号"), (140, "它回答的问题"), (390, "范围，谁加 1"), (640, "谁用它挡旧东西")]
+    for dx, h in cols:
+        f.text(x + dx, y, h, size=13, fill=MUTED)
+    y += 26
+    for name, c, q, scope, who in [
+        ("rank_epoch", ORANGE, "这个 rank 还是原来那个进程吗？", "每个 global rank 一个。新进程注册时 Coordinator 加 1",
+         "Coordinator 收报告、LinkManager 建链路、Worker 记对端读到哪"),
+        ("组 epoch", BLUE, "这份组视图是不是旧的？", "每个组一个。组里任何变化 Coordinator 都加 1",
+         "Agent 和 Communicator 收视图、P2PProxy 收 credit"),
+        ("endpoint_epoch", GREEN, "对端的缓冲区地址换过没有？", "每次公布地址时 Coordinator 加 1",
+         "Agent 对比新旧视图，变了才去刷新地址"),
+        ("通信轮次", PURPLE, "这个同步标志是不是这一次操作的？", "每个组、每个 rank、每半块一个。Worker 每跑一片加 1",
+         "Worker 等标志时只认自己这一轮的号"),
+    ]:
+        f.text(x, y, name, size=14, fill=c, bold=True)
+        y1 = para(f, x + 140, y, q, 240)
+        y2 = para(f, x + 390, y, scope, 240)
+        y3 = para(f, x + 640, y, who, 200)
+        y = max(y1, y2, y3) + 6
+
+    y = question(f, x, y + 22, 2, "一个进程重启，旧消息陆续迟到")
+    y = para(f, x, y, "故障实验的第③步：rank 3 的旧进程死了，新进程坐回 rank 3 的座位。"
+                      "此后可能还有五样旧东西出现，每一样被一种编号挡住：") + 8
+    for late, c, name, blocked in [
+        ("幸存者上报“我到 rank 3 不通”，说的是旧进程", ORANGE, "rank_epoch",
+         "报告里带着目标的 rank_epoch，和现在的不等，这一条被跳过。否则新进程一来就被旧证据摘掉"),
+        ("幸存者的 LinkManager 还连着旧进程的地址", ORANGE, "rank_epoch",
+         "Agent 带着新的 rank_epoch 下命令，LinkManager 发现变大了：拆掉旧链路，按新地址重新握手"),
+        ("一份更早的组视图晚到（比如摘除 rank 3 的那一版）", BLUE, "组 epoch",
+         "比本地已有的 epoch 小，Agent 直接丢。否则刚接回来的 rank 3 又被摘一次"),
+        ("幸存者手里还是旧进程的缓冲区地址", GREEN, "endpoint_epoch",
+         "新进程公布地址，endpoint_epoch 变大，幸存者的 Agent 发现不同，刷新地址。否则数据写进一块已经不存在的内存"),
+        ("上一轮操作的同步标志晚到", PURPLE, "通信轮次",
+         "标志里的轮次号和 Worker 正在等的不一样，当它不存在。否则会把没写完的数据当成写完了去归约"),
+    ]:
+        f.rect(x, y - 16, 6, 44, stroke=None, fill=c, rx=2)
+        f.text(x + 16, y, late, size=14, bold=True)
+        f.text(x + 16, y + 22, name, size=13, fill=c, bold=True)
+        y = para(f, x + 140, y + 22, blocked, RW - 140) + 12
+
+    y = question(f, x, y + 14, 3, "为什么不用一个全局编号？")
+    y = why(f, x, y, "四样东西的变化范围和快慢都不同。进程一次故障才换一次，通信轮次每次 all_reduce 都变。"
+                     "如果只有一个全局编号，任何一个组做一次通信，所有组、所有进程手里的状态都算“旧”了。"
+                     "分开之后，每种变化只惊动真正受影响的那部分。（这是我的归纳，源码和设计文档没有这样对比过。）")
+    y = para(f, x, y + 4, "一个容易看错的地方：标志的 tag 里有轮次（23 位）和 rank_epoch 的低 8 位，"
+                          "但 Worker 等标志时只核对轮次（syncFlagTagIsRun，注释写的是 by any process），不核对是哪个进程发的；"
+                          "rank_epoch 那 8 位只在读对端已读计数时核对（mooncake_worker_thread.cpp:720、792）。"
+                          "所以旧进程的标志如果轮次号恰好相同，是会被认的。"
+                          "轮次在每次有人加入时归零，这种巧合靠“加入前排空”来排除。", fill=RED)
+    finish(f, yl, y)
+
+
+FIGS = [fig_demos, fig_create, fig_communicator, fig_counters, fig_apply, fig_group_meta, fig_worker, fig_p2p, fig_link_manager,
+        fig_agent_host, fig_coordinator_host, fig_healthy_set, fig_world_vs_group, fig_epochs, fig_flow_join, fig_flow_fault]
 
 if __name__ == "__main__":
     for old in OUT.glob("pgc_*.svg"):

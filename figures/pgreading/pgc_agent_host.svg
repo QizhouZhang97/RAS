@@ -63,9 +63,9 @@
 <text x="40" y="632" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">头文件：agent_host.h（278 行），agent.h（106 行）</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一个进程一个 Agent，所有组共用</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一个 Context 一个 Agent，所有组共用</text>
 <rect x="610" y="198" width="560" height="150" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="624" y="222" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">一个进程</text>
+<text x="624" y="222" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">一个 Context（一个 world）</text>
 <rect x="630" y="234" width="520" height="50" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="890.0" y="254.0" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">AgentHost</text>
 <text x="890.0" y="275.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">一份：会话、心跳、各 rank 的健康状态、链路观察</text>

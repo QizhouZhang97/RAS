@@ -466,7 +466,7 @@ def fig_apply():
 
 def fig_group_meta():
     f = start("pgc_group_meta", "TransferGroupMeta：控制面和数据面共享的那块状态",
-              "每组 1 个，没有方法，只是一块内存。控制面往里写，数据面从里读。")
+              "每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、自己维护计数。")
     y = filemap(f, 160, "include/mooncake_worker.cuh:181–261", 81, [
         (182, 189, "我是谁、座位表多大、rank_order", MUTED),
         (190, 222, "数据面自己的计数", RED),
@@ -484,7 +484,7 @@ def fig_group_meta():
     ], 0.42)
 
     x = RX
-    y = head(f, x, 166, 1, "一份内存，一方写，三方读")
+    y = head(f, x, 166, 1, "一份内存：控制面写成员，数据面维护计数")
     y += 6
     f.box(x, y, 210, 82, "Agent 执行线程", ["applyGroupState()", "写"], color=BLUE, fill=SOFT[BLUE], head_size=15,
           line_size=13)
@@ -494,7 +494,7 @@ def fig_group_meta():
                            "epoch、模式", "三个计数器")):
         f.text(x + 306, y + 48 + i * 24, t, size=13)
     f.arrow([(x + 210, y + 41), (x + 290, y + 41)], BLUE)
-    readers = [("Worker 线程", "每一步都重新读成员表"), ("应用线程", "checkOpState：发操作前查"),
+    readers = [("Worker 线程", "读成员表，写轮次和已读计数"), ("应用线程", "checkOpState：发操作前查"),
                ("P2P 收发线程", "读地址和 epoch")]
     for i, (a, b) in enumerate(readers):
         yy = y - 6 + i * 62
@@ -575,7 +575,7 @@ def fig_worker():
 
     y = head(f, x, y + 26, 2, "缓冲区怎么安全复用")
     y = sub(f, x, y, "防止覆盖未读数据")
-    y = note(f, x, y, "标志只说明数据到了，不说明对方读走了。再写同一半之前，先 READ 对端的已读计数（AWAITING_READERS 状态）。")
+    y = note(f, x, y, "标志只说明数据到了，不说明对方读走了。再写同一半之前要确认对端已读完：优先用对端标志带回的已读计数，不够新时才 READ（AWAITING_READERS 状态）。")
     y = sub(f, x, y + 10, "固定 rank，动态偏移")
     f.text(x, y, "偏移 = rank × 这一片的大小。rank 1 的同一半缓冲区，连续两次通信（数字是示意）：", size=14)
     y += 22
@@ -733,7 +733,7 @@ def fig_link_manager():
         if i:
             f.arrow([(x + i * 283 - 19, y + 38), (x + i * 283, y + 38)], MUTED)
     y += 104
-    y = note(f, x, y, "LinkManager 只报“通了”，从不报“断了”：对端是抖动、死了还是换了进程，只有 Coordinator 知道。")
+    y = note(f, x, y, "LinkManager 只报“通了”，从不报“断了”：摘不摘由 Coordinator 裁决，它也不判断死因。")
     y = warn(f, x, y, "拆链路之后仍会自动重连，要彻底不连得另下“停止重连”。")
     finish(f, yl, y)
 
@@ -768,9 +768,9 @@ def fig_agent_host():
     yl += 30
 
     x = RX
-    y = head(f, x, 166, 1, "一个进程一个 Agent，所有组共用")
+    y = head(f, x, 166, 1, "一个 Context 一个 Agent，所有组共用")
     f.rect(x, y, 560, 150, stroke=LINE, fill="#f9fafb")
-    f.text(x + 14, y + 24, "一个进程", size=13, fill=MUTED)
+    f.text(x + 14, y + 24, "一个 Context（一个 world）", size=13, fill=MUTED)
     f.box(x + 20, y + 36, 520, 50, "AgentHost", ["一份：会话、心跳、各 rank 的健康状态、链路观察"], color=BLUE, fill=SOFT[BLUE],
           head_size=15, line_size=13)
     for i, n in enumerate(("Communicator（组 A）", "Communicator（组 B）", "Communicator（组 C）")):
@@ -870,17 +870,18 @@ def fig_coordinator_host():
 
     y = head(f, x, y + 26, 3, "提案：所有相关 rank 回执后才算完成")
     y = chain(f, x, y, [
-        ("① 排队等准入", ["一组一次只处理一个", "激活要求目标已 join"], PURPLE),
-        ("② 推新视图", ["epoch 加 1，发给新旧", "视图里的 Active rank"], ORANGE),
-        ("③ 等回执", ["每个 rank 改完", "数据面才回"], BLUE),
-        ("④ 回复提案者", ["Applied"], GREEN),
+        ("① 排队等准入", ["一组一次只处理一个", "激活要求目标已声明就绪"], PURPLE),
+        ("② 推新视图", ["epoch 加 1，发给在线的", "组内成员，含 Inactive"], ORANGE),
+        ("③ 等回执", ["只等新旧视图 Active", "的并集，不含 Offline"], BLUE),
+        ("④ 回复提案者", ["收齐：Applied"], GREEN),
     ], 196, h=74, gap=15, head_size=15, line_size=13) + 22
     f.text(x + 98, y, "超过 20 s：拒绝", size=13, fill=RED, anchor="middle", bold=True)
     f.text(x + 98, y + 20, "什么都不改", size=13, fill=RED, anchor="middle")
     f.text(x + 520, y, "超过 20 s：未回执者判 Offline", size=13, fill=RED, anchor="middle", bold=True)
-    f.text(x + 520, y + 20, "照样提交，不回滚", size=13, fill=RED, anchor="middle")
+    f.text(x + 520, y + 20, "照样提交，回复 AppliedWithDroppedRanks", size=13, fill=RED, anchor="middle")
     y += 46
-    y = note(f, x, y, "被停用的 rank 也要回执：它得知道自己出局了，才不会继续往别人的缓冲区里写。")
+    y = note(f, x, y, "被停用的 rank 在旧视图里是 Active，所以也要回执：它知道自己出局，才不会继续往别人的缓冲区里写。")
+    y = note(f, x, y, "join 和 activate 可以并发发起，activate 先到就在队列里等；不要写成“等 join 返回再 activate”，两边会互相等。")
     finish(f, yl, y)
 
 
@@ -961,7 +962,7 @@ def fig_healthy_set():
 
 def fig_world_vs_group():
     f = start("pgc_world_vs_group", "一个组出故障，会不会影响另一个组",
-              "会。健康状态是整个 world 一份，成员状态是每个组一份。前者变了，所有组都跟着变。")
+              "会。健康状态是整个 world 一份，成员状态是每个组一份。前者变了，可能影响包含该 rank 的其他自动摘除组。")
     y = filemap(f, 160, "include/control_plane/coordinator.h", 374, [
         (137, 158, "world 层：RankInfo、ranks_", ORANGE),
         (188, 188, "group 层：group_views_", BLUE),
@@ -1043,7 +1044,7 @@ def fig_epochs():
     ])
 
     x = RX
-    y = head(f, x, 166, 1, "每种编号配一个旧消息（故障实验第③步：新进程顶替 rank 3）")
+    y = head(f, x, 166, 1, "每种编号配一个旧消息（故障实验第④步：新进程顶替 rank 3）")
     for dx, h in ((16, "编号：回答的问题"), (300, "范围，谁加 1"), (540, "它挡住的旧东西")):
         f.text(x + dx, y, h, size=13, fill=MUTED)
     y += 30
@@ -1106,19 +1107,19 @@ def fig_flow_join():
             "X 是新人，B 是 group_D 的老成员。括号里的 epoch 和实验输出一致。")
     lanes = [("X：新人", BLUE), ("Coordinator_D", ORANGE), ("B：老成员", GREEN)]
     y = flow(f, 110, lanes, [
-        [(0, "CommCreate（扩展方式）", "registerGroup", [1])],
+        [(0, "CommCreate（扩展方式）", "登记入组：registerGroup", [1])],
         [(1, "processGroupRegistration（epoch 3）", "X：None → Inactive", [0, 2])],
         [(0, "applyGroupState", "模式 Isolated，成员表 [0,1]", []),
          (2, "applyGroupState", "成员表 [1,0]", [])],
-        [(0, "publishLocalEndpoint（epoch 4）", "CommCreate 返回", [1])],
+        [(0, "publishLocalEndpoint（epoch 4）", "公布缓冲区地址；CommCreate 返回", [1])],
         "B 求和 = 100，X 求和 = 10",
-        [(0, "CommJoin", "Isolated → Quiescing", [1], "阻塞，最多 300 s")],
+        [(0, "CommJoin", "声明就绪；Isolated → Quiescing", [1], "阻塞，最多 300 s")],
         [(1, "handleConfirmReadyForActivation（epoch 5）", "X：Inactive → AwaitingActivation", [])],
-        [(2, "CommActivateRanks([1])", "提案", [1], "准入最多等 20 s")],
-        [(1, "tryAdmitPendingProposals（epoch 6）", "X：AwaitingActivation → Active", [0, 2], "回执最多等 20 s")],
+        [(2, "CommActivateRanks([1])", "提案激活；可与 CommJoin 并发，先到就排队", [1], "准入最多等 20 s")],
+        [(1, "tryAdmitPendingProposals（epoch 6）", "批准激活；X：AwaitingActivation → Active", [0, 2], "回执最多等 20 s")],
         [(0, "applyGroupState", "Quiescing → Normal，[1,1]；CommJoin 返回", [1]),
          (2, "applyGroupState", "成员表 [1,0] → [1,1]", [1])],
-        [(1, "commitBarrier", "回复 B：Applied", [2])],
+        [(1, "commitBarrier", "收齐回执；回复 B：Applied", [2])],
         "B 和 X 求和都 = 110",
     ])
     finish(f, y)
@@ -1130,13 +1131,14 @@ def fig_flow_fault():
     lanes = [("幸存 rank 的 Worker 线程", GREEN), ("同一进程的 Agent", BLUE), ("Coordinator", ORANGE)]
     y = flow(f, 110, lanes, [
         [(0, "到 rank 3 的传输失败", "标记、跳过，其余照常", [])],
-        [(0, "pushLinkEvent", "失败提示数组[3] = 1", [1])],
+        [(0, "pushLinkEvent", "记下链路失败；失败提示数组[3] = 1", [1])],
         [(1, "reportLinkEvent", "上报给 Coordinator", [2])],
         [(2, "processLinkEventReport", "矩阵一格变 0，开对账窗口", [])],
-        [(0, "syncAfterFailure", "Worker 线程阻塞", [2])],
+        [(0, "syncAfterFailure", "请求裁决，经 Agent 发出；可捎带未确认的链路报告", [1])],
+        [(1, "AgentHost::syncAfterFailure", "同步 RPC，在执行线程之外发；Worker 线程阻塞到返回", [2])],
         [(2, "窗口期内", "其他幸存者的报告陆续到；sync 先存着", [], "默认 30 s")],
-        [(2, "tryCloseReconciliationWindow（epoch 3）", "健康集合 {0,1,2}；rank 3 → Inactive", [1])],
-        [(1, "applyGroupState", "成员表 [1,1,1,1,0] → [1,1,1,0,0]", [0])],
+        [(2, "tryCloseReconciliationWindow（epoch 3）", "关窗裁决；健康集合 {0,1,2}；rank 3 → Inactive", [1])],
+        [(1, "applyGroupState", "应用裁决后的视图；[1,1,1,1,0] → [1,1,1,0,0]", [0])],
         [(0, "syncAfterFailure 返回，放开任务槽", "归约按新成员表：1+2+3 = 6", [])],
         "第一次返回：约 30.7 s，结果 6，local_success = False，失败提示指向 rank 3",
         [(0, "第二次 all_reduce", "新成员表下全部传输成功：6", [])],
@@ -1146,7 +1148,9 @@ def fig_flow_fault():
     f.text(130, y, "传输失败，结果作废。数值碰巧对，是因为归约排在成员表更新之后。", size=15)
     f.text(40, y + 28, "第二次 6", size=15, fill=GREEN, bold=True)
     f.text(130, y + 28, "新成员表下通信成功，结果有效。", size=15)
-    finish(f, y + 36)
+    f.text(40, y + 56, "注意", size=15, fill=RED, bold=True)
+    f.text(130, y + 56, "syncAfterFailure 成功只保证本 rank 已应用裁决后的视图，不是所有幸存者都过了同一个 barrier。", size=15, fill=RED)
+    finish(f, y + 64)
 
 
 FIGS = [fig_demos, fig_create, fig_communicator, fig_counters, fig_apply, fig_group_meta, fig_worker, fig_p2p,

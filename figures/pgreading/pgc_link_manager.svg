@@ -101,6 +101,6 @@
 <text x="1308.0" y="518.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">1 s 起，最多 10 s</text>
 <polygon points="1176.0,492.0 1165.0,497.0 1165.0,487.0" fill="#6b7280"/>
 <path d="M1157.0 492.0 L1168.0 492.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="558" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">LinkManager 只报“通了”，从不报“断了”：对端是抖动、死了还是换了进程，只有 Coordinator 知道。</text>
+<text x="610" y="558" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">LinkManager 只报“通了”，从不报“断了”：摘不摘由 Coordinator 裁决，它也不判断死因。</text>
 <text x="610" y="580" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拆链路之后仍会自动重连，要彻底不连得另下“停止重连”。</text>
 </svg>

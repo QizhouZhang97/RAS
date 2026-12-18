@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="674" viewBox="0 0 1480 674" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">TransferGroupMeta：控制面和数据面共享的那块状态</title>
-<desc id="desc">每组 1 个，没有方法，只是一块内存。控制面往里写，数据面从里读。</desc>
+<desc id="desc">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、自己维护计数。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1480" height="674" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">TransferGroupMeta：控制面和数据面共享的那块状态</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个，没有方法，只是一块内存。控制面往里写，数据面从里读。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、自己维护计数。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
@@ -47,7 +47,7 @@
 <text x="154.82" y="475" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">onPeerLinkReset()、refreshSegmentID()</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一份内存，一方写，三方读</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一份内存：控制面写成员，数据面维护计数</text>
 <rect x="610" y="204" width="210" height="82" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="715.0" y="229.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent 执行线程</text>
 <text x="715.0" y="250.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">applyGroupState()</text>
@@ -63,7 +63,7 @@
 <path d="M820.0 245.0 L892.0 245.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1230" y="198" width="210" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="1335.0" y="220.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Worker 线程</text>
-<text x="1335.0" y="240.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">每一步都重新读成员表</text>
+<text x="1335.0" y="240.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">读成员表，写轮次和已读计数</text>
 <polygon points="1150.0,225.0 1161.0,220.0 1161.0,230.0" fill="#059669"/>
 <path d="M1230.0 225.0 L1158.0 225.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <rect x="1230" y="260" width="210" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>

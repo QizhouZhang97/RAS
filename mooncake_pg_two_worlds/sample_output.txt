@@ -1,0 +1,53 @@
+
+== 1. 建两个互不相干的 world：P = {A, X}，D = {B}
+    A  起 Context_P 和 Coordinator_P    OK 127.0.0.1:41009
+    B  起 Context_D 和 Coordinator_D    OK 127.0.0.1:33501
+    X  起 Context_P，连 Coordinator_P  OK 127.0.0.1:41009
+    A  建 group_P（创始成员）      OK
+    X  建 group_P（创始成员）      OK
+    B  建 group_D（只有自己，留 1 个空位） OK
+    A  group_P all_reduce，期望 11     OK sum=11 active=[1,1] failed_hint=[0,0]
+    X  group_P all_reduce，期望 11     OK sum=11 active=[1,1] failed_hint=[0,0]
+    B  group_D all_reduce，期望 100    OK sum=100 active=[1,0] failed_hint=[0,0]
+
+== 2. X 不重启，再建一个 Context 接入 world D（此时一个进程里有两个 Context）
+    X  起 Context_D，连 Coordinator_D  OK 127.0.0.1:33501
+    X  以扩展方式建 group_D（隔离状态） OK
+    X  group_D 本地 all_reduce，期望 10 OK sum=10 active=[0,1] failed_hint=[0,0]
+    A  group_P 照常，期望 11         OK sum=11 active=[1,1] failed_hint=[0,0]
+    X  group_P 照常，期望 11         OK sum=11 active=[1,1] failed_hint=[0,0]
+    B  group_D 照常，期望 100        OK sum=100 active=[1,0] failed_hint=[0,0]
+
+== 3. X 在 world D 里被激活：X 调 join，B 调 activate
+    X  join group_D（阻塞到被激活） OK
+    B  activate 组内 rank 1             OK status=1 epoch=6 
+    B  group_D all_reduce，期望 110    OK sum=110 active=[1,1] failed_hint=[0,0]
+    X  group_D all_reduce，期望 110    OK sum=110 active=[1,1] failed_hint=[0,0]
+    A  group_P 同时还在，期望 11   OK sum=11 active=[1,1] failed_hint=[0,0]
+    X  group_P 同时还在，期望 11   OK sum=11 active=[1,1] failed_hint=[0,0]
+
+== 4. X 退出 world P：先停用，再销毁 Communicator 和 Context_P
+    A  deactivate 组内 rank 1           OK status=1 epoch=3 
+    X  销毁 group_P 的 Communicator    OK
+    X  销毁 Context_P                   OK
+    A  group_P 只剩自己，期望 1    OK sum=1 active=[1,0] failed_hint=[0,0]
+    B  group_D 不受影响，期望 110  OK sum=110 active=[1,1] failed_hint=[0,0]
+    X  group_D 不受影响，期望 110  OK sum=110 active=[1,1] failed_hint=[0,0]
+
+== 5. 反向：X 再接回 world P（D 变回 P 的前一半）
+    X  重新起 Context_P，连 Coordinator_P OK 127.0.0.1:41009
+    X  以扩展方式建 group_P         OK
+    X  join group_P                       OK
+    A  activate 组内 rank 1             OK status=1 epoch=8 
+    A  group_P all_reduce，期望 11     OK sum=11 active=[1,1] failed_hint=[0,0]
+    X  group_P all_reduce，期望 11     OK sum=11 active=[1,1] failed_hint=[0,0]
+
+== 6. X 退出 world D
+    B  deactivate 组内 rank 1           OK status=1 epoch=7 
+    X  销毁 group_D 的 Communicator    OK
+    X  销毁 Context_D                   OK
+    B  group_D 只剩自己，期望 100  OK sum=100 active=[1,0] failed_hint=[0,0]
+    A  group_P 不受影响，期望 11   OK sum=11 active=[1,1] failed_hint=[0,0]
+    X  group_P 不受影响，期望 11   OK sum=11 active=[1,1] failed_hint=[0,0]
+
+全部步骤通过。Mooncake 的日志在 logs/ 下。

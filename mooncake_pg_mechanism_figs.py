@@ -257,7 +257,7 @@ def fig_apply_mismatch():
         if i < 2:
             f.arrow([(x + width + 4, 179), (history[i + 1][0] - 4, 179)], BLUE)
 
-    f.text(X, 257, "下一片：箭头指向写入的半块，虚线框标出接收方等的半块。数字是标志编号。", size=18)
+    f.text(X, 257, "下一片：上排是 rank 3 的接收区，下排是 rank 0 的。箭头是写到哪，虚线框是接收方在等哪，数字是标志编号。", size=18)
     reset = (0, [0, 0])
     cases = [
         ("都不清", old, new, "半块不同"),

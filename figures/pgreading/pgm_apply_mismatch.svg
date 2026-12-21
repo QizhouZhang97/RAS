@@ -22,7 +22,7 @@
 <rect x="788" y="139" width="252" height="80" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="914.0" y="168" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">独自预热一次，只算 4</text>
 <text x="914.0" y="202" font-size="22" fill="#7c3aed" text-anchor="middle" font-weight="bold">1 / [1, 0]</text>
-<text x="40" y="257" font-size="18" fill="#1f2937" text-anchor="start" font-weight="normal">下一片：箭头指向写入的半块，虚线框标出接收方等的半块。数字是标志编号。</text>
+<text x="40" y="257" font-size="18" fill="#1f2937" text-anchor="start" font-weight="normal">下一片：上排是 rank 3 的接收区，下排是 rank 0 的。箭头是写到哪，虚线框是接收方在等哪，数字是标志编号。</text>
 <rect x="40" y="277" width="320" height="378" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
 <text x="200" y="310" font-size="20" fill="#b91c1c" text-anchor="middle" font-weight="bold">都不清</text>
 <path d="M56 460 L344 460" fill="none" stroke="#d1d5db" stroke-width="1.8"/>

@@ -330,110 +330,6 @@ def fig_communicator():
     finish(f, yl, y)
 
 
-# ---------------------------------------------------------------- 5.5 the three counters
-
-def fig_counters():
-    f = start("pgc_counters", "三个计数器：双缓冲和同步标志靠什么对齐",
-              "都在 TransferGroupMeta 里，每个组、每个 rank 各有一份。前两个要求全组数得一样，第三个是各 rank 自己的事实。")
-    y = where(f, 160, "include/mooncake_worker.cuh", [
-        ("29–125", "同步标志和已读计数的内存布局", ORANGE),
-        ("190", "taskCount", BLUE),
-        ("191–202", "bufferHalfRuns[2]，带注释", ORANGE),
-        ("203–215", "halfReads，带注释", GREEN),
-        ("216–242", "admissionTag、peerReads[]", MUTED),
-    ])
-    y = where(f, y, "src/mooncake_worker_host.cpp", [
-        ("221、306", "taskCount % 2：选哪半块", BLUE),
-        ("251、329", "++taskCount", BLUE),
-        ("241", "CPU：拷出后 halfReads 加 1", GREEN),
-        ("326", "GPU：排一个 kernel 给 halfReads 加 1", GREEN),
-    ])
-    y = where(f, y, "src/mooncake_worker_thread.cpp", [
-        ("258–262", "bufferHalfRuns 加 1，奇偶选标志组", ORANGE),
-        ("304–579", "写之前读对端的 halfReads", GREEN),
-        ("652–662", "标志里写入轮次编号和 halfReads", ORANGE),
-    ])
-    yl = y
-
-    x = RX
-    y = head(f, x, 166, 1, "一半缓冲区里有什么：数据区 + 两组标志")
-    f.rect(x, y - 6, RW, 150, stroke=LINE, fill="#f9fafb", rx=8)
-    f.text(x + 12, y + 16, "前半块（rank 1 的接收侧，4 个座位）", size=14, bold=True)
-    lab_w, cw_, cg = 120, 168, 6
-    rows_ = [
-        ("数据区", BLUE, ["rank 0 的数据", "rank 1 的数据", "rank 2 的数据", "空座位"]),
-        ("标志组 0", ORANGE, ["rank 0 的 flag", "rank 1 的 flag", "rank 2 的 flag", "空"]),
-        ("标志组 1", ORANGE, ["rank 0 的 flag", "rank 1 的 flag", "rank 2 的 flag", "空"]),
-    ]
-    for r, (name, c, vals) in enumerate(rows_):
-        yy = y + 30 + r * 36
-        f.text(x + 12, yy + 20, name, size=13, fill=c, bold=True)
-        for k, v in enumerate(vals):
-            empty = k == 3
-            f.rect(x + lab_w + k * (cw_ + cg), yy, cw_, 30, stroke=LINE if empty else c,
-                   fill="#f3f4f6" if empty else SOFT[c], rx=5)
-            f.text(x + lab_w + k * (cw_ + cg) + cw_ / 2, yy + 20, v, size=13, fill=MUTED if empty else c,
-                   anchor="middle")
-    y += 162
-    f.text(x, y, "后半块结构相同。每个座位在每组里有一个 flag，只由那个座位的 rank 来写。", size=14)
-    y += 30
-    f.text(x, y + 20, "一个 flag", size=14, fill=ORANGE, bold=True)
-    f.text(x, y + 38, "16 字节，两个字", size=12, fill=MUTED)
-    for k, half in enumerate(("前半块", "后半块")):
-        wx = x + lab_w + k * 356
-        f.rect(wx, y, 150, 30, stroke=ORANGE, fill=SOFT[ORANGE], rx=5)
-        f.text(wx + 75, y + 20, "tag（32 位）", size=13, fill=ORANGE, anchor="middle", bold=True)
-        f.rect(wx + 154, y, 190, 30, stroke=GREEN, fill=SOFT[GREEN], rx=5)
-        f.text(wx + 249, y + 20, f"发送方{half}的已读计数", size=13, fill=GREEN, anchor="middle")
-        f.text(wx, y + 48, f"字 {k}", size=12, fill=MUTED)
-    y += 72
-    f.text(x, y + 20, "tag", size=14, fill=ORANGE, bold=True)
-    for k, (t, wd) in enumerate((("发送方进程代数的低 8 位", 250), ("轮次号（23 位）", 300), ("有效位 = 1", 140))):
-        tx = x + lab_w + sum((250, 300, 140)[:k]) + k * 6
-        f.rect(tx, y, wd, 30, stroke=ORANGE, fill="#ffffff", rx=5)
-        f.text(tx + wd / 2, y + 20, t, size=13, fill=ORANGE, anchor="middle")
-    y += 52
-    y = note(f, x, y, "轮次号从 0 数起：这半块的偶数轮用标志组 0，奇数轮用标志组 1。等标志 = 等本轮那一组里每个活跃 rank 的 flag 都带上本轮的轮次号。")
-
-    y = head(f, x, y + 26, 2, "三个计数器")
-    for dx, h in ((0, "计数器"), (170, "回答的问题"), (500, "什么时候加 1")):
-        f.text(x + dx, y, h, size=13, fill=MUTED)
-    for name, c, q, inc in [
-        ("taskCount", BLUE, "这一片用哪半块（看奇偶）", "每提交一片"),
-        ("bufferHalfRuns[2]", ORANGE, "这半块第几轮：用哪组标志、标志编几号", "Worker 线程开始处理一片"),
-        ("halfReads[2]", GREEN, "这半块我读完了几轮：别人能否覆盖", "归约拷出完成后"),
-    ]:
-        y += 26
-        f.text(x, y, name, size=14, fill=c, bold=True)
-        f.text(x + 170, y, q, size=14)
-        f.text(x + 500, y, inc, size=14)
-    y = note(f, x, y + 32, "收发双方没有握手，各数各的：taskCount 和 bufferHalfRuns 必须全组一致，halfReads 放在注册内存里供对端读。")
-
-    y = head(f, x, y + 26, 3, "例子：rank 0 是老成员，rank 1 是登记了但还没激活的新人")
-    hx = (0, 330, 590)
-    f.text(x + hx[0], y, "操作（方括号 = [前半块, 后半块]）", size=13, fill=MUTED)
-    f.text(x + hx[1], y, "rank 0：taskCount / 轮次 / 已读", size=13, fill=GREEN, bold=True)
-    f.text(x + hx[2], y, "rank 1：taskCount / 轮次 / 已读", size=13, fill=PURPLE, bold=True)
-    for op, b, xv, hl in [
-        ("rank 0 建组", "0 / [0,0] / [0,0]", "", False),
-        ("rank 0 all_reduce（前半块）", "1 / [1,0] / [1,0]", "", False),
-        ("rank 1 登记进组，未激活", "", "0 / [0,0] / [0,0]", False),
-        ("rank 1 all_reduce（前半块，只算自己）", "", "1 / [1,0] / [1,0]", False),
-        ("rank 0 all_reduce（后半块）", "2 / [1,1] / [1,1]", "", False),
-        ("rank 1 被激活之前", "2 / [1,1] / [1,1]", "1 / [1,0] / [1,0]", True),
-    ]:
-        y += 26
-        if hl:
-            f.rect(x - 8, y - 18, RW + 8, 26, stroke=None, fill=SOFT[RED], rx=4)
-        f.text(x + hx[0], y, op, size=14, bold=hl)
-        f.text(x + hx[1], y, b, size=14, bold=hl)
-        f.text(x + hx[2], y, xv, size=14, bold=hl)
-
-    y = note(f, x, y + 34, "两个 rank 各数各的，数出来不一样。rank 1 被激活后会怎样、源码怎么处理，见 5.6。")
-    y = para(f, x, y, "数值按上游源码推算，没有在运行时打印核对。", fill=MUTED)
-    finish(f, yl, y)
-
-
 # ---------------------------------------------------------------- 5.6 applyGroupState
 
 def fig_apply():
@@ -456,62 +352,14 @@ def fig_apply():
     yl += 30
 
     x = RX
-    y = head(f, x, 166, 1, "只改成员表不够：两个 rank 的计数器对不上")
-    f.text(x, y, "rank 1 被批准加入 rank 0 的组。激活视图到达之前（数值来自 5.5）：", size=14)
-    y += 14
-    f.text(x, y + 22, "成员表", size=13, fill=MUTED)
-    f.text(x + 52, y + 22, "rank 0", size=13, fill=GREEN, bold=True)
-    cells(f, x + 98, y, [1, 0], GREEN)
-    f.text(x + 186, y + 22, "rank 1", size=13, bold=True)
-    cells(f, x + 232, y, [0, 1], INK)
-    f.text(x + 330, y + 22, "计数器", size=13, fill=MUTED)
-    f.text(x + 384, y + 14, "rank 0：taskCount 2，轮次 前 1 · 后 1", size=13, fill=GREEN, bold=True)
-    f.text(x + 384, y + 34, "rank 1：taskCount 1，轮次 前 1 · 后 0", size=13, bold=True)
-    y += 66
-    f.text(x, y, "激活之后两个 rank 各自往哪半块写、标志带几号（taskCount 的奇偶选半块，那半块的轮次就是标志编号）：", size=14)
-    y += 26
-    c1, c2 = x + 160, x + 500
-    for cx_, t in ((c1, "激活后第 1 次 all_reduce"), (c2, "第 2 次")):
-        f.text(cx_, y, t, size=13, fill=MUTED)
-        f.text(cx_ + 59, y + 18, "rank 0", size=12, fill=MUTED, anchor="middle")
-        f.text(cx_ + 183, y + 18, "rank 1", size=12, fill=MUTED, anchor="middle")
-    y += 28
-
-    def chip(cx_, yy, half, run):
-        c = BLUE if half == "前半" else ORANGE
-        f.rect(cx_, yy, 118, 28, stroke=c, fill=SOFT[c], rx=6)
-        f.text(cx_ + 59, yy + 19, f"{half} · {run} 号", size=12, fill=c, anchor="middle", bold=True)
-
-    def pair(cx_, yy, a_, b_):
-        chip(cx_, yy, *a_)
-        chip(cx_ + 124, yy, *b_)
-        ok = a_ == b_
-        f.text(cx_ + 250, yy + 19, "一致" if ok else "对不上", size=13, fill=GREEN if ok else RED, bold=True)
-
-    for label, c, first, second in [
-        ("都不清", RED, (("前半", 1), ("后半", 0)), None),
-        ("只清 taskCount", RED, (("前半", 1), ("前半", 1)), (("后半", 1), ("后半", 0))),
-        ("两个都清（源码）", GREEN, (("前半", 0), ("前半", 0)), (("后半", 0), ("后半", 0))),
-    ]:
-        f.rect(x, y, 146, 28, stroke=c, fill=SOFT[c], rx=6)
-        f.text(x + 73, y + 19, label, size=13, fill=c, anchor="middle", bold=True)
-        pair(c1, y, *first)
-        if second:
-            pair(c2, y, *second)
-        else:
-            f.text(c2, y + 19, "第 1 次就互相等不到，卡死", size=13, fill=RED)
-        y += 38
-    y += 22
-    y = note(f, x, y, "对不上 = 我写的半块或编号不是对方在等的，对方又活着，所以不会判失败，一直等下去。")
-    y = note(f, x, y, "已读计数不清零：rank 0 归零前把旧轮次（前 1 · 后 1）交接给 rank 1，rank 1 读到 rank 0 的已读计数不小于它才开始写。")
-
-    y = head(f, x, y + 26, 2, "轮次计数的规则：加入归零，离开不归零")
+    y = 140
+    y = head(f, x, y + 26, 1, "轮次计数的规则：加入归零，离开不归零")
     f.text(x, y + 20, "加入", size=14, fill=GREEN, bold=True)
-    f.box(x + 50, y, 170, 30, "rank 0：前 1 · 后 1", color=MUTED, head_size=13)
-    f.box(x + 230, y, 170, 30, "rank 1：前 1 · 后 0", color=MUTED, head_size=13)
+    f.box(x + 50, y, 170, 30, "rank 0：前 2 · 后 2", color=MUTED, head_size=13)
+    f.box(x + 230, y, 170, 30, "rank 3：前 1 · 后 0", color=MUTED, head_size=13)
     f.arrow([(x + 400, y + 15), (x + 450, y + 15)], GREEN)
     f.box(x + 450, y, 150, 30, "都是 前 0 · 后 0", color=GREEN, fill=SOFT[GREEN], head_size=13)
-    f.text(x + 612, y + 20, "全组在同一版视图上一起归零", size=13)
+    f.text(x + 612, y + 20, "rank 3 接回：全组一起归零", size=13)
     y += 42
     f.text(x, y + 20, "离开", size=14, fill=RED, bold=True)
     f.box(x + 50, y, 170, 30, "rank 0：前 8 · 后 7", color=MUTED, head_size=13)
@@ -523,23 +371,23 @@ def fig_apply():
     y = note(f, x, y, "摘除 rank 3 的视图到达时，rank 0 已经开始了下一片，rank 1 还没有（差的这一轮马上会补上）。这时各自归零，反而一个从 0 数、一个从 1 数。")
     y = note(f, x, y, "taskCount 不同：成员表或模式一变就清零，加入和离开都清。")
 
-    y = head(f, x, y + 26, 3, "成员表：同一份视图，不同模式写出不同结果")
+    y = head(f, x, y + 26, 2, "成员表：同一份视图，不同模式写出不同结果")
     f.rect(x, y, 380, 96, stroke=ORANGE, fill=SOFT[ORANGE])
-    f.text(x + 14, y + 26, "GroupView（rank 1 登记后、激活前）", size=15, fill=ORANGE, bold=True)
-    f.text(x + 14, y + 52, "rank_order = [0, 1]", size=13)
-    f.text(x + 14, y + 76, "members：rank 0 = Active，rank 1 = Inactive", size=13)
+    f.text(x + 14, y + 26, "GroupView（rank 3 重启登记后、激活前）", size=15, fill=ORANGE, bold=True)
+    f.text(x + 14, y + 52, "rank_order = [0, 1, 2, 3]，容量 5", size=13)
+    f.text(x + 14, y + 76, "members：rank 0–2 = Active，rank 3 = Inactive", size=13)
     f.arrow([(x + 380, y + 28), (x + 470, y + 28)], GREEN)
     f.arrow([(x + 380, y + 70), (x + 470, y + 90)], MUTED)
     f.text(x + 480, y + 14, "rank 0：Normal", size=13, fill=GREEN, bold=True)
-    cells(f, x + 480, y + 22, [1, 0], GREEN)
-    f.text(x + 580, y + 43, "照抄视图", size=13)
-    f.text(x + 480, y + 78, "rank 1：Isolated", size=13, bold=True)
-    cells(f, x + 480, y + 86, [0, 1], INK)
-    f.text(x + 580, y + 107, "不看视图，只有自己", size=13)
+    cells(f, x + 480, y + 22, [1, 1, 1, 0, 0], GREEN)
+    f.text(x + 700, y + 43, "照抄视图", size=13)
+    f.text(x + 480, y + 78, "rank 3：Isolated", size=13, bold=True)
+    cells(f, x + 480, y + 86, [0, 0, 0, 1, 0], INK)
+    f.text(x + 700, y + 107, "只有自己", size=13)
     y += 146
     y = note(f, x, y, "视图里自己是 Active 才进 Normal；否则模式不变，Isolated 和 Quiescing 的成员表固定为“只有自己”。")
 
-    y = head(f, x, y + 26, 4, "发布顺序：数据在前，epoch 和模式在后")
+    y = head(f, x, y + 26, 3, "发布顺序：数据在前，epoch 和模式在后")
     y = chain(f, x, y, [
         ("成员表", [], GREEN), ("地址、rank 状态", [], BLUE), ("activeSize", [], GREEN),
         ("镜像数组", [], MUTED), ("epoch", [], PURPLE), ("模式", [], PURPLE),
@@ -697,60 +545,6 @@ def fig_worker():
     y = note(f, x, y, "标记该 rank、跳过、其余照常；失败的 rank 写进失败提示数组并上报 Agent，由 Coordinator 决定摘谁。")
     y = warn(f, x, y, "传输失败不会让集合通信返回错误；对端活着但卡住不算失败，会一直等。")
 
-    y = head(f, x, y + 26, 2, "缓冲区反复用：怎么不盖掉对端还没读的数据")
-    f.text(x, y, "看 rank 1 的接收缓冲区。它分前后两半，rank 0 一片接一片往里写，rank 1 一片接一片往外读。", size=14)
-    y += 18
-    fw, fg, fh = 195, 16, 214
-    frames = [
-        ("① 写第 0 片", INK, 0, ("片 0", BLUE), ("空", MUTED), None,
-         ["数据写进前半"], INK),
-        ("② 写第 1 片", INK, 1, ("片 0", GREEN), ("片 1", BLUE), 0,
-         ["前半还在读，新数据写后半，", "读和写不冲突"], INK),
-        ("③ 写第 2 片：直接写", RED, 0, ("片 2 盖住片 0", RED), ("片 1", GREEN), 1,
-         ["片 0 没读完就被盖掉：", "结果算错，而且不报错"], RED),
-        ("④ 写第 2 片：实际做法", GREEN, 0, ("片 0 已读完", MUTED), ("片 1", GREEN), 1,
-         ["先等 rank 1 前半的已读计数", "涨到 1，再写"], INK),
-    ]
-    for i, (title, tc, wr, front, back, rd, cap, cc) in enumerate(frames):
-        fx = x + i * (fw + fg)
-        f.rect(fx, y, fw, fh, stroke=tc if tc != INK else LINE, fill="#ffffff", rx=10)
-        f.text(fx + 10, y + 22, title, size=14, fill=tc, bold=True)
-        for k, (name, (t, c)) in enumerate((("前半", front), ("后半", back))):
-            hx = fx + 8 + k * 91
-            cxm = hx + 44
-            f.rect(hx, y + 76, 88, 50, stroke=c if c != MUTED else LINE, fill=SOFT[c] if c != MUTED else "#f3f4f6", rx=6)
-            f.text(cxm, y + 94, name, size=11, fill=MUTED, anchor="middle")
-            f.text(cxm, y + 115, t, size=12 if len(t) > 4 else 14, fill=c, anchor="middle", bold=c != MUTED)
-            if wr == k:
-                wc = RED if tc == RED else BLUE
-                wait = tc == GREEN
-                f.text(cxm, y + 46, "rank 0 先等，再写" if wait else "rank 0 写", size=12, fill=wc, anchor="middle")
-                f.arrow([(cxm, y + 52), (cxm, y + 74)], wc, dash=wait)
-            if rd == k:
-                f.arrow([(cxm, y + 128), (cxm, y + 150)], GREEN)
-                f.text(cxm, y + 166, "rank 1 读", size=12, fill=GREEN, anchor="middle")
-        for j, t in enumerate(cap):
-            f.text(fx + 10, y + 188 + j * 18, t, size=12, fill=cc)
-    y += fh + 26
-    y = note(f, x, y, "已读计数：rank 1 每读完一片，把那一半的计数加 1。rank 0 先看 rank 1 的标志里顺带带回的计数，不够新才专门 READ；等的时候任务槽处在 AWAITING_READERS 状态。")
-
-    y = sub(f, x, y + 8, "上一片没参加的 rank 2，也要等")
-    f.text(x, y, "格子起点 = 组内 rank × 这一片的大小，片的大小会变。同一半缓冲区里（数字是示意）：", size=14)
-    y += 22
-    cw = 46
-    for row, (label, spans) in enumerate([
-        ("上一片：每人 6 个元素", [(0, 6, "rank 0", BLUE), (6, 6, "rank 1", GREEN)]),
-        ("这一片：每人 4 个元素", [(0, 4, "rank 0", BLUE), (4, 4, "rank 1", GREEN), (8, 4, "rank 2", RED)]),
-    ]):
-        yy = y + row * 58
-        f.text(x, yy + 22, label, size=13, bold=True)
-        for st, n, name, c in spans:
-            f.rect(x + 270 + st * cw, yy, n * cw - 4, 32, stroke=c, fill=SOFT[c], rx=6)
-            f.text(x + 270 + st * cw + n * cw / 2 - 2, yy + 21, f"{name}：{st}–{st + n - 1}", size=13, fill=c,
-                   anchor="middle", bold=True)
-    f.arrow([(x + 270 + 10 * cw, y + 58), (x + 270 + 10 * cw, y + 34)], RED)
-    y += 114
-    y = warn(f, x, y, "rank 2 的格子 8–11 压在 rank 1 上一片的数据上，所以 rank 2 也得等对端读完上一片。")
     finish(f, yl, y)
 
 
@@ -1424,7 +1218,7 @@ def fig_flow_fault():
     finish(f, y + 118)
 
 
-FIGS = [fig_create, fig_communicator, fig_counters, fig_apply, fig_group_meta, fig_worker, fig_p2p,
+FIGS = [fig_create, fig_communicator, fig_apply, fig_group_meta, fig_worker, fig_p2p,
         fig_link_manager, fig_agent_host, fig_coordinator_host, fig_healthy_set, fig_world_vs_group, fig_epochs,
         fig_flow_join, fig_flow_fault, fig_demos]
 

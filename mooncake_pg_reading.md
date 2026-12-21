@@ -145,15 +145,25 @@ dist.init_process_group(backend="mooncake")
 
 Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，线程按这个指针找到组。归约在 CPU 路径上由 Worker 线程的收尾回调做；GPU 路径上由排在同一个 stream 上的 kernel 做，Worker 线程只负责传输和放开任务槽。这一节讲的是 CPU 和默认的 legacy GPU 后端；GPU 选了 new 后端时，`all_reduce` 不经过 MooncakeWorker 和这三个计数器（`mooncake_communicator.cpp:1052`）。
 
-收发双方没有握手。上图里“这一片用哪半块”“等几号标志”“对端读完没有”，各由一个计数器回答，每个 rank 自己数：
+接收缓冲区分前后两半，轮流用。只有两半，第三片就得复用第一片用过的那一半，这时对端可能还没读完：
 
-![三个计数器](figures/pgreading/pgc_counters.svg)
+![双缓冲](figures/pgreading/pgm_double_buffer.svg)
+
+还有一种要等的情况图里没画：片的大小会变，格子起点 = 组内 rank × 这一片的大小，所以上一片没参加的 rank，它这一片的格子也可能压在别人上一片的数据上，同样要等对端读完。
+
+收发双方没有握手。“这一片用哪半块”“等几号标志”“对端读完没有”，各由一个计数器回答，每个 rank 自己数：
+
+![三个计数器](figures/pgreading/pgm_counters.svg)
 
 ### 5.6 成员变化如何影响正在运行的数据面
 
-rank 0（老成员）和 rank 1（新人）在加入之前各自执行过不同次数的 all_reduce。现在 Coordinator 批准 rank 1 加入，Communicator 只把成员表从“只有 rank 0”改成“rank 0 和 rank 1”够吗？
+rank 3 重启后要接回来。它不在的这段时间，rank 0–2 又做了几次 all_reduce；它自己重启后计数器从头数。现在 Coordinator 批准 rank 3 回来，Communicator 只把成员表里 rank 3 那一位改回 1 够吗？
 
-不够。双方下一次用的半块缓冲区、等的同步标志编号都对不上。所以 `applyGroupState()` 除了更新成员表，还要处理 5.5 的计数器。它是成员变化进入数据面的唯一入口：
+不够。双方下一次写的半块、等的标志编号都对不上：
+
+![rank 3 接回时两边互相等不到](figures/pgreading/pgm_apply_mismatch.svg)
+
+所以 `applyGroupState()` 除了更新成员表，还要处理 5.5 的计数器。它是成员变化进入数据面的唯一入口：
 
 ![applyGroupState()](figures/pgreading/pgc_apply_group_state.svg)
 

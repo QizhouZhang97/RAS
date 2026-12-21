@@ -137,7 +137,7 @@
 <polygon points="890.0,685.0 880.5,692.5 878.1,682.7" fill="#6b7280"/>
 <path d="M820.0 702.0 L882.2 686.9" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="610" y="722" width="210" height="28" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="715.0" y="740.5" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">Worker、P2P 的上报</text>
+<text x="715.0" y="740.5" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">恢复线程的上报</text>
 <polygon points="890.0,685.0 884.1,695.5 878.2,687.4" fill="#dc2626"/>
 <path d="M820.0 736.0 L883.5 689.7" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="890" y="640" width="250" height="90" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>

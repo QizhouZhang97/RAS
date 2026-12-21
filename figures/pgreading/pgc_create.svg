@@ -23,7 +23,7 @@
 <text x="560" y="271" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2045 行</text>
 <text x="128" y="300" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">211–287</text>
 <rect x="138" y="288" width="32.339999999999996" height="14" rx="2" fill="#059669"/>
-<text x="178.34" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context::initialize()</text>
+<text x="178.34" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context::initialize()（含设备资源 252–280）</text>
 <text x="128" y="325" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">289–341</text>
 <rect x="138" y="313" width="22.259999999999998" height="14" rx="2" fill="#059669"/>
 <text x="168.26" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">launchCoordinator、connectCoordinator</text>
@@ -47,7 +47,7 @@
 <text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">Context：三步，后一步依赖前两步的产物</text>
 <rect x="610" y="198" width="300" height="62" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="760.0" y="224.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">① initialize</text>
-<text x="760.0" y="245.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">起 Transfer Engine、LinkManager</text>
+<text x="760.0" y="245.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">LinkManager、设备传输服务、工作区</text>
 <rect x="610" y="278" width="300" height="62" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="760.0" y="304.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">② launchCoordinator</text>
 <text x="760.0" y="325.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">只有 global rank 0 做</text>
@@ -64,23 +64,23 @@
 <circle cx="623" cy="408" r="13" fill="#1f2937"/>
 <text x="623" y="413" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <text x="646" y="414" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">Communicator：四个阶段，最后一段会阻塞</text>
-<rect x="610" y="446" width="196" height="96" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="708.0" y="468.0" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">分配缓冲区</text>
-<text x="708.0" y="489.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">收、发、同步标志</text>
-<text x="708.0" y="510.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">注册给引擎</text>
-<text x="708.0" y="531.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">600–637</text>
-<rect x="821" y="446" width="196" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="919.0" y="468.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">接上执行者</text>
-<text x="919.0" y="489.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">向两个 Manager 要 Worker</text>
-<text x="919.0" y="510.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">新建 P2PProxy</text>
-<text x="919.0" y="531.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">640–659</text>
+<rect x="610" y="446" width="196" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="708.0" y="468.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">建设备运行时</text>
+<text x="708.0" y="489.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">视图号信号、传输信号</text>
+<text x="708.0" y="510.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">控制信箱、Ring 的计划</text>
+<text x="708.0" y="531.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">577–596</text>
+<rect x="821" y="446" width="196" height="96" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="919.0" y="468.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">填本地端点</text>
+<text x="919.0" y="489.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">座位表初值</text>
+<text x="919.0" y="510.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">自己的信号在哪</text>
+<text x="919.0" y="531.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">661–729</text>
 <polygon points="821.0,494.0 810.0,499.0 810.0,489.0" fill="#6b7280"/>
 <path d="M806.0 494.0 L813.0 494.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1032" y="446" width="196" height="96" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1130.0" y="468.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">填 TransferGroupMeta</text>
-<text x="1130.0" y="489.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">座位表初值</text>
-<text x="1130.0" y="510.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">自己的缓冲区地址</text>
-<text x="1130.0" y="531.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">661–729</text>
+<rect x="1032" y="446" width="196" height="96" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1130.0" y="468.0" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">挂上恢复线程</text>
+<text x="1130.0" y="489.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">登记控制信箱</text>
+<text x="1130.0" y="510.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">故障时：上报 + 等裁决</text>
+<text x="1130.0" y="531.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">731–765</text>
 <polygon points="1032.0,494.0 1021.0,499.0 1021.0,489.0" fill="#6b7280"/>
 <path d="M1017.0 494.0 L1024.0 494.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1243" y="446" width="196" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
@@ -99,7 +99,7 @@
 <path d="M806.0 592.0 L813.0 592.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1032" y="564" width="196" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="1130.0" y="586.5" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">publishLocalEndpoint</text>
-<text x="1130.0" y="607.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">公布缓冲区地址</text>
+<text x="1130.0" y="607.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">公布信号的位置</text>
 <polygon points="1032.0,592.0 1021.0,597.0 1021.0,587.0" fill="#6b7280"/>
 <path d="M1017.0 592.0 L1024.0 592.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1243" y="564" width="196" height="56" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
@@ -113,7 +113,7 @@
 <text x="708.0" y="707.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">已注册，心跳没超时</text>
 <rect x="821" y="664" width="196" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="919.0" y="687.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">两两互通</text>
-<text x="919.0" y="707.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">链路矩阵全是 1</text>
+<text x="919.0" y="707.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">链路通，RDMA 端点已装好</text>
 <polygon points="821.0,692.0 810.0,697.0 810.0,687.0" fill="#6b7280"/>
 <path d="M806.0 692.0 L813.0 692.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1032" y="664" width="196" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>

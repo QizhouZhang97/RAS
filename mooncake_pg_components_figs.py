@@ -211,7 +211,7 @@ def fig_create():
         (84, 110, "createMooncakeBackend()、注册后端", GREEN),
     ], sc)
     yl = filemap(f, y, "src/mooncake_communicator.cpp", 2045, [
-        (211, 287, "Context::initialize()", GREEN),
+        (211, 287, "Context::initialize()（含设备资源 252–280）", GREEN),
         (289, 341, "launchCoordinator、connectCoordinator", GREEN),
         (343, 447, "各种设置项、Communicator 计数", MUTED),
         (449, 483, "Context::shutdown()", RED),
@@ -222,7 +222,7 @@ def fig_create():
 
     x = RX
     y = head(f, x, 166, 1, "Context：三步，后一步依赖前两步的产物")
-    f.box(x, y, 300, 62, "① initialize", ["起 Transfer Engine、LinkManager"], color=GREEN, fill=SOFT[GREEN], head_size=15,
+    f.box(x, y, 300, 62, "① initialize", ["LinkManager、设备传输服务、工作区"], color=GREEN, fill=SOFT[GREEN], head_size=15,
           line_size=13)
     f.box(x, y + 80, 300, 62, "② launchCoordinator", ["只有 global rank 0 做"], color=ORANGE, fill=SOFT[ORANGE],
           head_size=15, line_size=13)
@@ -237,22 +237,22 @@ def fig_create():
 
     y = head(f, x, y + 26, 2, "Communicator：四个阶段，最后一段会阻塞")
     y = chain(f, x, y, [
-        ("分配缓冲区", ["收、发、同步标志", "注册给引擎", "600–637"], MUTED),
-        ("接上执行者", ["向两个 Manager 要 Worker", "新建 P2PProxy", "640–659"], GREEN),
-        ("填 TransferGroupMeta", ["座位表初值", "自己的缓冲区地址", "661–729"], PURPLE),
+        ("建设备运行时", ["视图号信号、传输信号", "控制信箱、Ring 的计划", "577–596"], GREEN),
+        ("填本地端点", ["座位表初值", "自己的信号在哪", "661–729"], PURPLE),
+        ("挂上恢复线程", ["登记控制信箱", "故障时：上报 + 等裁决", "731–765"], BLUE),
         ("控制面握手", ["下面四步", "772–816"], ORANGE),
     ], 196, h=96, gap=15, head_size=15, line_size=13) + 22
     y = chain(f, x, y, [
         ("等 Agent 注册成功", ["阻塞，最多 30 s"], RED),
         ("registerGroup", ["拿到组 ID 和当前视图"], ORANGE),
-        ("publishLocalEndpoint", ["公布缓冲区地址"], ORANGE),
+        ("publishLocalEndpoint", ["公布信号的位置"], ORANGE),
         ("等组就绪", ["阻塞，最多 300 s"], RED),
     ], 196, h=56, gap=15, head_size=14, line_size=13) + 28
     f.text(x, y, "“组就绪”要所有创始成员同时满足四条（Coordinator 判断）：", size=14)
     y += 16
     y = chain(f, x, y, [
         ("都健康", ["已注册，心跳没超时"], GREEN),
-        ("两两互通", ["链路矩阵全是 1"], GREEN),
+        ("两两互通", ["链路通，RDMA 端点已装好"], GREEN),
         ("都公布了地址", ["publishLocalEndpoint"], GREEN),
         ("都回执了一轮视图", ["数据面已按视图改好"], GREEN),
     ], 196, h=56, gap=15, head_size=14, line_size=12) + 28
@@ -264,7 +264,7 @@ def fig_create():
 
 def fig_communicator():
     f = start("pgc_communicator", "Communicator：控制面和数据面之间的桥",
-              "每组 1 个。往上接应用的调用，往旁边听 Agent 的成员决定，往下把任务交给 Worker 和 P2PProxy。")
+              "每组 1 个。往上接应用的调用，往旁边听 Agent 的成员决定，往下把 all_reduce 交给设备运行时去排 kernel。")
     y = filemap(f, 160, "include/mooncake_communicator.h", 355, [
         (48, 109, "MooncakePGContext", MUTED),
         (111, 131, "建组配置", MUTED),
@@ -274,8 +274,8 @@ def fig_communicator():
         (211, 483, "Context 的实现（见上一张图）", MUTED),
         (488, 817, "create()、initialize()", BLUE),
         (831, 874, "getSize、checkOpState、失败提示初始化", ORANGE),
-        (876, 956, "send、recv 入口", GREEN),
-        (958, 1509, "各种集合通信入口", GREEN),
+        (876, 956, "send、recv 入口（本文不讲）", MUTED),
+        (958, 1509, "集合通信入口（allReduceGpu：1040）", GREEN),
         (1510, 1609, "shutdown()", RED),
         (1611, 1681, "查询：成员表、对端状态", MUTED),
         (1683, 1719, "activateRanks、deactivateRanks", ORANGE),
@@ -286,26 +286,26 @@ def fig_communicator():
     ], 0.28)
 
     x = RX
-    y = head(f, x, 166, 1, "位置：数据面只认 TransferGroupMeta")
+    y = head(f, x, 166, 1, "位置：成员决定从左边进来，kernel 从右边排出去")
     f.box(x + 270, y, 290, 50, "应用（PyTorch 或 C API）", color=MUTED, head_size=15)
     f.box(x, y + 96, 200, 76, "AgentHost", ["控制面", "带来 Coordinator 的决定"], color=BLUE, fill=SOFT[BLUE],
           head_size=15, line_size=13)
     f.rect(x + 270, y + 86, 290, 96, stroke=INK, fill="#ffffff")
     f.text(x + 415, y + 112, "Communicator", size=16, anchor="middle", bold=True)
-    f.box(x + 290, y + 124, 250, 46, "TransferGroupMeta", ["座位表、对端地址、epoch"], color=PURPLE, fill=SOFT[PURPLE],
+    f.box(x + 290, y + 124, 250, 46, "TransferGroupMeta", ["座位表、对端端点、epoch"], color=PURPLE, fill=SOFT[PURPLE],
           head_size=14, line_size=12)
-    f.box(x + 630, y + 96, 200, 76, "Worker、P2PProxy", ["数据面", "真正发起传输"], color=GREEN, fill=SOFT[GREEN],
+    f.box(x + 630, y + 96, 200, 76, "DeviceCollectiveRuntime", ["数据面", "排 kernel、发布计划"], color=GREEN, fill=SOFT[GREEN],
           head_size=15, line_size=13)
     f.arrow([(x + 415, y + 50), (x + 415, y + 86)], MUTED)
-    f.text(x + 425, y + 73, "all_reduce、send…：先过 checkOpState", size=12, fill=MUTED)
+    f.text(x + 425, y + 73, "all_reduce：先过 checkOpState", size=12, fill=MUTED)
     f.arrow([(x + 200, y + 118), (x + 270, y + 118)], BLUE)
     f.arrow([(x + 270, y + 150), (x + 200, y + 150)], ORANGE)
     f.text(x + 235, y + 108, "视图", size=12, fill=BLUE, anchor="middle")
     f.text(x + 235, y + 168, "请求", size=12, fill=ORANGE, anchor="middle")
     f.arrow([(x + 560, y + 118), (x + 630, y + 118)], GREEN)
     f.arrow([(x + 630, y + 150), (x + 560, y + 150)], GREEN, dash=True)
-    f.text(x + 595, y + 108, "任务", size=12, fill=GREEN, anchor="middle")
-    f.text(x + 595, y + 168, "读", size=12, fill=GREEN, anchor="middle")
+    f.text(x + 595, y + 108, "kernel", size=12, fill=GREEN, anchor="middle")
+    f.text(x + 595, y + 168, "故障", size=12, fill=GREEN, anchor="middle")
     y += 228
 
     y = head(f, x, y, 2, "三个模式（第三行：此时 all_reduce 的范围）")
@@ -329,9 +329,8 @@ def fig_communicator():
 
     y = head(f, x, y + 26, 3, "每次操作前的检查（checkOpState，:839–864）")
     for a, b, c in [
-        ("正在销毁", "拒绝", RED), ("自己是 Offline", "拒绝（组注册成功时才查）", RED), ("Quiescing", "拒绝，集合通信和点对点都不行", RED),
-        ("集合通信", "要求 Isolated，或成员表里自己是 1", INK),
-        ("点对点", "只要求组注册成功；被摘除的 rank 仍可点对点。对端座位是否已分配，由 checkP2PPeer（:105–115）另查", INK),
+        ("正在销毁", "拒绝", RED), ("自己是 Offline", "拒绝（组注册成功时才查）", RED), ("Quiescing", "拒绝", RED),
+        ("其余", "要求 Isolated，或成员表里自己是 1", INK),
     ]:
         f.text(x, y, a, size=14, bold=True)
         f.text(x + 130, y, b, size=14, fill=c)
@@ -735,7 +734,7 @@ def fig_link_manager():
     y += 196
 
     y = head(f, x, y + 26, 2, "断链之后：发现、决定、重连分属三方")
-    cols = [("数据面发现", ["Worker、P2PProxy", "传输失败 → 报给 Agent"], RED),
+    cols = [("数据面发现", ["kernel 等信号超时", "恢复线程 → 报给 Agent"], RED),
             ("Agent 决定", ["对端 Offline：停止重连", "对端换了进程：按新地址重连"], BLUE),
             ("LinkManager 重连", ["轮询线程退避重试", "1 s 起，最多 10 s"], GREEN)]
     for i, (h, ls, c) in enumerate(cols):
@@ -805,7 +804,7 @@ def fig_agent_host():
     y = note(f, x, y, "所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。")
 
     y = head(f, x, y + 26, 3, "单线程执行：状态机的输入排进一个队列")
-    ins = [("Coordinator 的推送", BLUE), ("应用线程的调用", GREEN), ("LinkManager 的回调", MUTED), ("Worker、P2P 的上报", RED)]
+    ins = [("Coordinator 的推送", BLUE), ("应用线程的调用", GREEN), ("LinkManager 的回调", MUTED), ("恢复线程的上报", RED)]
     for i, (n, c) in enumerate(ins):
         f.box(x, y + i * 34, 210, 28, n, color=c, fill=SOFT[c], head_size=13)
         f.arrow([(x + 210, y + i * 34 + 14), (x + 280, y + 65)], c)
@@ -965,7 +964,7 @@ def fig_healthy_set():
                fill=RED if deg[r] == 2 else MUTED)
     f.text(gx + 178, gy + 133, "平局，编号大的被摘", size=13, fill=RED, bold=True)
     y += 196
-    y = note(f, x, y, "矩阵谁来填：1 是 LinkManager 握手成功后经 Agent 报上来的“通了”；0 是 Worker 或 P2P 传输失败后经 Agent 报上来的。每个 rank 只填自己那一行。")
+    y = note(f, x, y, "矩阵谁来填：1 是 LinkManager 握手成功后经 Agent 报上来的“通了”；0 是 kernel 等不到对端、由恢复线程经 Agent 报上来的。每个 rank 只填自己那一行。")
     y = note(f, x, y, "互通 = 两个都不是 Offline，且矩阵里双向两格都是 1（有设备端点的 rank 还要设备链路已通）。一方报告不通，这条边就断了。")
 
     y = head(f, x, y + 26, 2, "五步裁决")
@@ -1053,7 +1052,7 @@ def fig_world_vs_group():
 
 def fig_epochs():
     f = start("pgc_epochs", "四种编号：怎么认出“这是旧的”",
-              "每种编号挡一类过期的东西：换掉的进程、旧的组视图、旧的缓冲区地址、上一次操作的标志。")
+              "每种编号挡一类过期的东西：换掉的进程、旧的组视图、旧的 RDMA 连接、上一片的信号。")
     y = where(f, 160, "rank_epoch", [
         ("coordinator.cpp:198", "新会话注册时加 1", ORANGE),
         ("coordinator.cpp:634、660", "核对链路报告", ORANGE),
@@ -1063,16 +1062,17 @@ def fig_epochs():
     y = where(f, y, "组 epoch", [
         ("agent.cpp:234", "比已有的旧就丢", BLUE),
         ("mooncake_communicator.cpp:1781", "再挡一次", BLUE),
-        ("p2p_proxy.cpp:300、771", "重置前发的 credit 丢掉", BLUE),
+        ("device_collective_kernel.cuh:38–84", "kernel 开始前和邻居对一遍", BLUE),
     ])
-    y = where(f, y, "endpoint_epoch", [
-        ("coordinator.cpp:563", "公布地址时加 1", GREEN),
-        ("agent.cpp:39–60", "新旧视图不同就刷新地址", GREEN),
+    y = where(f, y, "传输端点版本", [
+        ("coordinator.cpp:1075", "每出一份快照加 1", GREEN),
+        ("transfer_service.cpp:685", "只装比手里新的", GREEN),
+        ("rdma_route.cpp:206–254", "对端的 QP 信息变了：重置再连", GREEN),
     ])
-    yl = where(f, y, "通信轮次", [
-        ("mooncake_worker.cuh:60–75", "标志里的 tag", PURPLE),
-        ("mooncake_worker_thread.cpp:259", "取号", PURPLE),
-        ("mooncake_worker_thread.cpp:720", "等标志时核对轮次", PURPLE),
+    yl = where(f, y, "传输计数", [
+        ("simple_primitives.cuh:303–313", "等到的数必须正好相等", PURPLE),
+        ("simple_primitives.cuh:355–379", "写一片、读一片各加 1", PURPLE),
+        ("simple_resources.cpp:143–152", "换视图时全部清零", PURPLE),
     ])
 
     x = RX
@@ -1090,14 +1090,14 @@ def fig_epochs():
          ("组视图 epoch 7", ["rank 3 已经接回"]),
          ("组视图 epoch 3", ["内容：摘除 rank 3"]),
          ("3 < 7：丢弃", ["否则刚接回的 rank 3", "又被摘一次"])),
-        ("endpoint_epoch", GREEN, "对端的内存注册换过没有？", "每个 global rank 一个；每次公布地址加 1",
-         ("rank 3 的缓冲区：第 1 版", ["本地缓存着怎么访问它"]),
-         ("新视图：rank 3 第 2 版", ["地址可能一样"]),
-         ("1 ≠ 2：重新打开", ["否则拿旧的访问凭证", "（rkey）去写新内存"])),
-        ("通信轮次", PURPLE, "这个标志是不是这一次操作的？", "每组、每 rank、每半块一个；每跑一片加 1",
-         ("在等：标志组 1，轮次 7", ["这一片的标志"]),
-         ("格子里是轮次 5 的标志", ["同一组上更早一轮，晚到"]),
-         ("5 ≠ 7：不算数", ["继续等；否则没写完的", "数据被当成写完去归约"])),
+        ("传输端点版本", GREEN, "到对端的 RDMA 连接还对吗？", "整个 world 一个快照号；有新进程带来新端点时加 1",
+         ("到 rank 3 的 QP", ["连着旧进程的 QP 号"]),
+         ("新快照：rank 3 的端点变了", ["新进程的 QP 号、rkey"]),
+         ("不一样：重置再连", ["否则 WQE 发给", "已经不存在的 QP"])),
+        ("传输计数", PURPLE, "这个“到了”是不是这一片的？", "每（通道，对端，槽）一个；写一片加 1，换视图清零",
+         ("在等：槽 0 的“到了” = 4", ["第 6 片用槽 0 的第 4 次"]),
+         ("看到的是 3", ["上一次写这个槽留下的"]),
+         ("3 ≠ 4：继续等", ["超过 4 也算出错：", "按对端故障处理"])),
     ]:
         f.rect(x, y, 6, 92, stroke=None, fill=c, rx=2)
         f.text(x + 16, y + 18, name, size=15, fill=c, bold=True)
@@ -1112,7 +1112,7 @@ def fig_epochs():
                 f.arrow([(bx - bg, y + 46), (bx, y + 46)], MUTED)
         y += 112
     y += 6
-    y = warn(f, x, y, "等待同步标志只检查轮次，不检查发送进程代数（mooncake_worker_thread.cpp:720）；核对已读计数时才比较完整的 tag。")
+    y = note(f, x, y, "传输计数里不带进程代数。靠两件事保证两边数的是同一段历史：换视图时两边都清零；每次 all_reduce 开始前先对组 epoch。")
     finish(f, yl, y)
 
 
@@ -1160,7 +1160,7 @@ def fig_flow_join():
         [(1, "processGroupRegistration（组 epoch 3）", "rank 1：None → Inactive", [(0, "视图 3"), (2, "视图 3")])],
         [(0, "applyGroupState", "模式 Isolated；成员表里只有自己", []),
          (2, "applyGroupState", "成员表不变：只有 rank 0", [])],
-        [(0, "publishLocalEndpoint（组 epoch 4）", "公布缓冲区地址；CommCreate 返回", [(1, "缓冲区地址")])],
+        [(0, "publishLocalEndpoint（组 epoch 4）", "公布信号的位置；CommCreate 返回", [(1, "端点")])],
         "这时两边的 all_reduce 都只算自己",
         [(0, "CommJoin", "声明就绪；Isolated → Quiescing", [(1, "我准备好了")], "阻塞，最多 300 s")],
         [(1, "handleConfirmReadyForActivation（组 epoch 5）", "rank 1：Inactive → AwaitingActivation", [])],
@@ -1227,9 +1227,10 @@ def fig_flow_fault():
     finish(f, y + 118)
 
 
-FIGS = [fig_create, fig_communicator, fig_apply, fig_group_meta, fig_worker, fig_p2p,
-        fig_link_manager, fig_agent_host, fig_coordinator_host, fig_healthy_set, fig_world_vs_group, fig_epochs,
-        fig_flow_join, fig_flow_fault, fig_demos]
+# fig_apply, fig_group_meta, fig_worker, fig_p2p and fig_flow_fault describe the legacy data path (MooncakeWorker,
+# P2PProxy); the notes now cover only the IBGDA path, so they are no longer generated.
+FIGS = [fig_create, fig_communicator, fig_link_manager, fig_agent_host, fig_coordinator_host, fig_healthy_set,
+        fig_world_vs_group, fig_epochs, fig_flow_join, fig_demos]
 
 if __name__ == "__main__":
     for old in OUT.glob("pgc_*.svg"):

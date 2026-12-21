@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1026" viewBox="0 0 1480 1026" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Ring：数据怎么绕一圈算出 10</title>
+<desc id="desc">rank 0–3 各出 1、2、3、4。张量切成 4 份，这里跟着第 0 份走；另外 3 份同时在转，只是起点不同。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1026" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Ring：数据怎么绕一圈算出 10</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">rank 0–3 各出 1、2、3、4。张量切成 4 份，这里跟着第 0 份走；另外 3 份同时在转，只是起点不同。</text>
+<text x="40" y="128" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">① 第 0 份走的路：先绕一圈加起来，再绕一圈发下去</text>
+<rect x="40" y="148" width="172" height="96" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="126.0" y="172" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0</text>
+<text x="126.0" y="206" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<text x="126.0" y="230" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">发出自己的</text>
+<rect x="238" y="148" width="172" height="96" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="324.0" y="172" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 1</text>
+<text x="324.0" y="206" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="bold">3</text>
+<text x="324.0" y="230" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收，加上 2，转发</text>
+<polygon points="238.0,196.0 227.0,201.0 227.0,191.0" fill="#6b7280"/>
+<path d="M212.0 196.0 L230.0 196.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="436" y="148" width="172" height="96" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="522.0" y="172" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="522.0" y="206" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="bold">6</text>
+<text x="522.0" y="230" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收，加上 3，转发</text>
+<polygon points="436.0,196.0 425.0,201.0 425.0,191.0" fill="#6b7280"/>
+<path d="M410.0 196.0 L428.0 196.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="634" y="148" width="172" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="720.0" y="172" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="720.0" y="206" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">10</text>
+<text x="720.0" y="230" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收，加上 4</text>
+<polygon points="634.0,196.0 623.0,201.0 623.0,191.0" fill="#6b7280"/>
+<path d="M608.0 196.0 L626.0 196.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="832" y="148" width="172" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="918.0" y="172" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">rank 0</text>
+<text x="918.0" y="206" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">10</text>
+<text x="918.0" y="230" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收，存下，转发</text>
+<polygon points="832.0,196.0 821.0,201.0 821.0,191.0" fill="#6b7280"/>
+<path d="M806.0 196.0 L824.0 196.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1030" y="148" width="172" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1116.0" y="172" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">rank 1</text>
+<text x="1116.0" y="206" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">10</text>
+<text x="1116.0" y="230" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收，存下，转发</text>
+<polygon points="1030.0,196.0 1019.0,201.0 1019.0,191.0" fill="#6b7280"/>
+<path d="M1004.0 196.0 L1022.0 196.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1228" y="148" width="172" height="96" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1314.0" y="172" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="1314.0" y="206" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">10</text>
+<text x="1314.0" y="230" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收，存下</text>
+<polygon points="1228.0,196.0 1217.0,201.0 1217.0,191.0" fill="#6b7280"/>
+<path d="M1202.0 196.0 L1220.0 196.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="720.0" y="264" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">算完了，自己也存一份</text>
+<path d="M40 280 L806 280" fill="none" stroke="#2563eb" stroke-width="3"/>
+<text x="40" y="300" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold">归约：3 次传输</text>
+<path d="M832 280 L1400 280" fill="none" stroke="#059669" stroke-width="3"/>
+<text x="832" y="300" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">分发结果：3 次传输</text>
+<text x="40" y="338" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">② 4 份同时转：每一步，每个 rank 都在处理不同的一份</text>
+<text x="475.0" y="372" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 0</text>
+<text x="625.0" y="372" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 1</text>
+<text x="775.0" y="372" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="925.0" y="372" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="40" y="403" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">第 1 步</text>
+<text x="150" y="403" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">发自己的</text>
+<rect x="404" y="382" width="142" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+<text x="475.0" y="403" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">第 0 份</text>
+<rect x="554" y="382" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="625.0" y="403" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 1 份</text>
+<rect x="704" y="382" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="775.0" y="403" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 2 份</text>
+<rect x="854" y="382" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="925.0" y="403" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 3 份</text>
+<text x="40" y="439" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">第 2 步</text>
+<text x="150" y="439" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">收 + 加 + 发</text>
+<rect x="404" y="418" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="475.0" y="439" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 3 份</text>
+<rect x="554" y="418" width="142" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+<text x="625.0" y="439" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">第 0 份</text>
+<rect x="704" y="418" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="775.0" y="439" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 1 份</text>
+<rect x="854" y="418" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="925.0" y="439" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 2 份</text>
+<text x="40" y="475" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">第 3 步</text>
+<text x="150" y="475" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">收 + 加 + 发</text>
+<rect x="404" y="454" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="475.0" y="475" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 2 份</text>
+<rect x="554" y="454" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="625.0" y="475" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 3 份</text>
+<rect x="704" y="454" width="142" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+<text x="775.0" y="475" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">第 0 份</text>
+<rect x="854" y="454" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="925.0" y="475" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 1 份</text>
+<text x="40" y="511" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">第 4 步</text>
+<text x="150" y="511" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">收 + 加，算完，存 + 发</text>
+<rect x="404" y="490" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="475.0" y="511" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 1 份</text>
+<rect x="554" y="490" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="625.0" y="511" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 2 份</text>
+<rect x="704" y="490" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="775.0" y="511" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 3 份</text>
+<rect x="854" y="490" width="142" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+<text x="925.0" y="511" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">第 0 份</text>
+<text x="40" y="547" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">第 5 步</text>
+<text x="150" y="547" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">收 + 存 + 发</text>
+<rect x="404" y="526" width="142" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+<text x="475.0" y="547" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">第 0 份</text>
+<rect x="554" y="526" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="625.0" y="547" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 1 份</text>
+<rect x="704" y="526" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="775.0" y="547" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 2 份</text>
+<rect x="854" y="526" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="925.0" y="547" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 3 份</text>
+<text x="40" y="583" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">第 6 步</text>
+<text x="150" y="583" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">收 + 存 + 发</text>
+<rect x="404" y="562" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="475.0" y="583" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 3 份</text>
+<rect x="554" y="562" width="142" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+<text x="625.0" y="583" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">第 0 份</text>
+<rect x="704" y="562" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="775.0" y="583" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 1 份</text>
+<rect x="854" y="562" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="925.0" y="583" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 2 份</text>
+<text x="40" y="619" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">第 7 步</text>
+<text x="150" y="619" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">收 + 存</text>
+<rect x="404" y="598" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="475.0" y="619" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 2 份</text>
+<rect x="554" y="598" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="625.0" y="619" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 3 份</text>
+<rect x="704" y="598" width="142" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="2.4"/>
+<text x="775.0" y="619" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">第 0 份</text>
+<rect x="854" y="598" width="142" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="925.0" y="619" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第 1 份</text>
+<text x="1040" y="404" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">涂色的格子就是①里第 0 份走的路。</text>
+<text x="1040" y="430" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 只和两个邻居说话：</text>
+<text x="1040" y="454" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">从前驱收，往后继发。</text>
+<text x="1040" y="488" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">P 个 rank：每份传 2(P−1) 次。</text>
+<text x="1040" y="512" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一份太大就再切成片（≤ 512 KiB），</text>
+<text x="1040" y="536" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一片一片地重复这 7 步。</text>
+<path d="M40 646 L1440 646" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="672" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">③ 一次传输怎么对上：发的人等槽空，收的人等“到了”</text>
+<text x="240.0" y="706" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">发的一方（rank 1）</text>
+<text x="1240.0" y="706" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">收的一方（rank 2）</text>
+<rect x="40" y="718" width="400" height="56" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="240.0" y="741.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">等这个槽空出来</text>
+<text x="240.0" y="761.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">对端对这个槽的“读完了”够数</text>
+<rect x="1040" y="718" width="400" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1240.0" y="741.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">等“到了”够数</text>
+<text x="1240.0" y="761.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">盯着自己显存里的计数，最多等 10 s</text>
+<rect x="40" y="784" width="400" height="56" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="240.0" y="807.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">把算好的一片写进暂存区</text>
+<text x="240.0" y="827.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">归约的结果直接写在这里，不多拷一次</text>
+<rect x="1040" y="784" width="400" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1240.0" y="817.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">从工作区的槽里读，做归约或拷贝</text>
+<rect x="40" y="850" width="400" height="56" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="240.0" y="873.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">写 WQE，敲 doorbell</text>
+<text x="240.0" y="893.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">RDMA WRITE 数据 + “到了”加 1，不等完成</text>
+<rect x="1040" y="850" width="400" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1240.0" y="873.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">给发的人的“读完了”加 1</text>
+<text x="1240.0" y="893.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">这个槽可以再写了</text>
+<polygon points="1040.0,746.0 1030.3,753.2 1028.2,743.5" fill="#d97706"/>
+<path d="M440.0 878.0 L1032.2 747.7" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="700.0" y="770" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">网卡：数据进槽，“到了”加 1</text>
+<polygon points="440.0,890.0 451.0,885.0 451.0,895.0" fill="#7c3aed"/>
+<path d="M1040.0 890.0 L448.0 890.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="740.0" y="912" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">网卡：“读完了”加 1（下一次用这个槽时才等它）</text>
+<text x="40" y="950" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">两个槽轮流用：第 n 片用槽 n % 2，收的人等这个槽的“到了”数到 n / 2 + 1。所以发的人最多领先收的人两片；收的人没读完，发的人就停在第一步。</text>
+<text x="40" y="976" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：Ring 的 7 步（src/device_comm/device_collective/algorithms/ring/ring_all_reduce.cu:132–179）；收发原语</text>
+<text x="40" y="996" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（include/device_comm/device_collective/protocols/simple/simple_primitives.cuh:103–207、355–379）；等信号（include/device_comm/device_transfer/transfer_lane.cuh:182–215）。</text>
+</svg>

@@ -150,13 +150,12 @@ def fig_roles():
         f.arrow([(x + 135, 340), (x + 135, 372)], BLUE)
         f.text(x + 145, 362, "应用视图", size=14, fill=BLUE)
         # data plane
-        f.box(x + 50, 482, 148, 70, "Worker", ["集合通信"], color=GREEN, fill=SOFT[GREEN])
-        f.box(x + 212, 482, 148, 70, "P2P Proxy", ["send / recv"], color=GREEN, fill=SOFT[GREEN])
-        f.arrow([(x + 124, 446), (x + 124, 478)], MUTED)
+        f.box(x + 50, 482, 148, 70, "恢复线程", ["接 kernel 的故障"], color=GREEN, fill="#ffffff", head_size=16)
+        f.box(x + 212, 482, 148, 70, "设备运行时", ["排 kernel、换计划"], color=GREEN, fill=SOFT[GREEN], head_size=16)
         f.arrow([(x + 286, 446), (x + 286, 478)], MUTED)
-        f.text(x + 205, 468, "任务", size=14, fill=MUTED, anchor="middle")
-        f.box(x + 50, 588, 310, 56, "Transfer Engine（RDMA）", color=GREEN, head_size=17)
-        f.arrow([(x + 124, 552), (x + 124, 584)], GREEN)
+        f.text(x + 276, 468, "all_reduce", size=14, fill=MUTED, anchor="end")
+        f.box(x + 50, 588, 310, 56, "GPU kernel + 网卡（IBGDA）", color=GREEN, fill=SOFT[GREEN], head_size=17)
+        f.arrow([(x + 124, 584), (x + 124, 556)], RED)
         f.arrow([(x + 286, 552), (x + 286, 584)], GREEN)
         # failure evidence: worker -> agent, along the left edge
         f.arrow([(x + 50, 517), (x + 26, 517), (x + 26, 305), (x + 46, 305)], RED)
@@ -172,7 +171,7 @@ def fig_roles():
     f.arrow([(400, 616), (500, 616)], GREEN, both=True)
     f.arrow([(810, 616), (910, 616)], GREEN, both=True)
     f.arrow([(245, 644), (245, 690), (1065, 690), (1065, 644)], GREEN, both=True)
-    f.text(655, 716, "数据直接写进对端注册好的缓冲区，不经过 Coordinator", size=16, fill=GREEN,
+    f.text(655, 716, "kernel 让网卡把数据直接写进对端的显存，不经过 Coordinator，也不经过主机线程", size=16, fill=GREEN,
            anchor="middle")
 
     f.rect(40, 738, 14, 14, stroke=None, fill=BLUE, rx=3)
@@ -180,10 +179,10 @@ def fig_roles():
     f.rect(400, 738, 14, 14, stroke=None, fill=GREEN, rx=3)
     f.text(422, 751, "数据面：把数据送到，不做成员决定", size=15)
     f.rect(740, 738, 14, 14, stroke=None, fill=RED, rx=3)
-    f.text(762, 751, "失败观察：Worker 和 P2P Proxy 只上报，不改成员", size=15)
-    f.text(40, 782, "Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每个 Context 一个；Worker 每设备一个。",
+    f.text(762, 751, "失败观察：kernel 报给恢复线程，只上报，不改成员", size=15)
+    f.text(40, 782, "Communicator、设备运行时每个组一个；Agent、LinkManager、恢复线程每个进程一个；kernel 每次 all_reduce 一个。",
            size=15, fill=MUTED)
-    f.text(40, 810, "类名：CoordinatorHost、AgentHost、MooncakeCommunicator、MooncakeWorker、P2PProxy；角色名去掉 Host / Mooncake 前后缀。",
+    f.text(40, 810, "类名：CoordinatorHost、AgentHost、MooncakeCommunicator、DeviceCollectiveRuntime、DeviceCollectiveRecoveryWorker。",
            size=15, fill=MUTED)
     f.save()
 
@@ -379,106 +378,101 @@ def fig_fault():
 
 
 def fig_ownership():
-    f = Fig("pgr_ownership", 1480, 1010, "include/ 里的类：谁拥有谁",
-            "按归属范围分三栏：world 级、设备级、group 级。实线箭头是拥有，虚线箭头是只引用。")
+    f = Fig("pgr_ownership", 1480, 940, "include/ 里的类：谁拥有谁",
+            "按归属范围分三栏：world 级、设备级、group 级。实线箭头是拥有，虚线箭头是只引用。只画 IBGDA 路径用到的。")
     W_ = "#ffffff"
-    # context spans the world-level and device-level columns
-    f.rect(40, 100, 780, 700, stroke=LINE, fill="#f9fafb")
+    f.rect(40, 100, 780, 640, stroke=LINE, fill="#f9fafb")
     f.text(60, 132, "MooncakePGContext（每个 world 1 个；PyTorch 下每进程 1 个）", size=19, bold=True)
     lx, rx, w = 64, 474, 322
-    f.rect(52, 148, 346, 640, stroke=None, fill=SOFT[BLUE], rx=10)
+    f.rect(52, 148, 346, 580, stroke=None, fill=SOFT[BLUE], rx=10)
     f.text(lx, 172, "world 级：每个 world 1 份", size=15, fill=BLUE, bold=True)
-    f.rect(462, 148, 346, 640, stroke=None, fill=SOFT[GREEN], rx=10)
-    f.text(rx, 172, "设备级：每个设备 1 份，同设备的组共用", size=15, fill=GREEN, bold=True)
+    f.rect(462, 148, 346, 580, stroke=None, fill=SOFT[GREEN], rx=10)
+    f.text(rx, 172, "设备级：这块 GPU 上所有的组共用", size=15, fill=GREEN, bold=True)
 
-    ys = [184, 268, 352, 436, 520, 604]
+    ys = [184, 268, 352, 436]
     f.box(lx, ys[0], w, 64, "CoordinatorHost", ["状态机 + 执行线程 + RPC；仅 rank 0 创建"],
           color=ORANGE, fill=W_, head_size=17, line_size=13)
     f.box(lx, ys[1], w, 64, "AgentHost", ["AgentStateMachine + 执行线程 + RPC"],
           color=BLUE, fill=W_, head_size=17, line_size=13)
-    f.box(lx, ys[2], w, 64, "LinkManager", ["探测链路，1 个轮询线程"], color=BLUE, fill=W_, head_size=17, line_size=13)
-    f.box(lx, ys[3], w, 64, "TransferEngine", ["底层传输；自建或外部传入"], color=MUTED, fill=W_, head_size=17,
+    f.box(lx, ys[2], w, 64, "LinkManager", ["探测主机之间的链路，1 个轮询线程"], color=BLUE, fill=W_, head_size=17,
           line_size=13)
-    f.box(lx, ys[4], w, 64, "MooncakeWorkerManager", ["按设备号查表，没有就新建"], color=BLUE, fill=W_,
-          head_size=17, line_size=13)
-    f.box(lx, ys[5], w, 64, "P2PDeviceWorkerManager", ["按设备号查表，没有就新建"], color=BLUE, fill=W_,
-          head_size=17, line_size=13)
-    f.box(lx, 688, w, 86, "v2 数据面（仅 CUDA）",
-          ["StrongStream、DeviceTransferService、", "DeviceCollectiveWorkspace、…RecoveryWorker"],
-          color=PURPLE, fill=W_, dash=True, head_size=16, line_size=13)
-    f.box(rx, ys[4], w, 64, "MooncakeWorker", ["1 个线程，4 个任务槽（带组的裸指针）"],
-          color=GREEN, fill=W_, head_size=17, line_size=13)
-    f.box(rx, ys[5], w, 64, "P2PDeviceWorker", ["收发 2 个线程，2 个内存池"],
-          color=GREEN, fill=W_, head_size=17, line_size=13)
-    f.text(rx, 700, "MooncakeWorker 建了就活到 Context 销毁。", size=13, fill=MUTED)
-    f.text(rx, 722, "P2PDeviceWorker 随同设备最后一个", size=13, fill=MUTED)
-    f.text(rx, 744, "Communicator 销毁。", size=13, fill=MUTED)
-
-    # manager -> worker
-    f.arrow([(lx + w, ys[4] + 32), (rx, ys[4] + 32)], GREEN)
-    f.text(430, ys[4] + 24, "shared_ptr", size=12, fill=GREEN, anchor="middle")
-    f.text(430, ys[4] + 48, "一直保活", size=12, fill=GREEN, anchor="middle")
-    f.arrow([(lx + w, ys[5] + 20), (rx, ys[5] + 20)], GREEN, dash=True)
-    f.text(430, ys[5] + 12, "weak_ptr", size=12, fill=GREEN, anchor="middle")
-    f.text(430, ys[5] + 36, "只查表", size=12, fill=GREEN, anchor="middle")
-    # agent -> link manager
+    f.box(lx, ys[3], w, 64, "TransferEngine", ["LinkManager 探测链路时用"], color=MUTED, fill=W_, head_size=17,
+          line_size=13)
     f.arrow([(lx + 60, ys[1] + 64), (lx + 60, ys[2])], BLUE, dash=True)
     f.text(lx + 72, ys[2] - 6, "link_manager_（引用）", size=12, fill=BLUE)
 
+    f.box(rx, ys[0], w, 64, "StrongStream", ["这块 GPU 上的 all_reduce 排成一队"], color=GREEN, fill=W_,
+          head_size=17, line_size=13)
+    f.box(rx, ys[1], w, 64, "DeviceTransferService", ["对端可写的显存、路由表、RdmaRoute（QP）"], color=GREEN,
+          fill=W_, head_size=17, line_size=13)
+    f.box(rx, ys[2], w, 64, "DeviceCollectiveWorkspace", ["工作区 32 MiB，从上面那块显存里切"], color=GREEN,
+          fill=W_, head_size=17, line_size=13)
+    f.box(rx, ys[3], w, 64, "DeviceCollectiveRecoveryWorker", ["1 个线程，轮询每个组的控制信箱"], color=GREEN,
+          fill=W_, head_size=17, line_size=13)
+    f.arrow([(rx + 60, ys[1] + 64), (rx + 60, ys[2])], GREEN, dash=True)
+    for i, t in enumerate(("四个都是 Context 的成员（unique_ptr）。", "Context 初始化时建在当前这块 GPU 上，",
+                           "活到 Context 销毁。", "", "线程和大块显存都在这一栏：",
+                           "组再多，这些也不涨。")):
+        f.text(rx, 540 + i * 22, t, size=13, fill=MUTED)
+    for i, t in enumerate(("Coordinator、Agent、LinkManager", "是控制面，和走哪条数据路径无关。")):
+        f.text(lx, 540 + i * 22, t, size=13, fill=MUTED)
+
     # group-level column
-    f.rect(948, 148, 504, 640, stroke=None, fill=SOFT[PURPLE], rx=10)
+    f.rect(948, 148, 504, 580, stroke=None, fill=SOFT[PURPLE], rx=10)
     f.text(960, 172, "group 级：每个组 1 份（两个组就有两套）", size=15, fill=PURPLE, bold=True)
     f.box(960, 184, 480, 56, "MooncakeBackend", ["继承 c10d::ProcessGroup，经 C API 调下层"],
           color=MUTED, fill=W_, head_size=17, line_size=13)
     f.arrow([(1200, 240), (1200, 264)], MUTED)
     f.text(1212, 257, "comm_", size=13, fill=MUTED)
-    f.rect(960, 264, 480, 510, stroke=INK, fill=W_)
+    f.rect(960, 264, 480, 452, stroke=INK, fill=W_)
     f.text(980, 296, "MooncakeCommunicator", size=19, bold=True)
     cx, cw = 980, 440
-    f.box(cx, 312, cw, 74, "TransferGroupMeta", ["active_ranks、rank_order、各 peer 的缓冲区地址", "shared_ptr，可能比 Communicator 活得久"],
+    f.box(cx, 312, cw, 56, "TransferGroupMeta", ["active_ranks、rank_order、各成员的端点、epoch"],
           color=PURPLE, fill=W_, head_size=16, line_size=13)
-    f.box(cx, 406, cw, 54, "收发缓冲区", ["send_buffer_ / recv_buffer_，各两半"], color=PURPLE, fill=W_, head_size=16,
-          line_size=13)
-    f.box(cx, 480, cw, 54, "DeviceCollectiveRuntime", ["仅 v2，unique_ptr"], color=PURPLE, fill=W_,
-          dash=True, head_size=16, line_size=13)
-    f.box(cx, 598, cw, 78, "P2PProxy", ["每个 peer 的收发队列，credit / ack 控制区", "shared_ptr；它的 meta_ 指向 TransferGroupMeta"],
-          color=PURPLE, fill=W_, head_size=16, line_size=13)
-    f.text(cx, 716, "线程和大块内存都不在这一栏：组再多，", size=13, fill=MUTED)
-    f.text(cx, 738, "线程数和内存池也不涨。", size=13, fill=MUTED)
+    f.rect(cx, 384, cw, 250, stroke=PURPLE, fill=W_)
+    f.text(cx + 16, 410, "DeviceCollectiveRuntime（unique_ptr）", size=16, fill=PURPLE, bold=True)
+    inner = [("SimpleResources", "传输信号、每个对端的进度"), ("RingAllReduceAlgorithm", "Ring 的计划，放在显存里"),
+             ("控制信箱", "新计划进，故障报告出"), ("视图号信号", "邻居往这里写它的 epoch")]
+    for i, (n, d) in enumerate(inner):
+        yy = 424 + i * 50
+        f.rect(cx + 16, yy, cw - 32, 42, stroke=LINE, fill="#f9fafb", rx=8)
+        f.text(cx + 30, yy + 26, n, size=14, fill=PURPLE, bold=True)
+        f.text(cx + 220, yy + 26, d, size=13)
+    f.text(cx, 664, "Communicator 里还留着 legacy 路径的成员（Worker、", size=13, fill=MUTED)
+    f.text(cx, 686, "P2PProxy、4 块 16 MiB 的收发缓冲区），这里不画。", size=13, fill=MUTED)
 
-    # group -> world / device
     def ref(y, x_to, name, kind, c, dash):
         f.arrow([(960, y), (x_to, y)], c, dash=dash)
-        f.text(880, y - 8, name, size=12, fill=c, anchor="middle")
-        f.text(880, y + 16, kind, size=12, fill=c, anchor="middle")
-    ref(ys[1] + 32, lx + w, "agent_", "引用", BLUE, True)
-    ref(ys[3] - 28, 820, "context_", "引用", MUTED, True)
-    ref(ys[4] + 32, rx + w, "worker_", "shared_ptr", GREEN, False)
-    ref(ys[5] + 16, rx + w, "p2p_device_worker_", "shared_ptr", GREEN, False)
-    f.arrow([(rx + w, ys[5] + 48), (cx, ys[5] + 48)], ORANGE)
-    f.text(880, ys[5] + 78, "proxies_：shared_ptr，传完才放", size=12, fill=ORANGE, anchor="middle")
+        f.text(884, y - 8, name, size=12, fill=c, anchor="middle")
+        f.text(884, y + 16, kind, size=12, fill=c, anchor="middle")
+    ref(ys[0] + 32, rx + w, "strong_stream_", "引用", GREEN, True)
+    f.arrow([(960, 258), (430, 258), (430, 284), (lx + w, 284)], BLUE, dash=True)
+    f.text(884, 252, "agent_（引用）", size=12, fill=BLUE, anchor="middle")
+    ref(ys[1] + 48, rx + w, "transfer_service_", "引用", GREEN, True)
+    ref(ys[2] + 32, rx + w, "workspace_", "引用", GREEN, True)
+    ref(ys[3] + 32, rx + w, "recovery_worker_", "登记信箱", GREEN, True)
 
-    # legend
-    f.arrow([(40, 832), (100, 832)], INK)
-    f.text(112, 837, "拥有（shared_ptr）", size=14)
-    f.arrow([(290, 832), (350, 832)], INK, dash=True)
-    f.text(362, 837, "不拥有（引用、weak_ptr）", size=14)
-    f.text(590, 837, "画在 Context 或 Communicator 框里面 = 它的成员（值成员、unique_ptr 或 shared_ptr）", size=14, fill=MUTED)
+    f.arrow([(40, 772), (100, 772)], INK)
+    f.text(112, 777, "拥有", size=14)
+    f.arrow([(190, 772), (250, 772)], INK, dash=True)
+    f.text(262, 777, "不拥有（引用、裸指针）", size=14)
+    f.text(470, 777, "画在 Context 或 Communicator 框里面 = 它的成员", size=14, fill=MUTED)
 
-    f.text(40, 884, "三条主线怎么穿过这些类", size=19, bold=True)
+    f.text(40, 824, "三条主线怎么穿过这些类", size=19, bold=True)
     rows = [
-        ("一次 all_reduce", GREEN, "Backend → Communicator → MooncakeWorker → TransferGroupMeta → TransferEngine"),
-        ("一次成员变更", ORANGE, "CoordinatorHost → AgentHost → Communicator → TransferGroupMeta"),
-        ("一次失败上报", RED, "MooncakeWorker / P2PProxy → AgentHost → CoordinatorHost"),
+        ("一次 all_reduce", GREEN, "Backend → Communicator → DeviceCollectiveRuntime → kernel（Ring + Simple）→ 路由表 → 网卡"),
+        ("一次成员变更", ORANGE, "CoordinatorHost → AgentHost → Communicator → DeviceCollectiveRuntime → 控制信箱 → kernel"),
+        ("一次失败上报", RED, "kernel → 控制信箱 → RecoveryWorker → AgentHost → CoordinatorHost"),
     ]
     for i, (h, c, t) in enumerate(rows):
-        y = 918 + i * 30
+        y = 858 + i * 30
         f.text(40, y, h, size=16, fill=c, bold=True)
         f.text(190, y, t, size=16)
     f.save()
 
 
 if __name__ == "__main__":
-    for fn in (fig_seats, fig_roles, fig_states, fig_allreduce, fig_build, fig_fault, fig_ownership):
+    # fig_allreduce and fig_fault describe the legacy data path and are no longer generated.
+    for fn in (fig_seats, fig_roles, fig_states, fig_build, fig_ownership):
         fn()
     print("wrote", ", ".join(sorted(p.name for p in OUT.glob("pgr_*.svg"))))

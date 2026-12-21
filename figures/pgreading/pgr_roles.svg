@@ -24,21 +24,19 @@
 <polygon points="175.0,372.0 170.0,361.0 180.0,361.0" fill="#2563eb"/>
 <path d="M175.0 340.0 L175.0 364.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="185" y="362" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">应用视图</text>
-<rect x="90" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="164.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">Worker</text>
-<text x="164.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信</text>
+<rect x="90" y="482" width="148" height="70" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="164.0" y="511.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">恢复线程</text>
+<text x="164.0" y="534.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">接 kernel 的故障</text>
 <rect x="252" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="326.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">P2P Proxy</text>
-<text x="326.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">send / recv</text>
-<polygon points="164.0,478.0 159.0,467.0 169.0,467.0" fill="#6b7280"/>
-<path d="M164.0 446.0 L164.0 470.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="326.0" y="511.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">设备运行时</text>
+<text x="326.0" y="534.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">排 kernel、换计划</text>
 <polygon points="326.0,478.0 321.0,467.0 331.0,467.0" fill="#6b7280"/>
 <path d="M326.0 446.0 L326.0 470.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="245" y="468" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">任务</text>
-<rect x="90" y="588" width="310" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="245.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">Transfer Engine（RDMA）</text>
-<polygon points="164.0,584.0 159.0,573.0 169.0,573.0" fill="#059669"/>
-<path d="M164.0 552.0 L164.0 576.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="316" y="468" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">all_reduce</text>
+<rect x="90" y="588" width="310" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="245.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">GPU kernel + 网卡（IBGDA）</text>
+<polygon points="164.0,556.0 169.0,567.0 159.0,567.0" fill="#dc2626"/>
+<path d="M164.0 584.0 L164.0 564.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="326.0,584.0 321.0,573.0 331.0,573.0" fill="#059669"/>
 <path d="M326.0 552.0 L326.0 576.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="86.0,305.0 75.0,310.0 75.0,300.0" fill="#dc2626"/>
@@ -60,21 +58,19 @@
 <polygon points="585.0,372.0 580.0,361.0 590.0,361.0" fill="#2563eb"/>
 <path d="M585.0 340.0 L585.0 364.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="595" y="362" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">应用视图</text>
-<rect x="500" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="574.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">Worker</text>
-<text x="574.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信</text>
+<rect x="500" y="482" width="148" height="70" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="574.0" y="511.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">恢复线程</text>
+<text x="574.0" y="534.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">接 kernel 的故障</text>
 <rect x="662" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="736.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">P2P Proxy</text>
-<text x="736.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">send / recv</text>
-<polygon points="574.0,478.0 569.0,467.0 579.0,467.0" fill="#6b7280"/>
-<path d="M574.0 446.0 L574.0 470.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="736.0" y="511.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">设备运行时</text>
+<text x="736.0" y="534.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">排 kernel、换计划</text>
 <polygon points="736.0,478.0 731.0,467.0 741.0,467.0" fill="#6b7280"/>
 <path d="M736.0 446.0 L736.0 470.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="655" y="468" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">任务</text>
-<rect x="500" y="588" width="310" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="655.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">Transfer Engine（RDMA）</text>
-<polygon points="574.0,584.0 569.0,573.0 579.0,573.0" fill="#059669"/>
-<path d="M574.0 552.0 L574.0 576.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="726" y="468" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">all_reduce</text>
+<rect x="500" y="588" width="310" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="655.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">GPU kernel + 网卡（IBGDA）</text>
+<polygon points="574.0,556.0 579.0,567.0 569.0,567.0" fill="#dc2626"/>
+<path d="M574.0 584.0 L574.0 564.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="736.0,584.0 731.0,573.0 741.0,573.0" fill="#059669"/>
 <path d="M736.0 552.0 L736.0 576.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="496.0,305.0 485.0,310.0 485.0,300.0" fill="#dc2626"/>
@@ -96,21 +92,19 @@
 <polygon points="995.0,372.0 990.0,361.0 1000.0,361.0" fill="#2563eb"/>
 <path d="M995.0 340.0 L995.0 364.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="1005" y="362" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">应用视图</text>
-<rect x="910" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="984.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">Worker</text>
-<text x="984.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信</text>
+<rect x="910" y="482" width="148" height="70" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="984.0" y="511.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">恢复线程</text>
+<text x="984.0" y="534.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">接 kernel 的故障</text>
 <rect x="1072" y="482" width="148" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1146.0" y="512.5" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">P2P Proxy</text>
-<text x="1146.0" y="535.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">send / recv</text>
-<polygon points="984.0,478.0 979.0,467.0 989.0,467.0" fill="#6b7280"/>
-<path d="M984.0 446.0 L984.0 470.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1146.0" y="511.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">设备运行时</text>
+<text x="1146.0" y="534.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">排 kernel、换计划</text>
 <polygon points="1146.0,478.0 1141.0,467.0 1151.0,467.0" fill="#6b7280"/>
 <path d="M1146.0 446.0 L1146.0 470.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1065" y="468" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">任务</text>
-<rect x="910" y="588" width="310" height="56" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="1065.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">Transfer Engine（RDMA）</text>
-<polygon points="984.0,584.0 979.0,573.0 989.0,573.0" fill="#059669"/>
-<path d="M984.0 552.0 L984.0 576.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1136" y="468" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">all_reduce</text>
+<rect x="910" y="588" width="310" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1065.0" y="622.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">GPU kernel + 网卡（IBGDA）</text>
+<polygon points="984.0,556.0 989.0,567.0 979.0,567.0" fill="#dc2626"/>
+<path d="M984.0 584.0 L984.0 564.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1146.0,584.0 1141.0,573.0 1151.0,573.0" fill="#059669"/>
 <path d="M1146.0 552.0 L1146.0 576.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="906.0,305.0 895.0,310.0 895.0,300.0" fill="#dc2626"/>
@@ -135,13 +129,13 @@
 <polygon points="1065.0,644.0 1070.0,655.0 1060.0,655.0" fill="#059669"/>
 <polygon points="245.0,644.0 250.0,655.0 240.0,655.0" fill="#059669"/>
 <path d="M245.0 652.0 L245.0 690.0 L1065.0 690.0 L1065.0 652.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="655" y="716" font-size="16" fill="#059669" text-anchor="middle" font-weight="normal">数据直接写进对端注册好的缓冲区，不经过 Coordinator</text>
+<text x="655" y="716" font-size="16" fill="#059669" text-anchor="middle" font-weight="normal">kernel 让网卡把数据直接写进对端的显存，不经过 Coordinator，也不经过主机线程</text>
 <rect x="40" y="738" width="14" height="14" rx="3" fill="#2563eb"/>
 <text x="62" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">控制面：决定谁在组里，走 RPC，秒级</text>
 <rect x="400" y="738" width="14" height="14" rx="3" fill="#059669"/>
 <text x="422" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">数据面：把数据送到，不做成员决定</text>
 <rect x="740" y="738" width="14" height="14" rx="3" fill="#dc2626"/>
-<text x="762" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">失败观察：Worker 和 P2P Proxy 只上报，不改成员</text>
-<text x="40" y="782" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每个 Context 一个；Worker 每设备一个。</text>
-<text x="40" y="810" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">类名：CoordinatorHost、AgentHost、MooncakeCommunicator、MooncakeWorker、P2PProxy；角色名去掉 Host / Mooncake 前后缀。</text>
+<text x="762" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">失败观察：kernel 报给恢复线程，只上报，不改成员</text>
+<text x="40" y="782" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator、设备运行时每个组一个；Agent、LinkManager、恢复线程每个进程一个；kernel 每次 all_reduce 一个。</text>
+<text x="40" y="810" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">类名：CoordinatorHost、AgentHost、MooncakeCommunicator、DeviceCollectiveRuntime、DeviceCollectiveRecoveryWorker。</text>
 </svg>

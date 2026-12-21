@@ -111,8 +111,8 @@
 <text x="646" y="640" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">断链之后：发现、决定、重连分属三方</text>
 <rect x="610" y="672" width="264" height="76" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
 <text x="742.0" y="694.5" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">数据面发现</text>
-<text x="742.0" y="715.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">Worker、P2PProxy</text>
-<text x="742.0" y="736.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">传输失败 → 报给 Agent</text>
+<text x="742.0" y="715.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">kernel 等信号超时</text>
+<text x="742.0" y="736.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">恢复线程 → 报给 Agent</text>
 <rect x="893" y="672" width="264" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1025.0" y="694.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent 决定</text>
 <text x="1025.0" y="715.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">对端 Offline：停止重连</text>

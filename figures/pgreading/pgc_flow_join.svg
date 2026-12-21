@@ -37,10 +37,10 @@
 <text x="942.0" y="364" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">成员表不变：只有 rank 0</text>
 <rect x="150.0" y="392" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="162.0" y="416" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">5  publishLocalEndpoint（组 epoch 4）</text>
-<text x="162.0" y="438" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">公布缓冲区地址；CommCreate 返回</text>
+<text x="162.0" y="438" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">公布信号的位置；CommCreate 返回</text>
 <polygon points="740.0,422.0 729.0,427.0 729.0,417.0" fill="#2563eb"/>
 <path d="M550.0 422.0 L732.0 422.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="645.0" y="414" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">缓冲区地址</text>
+<text x="645.0" y="414" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">端点</text>
 <rect x="40" y="472" width="1400" height="48" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="740.0" y="505.0" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">这时两边的 all_reduce 都只算自己</text>
 <rect x="150.0" y="540" width="400" height="60" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>

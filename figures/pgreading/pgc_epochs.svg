@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="712" viewBox="0 0 1480 712" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">四种编号：怎么认出“这是旧的”</title>
-<desc id="desc">每种编号挡一类过期的东西：换掉的进程、旧的组视图、旧的缓冲区地址、上一次操作的标志。</desc>
+<desc id="desc">每种编号挡一类过期的东西：换掉的进程、旧的组视图、旧的 RDMA 连接、上一片的信号。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1480" height="712" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">四种编号：怎么认出“这是旧的”</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每种编号挡一类过期的东西：换掉的进程、旧的组视图、旧的缓冲区地址、上一次操作的标志。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每种编号挡一类过期的东西：换掉的进程、旧的组视图、旧的 RDMA 连接、上一片的信号。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
@@ -29,25 +29,28 @@
 <text x="56" y="350" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_communicator.cpp:1781</text>
 <text x="305.87200000000007" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">再挡一次</text>
 <rect x="40" y="363" width="6" height="14" rx="2" fill="#2563eb"/>
-<text x="56" y="375" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">p2p_proxy.cpp:300、771</text>
-<text x="241.28800000000004" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">重置前发的 credit 丢掉</text>
-<text x="40" y="407" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">endpoint_epoch</text>
+<text x="56" y="375" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">device_collective_kernel.cuh:38–84</text>
+<text x="337.32160000000005" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 开始前和邻居对一遍</text>
+<text x="40" y="407" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">传输端点版本</text>
 <rect x="40" y="424" width="6" height="14" rx="2" fill="#059669"/>
-<text x="56" y="436" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">coordinator.cpp:563</text>
-<text x="219.38560000000004" y="436" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">公布地址时加 1</text>
+<text x="56" y="436" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">coordinator.cpp:1075</text>
+<text x="227.24800000000005" y="436" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每出一份快照加 1</text>
 <rect x="40" y="449" width="6" height="14" rx="2" fill="#059669"/>
-<text x="56" y="461" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">agent.cpp:39–60</text>
-<text x="187.93600000000004" y="461" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">新旧视图不同就刷新地址</text>
-<text x="40" y="493" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">通信轮次</text>
-<rect x="40" y="510" width="6" height="14" rx="2" fill="#7c3aed"/>
-<text x="56" y="522" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_worker.cuh:60–75</text>
-<text x="266.56000000000006" y="522" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标志里的 tag</text>
+<text x="56" y="461" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">transfer_service.cpp:685</text>
+<text x="258.6976000000001" y="461" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只装比手里新的</text>
+<rect x="40" y="474" width="6" height="14" rx="2" fill="#059669"/>
+<text x="56" y="486" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">rdma_route.cpp:206–254</text>
+<text x="242.97280000000003" y="486" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">对端的 QP 信息变了：重置再连</text>
+<text x="40" y="518" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">传输计数</text>
 <rect x="40" y="535" width="6" height="14" rx="2" fill="#7c3aed"/>
-<text x="56" y="547" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_worker_thread.cpp:259</text>
-<text x="305.87200000000007" y="547" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">取号</text>
+<text x="56" y="547" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">simple_primitives.cuh:303–313</text>
+<text x="298.0096000000001" y="547" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">等到的数必须正好相等</text>
 <rect x="40" y="560" width="6" height="14" rx="2" fill="#7c3aed"/>
-<text x="56" y="572" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_worker_thread.cpp:720</text>
-<text x="305.87200000000007" y="572" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">等标志时核对轮次</text>
+<text x="56" y="572" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">simple_primitives.cuh:355–379</text>
+<text x="298.0096000000001" y="572" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写一片、读一片各加 1</text>
+<rect x="40" y="585" width="6" height="14" rx="2" fill="#7c3aed"/>
+<text x="56" y="597" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">simple_resources.cpp:143–152</text>
+<text x="290.14720000000005" y="597" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">换视图时全部清零</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
 <text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每种编号挡住一种旧东西（例：rank 3 的进程挂了，新进程顶替 rank 3）</text>
@@ -92,42 +95,42 @@
 <polygon points="1240.0,370.0 1229.0,375.0 1229.0,365.0" fill="#6b7280"/>
 <path d="M1222.0 370.0 L1232.0 370.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="610" y="436" width="6" height="92" rx="2" fill="#059669"/>
-<text x="626" y="454" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">endpoint_epoch</text>
-<text x="626" y="476" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">对端的内存注册换过没有？</text>
-<text x="626" y="494" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">每个 global rank 一个；每次公</text>
-<text x="626" y="512" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">布地址加 1</text>
+<text x="626" y="454" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">传输端点版本</text>
+<text x="626" y="476" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">到对端的 RDMA 连接还对吗？</text>
+<text x="626" y="494" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">整个 world 一个快照号；有新进</text>
+<text x="626" y="512" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">程带来新端点时加 1</text>
 <rect x="824" y="436" width="190" height="92" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="919.0" y="476.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 3 的缓冲区：第 1 版</text>
-<text x="919.0" y="496.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">本地缓存着怎么访问它</text>
+<text x="919.0" y="476.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">到 rank 3 的 QP</text>
+<text x="919.0" y="496.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">连着旧进程的 QP 号</text>
 <rect x="1032" y="436" width="190" height="92" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1127.0" y="476.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">新视图：rank 3 第 2 版</text>
-<text x="1127.0" y="496.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">地址可能一样</text>
+<text x="1127.0" y="476.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">新快照：rank 3 的端点变了</text>
+<text x="1127.0" y="496.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">新进程的 QP 号、rkey</text>
 <polygon points="1032.0,482.0 1021.0,487.0 1021.0,477.0" fill="#6b7280"/>
 <path d="M1014.0 482.0 L1024.0 482.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1240" y="436" width="190" height="92" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
-<text x="1335.0" y="466.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1 ≠ 2：重新打开</text>
-<text x="1335.0" y="486.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">否则拿旧的访问凭证</text>
-<text x="1335.0" y="506.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">（rkey）去写新内存</text>
+<text x="1335.0" y="466.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">不一样：重置再连</text>
+<text x="1335.0" y="486.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">否则 WQE 发给</text>
+<text x="1335.0" y="506.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">已经不存在的 QP</text>
 <polygon points="1240.0,482.0 1229.0,487.0 1229.0,477.0" fill="#6b7280"/>
 <path d="M1222.0 482.0 L1232.0 482.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="610" y="548" width="6" height="92" rx="2" fill="#7c3aed"/>
-<text x="626" y="566" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">通信轮次</text>
-<text x="626" y="588" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">这个标志是不是这一次操作的？</text>
-<text x="626" y="606" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">每组、每 rank、每半块一个；每</text>
-<text x="626" y="624" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">跑一片加 1</text>
+<text x="626" y="566" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">传输计数</text>
+<text x="626" y="588" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">这个“到了”是不是这一片的？</text>
+<text x="626" y="606" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">每（通道，对端，槽）一个；写一</text>
+<text x="626" y="624" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">片加 1，换视图清零</text>
 <rect x="824" y="548" width="190" height="92" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="919.0" y="588.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">在等：标志组 1，轮次 7</text>
-<text x="919.0" y="608.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">这一片的标志</text>
+<text x="919.0" y="588.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">在等：槽 0 的“到了” = 4</text>
+<text x="919.0" y="608.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">第 6 片用槽 0 的第 4 次</text>
 <rect x="1032" y="548" width="190" height="92" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1127.0" y="588.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">格子里是轮次 5 的标志</text>
-<text x="1127.0" y="608.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">同一组上更早一轮，晚到</text>
+<text x="1127.0" y="588.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">看到的是 3</text>
+<text x="1127.0" y="608.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">上一次写这个槽留下的</text>
 <polygon points="1032.0,594.0 1021.0,599.0 1021.0,589.0" fill="#6b7280"/>
 <path d="M1014.0 594.0 L1024.0 594.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1240" y="548" width="190" height="92" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
-<text x="1335.0" y="578.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">5 ≠ 7：不算数</text>
-<text x="1335.0" y="598.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">继续等；否则没写完的</text>
-<text x="1335.0" y="618.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">数据被当成写完去归约</text>
+<text x="1335.0" y="578.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">3 ≠ 4：继续等</text>
+<text x="1335.0" y="598.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">超过 4 也算出错：</text>
+<text x="1335.0" y="618.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">按对端故障处理</text>
 <polygon points="1240.0,594.0 1229.0,599.0 1229.0,589.0" fill="#6b7280"/>
 <path d="M1222.0 594.0 L1232.0 594.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="666" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">等待同步标志只检查轮次，不检查发送进程代数（mooncake_worker_thread.cpp:720）；核对已读计数时才比较完整的 tag。</text>
+<text x="610" y="666" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">传输计数里不带进程代数。靠两件事保证两边数的是同一段历史：换视图时两边都清零；每次 all_reduce 开始前先对组 epoch。</text>
 </svg>

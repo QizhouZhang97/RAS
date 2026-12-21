@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="826" viewBox="0 0 1480 826" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">成员变化怎么进到 kernel 里</title>
+<desc id="desc">rank 3 接回来。两样东西要换：到 rank 3 的 RDMA 连接（整个进程一份），和这个组的 Ring 计划（每组一份）。epoch 的数字是举例。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="826" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">成员变化怎么进到 kernel 里</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 接回来。两样东西要换：到 rank 3 的 RDMA 连接（整个进程一份），和这个组的 Ring 计划（每组一份）。epoch 的数字是举例。</text>
+<text x="40" y="128" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">① 连接：rank 3 的新进程带来新的地址和 QP 号</text>
+<text x="170.4" y="158" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 的 Agent</text>
+<rect x="40.0" y="166" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="170.4" y="193.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">上报端点</text>
+<text x="170.4" y="213.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">显存地址、rkey</text>
+<text x="170.4" y="233.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">每个 QP 的编号</text>
+<text x="455.20000000000005" y="158" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Coordinator</text>
+<rect x="324.8" y="166" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="455.20000000000005" y="193.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">出一份快照</text>
+<text x="455.20000000000005" y="213.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">所有在线 rank 的端点</text>
+<text x="455.20000000000005" y="233.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">带版本号，推给大家</text>
+<polygon points="324.8,208.0 313.8,213.0 313.8,203.0" fill="#6b7280"/>
+<path d="M300.8 208.0 L316.8 208.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="740.0" y="158" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">每个 rank 的 Agent</text>
+<rect x="609.6" y="166" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="740.0" y="193.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">让 kernel 停一下</text>
+<text x="740.0" y="213.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">正在跑的等它跑完</text>
+<text x="740.0" y="233.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">新来的停在入口</text>
+<polygon points="609.6,208.0 598.6,213.0 598.6,203.0" fill="#6b7280"/>
+<path d="M585.6 208.0 L601.6 208.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1024.8000000000002" y="158" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">同上</text>
+<rect x="894.4000000000001" y="166" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1024.8000000000002" y="193.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">连 QP，换路由表</text>
+<text x="1024.8000000000002" y="213.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">到 rank 3 的 QP 先重置</text>
+<text x="1024.8000000000002" y="233.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">再按新编号连上</text>
+<polygon points="894.4,208.0 883.4,213.0 883.4,203.0" fill="#6b7280"/>
+<path d="M870.4 208.0 L886.4 208.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1309.6000000000001" y="158" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">同上</text>
+<rect x="1179.2" y="166" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1309.6000000000001" y="193.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">放行，回执</text>
+<text x="1309.6000000000001" y="213.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">20 s 内没回执</text>
+<text x="1309.6000000000001" y="233.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">按掉线处理</text>
+<polygon points="1179.2,208.0 1168.2,213.0 1168.2,203.0" fill="#6b7280"/>
+<path d="M1155.2 208.0 L1171.2 208.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="40" y="270" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所有参与者都回执（或被判掉线）后，Coordinator 才把 rank 3 的设备链路算作通的；链路不通的 rank 不会被判为健康。</text>
+<text x="40" y="312" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">② 计划：这个组的 Ring 里多了一个人</text>
+<text x="170.4" y="342" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Coordinator → Agent</text>
+<rect x="40.0" y="350" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="170.4" y="387.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">新视图到了</text>
+<text x="170.4" y="407.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">epoch 9：rank 0–3 活跃</text>
+<text x="455.20000000000005" y="342" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Communicator（主机）</text>
+<rect x="324.8" y="350" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="455.20000000000005" y="377.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">算出新计划</text>
+<text x="455.20000000000005" y="397.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我的前驱、后继是谁</text>
+<text x="455.20000000000005" y="417.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">它们的工作区和信号在哪</text>
+<polygon points="324.8,392.0 313.8,397.0 313.8,387.0" fill="#6b7280"/>
+<path d="M300.8 392.0 L316.8 392.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="740.0" y="342" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">同上</text>
+<rect x="609.6" y="350" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="740.0" y="377.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">放进控制信箱</text>
+<text x="740.0" y="397.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">计划 + 信号清零 + 进度清零</text>
+<text x="740.0" y="417.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">打包成一次更新</text>
+<polygon points="609.6,392.0 598.6,397.0 598.6,387.0" fill="#6b7280"/>
+<path d="M585.6 392.0 L601.6 392.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1024.8000000000002" y="342" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">kernel</text>
+<rect x="894.4000000000001" y="350" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1024.8000000000002" y="377.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">取出来，换上</text>
+<text x="1024.8000000000002" y="397.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">下一个 all_reduce 的 kernel</text>
+<text x="1024.8000000000002" y="417.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">一开始就做</text>
+<polygon points="894.4,392.0 883.4,397.0 883.4,387.0" fill="#6b7280"/>
+<path d="M870.4 392.0 L886.4 392.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1309.6000000000001" y="342" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">kernel ↔ 邻居的 kernel</text>
+<rect x="1179.2" y="350" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1309.6000000000001" y="377.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">和邻居对视图号</text>
+<text x="1309.6000000000001" y="397.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">互相写 epoch = 9</text>
+<text x="1309.6000000000001" y="417.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">对上了才开始传数据</text>
+<polygon points="1179.2,392.0 1168.2,397.0 1168.2,387.0" fill="#6b7280"/>
+<path d="M1155.2 392.0 L1171.2 392.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="40" y="454" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">主机不直接改 kernel 用的数据，只往信箱里放；kernel 在两次 all_reduce 之间自己换，所以不会换到一半。连续来几个视图，信箱里只留最新的。</text>
+<path d="M40 484 L1440 484" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="510" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">③ 为什么要对视图号：两边换计划的时刻不一样</text>
+<rect x="40" y="530" width="680.0" height="150" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="56" y="558" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">两边都换好了</text>
+<rect x="56" y="576" width="200" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="156.0" y="603.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="156.0" y="623.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">计划 epoch 9</text>
+<text x="156.0" y="643.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">信号、进度都是 0</text>
+<rect x="504.0" y="576" width="200" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="604.0" y="603.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="604.0" y="623.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">计划 epoch 9</text>
+<text x="604.0" y="643.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">信号、进度都是 0</text>
+<polygon points="504.0,606.0 493.0,611.0 493.0,601.0" fill="#059669"/>
+<path d="M256.0 606.0 L496.0 606.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="256.0,634.0 267.0,629.0 267.0,639.0" fill="#059669"/>
+<path d="M504.0 634.0 L264.0 634.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="380.0" y="598" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">9</text>
+<text x="380.0" y="654" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">9</text>
+<text x="380.0" y="626" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">相等，开始传</text>
+<rect x="760.0" y="530" width="680.0" height="150" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<text x="776.0" y="558" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">rank 3 还没换</text>
+<rect x="776.0" y="576" width="200" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="876.0" y="603.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="876.0" y="623.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">计划 epoch 9</text>
+<text x="876.0" y="643.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等 rank 3 写来 9</text>
+<rect x="1224.0" y="576" width="200" height="84" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1324.0" y="603.0" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="1324.0" y="623.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">计划还是 epoch 8</text>
+<text x="1324.0" y="643.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">或者还没开始</text>
+<polygon points="1224.0,606.0 1213.0,611.0 1213.0,601.0" fill="#059669"/>
+<path d="M976.0 606.0 L1216.0 606.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="976.0,634.0 987.0,629.0 987.0,639.0" fill="#dc2626"/>
+<path d="M1224.0 634.0 L984.0 634.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="1100.0" y="598" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">9</text>
+<text x="1100.0" y="654" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">8，或一直没来</text>
+<text x="40" y="706" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">右边的情况：rank 2 等到的不是 9，或者等了 10 s 没等到，这一次 all_reduce 就按“rank 3 出故障”处理，不会拿旧的计数去传数据。信号和进度在换计划时一起清零，所以对上视图号之后，两边都从</text>
+<text x="40" y="730" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">0 开始数。</text>
+<text x="40" y="756" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：路由安装（src/device_comm/device_transfer/transfer_service.cpp:679–723、…/rdma_route/rdma_route.cpp:170–269）；快照（src/control_plane/coordinator.cpp:1021–1097）；applyGroupView 和打包发布</text>
+<text x="40" y="776" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（src/device_comm/device_collective/device_collective.cpp:232–262、469–528）；清零（…/protocols/simple/simple_resources.cpp:143–152）；对视图号</text>
+<text x="40" y="796" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（include/device_comm/device_collective/device_collective_kernel.cuh:38–84）。</text>
+</svg>

@@ -292,12 +292,23 @@ def fig_communicator():
     y += 228
 
     y = head(f, x, y, 2, "三个模式（第三行：此时 all_reduce 的范围）")
+    y += 26
+    bw3, g3 = 264, 19
+    f.arrow([(x + 2 * (bw3 + g3) + 60, y), (x + 2 * (bw3 + g3) + 60, y - 18), (x + bw3 + g3 + 200, y - 18),
+             (x + bw3 + g3 + 200, y)], ORANGE)
+    f.text(x + bw3 + g3 + 300, y - 24, "被摘后原位接回：再调 joinGroup", size=12, fill=ORANGE, anchor="middle")
+    y0 = y
     y = chain(f, x, y, [
         ("Isolated", ["刚建好，成员表 = 只有自己", "all_reduce 只算自己"], MUTED),
         ("Quiescing", ["调了 joinGroup：拒绝新操作，排空", "调用方阻塞在 join"], ORANGE),
         ("Normal", ["视图里自己是 Active，成员表照抄", "all_reduce 算全组"], GREEN),
-    ], 264, h=84, gap=19, head_size=16, line_size=13) + 28
-    y = note(f, x, y, "创始成员从 Isolated 直接进 Normal，不经过 Quiescing。被摘除的 rank 不退回 Isolated：留在 Normal，自己那位是 0，下一次集合通信直接报错；它原位接回时走 Normal → Quiescing → Normal。")
+    ], bw3, h=84, gap=g3, head_size=16, line_size=13)
+    f.arrow([(x + 80, y0 + 84), (x + 80, y0 + 106), (x + 2 * (bw3 + g3) + 80, y0 + 106),
+             (x + 2 * (bw3 + g3) + 80, y0 + 84)], GREEN)
+    f.text(x + bw3 + g3 + 132, y0 + 124, "创始成员：建组完成就直接进 Normal，不经过 Quiescing", size=12, fill=GREEN,
+           anchor="middle")
+    y += 62
+    y = note(f, x, y, "被摘除的 rank 不退回 Isolated：留在 Normal，成员表里自己那位是 0，下一次集合通信直接报错。")
 
     y = head(f, x, y + 26, 3, "每次操作前的检查（checkOpState，:839–864）")
     for a, b, c in [
@@ -647,7 +658,7 @@ def fig_worker():
     ], sc)
 
     x = RX
-    y = head(f, x, 166, 1, "数据怎么传（2 个 rank 的 all_reduce，一片数据）")
+    y = head(f, x, 166, 1, "数据怎么传（2 个 rank 的 all_reduce；大张量切成片，这里看一片）")
     for i, name in enumerate(("rank 0 的接收缓冲区（一半）", "rank 1 的接收缓冲区（一半）")):
         xx = x + i * 430
         f.text(xx, y + 12, name, size=14, bold=True)
@@ -662,6 +673,18 @@ def fig_worker():
         ("③ 归约", ["收齐标志后算进用户缓冲区", "已读计数加 1"], GREEN),
     ], 264, h=78, gap=19, head_size=15, line_size=13) + 28
     y = note(f, x, y, "单向 WRITE，被写的一方收不到任何通知，所以数据之后要再写一个标志。")
+    f.text(x, y + 10, "一个任务槽装一片；Worker 线程轮流推进 4 个槽，每个槽走这几个状态：", size=14)
+    y += 24
+    states = [("IDLE", "空闲，取任务", MUTED), ("AWAITING_READERS", "等对端读完上一片，然后 ①", BLUE),
+              ("TRANSFERRED_1", "数据写完，做 ②", ORANGE), ("SIGNALED_1", "等齐所有人的标志", ORANGE),
+              ("收尾", "做 ③，上报失败", GREEN)]
+    sw_, sg = 152, 17
+    for k, (nm, ds, c) in enumerate(states):
+        sx = x + k * (sw_ + sg)
+        f.box(sx, y, sw_, 50, nm, [ds], color=c, fill="#ffffff", head_size=12, line_size=11)
+        if k:
+            f.arrow([(sx - sg, y + 25), (sx, y + 25)], MUTED)
+    y += 74
     y = sub(f, x, y + 8, "传输失败处理")
     y = note(f, x, y, "标记该 rank、跳过、其余照常；失败的 rank 写进失败提示数组并上报 Agent，由 Coordinator 决定摘谁。")
     y = warn(f, x, y, "传输失败不会让集合通信返回错误；对端活着但卡住不算失败，会一直等。")

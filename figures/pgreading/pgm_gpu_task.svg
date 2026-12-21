@@ -14,7 +14,7 @@
 <text x="493.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">kernel 按排队顺序执行</text>
 <path d="M493.0 162 L493.0 1150" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="684" y="110" width="172" height="52" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="770.0" y="133" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">任务槽 tasks_[2]</text>
+<text x="770.0" y="133" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">任务槽 tasks_[0..3]</text>
 <text x="770.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">主机内存，GPU 也能读写</text>
 <path d="M770.0 162 L770.0 1150" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="916" y="110" width="262" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
@@ -32,8 +32,20 @@
 <text x="171.0" y="260.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">→ worker_-&gt;putTaskCuda()</text>
 <rect x="40" y="278" width="262" height="62" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="171.0" y="294.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">② 选槽</text>
-<text x="171.0" y="314.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">两个 GPU 槽轮着用：这次槽 2，下次槽 3</text>
-<text x="171.0" y="334.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">每个槽配一条专用的 GPU 流</text>
+<text x="171.0" y="314.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">4 个槽：0、1 给 CPU，2、3 给 GPU</text>
+<text x="171.0" y="334.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">GPU 的两个轮着用，各配一条专用的流</text>
+<rect x="684.0" y="300" width="39.0" height="40" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="703.5" y="325" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">[0]</text>
+<rect x="727.0" y="300" width="39.0" height="40" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="746.5" y="325" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">[1]</text>
+<rect x="770.0" y="300" width="39.0" height="40" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="789.5" y="325" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">[2]</text>
+<rect x="813.0" y="300" width="39.0" height="40" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="832.5" y="325" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">[3]</text>
+<text x="725.0" y="292" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">CPU 用</text>
+<text x="811.0" y="292" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">GPU 用</text>
+<text x="789.5" y="358" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">这次</text>
+<text x="832.5" y="358" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">下次</text>
 <rect x="40" y="352" width="262" height="62" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="171.0" y="368.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">③ 往这条流上排 4 个 kernel</text>
 <text x="171.0" y="388.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">只排队，不等它们执行</text>
@@ -64,7 +76,7 @@
 <text x="493.0" y="656.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">片的大小、用哪一块、哪个组</text>
 <text x="493.0" y="676.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">然后 active = 1</text>
 <rect x="684" y="620" width="172" height="62" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="770.0" y="646.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">active = 1</text>
+<text x="770.0" y="646.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">[2] active = 1</text>
 <text x="770.0" y="666.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">参数已填好</text>
 <polygon points="684.0,651.0 673.0,656.0 673.0,646.0" fill="#059669"/>
 <path d="M624.0 651.0 L676.0 651.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
@@ -122,7 +134,7 @@
 <text x="1047.0" y="1026.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">⑩ 放开任务槽</text>
 <text x="1047.0" y="1046.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">active = 0</text>
 <rect x="684" y="1000" width="172" height="62" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="770.0" y="1026.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">active = 0</text>
+<text x="770.0" y="1026.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">[2] active = 0</text>
 <text x="770.0" y="1046.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">槽空了</text>
 <polygon points="856.0,1031.0 867.0,1026.0 867.0,1036.0" fill="#7c3aed"/>
 <path d="M916.0 1031.0 L864.0 1031.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>

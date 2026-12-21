@@ -310,7 +310,7 @@ def fig_gpu_task():
             "默认的 legacy GPU 路径，一片数据。调用方只是往一条 GPU 流上排 kernel；真正的传输由主机上的 Worker 线程做，两边通过一个任务槽交接。")
     lanes = [("应用线程", "调用 all_reduce 的线程", BLUE, 40, 262),
              ("GPU：这个槽专用的流", "kernel 按排队顺序执行", GREEN, 362, 262),
-             ("任务槽 tasks_[2]", "主机内存，GPU 也能读写", ORANGE, 684, 172),
+             ("任务槽 tasks_[0..3]", "主机内存，GPU 也能读写", ORANGE, 684, 172),
              ("Worker 线程", "主机上，每设备 1 个", PURPLE, 916, 262),
              ("对端 rank", "经 Transfer Engine", MUTED, 1238, 202)]
     top, bottom = 110, 1150
@@ -339,7 +339,19 @@ def fig_gpu_task():
     f.text(40, y, "提交（在调用方线程上，很快返回）", size=15, bold=True)
     y += 14
     step(0, y, "① all_reduce(GPU 张量)", ["Communicator 检查模式和名单", "→ worker_->putTaskCuda()"])
-    step(0, y + 74, "② 选槽", ["两个 GPU 槽轮着用：这次槽 2，下次槽 3", "每个槽配一条专用的 GPU 流"])
+    step(0, y + 74, "② 选槽", ["4 个槽：0、1 给 CPU，2、3 给 GPU", "GPU 的两个轮着用，各配一条专用的流"])
+    tx, tw, _ = L[2]
+    cw = tw / 4
+    for k in range(4):
+        gpu = k >= 2
+        f.rect(tx + k * cw, y + 96, cw - 4, 40, stroke=ORANGE if gpu else MUTED,
+               fill=SOFT[ORANGE] if k == 2 else "#ffffff" if gpu else GREY, rx=5)
+        f.text(tx + k * cw + (cw - 4) / 2, y + 121, "[%d]" % k, size=13,
+               fill=ORANGE if gpu else MUTED, anchor="middle", bold=True)
+    f.text(tx + cw - 2, y + 88, "CPU 用", size=12, fill=MUTED, anchor="middle")
+    f.text(tx + 3 * cw - 2, y + 88, "GPU 用", size=12, fill=ORANGE, anchor="middle", bold=True)
+    f.text(tx + 2 * cw + (cw - 4) / 2, y + 154, "这次", size=12, fill=ORANGE, anchor="middle", bold=True)
+    f.text(tx + 3 * cw + (cw - 4) / 2, y + 154, "下次", size=12, fill=MUTED, anchor="middle")
     ym = step(0, y + 148, "③ 往这条流上排 4 个 kernel", ["只排队，不等它们执行", "大张量切成几片，就排几组"])
     qx, qw, _ = L[1]
     for k, t in enumerate(("a  拷进发送区", "b  enqueueTaskKernel", "c  归约 kernel", "d  readDoneKernel")):
@@ -357,7 +369,7 @@ def fig_gpu_task():
     step(1, y, "a  拷进发送区", ["用户张量 → 本组发送区的一块", "都在 GPU 显存里"])
     y += 76
     yb = step(1, y, "b  把任务写进槽", ["片的大小、用哪一块、哪个组", "然后 active = 1"])
-    step(2, y, "active = 1", ["参数已填好"], c=ORANGE, fill=SOFT[ORANGE])
+    step(2, y, "[2] active = 1", ["参数已填好"], c=ORANGE, fill=SOFT[ORANGE])
     link(1, 2, yb, "写", GREEN)
     yw = step(3, y, "⑤ 轮询到 active", ["取这一块的轮次号", "bufferHalfRuns 加 1"])
     link(2, 3, yw, "看到", PURPLE)
@@ -385,7 +397,7 @@ def fig_gpu_task():
     link(4, 3, yy, "WRITE", MUTED)
     y += 76
     yy = step(3, y, "⑩ 放开任务槽", ["active = 0"])
-    step(2, y, "active = 0", ["槽空了"], c=ORANGE)
+    step(2, y, "[2] active = 0", ["槽空了"], c=ORANGE)
     link(3, 2, yy, "清", PURPLE)
     step(1, y, "b  返回", ["kernel 看到 active = 0"])
     link(2, 1, yy, "看到", GREEN)

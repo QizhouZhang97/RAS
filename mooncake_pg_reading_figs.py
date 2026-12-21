@@ -365,88 +365,100 @@ def fig_fault():
 
 
 def fig_ownership():
-    f = Fig("pgr_ownership", 1480, 830, "include/ 里的类：谁拥有谁",
-            "一个 world 里所有组共用的东西放在 Context 里，每个组独有的东西放在 Communicator 里。实线箭头是拥有，虚线箭头是只引用。")
-    # per-world context
-    f.rect(40, 110, 780, 510, stroke=LINE, fill="#f9fafb")
-    f.text(60, 142, "MooncakePGContext（每个 world 1 个；PyTorch 下每进程 1 个）", size=19, bold=True)
-    lx, rx, w = 60, 470, 330
-    f.box(lx, 160, w, 78, "CoordinatorHost", ["状态机 + 执行线程 + RPC", "unique_ptr，仅 rank 0 创建"],
-          color=ORANGE, fill=SOFT[ORANGE], head_size=17, line_size=14)
-    f.box(rx, 160, w, 78, "AgentHost", ["AgentStateMachine + 执行线程 + RPC", "unique_ptr"],
-          color=BLUE, fill=SOFT[BLUE], head_size=17, line_size=14)
-    f.box(lx, 268, w, 64, "TransferEngine", ["底层传输；自建或外部传入"], color=MUTED, head_size=17, line_size=14)
-    f.box(rx, 268, w, 64, "LinkManager", ["值成员；探测链路，1 个轮询线程"], color=BLUE, head_size=17, line_size=14)
-    f.box(lx, 350, w, 78, "MooncakeWorkerManager", ["值成员", "按设备号查表，没有就新建"],
-          color=GREEN, head_size=17, line_size=14)
-    f.box(rx, 350, w, 78, "MooncakeWorker", ["每设备 1 个；1 个线程，4 个任务槽", "任务槽带 TransferGroupMeta 的裸指针"],
-          color=GREEN, fill=SOFT[GREEN], head_size=17, line_size=14)
-    f.box(lx, 446, w, 78, "P2PDeviceWorkerManager", ["值成员", "按设备号查表，没有就新建"],
-          color=GREEN, head_size=17, line_size=14)
-    f.box(rx, 446, w, 78, "P2PDeviceWorker", ["每设备 1 个；收发 2 个线程，2 个内存池", "随最后一个 Communicator 销毁"],
-          color=GREEN, fill=SOFT[GREEN], head_size=17, line_size=14)
-    f.box(lx, 542, 740, 60, "v2 数据面（仅 CUDA，都是 unique_ptr）",
-          ["StrongStream、DeviceTransferService、DeviceCollectiveWorkspace、DeviceCollectiveRecoveryWorker"],
-          color=PURPLE, fill=SOFT[PURPLE], dash=True, head_size=16, line_size=14)
+    f = Fig("pgr_ownership", 1480, 1010, "include/ 里的类：谁拥有谁",
+            "按归属范围分三栏：world 级、设备级、group 级。实线箭头是拥有，虚线箭头是只引用。")
+    W_ = "#ffffff"
+    # context spans the world-level and device-level columns
+    f.rect(40, 100, 780, 700, stroke=LINE, fill="#f9fafb")
+    f.text(60, 132, "MooncakePGContext（每个 world 1 个；PyTorch 下每进程 1 个）", size=19, bold=True)
+    lx, rx, w = 64, 474, 322
+    f.rect(52, 148, 346, 640, stroke=None, fill=SOFT[BLUE], rx=10)
+    f.text(lx, 172, "world 级：每个 world 1 份", size=15, fill=BLUE, bold=True)
+    f.rect(462, 148, 346, 640, stroke=None, fill=SOFT[GREEN], rx=10)
+    f.text(rx, 172, "设备级：每个设备 1 份，同设备的组共用", size=15, fill=GREEN, bold=True)
+
+    ys = [184, 268, 352, 436, 520, 604]
+    f.box(lx, ys[0], w, 64, "CoordinatorHost", ["状态机 + 执行线程 + RPC；仅 rank 0 创建"],
+          color=ORANGE, fill=W_, head_size=17, line_size=13)
+    f.box(lx, ys[1], w, 64, "AgentHost", ["AgentStateMachine + 执行线程 + RPC"],
+          color=BLUE, fill=W_, head_size=17, line_size=13)
+    f.box(lx, ys[2], w, 64, "LinkManager", ["探测链路，1 个轮询线程"], color=BLUE, fill=W_, head_size=17, line_size=13)
+    f.box(lx, ys[3], w, 64, "TransferEngine", ["底层传输；自建或外部传入"], color=MUTED, fill=W_, head_size=17,
+          line_size=13)
+    f.box(lx, ys[4], w, 64, "MooncakeWorkerManager", ["按设备号查表，没有就新建"], color=BLUE, fill=W_,
+          head_size=17, line_size=13)
+    f.box(lx, ys[5], w, 64, "P2PDeviceWorkerManager", ["按设备号查表，没有就新建"], color=BLUE, fill=W_,
+          head_size=17, line_size=13)
+    f.box(lx, 688, w, 86, "v2 数据面（仅 CUDA）",
+          ["StrongStream、DeviceTransferService、", "DeviceCollectiveWorkspace、…RecoveryWorker"],
+          color=PURPLE, fill=W_, dash=True, head_size=16, line_size=13)
+    f.box(rx, ys[4], w, 64, "MooncakeWorker", ["1 个线程，4 个任务槽（带组的裸指针）"],
+          color=GREEN, fill=W_, head_size=17, line_size=13)
+    f.box(rx, ys[5], w, 64, "P2PDeviceWorker", ["收发 2 个线程，2 个内存池"],
+          color=GREEN, fill=W_, head_size=17, line_size=13)
+    f.text(rx, 700, "MooncakeWorker 建了就活到 Context 销毁。", size=13, fill=MUTED)
+    f.text(rx, 722, "P2PDeviceWorker 随同设备最后一个", size=13, fill=MUTED)
+    f.text(rx, 744, "Communicator 销毁。", size=13, fill=MUTED)
 
     # manager -> worker
-    f.arrow([(lx + w, 389), (rx, 389)], GREEN)
-    f.text(430, 381, "shared_ptr", size=12, fill=GREEN, anchor="middle")
-    f.text(430, 405, "一直保活", size=12, fill=GREEN, anchor="middle")
-    f.arrow([(lx + w, 485), (rx, 485)], GREEN, dash=True)
-    f.text(430, 477, "weak_ptr", size=12, fill=GREEN, anchor="middle")
-    f.text(430, 501, "只查表", size=12, fill=GREEN, anchor="middle")
+    f.arrow([(lx + w, ys[4] + 32), (rx, ys[4] + 32)], GREEN)
+    f.text(430, ys[4] + 24, "shared_ptr", size=12, fill=GREEN, anchor="middle")
+    f.text(430, ys[4] + 48, "一直保活", size=12, fill=GREEN, anchor="middle")
+    f.arrow([(lx + w, ys[5] + 20), (rx, ys[5] + 20)], GREEN, dash=True)
+    f.text(430, ys[5] + 12, "weak_ptr", size=12, fill=GREEN, anchor="middle")
+    f.text(430, ys[5] + 36, "只查表", size=12, fill=GREEN, anchor="middle")
     # agent -> link manager
-    f.arrow([(rx + 165, 238), (rx + 165, 268)], BLUE, dash=True)
-    f.text(rx + 177, 258, "link_manager_（引用）", size=12, fill=BLUE)
+    f.arrow([(lx + 60, ys[1] + 64), (lx + 60, ys[2])], BLUE, dash=True)
+    f.text(lx + 72, ys[2] - 6, "link_manager_（引用）", size=12, fill=BLUE)
 
-    # torch adapter
-    f.box(960, 110, 480, 62, "MooncakeBackend（每组 1 个）", ["继承 c10d::ProcessGroup，经 C API 调下层"],
-          color=MUTED, head_size=17, line_size=14)
-    f.arrow([(1200, 172), (1200, 200)], MUTED)
-    f.text(1212, 192, "comm_", size=13, fill=MUTED)
-
-    # per-group communicator
-    f.rect(960, 200, 480, 420, stroke=INK, fill="#ffffff")
-    f.text(980, 232, "MooncakeCommunicator（每组 1 个）", size=19, bold=True)
+    # group-level column
+    f.rect(948, 148, 504, 640, stroke=None, fill=SOFT[PURPLE], rx=10)
+    f.text(960, 172, "group 级：每个组 1 份（两个组就有两套）", size=15, fill=PURPLE, bold=True)
+    f.box(960, 184, 480, 56, "MooncakeBackend", ["继承 c10d::ProcessGroup，经 C API 调下层"],
+          color=MUTED, fill=W_, head_size=17, line_size=13)
+    f.arrow([(1200, 240), (1200, 264)], MUTED)
+    f.text(1212, 257, "comm_", size=13, fill=MUTED)
+    f.rect(960, 264, 480, 510, stroke=INK, fill=W_)
+    f.text(980, 296, "MooncakeCommunicator", size=19, bold=True)
     cx, cw = 980, 440
-    f.box(cx, 250, cw, 74, "TransferGroupMeta", ["active_ranks、rank_order、各 peer 的缓冲区地址", "shared_ptr，可能比 Communicator 活得久"],
-          color=GREEN, fill=SOFT[GREEN], head_size=16, line_size=14)
-    f.box(cx, 336, cw, 54, "收发缓冲区", ["send_buffer_ / recv_buffer_，各两半"], color=INK, head_size=16, line_size=14)
-    f.box(cx, 402, cw, 54, "DeviceCollectiveRuntime", ["仅 v2，unique_ptr"], color=PURPLE, fill=SOFT[PURPLE],
-          dash=True, head_size=16, line_size=14)
-    f.box(cx, 474, cw, 78, "P2PProxy", ["每个 peer 的收发队列，credit / ack 控制区", "shared_ptr；它的 meta_ 指向 TransferGroupMeta"],
-          color=GREEN, fill=SOFT[GREEN], head_size=16, line_size=14)
+    f.box(cx, 312, cw, 74, "TransferGroupMeta", ["active_ranks、rank_order、各 peer 的缓冲区地址", "shared_ptr，可能比 Communicator 活得久"],
+          color=PURPLE, fill=W_, head_size=16, line_size=13)
+    f.box(cx, 406, cw, 54, "收发缓冲区", ["send_buffer_ / recv_buffer_，各两半"], color=PURPLE, fill=W_, head_size=16,
+          line_size=13)
+    f.box(cx, 480, cw, 54, "DeviceCollectiveRuntime", ["仅 v2，unique_ptr"], color=PURPLE, fill=W_,
+          dash=True, head_size=16, line_size=13)
+    f.box(cx, 598, cw, 78, "P2PProxy", ["每个 peer 的收发队列，credit / ack 控制区", "shared_ptr；它的 meta_ 指向 TransferGroupMeta"],
+          color=PURPLE, fill=W_, head_size=16, line_size=13)
+    f.text(cx, 716, "线程和大块内存都不在这一栏：组再多，", size=13, fill=MUTED)
+    f.text(cx, 738, "线程数和内存池也不涨。", size=13, fill=MUTED)
 
-    # communicator -> context side
+    # group -> world / device
     def ref(y, x_to, name, kind, c, dash):
         f.arrow([(960, y), (x_to, y)], c, dash=dash)
         f.text(880, y - 8, name, size=12, fill=c, anchor="middle")
         f.text(880, y + 16, kind, size=12, fill=c, anchor="middle")
-    ref(214, 800, "agent_", "引用", BLUE, True)
-    ref(300, 820, "context_", "引用", MUTED, True)
-    ref(376, 800, "worker_", "shared_ptr", GREEN, False)
-    ref(462, 800, "p2p_device_worker_", "shared_ptr", GREEN, False)
-    # device worker retains proxies
-    f.arrow([(800, 510), (cx, 510)], ORANGE)
-    f.text(880, 502, "proxies_", size=12, fill=ORANGE, anchor="middle")
-    f.text(880, 526, "shared_ptr，传完才放", size=12, fill=ORANGE, anchor="middle")
+    ref(ys[1] + 32, lx + w, "agent_", "引用", BLUE, True)
+    ref(ys[3] - 28, 820, "context_", "引用", MUTED, True)
+    ref(ys[4] + 32, rx + w, "worker_", "shared_ptr", GREEN, False)
+    ref(ys[5] + 16, rx + w, "p2p_device_worker_", "shared_ptr", GREEN, False)
+    f.arrow([(rx + w, ys[5] + 48), (cx, ys[5] + 48)], ORANGE)
+    f.text(880, ys[5] + 72, "proxies_：shared_ptr，传完才放", size=12, fill=ORANGE, anchor="middle")
 
     # legend
-    f.arrow([(40, 652), (100, 652)], INK)
-    f.text(112, 657, "拥有（shared_ptr）", size=14)
-    f.arrow([(290, 652), (350, 652)], INK, dash=True)
-    f.text(362, 657, "不拥有（引用、weak_ptr）", size=14)
-    f.text(590, 657, "画在 Context 或 Communicator 框里面 = 它的成员（值成员、unique_ptr 或 shared_ptr）", size=14, fill=MUTED)
+    f.arrow([(40, 832), (100, 832)], INK)
+    f.text(112, 837, "拥有（shared_ptr）", size=14)
+    f.arrow([(290, 832), (350, 832)], INK, dash=True)
+    f.text(362, 837, "不拥有（引用、weak_ptr）", size=14)
+    f.text(590, 837, "画在 Context 或 Communicator 框里面 = 它的成员（值成员、unique_ptr 或 shared_ptr）", size=14, fill=MUTED)
 
-    f.text(40, 704, "三条主线怎么穿过这些类", size=19, bold=True)
+    f.text(40, 884, "三条主线怎么穿过这些类", size=19, bold=True)
     rows = [
         ("一次 all_reduce", GREEN, "Backend → Communicator → MooncakeWorker → TransferGroupMeta → TransferEngine"),
         ("一次成员变更", ORANGE, "CoordinatorHost → AgentHost → Communicator → TransferGroupMeta"),
         ("一次失败上报", RED, "MooncakeWorker / P2PProxy → AgentHost → CoordinatorHost"),
     ]
     for i, (h, c, t) in enumerate(rows):
-        y = 738 + i * 30
+        y = 918 + i * 30
         f.text(40, y, h, size=16, fill=c, bold=True)
         f.text(190, y, t, size=16)
     f.save()

@@ -612,33 +612,45 @@ def fig_worker():
     y = warn(f, x, y, "传输失败不会让集合通信返回错误；对端活着但卡住不算失败，会一直等。")
 
     y = head(f, x, y + 26, 2, "缓冲区反复用：怎么不盖掉对端还没读的数据")
-    y = note(f, x, y, "一片做完，下一片还往同一块缓冲区里写。标志只说明数据到了，不说明对方读走了。两个办法配合：")
+    f.text(x, y, "看 rank 1 的接收缓冲区。它分前后两半，rank 0 一片接一片往里写，rank 1 一片接一片往外读。", size=14)
+    y += 18
+    fw, fg, fh = 195, 16, 214
+    frames = [
+        ("① 写第 0 片", INK, 0, ("片 0", BLUE), ("空", MUTED), None,
+         ["数据写进前半"], INK),
+        ("② 写第 1 片", INK, 1, ("片 0", GREEN), ("片 1", BLUE), 0,
+         ["前半还在读，新数据写后半，", "读和写不冲突"], INK),
+        ("③ 写第 2 片：直接写", RED, 0, ("片 2 盖住片 0", RED), ("片 1", GREEN), 1,
+         ["片 0 没读完就被盖掉：", "结果算错，而且不报错"], RED),
+        ("④ 写第 2 片：实际做法", GREEN, 0, ("片 0 已读完", MUTED), ("片 1", GREEN), 1,
+         ["先等 rank 1 前半的已读计数", "涨到 1，再写"], INK),
+    ]
+    for i, (title, tc, wr, front, back, rd, cap, cc) in enumerate(frames):
+        fx = x + i * (fw + fg)
+        f.rect(fx, y, fw, fh, stroke=tc if tc != INK else LINE, fill="#ffffff", rx=10)
+        f.text(fx + 10, y + 22, title, size=14, fill=tc, bold=True)
+        for k, (name, (t, c)) in enumerate((("前半", front), ("后半", back))):
+            hx = fx + 8 + k * 91
+            cxm = hx + 44
+            f.rect(hx, y + 76, 88, 50, stroke=c if c != MUTED else LINE, fill=SOFT[c] if c != MUTED else "#f3f4f6", rx=6)
+            f.text(cxm, y + 94, name, size=11, fill=MUTED, anchor="middle")
+            f.text(cxm, y + 115, t, size=12 if len(t) > 4 else 14, fill=c, anchor="middle", bold=c != MUTED)
+            if wr == k:
+                wc = RED if tc == RED else BLUE
+                wait = tc == GREEN
+                f.text(cxm, y + 46, "rank 0 先等，再写" if wait else "rank 0 写", size=12, fill=wc, anchor="middle")
+                f.arrow([(cxm, y + 52), (cxm, y + 74)], wc, dash=wait)
+            if rd == k:
+                f.arrow([(cxm, y + 128), (cxm, y + 150)], GREEN)
+                f.text(cxm, y + 166, "rank 1 读", size=12, fill=GREEN, anchor="middle")
+        for j, t in enumerate(cap):
+            f.text(fx + 10, y + 188 + j * 18, t, size=12, fill=cc)
+    y += fh + 26
+    y = note(f, x, y, "已读计数：rank 1 每读完一片，把那一半的计数加 1。rank 0 先看 rank 1 的标志里顺带带回的计数，不够新才专门 READ；等的时候任务槽处在 AWAITING_READERS 状态。")
 
-    y = sub(f, x, y + 8, "办法一：缓冲区分两半，一片换一半")
-    f.text(x, y, "rank 0 连续往 rank 1 的接收缓冲区写三片：", size=14)
-    f.text(x + 150 + 165, y + 26, "前半", size=13, fill=MUTED, anchor="middle")
-    f.text(x + 150 + 340 + 165, y + 26, "后半", size=13, fill=MUTED, anchor="middle")
-    y += 34
-    for label, front, back in [
-        ("写第 0 片", ("第 0 片：正在写", BLUE), ("空", MUTED)),
-        ("写第 1 片", ("第 0 片：rank 1 可能还在读", MUTED), ("第 1 片：正在写", BLUE)),
-        ("写第 2 片", ("要盖掉第 0 片：先确认 rank 1 读完", RED), ("第 1 片：rank 1 可能还在读", MUTED)),
-    ]:
-        f.text(x, y + 21, label, size=14, bold=True)
-        for k, (t, c) in enumerate((front, back)):
-            xx = x + 150 + k * 340
-            f.rect(xx, y, 330, 32, stroke=c if c != MUTED else LINE, fill=SOFT[c] if c != MUTED else "#f3f4f6", rx=6)
-            f.text(xx + 165, y + 21, t, size=13, fill=c, anchor="middle", bold=c != MUTED)
-        y += 40
-    y += 16
-    y = note(f, x, y, "两半轮着用：写第 N+1 片不用等对端读完第 N 片，只要它读完了第 N−1 片（这个意图是我的推断，源码没明说）。")
-
-    y = sub(f, x, y + 8, "办法二：回到同一半之前，查对端的已读计数")
-    y = note(f, x, y, "对端每读完一片，把这一半的已读计数加 1。写的一方先看对端标志里带回的计数，不够新才去 READ；等的这段时间任务槽处在 AWAITING_READERS 状态。")
-
-    y = sub(f, x, y + 8, "没参加上一片的新人也要等：格子的位置不固定")
-    y = note(f, x, y, "每个 rank 的格子从“组内 rank × 这一片的大小”开始，而片的大小会变（最后一片更小）。同一半缓冲区里先后两片（数字是示意）：")
-    y += 4
+    y = sub(f, x, y + 8, "上一片没参加的 rank 2，也要等")
+    f.text(x, y, "格子起点 = 组内 rank × 这一片的大小，片的大小会变。同一半缓冲区里（数字是示意）：", size=14)
+    y += 22
     cw = 46
     for row, (label, spans) in enumerate([
         ("上一片：每人 6 个元素", [(0, 6, "rank 0", BLUE), (6, 6, "rank 1", GREEN)]),
@@ -652,8 +664,7 @@ def fig_worker():
                    anchor="middle", bold=True)
     f.arrow([(x + 270 + 10 * cw, y + 58), (x + 270 + 10 * cw, y + 34)], RED)
     y += 114
-    y = warn(f, x, y, "rank 2 上一片没参与，但它这一片的格子 8–11 压在 rank 1 上一片的数据上。所以要等的是“对端把这一半的上一片读完”，不是“自己上次写的被读完”。")
-    y = note(f, x, y, "片大小上限 = 16 MiB ÷ 座位数。用哪一半、等几号标志、对端读完没有，各由一个计数器回答，见下一张图。")
+    y = warn(f, x, y, "rank 2 的格子 8–11 压在 rank 1 上一片的数据上，所以 rank 2 也得等对端读完上一片。")
     finish(f, yl, y)
 
 

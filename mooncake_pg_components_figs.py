@@ -239,7 +239,15 @@ def fig_create():
         ("publishLocalEndpoint", ["公布缓冲区地址"], ORANGE),
         ("等组就绪", ["阻塞，最多 300 s"], RED),
     ], 196, h=56, gap=15, head_size=14, line_size=13) + 28
-    y = note(f, x, y, "组就绪 = 所有创始成员都健康、两两互通、都公布了地址，并且都回执了一轮视图。创始成员缺一个，先到的就卡在这里，最多等 300 s。")
+    f.text(x, y, "“组就绪”要所有创始成员同时满足四条（Coordinator 判断）：", size=14)
+    y += 16
+    y = chain(f, x, y, [
+        ("都健康", ["已注册，心跳没超时"], GREEN),
+        ("两两互通", ["链路矩阵全是 1"], GREEN),
+        ("都公布了地址", ["publishLocalEndpoint"], GREEN),
+        ("都回执了一轮视图", ["数据面已按视图改好"], GREEN),
+    ], 196, h=56, gap=15, head_size=14, line_size=12) + 28
+    y = warn(f, x, y, "创始成员缺一个，先到的就卡在“等组就绪”，最多 300 s。")
     finish(f, yl, y)
 
 
@@ -566,10 +574,10 @@ def fig_group_meta():
     y += 6
     f.box(x, y, 210, 82, "Agent 执行线程", ["applyGroupState()", "写"], color=BLUE, fill=SOFT[BLUE], head_size=15,
           line_size=13)
-    f.rect(x + 290, y - 6, 250, 180, stroke=PURPLE, fill=SOFT[PURPLE])
+    f.rect(x + 290, y - 6, 250, 198, stroke=PURPLE, fill=SOFT[PURPLE])
     f.text(x + 415, y + 20, "TransferGroupMeta", size=15, fill=PURPLE, anchor="middle", bold=True)
     for i, t in enumerate(("activeRanks[]   成员表", "segmentIDs[]   对端地址", "rankEpochs[]   对端是第几代进程",
-                           "epoch、模式", "三个计数器")):
+                           "epoch、模式", "taskCount、bufferHalfRuns[2]", "halfReads[2]、失败提示数组")):
         f.text(x + 306, y + 48 + i * 24, t, size=13)
     f.arrow([(x + 210, y + 41), (x + 290, y + 41)], BLUE)
     readers = [("Worker 线程", "读成员表，写轮次和已读计数"), ("应用线程", "checkOpState：发操作前查"),
@@ -801,21 +809,61 @@ def fig_p2p():
     f.arrow([(ax + bw, y + 190), (bx, y + 190)], ORANGE)
     f.text(x + 415, y + 182, "③ ack：数据已到", size=13, fill=ORANGE, anchor="middle")
     y += 276
-    y = note(f, x, y, "credit 和 ack 是对方直接写进本机内存的 64 字节小格，本机线程轮询读取；头尾编号相同才算写完整。")
+    f.text(x, y + 4, "一个 credit 格（64 字节，B 直接写进 A 的内存，A 的线程轮询着读）：", size=14)
+    y += 18
+    parts = [("头编号", "8 字节", "epoch | 序号", 150, ORANGE), ("接收地址", "8 字节", "B 那一块的地址", 170, BLUE),
+             ("长度", "4 字节", "", 90, BLUE), ("留空", "36 字节", "", 270, MUTED),
+             ("尾编号", "8 字节", "和头编号相同", 150, ORANGE)]
+    cx = x
+    for nm, sz, ds, w_, c in parts:
+        f.rect(cx, y, w_, 50, stroke=c, fill=SOFT[c], rx=4)
+        f.text(cx + w_ / 2, y + 21, nm + " · " + sz, size=13, fill=c, anchor="middle", bold=True)
+        if ds:
+            f.text(cx + w_ / 2, y + 40, ds, size=11, fill=INK, anchor="middle")
+        cx += w_
+    y += 74
+    y = note(f, x, y, "B 先写中间和尾，最后写头。A 读到“头 = 尾”才用；网卡只写了一半时头尾不等，下一轮再读。ack 格同理，只是没有地址。")
 
     y = head(f, x, y + 26, 2, "内存池：每设备共享，收发分开")
-    for i, name in enumerate(("发送池", "接收池")):
-        xx = x + i * 420
-        f.text(xx, y + 21, name, size=14, fill=ORANGE, bold=True)
-        for k in range(8):
-            f.rect(xx + 62 + k * 34, y, 28, 30, stroke=ORANGE, fill=SOFT[ORANGE], rx=4)
-    y += 56
-    y = note(f, x, y, "每池默认 8 块 × 16 MiB，组再多也不涨；收发分开是为了不出现“块全被接收占住、发不出去”的死锁。")
-    y = warn(f, x, y, "所有组抢同一个接收池：一个慢的对端会拖住同设备上其他组的 recv。")
+
+    def pool(px, py, label, occ):
+        f.text(px, py + 21, label, size=14, bold=True)
+        for k, (t, c) in enumerate(occ):
+            f.rect(px + 150 + k * 60, py, 54, 30, stroke=c, fill=SOFT[c] if t else "#ffffff", rx=4)
+            if t:
+                f.text(px + 177 + k * 60, py + 20, t, size=11, fill=c, anchor="middle")
+    f.text(x, y + 4, "假如只有一个池（8 块）：", size=14, fill=MUTED)
+    y += 16
+    pool(x, y, "收发共用", [("收", BLUE)] * 8)
+    f.text(x + 150 + 8 * 60 + 8, y + 20, "要发的数据没块可拿", size=12, fill=RED)
+    y += 38
+    y = warn(f, x, y + 8, "两边都这样：都在等对方发数据来腾块，又都没块发 → 互相卡死。")
+    f.text(x, y + 4, "实际做法：两个池，各 8 块 × 16 MiB（组再多也不涨）", size=14, fill=MUTED)
+    y += 16
+    pool(x, y, "发送池", [("组1 发", PURPLE), ("组2 发", PURPLE)] + [("", MUTED)] * 6)
+    f.text(x + 150 + 8 * 60 + 8, y + 20, "收再满也能发", size=12, fill=GREEN)
+    y += 40
+    pool(x, y, "接收池", [("组1 收", RED)] * 8)
+    f.text(x + 150 + 8 * 60 + 8, y + 20, "组 2 的 recv 没块可拿", size=12, fill=RED)
+    y += 38
+    y = warn(f, x, y + 8, "池是所有组共用的：组 1 的数据迟迟不来（对端慢），占着的块不还，同设备上组 2 的 recv 也跟着等。")
 
     y = head(f, x, y + 26, 3, "超时：默认 10 秒")
-    y = note(f, x, y, "等不到 credit 或 ack：失败提示数组置位，清空与该对端的收发队列，把链路失败报给 Agent。")
-    y = warn(f, x, y, "操作照常“完成”，不抛错。")
+    y += 8
+    f.arrow([(x, y + 20), (x + 800, y + 20)], MUTED)
+    marks = [(0, "0 s", "开始等 credit 或 ack", INK), (520, "10 s", "还没等到 → 判定这条链路失败", RED)]
+    for mx, t, d, c in marks:
+        f.line([(x + mx, y + 12), (x + mx, y + 28)], color=c)
+        f.text(x + mx, y + 4, t, size=13, fill=c, bold=True)
+        f.text(x + mx, y + 46, d, size=12, fill=c)
+    y += 66
+    y = chain(f, x, y, [
+        ("① 置失败提示", ["失败提示数组里对端那位 = 1"], RED),
+        ("② 清队列", ["与该对端的收发任务全部结束"], ORANGE),
+        ("③ 报给 Agent", ["链路失败 → Coordinator 决定摘谁"], BLUE),
+    ], 264, h=62, gap=19, head_size=14, line_size=12)
+    y += 22
+    y = warn(f, x, y, "被清掉的操作照常“完成”，不抛错。")
     finish(f, yl, y)
 
 
@@ -865,6 +913,23 @@ def fig_link_manager():
     f.text(x + 470, y + 74, "WRITE", size=13, fill=ORANGE, anchor="middle")
     y += 176
     y = note(f, x, y, "一次真实写入证明链路可用，两边都能确认；方向按 rank 号固定，避免双方同时发起（源码注释）。")
+    f.text(x, y + 6, "每个对端一条链路，各有一个状态（轮询线程推进）：", size=14)
+    y += 22
+    f.box(x, y + 36, 150, 56, "Idle", ["还没连 / 等重试"], color=MUTED, fill="#ffffff", head_size=14, line_size=12)
+    f.box(x + 250, y, 330, 56, "WaitingWarmupTransfer", ["我号大：WRITE 已发出，等写完"], color=ORANGE,
+          fill=SOFT[ORANGE], head_size=14, line_size=12)
+    f.box(x + 250, y + 72, 330, 56, "WaitingPeerWarmup", ["我号小：等签到表里对方那格变 1"], color=BLUE,
+          fill=SOFT[BLUE], head_size=14, line_size=12)
+    f.box(x + 680, y + 36, 150, 56, "Connected", ["通知 Agent：通了"], color=GREEN, fill=SOFT[GREEN], head_size=14,
+          line_size=12)
+    f.arrow([(x + 150, y + 54), (x + 250, y + 28)], MUTED)
+    f.arrow([(x + 150, y + 74), (x + 250, y + 100)], MUTED)
+    f.arrow([(x + 580, y + 28), (x + 680, y + 54)], GREEN)
+    f.arrow([(x + 580, y + 100), (x + 680, y + 74)], GREEN)
+    f.arrow([(x + 755, y + 92), (x + 755, y + 150), (x + 75, y + 150), (x + 75, y + 92)], RED, dash=True)
+    f.text(x + 415, y + 168, "写失败、超时、或 Agent 下令拆链路 → 回 Idle，等 1 s 再试，每次翻倍，最多 10 s", size=12, fill=RED,
+           anchor="middle")
+    y += 196
 
     y = head(f, x, y + 26, 2, "断链之后：发现、决定、重连分属三方")
     cols = [("数据面发现", ["Worker、P2PProxy", "传输失败 → 报给 Agent"], RED),
@@ -931,9 +996,10 @@ def fig_agent_host():
         ("② 改数据面", ["applyGroupState"], GREEN),
         ("③ 唤醒 join", ["等“我被激活”的"], PURPLE),
         ("④ 唤醒建组", ["等“组就绪”的"], PURPLE),
-        ("⑤ 回执", ["告诉 Coordinator"], ORANGE),
-    ], 154, h=56, gap=15, head_size=14, line_size=12) + 28
-    y = note(f, x, y, "所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。④ 和 ⑤ 之间还有一步：给 ① 刷新过的对端更新 segment ID。")
+        ("⑤ 换地址句柄", ["① 里对端的 segment ID"], MUTED),
+        ("⑥ 回执", ["告诉 Coordinator"], ORANGE),
+    ], 127, h=56, gap=13, head_size=13, line_size=11) + 28
+    y = note(f, x, y, "所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。")
 
     y = head(f, x, y + 26, 3, "单线程执行：状态机的输入排进一个队列")
     ins = [("Coordinator 的推送", BLUE), ("应用线程的调用", GREEN), ("LinkManager 的回调", MUTED), ("Worker、P2P 的上报", RED)]

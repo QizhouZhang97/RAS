@@ -97,7 +97,7 @@
 <text x="880" y="636" font-size="12" fill="#059669" text-anchor="middle" font-weight="normal">shared_ptr</text>
 <polygon points="980.0,652.0 969.0,657.0 969.0,647.0" fill="#d97706"/>
 <path d="M796.0 652.0 L972.0 652.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="880" y="676" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">proxies_：shared_ptr，传完才放</text>
+<text x="880" y="682" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">proxies_：shared_ptr，传完才放</text>
 <polygon points="100.0,832.0 89.0,837.0 89.0,827.0" fill="#1f2937"/>
 <path d="M40.0 832.0 L92.0 832.0" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="112" y="837" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">拥有（shared_ptr）</text>

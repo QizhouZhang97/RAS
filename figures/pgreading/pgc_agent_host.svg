@@ -92,30 +92,35 @@
 <circle cx="623" cy="418" r="13" fill="#1f2937"/>
 <text x="623" y="423" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <text x="646" y="424" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">收到新视图：先更新数据面，再唤醒等待者，最后回执</text>
-<rect x="610" y="456" width="154" height="56" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="687.0" y="479.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">① 刷新链路</text>
-<text x="687.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">地址变了的对端</text>
-<rect x="779" y="456" width="154" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="856.0" y="479.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 改数据面</text>
-<text x="856.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">applyGroupState</text>
-<polygon points="779.0,484.0 768.0,489.0 768.0,479.0" fill="#6b7280"/>
-<path d="M764.0 484.0 L771.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="948" y="456" width="154" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1025.0" y="479.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">③ 唤醒 join</text>
-<text x="1025.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等“我被激活”的</text>
-<polygon points="948.0,484.0 937.0,489.0 937.0,479.0" fill="#6b7280"/>
-<path d="M933.0 484.0 L940.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1117" y="456" width="154" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1194.0" y="479.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">④ 唤醒建组</text>
-<text x="1194.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等“组就绪”的</text>
-<polygon points="1117.0,484.0 1106.0,489.0 1106.0,479.0" fill="#6b7280"/>
-<path d="M1102.0 484.0 L1109.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1286" y="456" width="154" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1363.0" y="479.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">⑤ 回执</text>
-<text x="1363.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">告诉 Coordinator</text>
-<polygon points="1286.0,484.0 1275.0,489.0 1275.0,479.0" fill="#6b7280"/>
-<path d="M1271.0 484.0 L1278.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="540" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。④ 和 ⑤ 之间还有一步：给 ① 刷新过的对端更新 segment ID。</text>
+<rect x="610" y="456" width="127" height="56" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="673.5" y="479.0" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">① 刷新链路</text>
+<text x="673.5" y="498.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">地址变了的对端</text>
+<rect x="750" y="456" width="127" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="813.5" y="479.0" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">② 改数据面</text>
+<text x="813.5" y="498.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">applyGroupState</text>
+<polygon points="750.0,484.0 739.0,489.0 739.0,479.0" fill="#6b7280"/>
+<path d="M737.0 484.0 L742.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="890" y="456" width="127" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="953.5" y="479.0" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">③ 唤醒 join</text>
+<text x="953.5" y="498.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">等“我被激活”的</text>
+<polygon points="890.0,484.0 879.0,489.0 879.0,479.0" fill="#6b7280"/>
+<path d="M877.0 484.0 L882.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1030" y="456" width="127" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1093.5" y="479.0" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">④ 唤醒建组</text>
+<text x="1093.5" y="498.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">等“组就绪”的</text>
+<polygon points="1030.0,484.0 1019.0,489.0 1019.0,479.0" fill="#6b7280"/>
+<path d="M1017.0 484.0 L1022.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1170" y="456" width="127" height="56" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1233.5" y="479.0" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">⑤ 换地址句柄</text>
+<text x="1233.5" y="498.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">① 里对端的 segment ID</text>
+<polygon points="1170.0,484.0 1159.0,489.0 1159.0,479.0" fill="#6b7280"/>
+<path d="M1157.0 484.0 L1162.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1310" y="456" width="127" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1373.5" y="479.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">⑥ 回执</text>
+<text x="1373.5" y="498.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">告诉 Coordinator</text>
+<polygon points="1310.0,484.0 1299.0,489.0 1299.0,479.0" fill="#6b7280"/>
+<path d="M1297.0 484.0 L1302.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="540" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。</text>
 <circle cx="623" cy="582" r="13" fill="#1f2937"/>
 <text x="623" y="587" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
 <text x="646" y="588" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">单线程执行：状态机的输入排进一个队列</text>

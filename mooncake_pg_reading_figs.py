@@ -456,7 +456,7 @@ def fig_ownership():
     ref(ys[4] + 32, rx + w, "worker_", "shared_ptr", GREEN, False)
     ref(ys[5] + 16, rx + w, "p2p_device_worker_", "shared_ptr", GREEN, False)
     f.arrow([(rx + w, ys[5] + 48), (cx, ys[5] + 48)], ORANGE)
-    f.text(880, ys[5] + 72, "proxies_：shared_ptr，传完才放", size=12, fill=ORANGE, anchor="middle")
+    f.text(880, ys[5] + 78, "proxies_：shared_ptr，传完才放", size=12, fill=ORANGE, anchor="middle")
 
     # legend
     f.arrow([(40, 832), (100, 832)], INK)

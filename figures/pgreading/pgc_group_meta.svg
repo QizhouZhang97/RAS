@@ -52,13 +52,14 @@
 <text x="715.0" y="229.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent 执行线程</text>
 <text x="715.0" y="250.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">applyGroupState()</text>
 <text x="715.0" y="271.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">写</text>
-<rect x="900" y="198" width="250" height="180" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<rect x="900" y="198" width="250" height="198" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="1025" y="224" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">TransferGroupMeta</text>
 <text x="916" y="252" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">activeRanks[]   成员表</text>
 <text x="916" y="276" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">segmentIDs[]   对端地址</text>
 <text x="916" y="300" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rankEpochs[]   对端是第几代进程</text>
 <text x="916" y="324" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">epoch、模式</text>
-<text x="916" y="348" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">三个计数器</text>
+<text x="916" y="348" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">taskCount、bufferHalfRuns[2]</text>
+<text x="916" y="372" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">halfReads[2]、失败提示数组</text>
 <polygon points="900.0,245.0 889.0,250.0 889.0,240.0" fill="#2563eb"/>
 <path d="M820.0 245.0 L892.0 245.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1230" y="198" width="210" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>

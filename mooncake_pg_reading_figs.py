@@ -88,7 +88,10 @@ class Fig:
         self.text(x + w / 2, y + h / 2 + 9, str(value), size=26, fill=color, anchor="middle", bold=True)
 
     def save(self):
-        head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
+        # Narrow figures were drawn with large type. Show them at 72 % so that their text is about as
+        # large on screen as that of the 1480-wide figures, which the page already scales down.
+        k = 0.72 if self.w <= 1280 else 1
+        head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(self.w * k)}" height="{round(self.h * k)}" '
                 f'viewBox="0 0 {self.w} {self.h}" font-family="{FONT}" role="img" '
                 f'aria-labelledby="title desc">\n<title id="title">{escape(self.title)}</title>\n'
                 f'<desc id="desc">{escape(self.desc)}</desc>\n'
@@ -139,21 +142,43 @@ def fig_seats():
 
 
 def fig_roles():
-    f = Fig("pgr_roles", 1080, 306, "摘除 rank 3：谁上报，谁裁决，谁应用？",
-            "每个进程都有 Agent 和 Communicator。在同一个 world 里，只有 rank 0 运行 Coordinator。")
-    stages = [
-        ("以 rank 1 为例", BLUE, "上报", ["Worker 发现传输失败", "本地 Agent 上报线索"]),
-        ("rank 0", ORANGE, "裁决", ["Coordinator 汇总各方报告", "决定摘除 rank 3"]),
-        ("rank 0–2 各自执行", GREEN, "应用", ["Agent 转交新视图", "Communicator 更新名单"]),
-    ]
-    for i, (scope, color, action, lines) in enumerate(stages):
-        x = 40 + i * 368
-        f.text(x + 132, 126, scope, size=18, anchor="middle")
-        f.box(x, 144, 264, 130, action, lines, color=color, fill=SOFT[color],
-              head_size=21, line_size=18)
-    for x, label in ((304, "失败报告"), (672, "GroupView")):
-        f.text(x + 52, 200, label, fill=MUTED, anchor="middle")
-        f.arrow([(x + 6, 214), (x + 98, 214)])
+    f = Fig("pgr_roles", 1080, 466, "摘除 rank 3：谁上报，谁裁决，谁应用？",
+            "rank 3 已退出，画剩下的三个进程。每个进程都有 Agent、Communicator、Worker；只有 rank 0 多一个 Coordinator。")
+    pw = 330
+    xs = [40, 375, 710]
+    for i, px in enumerate(xs):
+        f.rect(px, 110, pw, 276, stroke=LINE, fill="#f9fafb")
+        f.text(px + 16, 136, f"rank {i} 进程", size=17, bold=True)
+        f.box(px + 20, 236, pw - 40, 50, "Agent", color=BLUE, fill=SOFT[BLUE], head_size=17)
+        f.box(px + 20, 316, 140, 50, "Communicator", color=GREEN, fill=SOFT[GREEN], head_size=16)
+        f.box(px + 170, 316, 140, 50, "Worker", color=MUTED, head_size=16)
+        f.arrow([(px + 90, 286), (px + 90, 316)], GREEN)
+        f.text(px + 100, 307, "④", size=15, fill=GREEN, bold=True)
+    f.box(60, 150, pw - 40, 50, "Coordinator", color=ORANGE, fill=SOFT[ORANGE], head_size=17)
+
+    def num(x, y, t, c):
+        f.text(x, y, t, size=15, fill=c, bold=True)
+
+    # 1: rank 1's Worker fails to write to rank 3 and tells its Agent
+    f.arrow([(xs[1] + 240, 316), (xs[1] + 240, 286)], RED)
+    num(xs[1] + 250, 307, "①", RED)
+    # 2: the Agent reports to the Coordinator
+    f.arrow([(xs[1] + 60, 236), (xs[1] + 60, 164), (350, 164)], BLUE)
+    num(xs[1] + 30, 158, "②", BLUE)
+    # 3: the Coordinator sends the new view to every Agent
+    f.arrow([(205, 200), (205, 236)], ORANGE)
+    num(215, 224, "③", ORANGE)
+    f.line([(350, 186), (xs[2] + 165, 186)], ORANGE, sw=2.2)
+    for px in xs[1:]:
+        f.arrow([(px + 165, 186), (px + 165, 236)], ORANGE)
+        num(px + 175, 224, "③", ORANGE)
+
+    steps = [("①", RED, "Worker 写 rank 3 失败，告诉本进程的 Agent"), ("②", BLUE, "Agent 上报"),
+             ("③", ORANGE, "Coordinator 裁决，把新视图发给每个 Agent"), ("④", GREEN, "Communicator 改名单")]
+    for k, (n, c, t) in enumerate(steps):
+        x, y = 40 + (k % 2) * 520, 416 + (k // 2) * 28
+        f.text(x, y, n, size=16, fill=c, bold=True)
+        f.text(x + 24, y, t, size=16)
     f.save()
 
 

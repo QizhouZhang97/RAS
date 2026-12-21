@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="713" viewBox="0 0 1080 713" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="513" viewBox="0 0 1080 713" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">接回 rank 3：为什么只清 taskCount 还不够？</title>
 <desc id="desc">每次求和只有一片。激活前的数值写作 taskCount / bufferHalfRuns，即选块计数 / [前半轮次, 后半轮次]。</desc>
 <rect width="1080" height="713" fill="#ffffff"/>

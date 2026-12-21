@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="606" viewBox="0 0 1080 606" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="436" viewBox="0 0 1080 606" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">同一个组的六个阶段：两个 6，哪个能用？</title>
 <desc id="desc">5 个座位，每人贡献 rank + 1。格子是发起时的名单（active_ranks）：1 表示在名单上，0 表示不在。</desc>
 <rect width="1080" height="606" fill="#ffffff"/>

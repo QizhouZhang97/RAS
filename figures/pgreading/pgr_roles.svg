@@ -1,28 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="306" viewBox="0 0 1080 306" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="336" viewBox="0 0 1080 466" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">摘除 rank 3：谁上报，谁裁决，谁应用？</title>
-<desc id="desc">每个进程都有 Agent 和 Communicator。在同一个 world 里，只有 rank 0 运行 Coordinator。</desc>
-<rect width="1080" height="306" fill="#ffffff"/>
+<desc id="desc">rank 3 已退出，画剩下的三个进程。每个进程都有 Agent、Communicator、Worker；只有 rank 0 多一个 Coordinator。</desc>
+<rect width="1080" height="466" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">摘除 rank 3：谁上报，谁裁决，谁应用？</text>
-<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">每个进程都有 Agent 和 Communicator。在同一个 world 里，只有 rank 0 运行 Coordinator。</text>
-<text x="172" y="126" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">以 rank 1 为例</text>
-<rect x="40" y="144" width="264" height="130" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="172.0" y="191.5" font-size="21" fill="#2563eb" text-anchor="middle" font-weight="bold">上报</text>
-<text x="172.0" y="217.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">Worker 发现传输失败</text>
-<text x="172.0" y="243.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">本地 Agent 上报线索</text>
-<text x="540" y="126" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 0</text>
-<rect x="408" y="144" width="264" height="130" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="540.0" y="191.5" font-size="21" fill="#92400e" text-anchor="middle" font-weight="bold">裁决</text>
-<text x="540.0" y="217.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">Coordinator 汇总各方报告</text>
-<text x="540.0" y="243.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">决定摘除 rank 3</text>
-<text x="908" y="126" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 0–2 各自执行</text>
-<rect x="776" y="144" width="264" height="130" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="908.0" y="191.5" font-size="21" fill="#047857" text-anchor="middle" font-weight="bold">应用</text>
-<text x="908.0" y="217.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">Agent 转交新视图</text>
-<text x="908.0" y="243.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">Communicator 更新名单</text>
-<text x="356" y="200" font-size="17" fill="#4b5563" text-anchor="middle" font-weight="normal">失败报告</text>
-<polygon points="402.0,214.0 391.0,219.0 391.0,209.0" fill="#6b7280"/>
-<path d="M310.0 214.0 L394.0 214.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="724" y="200" font-size="17" fill="#4b5563" text-anchor="middle" font-weight="normal">GroupView</text>
-<polygon points="770.0,214.0 759.0,219.0 759.0,209.0" fill="#6b7280"/>
-<path d="M678.0 214.0 L762.0 214.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">rank 3 已退出，画剩下的三个进程。每个进程都有 Agent、Communicator、Worker；只有 rank 0 多一个 Coordinator。</text>
+<rect x="40" y="110" width="330" height="276" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="56" y="136" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">rank 0 进程</text>
+<rect x="60" y="236" width="290" height="50" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="205.0" y="267.5" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="60" y="316" width="140" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="130.0" y="347.0" font-size="16" fill="#047857" text-anchor="middle" font-weight="bold">Communicator</text>
+<rect x="210" y="316" width="140" height="50" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="280.0" y="347.0" font-size="16" fill="#4b5563" text-anchor="middle" font-weight="bold">Worker</text>
+<polygon points="130.0,316.0 125.0,305.0 135.0,305.0" fill="#059669"/>
+<path d="M130.0 286.0 L130.0 308.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="140" y="307" font-size="15" fill="#047857" text-anchor="start" font-weight="bold">④</text>
+<rect x="375" y="110" width="330" height="276" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="391" y="136" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 进程</text>
+<rect x="395" y="236" width="290" height="50" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="540.0" y="267.5" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="395" y="316" width="140" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="465.0" y="347.0" font-size="16" fill="#047857" text-anchor="middle" font-weight="bold">Communicator</text>
+<rect x="545" y="316" width="140" height="50" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="615.0" y="347.0" font-size="16" fill="#4b5563" text-anchor="middle" font-weight="bold">Worker</text>
+<polygon points="465.0,316.0 460.0,305.0 470.0,305.0" fill="#059669"/>
+<path d="M465.0 286.0 L465.0 308.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="475" y="307" font-size="15" fill="#047857" text-anchor="start" font-weight="bold">④</text>
+<rect x="710" y="110" width="330" height="276" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="726" y="136" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">rank 2 进程</text>
+<rect x="730" y="236" width="290" height="50" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="875.0" y="267.5" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<rect x="730" y="316" width="140" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="800.0" y="347.0" font-size="16" fill="#047857" text-anchor="middle" font-weight="bold">Communicator</text>
+<rect x="880" y="316" width="140" height="50" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="950.0" y="347.0" font-size="16" fill="#4b5563" text-anchor="middle" font-weight="bold">Worker</text>
+<polygon points="800.0,316.0 795.0,305.0 805.0,305.0" fill="#059669"/>
+<path d="M800.0 286.0 L800.0 308.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="810" y="307" font-size="15" fill="#047857" text-anchor="start" font-weight="bold">④</text>
+<rect x="60" y="150" width="290" height="50" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="205.0" y="181.5" font-size="17" fill="#92400e" text-anchor="middle" font-weight="bold">Coordinator</text>
+<polygon points="615.0,286.0 620.0,297.0 610.0,297.0" fill="#dc2626"/>
+<path d="M615.0 316.0 L615.0 294.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="625" y="307" font-size="15" fill="#b91c1c" text-anchor="start" font-weight="bold">①</text>
+<polygon points="350.0,164.0 361.0,159.0 361.0,169.0" fill="#2563eb"/>
+<path d="M435.0 236.0 L435.0 164.0 L358.0 164.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="405" y="158" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">②</text>
+<polygon points="205.0,236.0 200.0,225.0 210.0,225.0" fill="#d97706"/>
+<path d="M205.0 200.0 L205.0 228.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="215" y="224" font-size="15" fill="#92400e" text-anchor="start" font-weight="bold">③</text>
+<path d="M350 186 L875 186" fill="none" stroke="#d97706" stroke-width="2.2"/>
+<polygon points="540.0,236.0 535.0,225.0 545.0,225.0" fill="#d97706"/>
+<path d="M540.0 186.0 L540.0 228.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="550" y="224" font-size="15" fill="#92400e" text-anchor="start" font-weight="bold">③</text>
+<polygon points="875.0,236.0 870.0,225.0 880.0,225.0" fill="#d97706"/>
+<path d="M875.0 186.0 L875.0 228.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="885" y="224" font-size="15" fill="#92400e" text-anchor="start" font-weight="bold">③</text>
+<text x="40" y="416" font-size="16" fill="#b91c1c" text-anchor="start" font-weight="bold">①</text>
+<text x="64" y="416" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 写 rank 3 失败，告诉本进程的 Agent</text>
+<text x="560" y="416" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">②</text>
+<text x="584" y="416" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">Agent 上报</text>
+<text x="40" y="444" font-size="16" fill="#92400e" text-anchor="start" font-weight="bold">③</text>
+<text x="64" y="444" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 裁决，把新视图发给每个 Agent</text>
+<text x="560" y="444" font-size="16" fill="#047857" text-anchor="start" font-weight="bold">④</text>
+<text x="584" y="444" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator 改名单</text>
 </svg>

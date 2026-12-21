@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="608" viewBox="0 0 1080 608" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="438" viewBox="0 0 1080 608" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">Coordinator 看两件事：进程健康，组内资格</title>
 <desc id="desc">Normal 模式按本组的 Active 名单做集合通信。Isolated 模式下，新人可以只用自己预热。</desc>
 <rect width="1080" height="608" fill="#ffffff"/>

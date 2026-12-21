@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="528" viewBox="0 0 1080 528" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="380" viewBox="0 0 1080 528" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">建组之后，能在原组里换人吗？</title>
 <desc id="desc">NCCL 和 Mooncake PG 都有常驻服务。区别在于成员变化时，是否需要新建通信组（comm）。</desc>
 <rect width="1080" height="528" fill="#ffffff"/>

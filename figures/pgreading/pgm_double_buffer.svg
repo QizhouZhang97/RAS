@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="634" viewBox="0 0 1080 634" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="456" viewBox="0 0 1080 634" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">双缓冲：rank 0 做完了片 0，就能覆盖它吗？</title>
 <desc id="desc">CPU 上的三次异步 all_reduce 各一片。片 0（A）和片 1（B）可同时在途，片 2（C）要复用前半块。</desc>
 <rect width="1080" height="634" fill="#ffffff"/>

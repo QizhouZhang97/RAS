@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="556" viewBox="0 0 1080 556" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="400" viewBox="0 0 1080 556" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">rank 3 的三套状态：链路已通，为什么预热只算出 4？</title>
 <desc id="desc">默认配置下的一种时序。rank 0–3 分别贡献 1–4，rank 4 预留。虚线表示 Coordinator 还记着旧状态。</desc>
 <rect width="1080" height="556" fill="#ffffff"/>

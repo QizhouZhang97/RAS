@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="492" viewBox="0 0 1080 492" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="354" viewBox="0 0 1080 492" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">一次 all_reduce：4 人各自算出 10</title>
 <desc id="desc">CPU / legacy GPU 路径：每人都写给全组（含自己）。这里只画发往 rank 1 的部分，数据不经过 Coordinator。</desc>
 <rect width="1080" height="492" fill="#ffffff"/>

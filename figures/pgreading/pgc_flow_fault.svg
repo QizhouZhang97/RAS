@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="940" viewBox="0 0 1120 940" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="806" height="677" viewBox="0 0 1120 940" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">② 故障 → ③ 摘除：两次都是 6，为什么要重算？</title>
 <desc id="desc">容量 5，rank 0–3 各出 1、2、3、4。rank 3 突然退出，rank 0–2 按旧表发起 all_reduce。这是默认模式的一种可能时序。</desc>
 <rect width="1120" height="940" fill="#ffffff"/>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="669" viewBox="0 0 1080 669" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="482" viewBox="0 0 1080 669" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">16 B 同步标志：确认数据到达，顺带报告已读进度</title>
 <desc id="desc">rank 1 前半块的逻辑布局，不表示连续物理内存。第 3 次求和用标志组 1，放大 rank 0 写的那一格。</desc>
 <rect width="1080" height="669" fill="#ffffff"/>

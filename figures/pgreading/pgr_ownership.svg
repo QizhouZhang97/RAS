@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="812" viewBox="0 0 1280 812" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="922" height="585" viewBox="0 0 1280 812" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">再建一个组，哪些对象可以共用？</title>
 <desc id="desc">例：一个进程在 GPU 0 上先后建了组 A 和组 B。两个 Manager 各是一张“设备号 → Worker”的表。</desc>
 <rect width="1280" height="812" fill="#ffffff"/>

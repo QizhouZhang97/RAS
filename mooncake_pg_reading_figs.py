@@ -365,10 +365,10 @@ def fig_fault():
 
 def fig_ownership():
     f = Fig("pgr_ownership", 1280, 730, "include/ 里的类：谁拥有谁",
-            "按设备共享的东西放在 Context 里，按组独有的东西放在 Communicator 里。箭头是引用，不是拥有。")
+            "一个 world 里所有组共用的东西放在 Context 里，每个组独有的东西放在 Communicator 里。箭头是引用，不是拥有。")
     # process-wide context
     f.rect(40, 110, 660, 450, stroke=LINE, fill="#f9fafb")
-    f.text(60, 142, "MooncakePGContext（每进程 1 个）", size=19, bold=True)
+    f.text(60, 142, "MooncakePGContext（每个 world 1 个；PyTorch 下每进程 1 个）", size=19, bold=True)
     lx, rx, w = 60, 380, 300
     f.box(lx, 160, w, 84, "CoordinatorHost（仅 rank 0）", ["CoordinatorStateMachine", "+ 执行器线程 + RPC"],
           color=ORANGE, fill=SOFT[ORANGE], head_size=17, line_size=14)

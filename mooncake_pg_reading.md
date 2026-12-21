@@ -97,7 +97,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 | 组件 | 数量 | 线程 | 活到什么时候 | 实现 | 行数 |
 |---|---|---|---|---|---|
-| MooncakePGContext | 每进程 1 个（C API 可以多个） | 无 | 手动销毁；必须先销毁它的所有 Communicator | `src/mooncake_communicator.cpp:211-483` | 约 270 |
+| MooncakePGContext | 本进程参加的每个 world 1 个；PyTorch 入口把它做成进程单例，所以只能 1 个 | 无 | 手动销毁；必须先销毁它的所有 Communicator | `src/mooncake_communicator.cpp:211-483` | 约 270 |
 | MooncakeCommunicator | 每组 1 个 | 无 | 手动销毁；最后一步才退组 | `src/mooncake_communicator.cpp:488-2043` | 约 1560 |
 | TransferGroupMeta | 每组 1 个 | 无（纯数据） | `shared_ptr`，可能比 Communicator 活得久 | `include/mooncake_worker.cuh:181-261` | 81 |
 | MooncakeWorker | 每设备 1 个 | 1 个 | Manager 强引用，活到 Context 销毁 | `src/mooncake_worker_host.cpp`、`mooncake_worker_thread.cpp`、`mooncake_worker.cu` | 353 + 934 + 246 |

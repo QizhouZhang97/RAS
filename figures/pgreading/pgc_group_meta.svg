@@ -80,7 +80,7 @@
 <text x="610" y="338" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">shared_ptr</text>
 <text x="610" y="360" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">Worker 任务槽：裸指针</text>
 <text x="610" y="426" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">三个计数中，摘除 rank 3 只清 taskCount；接回时还清 bufferHalfRuns。两次都保留 halfReads。</text>
-<text x="610" y="450" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="normal">部分字段非原子；发布顺序不等于线程同步（见 5.13）。</text>
+<text x="610" y="450" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="normal">部分字段非原子；发布顺序不等于线程同步。</text>
 <circle cx="623" cy="492" r="13" fill="#1f2937"/>
 <text x="623" y="497" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <text x="646" y="498" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">数组有两种下标：组内 rank 和 global rank</text>

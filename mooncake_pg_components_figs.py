@@ -262,7 +262,7 @@ def fig_communicator():
         (133, 350, "MooncakeCommunicator", BLUE),
     ], 0.42)
     yl = filemap(f, y, "src/mooncake_communicator.cpp", 2045, [
-        (211, 483, "Context 的实现（见上一张图）", MUTED),
+        (211, 483, "Context 的实现", MUTED),
         (488, 816, "create()、initialize()", BLUE),
         (831, 874, "getSize、checkOpState、失败提示初始化", ORANGE),
         (876, 956, "send、recv 入口", GREEN),
@@ -389,7 +389,7 @@ def fig_apply():
         ("成员表", [], GREEN), ("地址、rank 状态", [], BLUE), ("activeSize", [], GREEN),
         ("安排镜像更新", [], MUTED), ("epoch", [], PURPLE), ("模式", [], PURPLE),
     ], 125, h=38, gap=16, head_size=13) + 28
-    y = note(f, x, y, "先换成员表，再发布版本和模式。这个顺序不等于给普通字段加锁（见 5.13）。")
+    y = note(f, x, y, "先换成员表，再发布版本和模式。这个顺序不等于给普通字段加锁。")
     finish(f, yl, y)
 
 
@@ -436,7 +436,7 @@ def fig_group_meta():
     f.text(x, y + 156, "Worker 任务槽：裸指针", size=13, fill=MUTED)
     y += 222
     y = note(f, x, y, "三个计数中，摘除 rank 3 只清 taskCount；接回时还清 bufferHalfRuns。两次都保留 halfReads。")
-    y = warn(f, x, y + 2, "部分字段非原子；发布顺序不等于线程同步（见 5.13）。")
+    y = warn(f, x, y + 2, "部分字段非原子；发布顺序不等于线程同步。")
 
     y = head(f, x, y + 26, 2, "数组有两种下标：组内 rank 和 global rank")
     f.text(x, y - 4, "④ 接回后，global rank 3 换了进程，会话版本从 1 变成 2。", size=14, fill=MUTED)

@@ -134,5 +134,5 @@
 <text x="1377.5" y="705.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">模式</text>
 <polygon points="1315.0,701.0 1304.0,706.0 1304.0,696.0" fill="#6b7280"/>
 <path d="M1299.0 701.0 L1307.0 701.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="748" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">先换成员表，再发布版本和模式。这个顺序不等于给普通字段加锁（见 5.13）。</text>
+<text x="610" y="748" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">先换成员表，再发布版本和模式。这个顺序不等于给普通字段加锁。</text>
 </svg>

@@ -22,7 +22,7 @@
 <text x="560" y="271" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">2045 行</text>
 <text x="128" y="300" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">211–483</text>
 <rect x="138" y="288" width="76.44000000000001" height="14" rx="2" fill="#6b7280"/>
-<text x="222.44" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context 的实现（见上一张图）</text>
+<text x="222.44" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context 的实现</text>
 <text x="128" y="325" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">488–816</text>
 <rect x="138" y="313" width="92.12" height="14" rx="2" fill="#2563eb"/>
 <text x="238.12" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">create()、initialize()</text>

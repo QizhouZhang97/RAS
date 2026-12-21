@@ -154,7 +154,7 @@ dist.init_process_group(backend="mooncake")
 
 ![Communicator：控制面和数据面之间的桥](figures/pgreading/pgc_communicator.svg)
 
-### 5.4 内存：哪些能被对端写
+### 5.4 内存：在哪个对象里，收和发怎么分
 
 ![IBGDA 路径用到的内存](figures/pgreading/pgi_memory.svg)
 

@@ -1,86 +1,177 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="898" viewBox="0 0 1480 898" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">IBGDA 路径用到的内存：哪些能被对端写，里面放什么</title>
-<desc id="desc">每个进程、每块 GPU 一份，这块 GPU 上所有的组共用。大小是默认值。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1086" viewBox="0 0 1480 1086" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">IBGDA 路径的内存：在哪个对象里，收和发怎么分</title>
+<desc id="desc">绿色 = Context 的成员，每个进程每块 GPU 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="898" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">IBGDA 路径用到的内存：哪些能被对端写，里面放什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个进程、每块 GPU 一份，这块 GPU 上所有的组共用。大小是默认值。</text>
-<text x="40" y="130" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">① 对端可写的显存（注册给网卡，地址和 rkey 发给所有 rank）</text>
-<text x="600" y="130" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">共 96 MiB</text>
-<rect x="40" y="144" width="520" height="64" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="300.0" y="174.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">工作区 32 MiB</text>
-<text x="300.0" y="193.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">对端把数据写到这里</text>
-<rect x="568" y="144" width="190" height="64" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="663.0" y="174.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">视图号信号</text>
-<text x="663.0" y="193.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">每组：每个座位 8 字节</text>
-<rect x="766" y="144" width="250" height="64" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="891.0" y="174.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">传输信号</text>
-<text x="891.0" y="193.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">每组：到了 / 读完了 / 缓冲就绪</text>
-<rect x="1024" y="144" width="416" height="64" rx="8" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="1232.0" y="181" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">预留给更多的组（共 64 MiB）</text>
-<text x="40" y="248" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">② 只在本机用的显存</text>
-<rect x="40" y="262" width="520" height="64" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="300.0" y="292.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">暂存区 32 MiB</text>
-<text x="300.0" y="311.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">发之前把数据写在这里；注册给网卡，但地址不外发</text>
-<rect x="568" y="262" width="448" height="64" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="792.0" y="292.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">网卡的队列</text>
-<text x="792.0" y="311.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">每个对端最多 8 个 QP：发送队列、完成队列</text>
-<rect x="1024" y="262" width="416" height="64" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1232.0" y="292.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">计划、进度、路由表</text>
-<text x="1232.0" y="311.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">普通显存，不注册</text>
-<text x="40" y="366" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">③ 主机内存，映射给 GPU 读写</text>
-<rect x="40" y="380" width="520" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="300.0" y="410.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">控制信箱（每组 1 个）</text>
-<text x="300.0" y="429.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">主机 → kernel：新计划；kernel → 主机：故障报告</text>
-<rect x="568" y="380" width="448" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="792.0" y="410.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">暂停信箱（每设备 1 个）</text>
-<text x="792.0" y="429.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">主机换路由时让 kernel 停一下</text>
-<rect x="1024" y="380" width="416" height="64" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="1232.0" y="410.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">doorbell 页</text>
-<text x="1232.0" y="429.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">网卡的寄存器，kernel 往这里写就是“发”</text>
-<path d="M40 468 L1440 468" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="40" y="496" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">④ 工作区怎么分（Ring，32 个通道都用上时：32 MiB ÷ 32 = 每通道 1 MiB）</text>
-<rect x="40.0" y="512" width="171.0" height="44" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="125.5" y="539" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 0</text>
-<rect x="215.0" y="512" width="171.0" height="44" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="300.5" y="539" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">通道 1</text>
-<rect x="390.0" y="512" width="171.0" height="44" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="475.5" y="539" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 2</text>
-<rect x="565.0" y="512" width="171.0" height="44" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="650.5" y="539" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 3</text>
-<rect x="740.0" y="512" width="171.0" height="44" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="825.5" y="539" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 4</text>
-<rect x="915.0" y="512" width="171.0" height="44" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1000.5" y="539" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 5</text>
-<rect x="1090.0" y="512" width="171.0" height="44" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1175.5" y="539" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 6</text>
-<rect x="1265.0" y="512" width="171.0" height="44" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1350.5" y="539" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">… 通道 31</text>
-<path d="M215.0 556 L215.0 598" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="6 5"/>
-<path d="M386.0 556 L775.0 598" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="6 5"/>
-<rect x="215.0" y="598" width="278" height="54" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="354.0" y="621" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">槽 0</text>
-<text x="354.0" y="640" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">512 KiB，放一片数据</text>
-<rect x="497.0" y="598" width="278" height="54" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="636.0" y="621" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">槽 1</text>
-<text x="636.0" y="640" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">512 KiB，放一片数据</text>
-<text x="795.0" y="620" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一个通道两个槽，轮流用：对端在读槽 0 时，新的一片写槽 1。</text>
-<text x="795.0" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">我的通道 1 用来收前驱的数据；后继的通道 1 是我写的目标。</text>
-<text x="40" y="690" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">⑤ 传输信号：每个（通道，对端）5 个 8 字节计数</text>
-<rect x="40" y="704" width="274.0" height="70" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
-<text x="177.0" y="728" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">缓冲就绪 × 1</text>
-<text x="177.0" y="748" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我准备好收了</text>
-<text x="177.0" y="765" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">每次 all_reduce 开始时，给前驱加 1</text>
-<rect x="320.0" y="704" width="554.0" height="70" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="597.0" y="728" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">到了 × 2（每个槽 1 个）</text>
-<text x="597.0" y="748" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">你的数据写完了</text>
-<text x="597.0" y="765" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">对端每往这个槽写一片，加 1</text>
-<rect x="880.0" y="704" width="554.0" height="70" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1157.0" y="728" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">读完了 × 2（每个槽 1 个）</text>
-<text x="1157.0" y="748" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">这个槽我读完了，可以再写</text>
-<text x="1157.0" y="765" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">我每读完一片，给对端加 1</text>
-<text x="40" y="802" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">这些计数都放在①里，由对端的网卡直接改：对端写完数据，顺手给我的“到了”加 1；我读完，给它的“读完了”加 1。kernel 不收任何消息，只是盯着自己显存里的这些数。</text>
-<text x="40" y="828" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：大小（src/mooncake_communicator.cpp:45–55）；区域和路由表（src/device_comm/device_transfer/transfer_service.cpp:89–176）；信号布局</text>
-<text x="40" y="848" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（include/device_comm/device_collective/protocols/simple/simple_types.cuh:47–151）；槽数 kSimplePipelineDepth = 2、通道数 32（include/common_types.h:27–28）；片上限 512 KiB</text>
-<text x="40" y="868" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（…/algorithms/ring/ring_types.cuh:16）；QP 数（…/rdma_route/rdma_route.cpp:15–21）。</text>
+<rect width="1480" height="1086" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">IBGDA 路径的内存：在哪个对象里，收和发怎么分</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">绿色 = Context 的成员，每个进程每块 GPU 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。</text>
+<text x="40" y="128" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">① 两大块显存：都是 DeviceTransferService 分配的，各个对象从里面切一段</text>
+<text x="40" y="168" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">对端可写，96 MiB</text>
+<text x="40" y="188" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">注册给网卡；地址和 rkey</text>
+<text x="40" y="205" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">发给所有 rank</text>
+<rect x="250" y="148" width="392.6666666666667" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="446.33333333333337" y="176" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">工作区 32 MiB</text>
+<path d="M256 202 L636.6666666666667 202" fill="none" stroke="#059669" stroke-width="2.4"/>
+<text x="446.33333333333337" y="220" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">DeviceCollectiveWorkspace</text>
+<text x="446.33333333333337" y="237" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Context 的成员，所有组共用</text>
+<rect x="646.6666666666667" y="148" width="146" height="46" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="719.6666666666667" y="176" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">视图号信号</text>
+<rect x="796.6666666666667" y="148" width="146" height="46" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="869.6666666666667" y="176" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">传输信号</text>
+<path d="M652.6666666666667 202 L936.6666666666667 202" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+<text x="794.6666666666667" y="220" font-size="12" fill="#7c3aed" text-anchor="middle" font-weight="bold">组 A 的 Communicator</text>
+<text x="794.6666666666667" y="237" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">DeviceCollectiveRuntime、SimpleResources</text>
+<rect x="946.6666666666667" y="148" width="146" height="46" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1019.6666666666667" y="176" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">视图号信号</text>
+<rect x="1096.6666666666667" y="148" width="146" height="46" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1169.6666666666667" y="176" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">传输信号</text>
+<path d="M952.6666666666667 202 L1236.6666666666667 202" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+<text x="1094.6666666666667" y="220" font-size="12" fill="#7c3aed" text-anchor="middle" font-weight="bold">组 B 的 Communicator</text>
+<text x="1094.6666666666667" y="237" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">每多一个组，再切这样两段</text>
+<rect x="1246.6666666666667" y="148" width="193.33333333333326" height="46" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="1343.3333333333335" y="176" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">还没用</text>
+<text x="40" y="280" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">只在本机用，32 MiB</text>
+<text x="40" y="300" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">注册给网卡，地址不外发；</text>
+<text x="40" y="317" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">用到才分配</text>
+<rect x="250" y="260" width="392.6666666666667" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="446.33333333333337" y="288" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">暂存区 32 MiB</text>
+<path d="M256 314 L636.6666666666667 314" fill="none" stroke="#059669" stroke-width="2.4"/>
+<text x="446.33333333333337" y="332" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">DeviceCollectiveWorkspace</text>
+<text x="446.33333333333337" y="349" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Context 的成员，所有组共用</text>
+<text x="40" y="378" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">② 其余的小块内存</text>
+<rect x="40.0" y="392" width="338.0" height="104" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="54.0" y="418" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">DeviceTransferService</text>
+<text x="54.0" y="438" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Context 的成员</text>
+<text x="54.0" y="462" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">路由表：每个 rank 一项（地址、rkey、QP）</text>
+<text x="54.0" y="482" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">暂停信箱（主机内存，映射给 GPU）</text>
+<rect x="394.0" y="392" width="338.0" height="104" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="408.0" y="418" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">RdmaRoute</text>
+<text x="408.0" y="438" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">DeviceTransferService 的成员</text>
+<text x="408.0" y="462" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">QP：每个对端最多 8 个</text>
+<text x="408.0" y="482" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">发送队列、完成队列、doorbell</text>
+<rect x="748.0" y="392" width="338.0" height="104" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="762.0" y="418" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">DeviceCollectiveRuntime</text>
+<text x="762.0" y="438" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator 的成员，每组 1 个</text>
+<text x="762.0" y="462" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">控制信箱（主机内存，映射给 GPU）</text>
+<text x="762.0" y="482" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">本次调用的状态：谁出错了</text>
+<rect x="1102.0" y="392" width="338.0" height="104" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1116.0" y="418" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">SimpleResources、Ring 算法</text>
+<text x="1116.0" y="438" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">DeviceCollectiveRuntime 的成员</text>
+<text x="1116.0" y="462" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">进度：对每个对端发到、收到第几片</text>
+<text x="1116.0" y="482" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">计划：前驱、后继、epoch</text>
+<path d="M40 514 L1440 514" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="540" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">③ 收和发怎么分：工作区只用来收，暂存区只用来发，两块的切法完全一样</text>
+<text x="40" y="564" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">rank 0（我的前驱）</text>
+<text x="460" y="584" font-size="13" fill="#d97706" text-anchor="end" font-weight="bold">暂存区（发）</text>
+<rect x="40.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="80.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 0</text>
+<rect x="124.0" y="592" width="39.0" height="40" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="143.5" y="617" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">槽 0</text>
+<rect x="166.0" y="592" width="39.0" height="40" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="185.5" y="617" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">槽 1</text>
+<rect x="208.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="248.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 2</text>
+<rect x="292.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="332.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">…</text>
+<rect x="376.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="416.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 31</text>
+<text x="460" y="704" font-size="13" fill="#059669" text-anchor="end" font-weight="bold">工作区（收）</text>
+<rect x="40.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="80.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 0</text>
+<rect x="124.0" y="712" width="39.0" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="143.5" y="737" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">槽 0</text>
+<rect x="166.0" y="712" width="39.0" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="185.5" y="737" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">槽 1</text>
+<rect x="208.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="248.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 2</text>
+<rect x="292.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="332.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">…</text>
+<rect x="376.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="416.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 31</text>
+<text x="530" y="564" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1（我）</text>
+<text x="950" y="584" font-size="13" fill="#d97706" text-anchor="end" font-weight="bold">暂存区（发）</text>
+<rect x="530.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="570.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 0</text>
+<rect x="614.0" y="592" width="39.0" height="40" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="633.5" y="617" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">槽 0</text>
+<rect x="656.0" y="592" width="39.0" height="40" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="675.5" y="617" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">槽 1</text>
+<rect x="698.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="738.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 2</text>
+<rect x="782.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="822.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">…</text>
+<rect x="866.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="906.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 31</text>
+<text x="950" y="704" font-size="13" fill="#059669" text-anchor="end" font-weight="bold">工作区（收）</text>
+<rect x="530.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="570.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 0</text>
+<rect x="614.0" y="712" width="39.0" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="633.5" y="737" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">槽 0</text>
+<rect x="656.0" y="712" width="39.0" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="675.5" y="737" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">槽 1</text>
+<rect x="698.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="738.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 2</text>
+<rect x="782.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="822.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">…</text>
+<rect x="866.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="906.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 31</text>
+<text x="1020" y="564" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">rank 2（我的后继）</text>
+<text x="1440" y="584" font-size="13" fill="#d97706" text-anchor="end" font-weight="bold">暂存区（发）</text>
+<rect x="1020.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1060.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 0</text>
+<rect x="1104.0" y="592" width="39.0" height="40" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1123.5" y="617" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">槽 0</text>
+<rect x="1146.0" y="592" width="39.0" height="40" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1165.5" y="617" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">槽 1</text>
+<rect x="1188.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1228.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 2</text>
+<rect x="1272.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1312.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">…</text>
+<rect x="1356.0" y="592" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1396.5" y="617" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 31</text>
+<text x="1440" y="704" font-size="13" fill="#059669" text-anchor="end" font-weight="bold">工作区（收）</text>
+<rect x="1020.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1060.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 0</text>
+<rect x="1104.0" y="712" width="39.0" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1123.5" y="737" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">槽 0</text>
+<rect x="1146.0" y="712" width="39.0" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1165.5" y="737" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">槽 1</text>
+<rect x="1188.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1228.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 2</text>
+<rect x="1272.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1312.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">…</text>
+<rect x="1356.0" y="712" width="81.0" height="40" rx="4" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1396.5" y="737" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">通道 31</text>
+<polygon points="627.0,712.0 622.0,701.0 632.0,701.0" fill="#d97706"/>
+<path d="M153.0 632.0 L153.0 646.0 L627.0 646.0 L627.0 704.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="167.0" y="640" font-size="12" fill="#d97706" text-anchor="start" font-weight="bold">rank 0 的网卡：RDMA WRITE，写到后继的同一个位置</text>
+<polygon points="1117.0,712.0 1112.0,701.0 1122.0,701.0" fill="#d97706"/>
+<path d="M643.0 632.0 L643.0 662.0 L1117.0 662.0 L1117.0 704.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="657.0" y="678" font-size="12" fill="#d97706" text-anchor="start" font-weight="bold">rank 1 的网卡：RDMA WRITE，写到后继的同一个位置</text>
+<polygon points="1440.0,646.0 1429.0,651.0 1429.0,641.0" fill="#d97706"/>
+<path d="M1133.0 632.0 L1133.0 646.0 L1432.0 646.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1436" y="666" font-size="12" fill="#d97706" text-anchor="end" font-weight="normal">写到 rank 3 的工作区</text>
+<polygon points="137.0,712.0 132.0,701.0 142.0,701.0" fill="#d97706"/>
+<path d="M38.0 686.0 L137.0 686.0 L137.0 704.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="42" y="680" font-size="12" fill="#d97706" text-anchor="start" font-weight="normal">rank 3 写来</text>
+<text x="40" y="778" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发：把算好的一片写进自己暂存区的「通道 c · 槽 s」，网卡把它送到后继工作区的同一个位置。</text>
+<text x="40" y="802" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收：前驱的数据落在我工作区的「通道 c · 槽 s」，我从这里读出来归约。读和写是两块不同的显存，互不干扰。</text>
+<text x="40" y="826" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">环上每个 rank 只有一个前驱，所以工作区的每个位置只有一个人会写，不需要再按 rank 分格子。</text>
+<text x="40" y="850" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">通道：一个线程块管一个通道，各自负责张量的一段。通道数按数据量定，最多 32；每个通道分到 32 MiB ÷ 通道数，再对半分成两个槽，每槽最多 512 KiB。</text>
+<text x="40" y="896" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">④ 传输信号：在我的显存里，由邻居的网卡来加。每个（通道，对端）一组，每个 8 字节</text>
+<rect x="40.0" y="910" width="456.0" height="78" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="268.0" y="934" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">到了 × 2（每个槽 1 个）</text>
+<text x="268.0" y="956" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">前驱的网卡加 1</text>
+<text x="268.0" y="975" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">它往这个槽写完了一片</text>
+<rect x="512.0" y="910" width="456.0" height="78" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="740.0" y="934" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">读完了 × 2（每个槽 1 个）</text>
+<text x="740.0" y="956" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">后继的网卡加 1</text>
+<text x="740.0" y="975" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">我发给它的那一片，它读完了，这个槽可以再写</text>
+<rect x="984.0" y="910" width="456.0" height="78" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1212.0" y="934" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">缓冲就绪 × 1</text>
+<text x="1212.0" y="956" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">后继的网卡加 1</text>
+<text x="1212.0" y="975" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">每次 all_reduce 开始时：它准备好收了</text>
+<text x="40" y="1016" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：两大块显存和大小（src/mooncake_communicator.cpp:45–55、252–280）；从里面切（src/device_comm/device_collective/device_collective_workspace.cpp:22–54、device_collective.cpp:102–105、</text>
+<text x="40" y="1036" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">…/protocols/simple/simple_resources.cpp:28–40）；通道和槽的偏移（include/device_comm/device_collective/protocols/simple/simple_primitives.cuh:14–27、simple_types.cuh:15–29）；信号布局</text>
+<text x="40" y="1056" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（simple_types.cuh:47–151）；通道数（…/algorithms/ring/ring_all_reduce.cu:22–40）；QP 数（…/rdma_route/rdma_route.cpp:15–21）。“不用按 rank 分格子”的原因是我的理解。</text>
 </svg>

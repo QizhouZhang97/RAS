@@ -121,82 +121,125 @@ def fig_task():
 # ---------------------------------------------------------------- memory
 
 def fig_memory():
-    f = Fig("pgi_memory", W, 100, "IBGDA 路径用到的内存：哪些能被对端写，里面放什么",
-            "每个进程、每块 GPU 一份，这块 GPU 上所有的组共用。大小是默认值。")
+    f = Fig("pgi_memory", W, 100, "IBGDA 路径的内存：在哪个对象里，收和发怎么分",
+            "绿色 = Context 的成员，每个进程每块 GPU 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。")
+    bx, bw = 250, W - 40 - 250
 
-    def block(x, y, w, h, title, sub, c, fill=None):
-        f.rect(x, y, w, h, stroke=c, fill=fill or SOFT[c], rx=8)
-        f.text(x + w / 2, y + h / 2 - 2, title, size=14, fill=c, anchor="middle", bold=True)
-        f.text(x + w / 2, y + h / 2 + 17, sub, size=12, anchor="middle")
+    def piece(x, w, name, c, dash=False, fill=None):
+        f.rect(x, y, w - 4, 46, stroke=c, fill=fill or (SOFT[c] if c != MUTED else GREY), rx=6, dash=dash)
+        f.text(x + (w - 4) / 2, y + 28, name, size=13, fill=c, anchor="middle", bold=c != MUTED)
 
-    y = 130
-    f.text(X0, y, "① 对端可写的显存（注册给网卡，地址和 rkey 发给所有 rank）", size=16, bold=True)
-    f.text(X0 + 560, y, "共 96 MiB", size=14, fill=MUTED)
+    def owner(x, w, l1, l2, c):
+        f.line([(x + 6, y + 54), (x + w - 10, y + 54)], c, sw=2.4)
+        f.text(x + (w - 4) / 2, y + 72, l1, size=12, fill=c, anchor="middle", bold=True)
+        f.text(x + (w - 4) / 2, y + 89, l2, size=12, fill=MUTED, anchor="middle")
+
+    y = 128
+    f.text(X0, y, "① 两大块显存：都是 DeviceTransferService 分配的，各个对象从里面切一段", size=16, bold=True)
+    y += 20
+    f.text(X0, y + 20, "对端可写，96 MiB", size=14, bold=True)
+    f.text(X0, y + 40, "注册给网卡；地址和 rkey", size=12, fill=MUTED)
+    f.text(X0, y + 57, "发给所有 rank", size=12, fill=MUTED)
+    w1 = bw * 32 / 96
+    piece(bx, w1, "工作区 32 MiB", GREEN)
+    owner(bx, w1, "DeviceCollectiveWorkspace", "Context 的成员，所有组共用", GREEN)
+    gx = bx + w1
+    piece(gx, 150, "视图号信号", PURPLE)
+    piece(gx + 150, 150, "传输信号", PURPLE)
+    owner(gx, 300, "组 A 的 Communicator", "DeviceCollectiveRuntime、SimpleResources", PURPLE)
+    piece(gx + 300, 150, "视图号信号", PURPLE, fill="#ffffff")
+    piece(gx + 450, 150, "传输信号", PURPLE, fill="#ffffff")
+    owner(gx + 300, 300, "组 B 的 Communicator", "每多一个组，再切这样两段", PURPLE)
+    piece(gx + 600, bx + bw - gx - 600 + 4, "还没用", MUTED, dash=True)
+    y += 112
+    f.text(X0, y + 20, "只在本机用，32 MiB", size=14, bold=True)
+    f.text(X0, y + 40, "注册给网卡，地址不外发；", size=12, fill=MUTED)
+    f.text(X0, y + 57, "用到才分配", size=12, fill=MUTED)
+    piece(bx, w1, "暂存区 32 MiB", GREEN)
+    owner(bx, w1, "DeviceCollectiveWorkspace", "Context 的成员，所有组共用", GREEN)
+    y += 118
+
+    f.text(X0, y, "② 其余的小块内存", size=16, bold=True)
     y += 14
-    block(X0, y, 520, 64, "工作区 32 MiB", "对端把数据写到这里", GREEN)
-    block(X0 + 528, y, 190, 64, "视图号信号", "每组：每个座位 8 字节", BLUE)
-    block(X0 + 726, y, 250, 64, "传输信号", "每组：到了 / 读完了 / 缓冲就绪", PURPLE)
-    f.rect(X0 + 984, y, FW - 984, 64, stroke=LINE, fill=GREY, rx=8, dash=True)
-    f.text(X0 + 984 + (FW - 984) / 2, y + 37, "预留给更多的组（共 64 MiB）", size=13, fill=MUTED, anchor="middle")
-    y += 104
+    cards = [("DeviceTransferService", "Context 的成员", GREEN, ["路由表：每个 rank 一项（地址、rkey、QP）", "暂停信箱（主机内存，映射给 GPU）"]),
+             ("RdmaRoute", "DeviceTransferService 的成员", GREEN, ["QP：每个对端最多 8 个", "发送队列、完成队列、doorbell"]),
+             ("DeviceCollectiveRuntime", "Communicator 的成员，每组 1 个", PURPLE, ["控制信箱（主机内存，映射给 GPU）", "本次调用的状态：谁出错了"]),
+             ("SimpleResources、Ring 算法", "DeviceCollectiveRuntime 的成员", PURPLE, ["进度：对每个对端发到、收到第几片", "计划：前驱、后继、epoch"])]
+    cw = (FW - 3 * 16) / 4
+    for k, (nm, own, c, lines) in enumerate(cards):
+        x = X0 + k * (cw + 16)
+        f.rect(x, y, cw, 104, stroke=c, fill="#ffffff", rx=8)
+        f.text(x + 14, y + 26, nm, size=14, fill=c, bold=True)
+        f.text(x + 14, y + 46, own, size=12, fill=MUTED)
+        for i, ln in enumerate(lines):
+            f.text(x + 14, y + 70 + i * 20, ln, size=12)
+    y += 140
 
-    f.text(X0, y, "② 只在本机用的显存", size=16, bold=True)
-    y += 14
-    block(X0, y, 520, 64, "暂存区 32 MiB", "发之前把数据写在这里；注册给网卡，但地址不外发", ORANGE)
-    block(X0 + 528, y, 448, 64, "网卡的队列", "每个对端最多 8 个 QP：发送队列、完成队列", ORANGE, fill="#ffffff")
-    block(X0 + 984, y, FW - 984, 64, "计划、进度、路由表", "普通显存，不注册", MUTED, fill=GREY)
-    y += 104
+    f.line([(X0, y - 18), (W - 40, y - 18)], LINE)
+    f.text(X0, y + 8, "③ 收和发怎么分：工作区只用来收，暂存区只用来发，两块的切法完全一样", size=16, bold=True)
+    y += 30
+    colw, colg = 420, 70
+    names = ["rank 0（我的前驱）", "rank 1（我）", "rank 2（我的后继）"]
+    cellw = colw / 5
+    ys, yr = y + 30, y + 150
 
-    f.text(X0, y, "③ 主机内存，映射给 GPU 读写", size=16, bold=True)
-    y += 14
-    block(X0, y, 520, 64, "控制信箱（每组 1 个）", "主机 → kernel：新计划；kernel → 主机：故障报告", BLUE, fill="#ffffff")
-    block(X0 + 528, y, 448, 64, "暂停信箱（每设备 1 个）", "主机换路由时让 kernel 停一下", BLUE, fill="#ffffff")
-    block(X0 + 984, y, FW - 984, 64, "doorbell 页", "网卡的寄存器，kernel 往这里写就是“发”", ORANGE, fill="#ffffff")
-    y += 110
+    def bar(x, yy, kind, c):
+        f.text(x + colw, yy - 8, kind, size=13, fill=c, anchor="end", bold=True)
+        for k, t in enumerate(("通道 0", "通道 1", "通道 2", "…", "通道 31")):
+            if k == 1:
+                for sl in range(2):
+                    f.rect(x + cellw + sl * (cellw / 2), yy, cellw / 2 - 3, 40, stroke=c, fill=SOFT[c], rx=4)
+                    f.text(x + cellw + sl * (cellw / 2) + (cellw / 2 - 3) / 2, yy + 25, "槽 %d" % sl, size=12, fill=c,
+                           anchor="middle", bold=True)
+            else:
+                f.rect(x + k * cellw, yy, cellw - 3, 40, stroke=LINE, fill=GREY, rx=4)
+                f.text(x + k * cellw + (cellw - 3) / 2, yy + 25, t, size=12, fill=MUTED, anchor="middle")
 
-    f.line([(X0, y - 22), (W - 40, y - 22)], LINE)
-    f.text(X0, y + 6, "④ 工作区怎么分（Ring，32 个通道都用上时：32 MiB ÷ 32 = 每通道 1 MiB）", size=16, bold=True)
-    y += 22
-    cw = FW / 8
-    for k in range(8):
-        hot = k == 1
-        f.rect(X0 + k * cw, y, cw - 4, 44, stroke=GREEN if hot else LINE, fill=SOFT[GREEN] if hot else GREY, rx=5)
-        f.text(X0 + k * cw + (cw - 4) / 2, y + 27, "通道 %d" % k if k < 7 else "… 通道 31", size=13,
-               fill=GREEN if hot else MUTED, anchor="middle", bold=hot)
-    y += 86
-    zx = X0 + cw
-    f.line([(X0 + cw, y - 42), (zx, y)], GREEN, dash=True)
-    f.line([(X0 + 2 * cw - 4, y - 42), (zx + 560, y)], GREEN, dash=True)
+    xs = [X0 + k * (colw + colg) for k in range(3)]
+    for k, x in enumerate(xs):
+        f.text(x, y + 2, names[k], size=15, bold=True)
+        bar(x, ys, "暂存区（发）", ORANGE)
+        bar(x, yr, "工作区（收）", GREEN)
     for k in range(2):
-        f.rect(zx + k * 282, y, 278, 54, stroke=GREEN, fill=SOFT[GREEN], rx=6)
-        f.text(zx + k * 282 + 139, y + 23, "槽 %d" % k, size=14, fill=GREEN, anchor="middle", bold=True)
-        f.text(zx + k * 282 + 139, y + 42, "512 KiB，放一片数据", size=12, anchor="middle")
-    f.text(zx + 580, y + 22, "一个通道两个槽，轮流用：对端在读槽 0 时，新的一片写槽 1。", size=14)
-    f.text(zx + 580, y + 44, "我的通道 1 用来收前驱的数据；后继的通道 1 是我写的目标。", size=14)
-    y += 92
+        x1 = xs[k] + cellw + cellw / 4 + 8
+        x2 = xs[k + 1] + cellw + cellw / 4 - 8
+        lv = ys + 54 + k * 16
+        f.arrow([(x1, ys + 40), (x1, lv), (x2, lv), (x2, yr)], ORANGE)
+        f.text(x1 + 14, lv - 6 if k == 0 else lv + 16, "rank %d 的网卡：RDMA WRITE，写到后继的同一个位置" % k, size=12,
+               fill=ORANGE, bold=True)
+    xl = xs[2] + cellw + cellw / 4 + 8
+    f.arrow([(xl, ys + 40), (xl, ys + 54), (xs[2] + colw, ys + 54)], ORANGE)
+    f.text(xs[2] + colw - 4, ys + 74, "写到 rank 3 的工作区", size=12, fill=ORANGE, anchor="end")
+    x0_ = xs[0] + cellw + cellw / 4 - 8
+    f.arrow([(xs[0] - 2, yr - 26), (x0_, yr - 26), (x0_, yr)], ORANGE)
+    f.text(xs[0] + 2, yr - 32, "rank 3 写来", size=12, fill=ORANGE)
+    y = yr + 66
+    for t in ("发：把算好的一片写进自己暂存区的「通道 c · 槽 s」，网卡把它送到后继工作区的同一个位置。",
+              "收：前驱的数据落在我工作区的「通道 c · 槽 s」，我从这里读出来归约。读和写是两块不同的显存，互不干扰。",
+              "环上每个 rank 只有一个前驱，所以工作区的每个位置只有一个人会写，不需要再按 rank 分格子。",
+              "通道：一个线程块管一个通道，各自负责张量的一段。通道数按数据量定，最多 32；每个通道分到 32 MiB ÷ 通道数，再对半分成两个槽，每槽最多 512 KiB。"):
+        y = para(f, X0, y, t, FW, size=14, gap=22) + 2
+    y += 22
 
-    f.text(X0, y, "⑤ 传输信号：每个（通道，对端）5 个 8 字节计数", size=16, bold=True)
+    f.text(X0, y, "④ 传输信号：在我的显存里，由邻居的网卡来加。每个（通道，对端）一组，每个 8 字节", size=16, bold=True)
     y += 14
-    sig = [("缓冲就绪 × 1", "我准备好收了", "每次 all_reduce 开始时，给前驱加 1", MUTED, 1),
-           ("到了 × 2（每个槽 1 个）", "你的数据写完了", "对端每往这个槽写一片，加 1", GREEN, 2),
-           ("读完了 × 2（每个槽 1 个）", "这个槽我读完了，可以再写", "我每读完一片，给对端加 1", PURPLE, 2)]
-    unit = FW / 5
-    x = X0
-    for nm, a_, b_, c, n in sig:
-        w = unit * n - 6
-        f.rect(x, y, w, 70, stroke=c, fill=SOFT[c] if c != MUTED else GREY, rx=6)
-        f.text(x + w / 2, y + 24, nm, size=14, fill=c, anchor="middle", bold=True)
-        f.text(x + w / 2, y + 44, a_, size=12, anchor="middle")
-        f.text(x + w / 2, y + 61, b_, size=12, fill=MUTED, anchor="middle")
-        x += unit * n
-    y += 98
-    y = para(f, X0, y, "这些计数都放在①里，由对端的网卡直接改：对端写完数据，顺手给我的“到了”加 1；我读完，给它的“读完了”加 1。"
-             "kernel 不收任何消息，只是盯着自己显存里的这些数。", FW, size=15, gap=24)
-    y = para(f, X0, y + 2, "代码：大小（src/mooncake_communicator.cpp:45–55）；区域和路由表（src/device_comm/device_transfer/"
-             "transfer_service.cpp:89–176）；信号布局（include/device_comm/device_collective/protocols/simple/"
-             "simple_types.cuh:47–151）；槽数 kSimplePipelineDepth = 2、通道数 32（include/common_types.h:27–28）；"
-             "片上限 512 KiB（…/algorithms/ring/ring_types.cuh:16）；QP 数（…/rdma_route/rdma_route.cpp:15–21）。",
-             FW, size=13, fill=MUTED, gap=20)
+    sig = [("到了 × 2（每个槽 1 个）", "前驱的网卡加 1", "它往这个槽写完了一片", GREEN),
+           ("读完了 × 2（每个槽 1 个）", "后继的网卡加 1", "我发给它的那一片，它读完了，这个槽可以再写", PURPLE),
+           ("缓冲就绪 × 1", "后继的网卡加 1", "每次 all_reduce 开始时：它准备好收了", MUTED)]
+    sw_ = (FW - 2 * 16) / 3
+    for k, (nm, who, why, c) in enumerate(sig):
+        x = X0 + k * (sw_ + 16)
+        f.rect(x, y, sw_, 78, stroke=c, fill=SOFT[c] if c != MUTED else GREY, rx=6)
+        f.text(x + sw_ / 2, y + 24, nm, size=14, fill=c, anchor="middle", bold=True)
+        f.text(x + sw_ / 2, y + 46, who, size=13, anchor="middle", bold=True)
+        f.text(x + sw_ / 2, y + 65, why, size=12, fill=MUTED, anchor="middle")
+    y += 106
+    y = para(f, X0, y, "代码：两大块显存和大小（src/mooncake_communicator.cpp:45–55、252–280）；从里面切（src/device_comm/"
+             "device_collective/device_collective_workspace.cpp:22–54、device_collective.cpp:102–105、"
+             "…/protocols/simple/simple_resources.cpp:28–40）；通道和槽的偏移（include/device_comm/device_collective/"
+             "protocols/simple/simple_primitives.cuh:14–27、simple_types.cuh:15–29）；信号布局（simple_types.cuh:47–151）；"
+             "通道数（…/algorithms/ring/ring_all_reduce.cu:22–40）；QP 数（…/rdma_route/rdma_route.cpp:15–21）。“不用按 rank 分格子”"
+             "的原因是我的理解。", FW, size=13, fill=MUTED, gap=20)
     finish(f, y - 14)
 
 

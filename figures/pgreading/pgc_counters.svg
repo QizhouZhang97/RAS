@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="736" viewBox="0 0 1480 736" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1064" viewBox="0 0 1480 1064" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">三个计数器：双缓冲和同步标志靠什么对齐</title>
 <desc id="desc">都在 TransferGroupMeta 里，每个组、每个 rank 各有一份。前两个要求全组数得一样，第三个是各 rank 自己的事实。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="736" fill="#ffffff"/>
+<rect width="1480" height="1064" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">三个计数器：双缓冲和同步标志靠什么对齐</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">都在 TransferGroupMeta 里，每个组、每个 rank 各有一份。前两个要求全组数得一样，第三个是各 rank 自己的事实。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
@@ -49,59 +49,99 @@
 <text x="118.96000000000001" y="536" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标志里写入轮次编号和 halfReads</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">定义</text>
-<rect x="610" y="198" width="400" height="62" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="622" y="222" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">前半块</text>
-<text x="622" y="244" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">数据：每个座位一格</text>
-<rect x="800" y="208" width="95" height="42" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="847.5" y="233.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 0</text>
-<rect x="905" y="208" width="95" height="42" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="952.5" y="233.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 1</text>
-<rect x="1030" y="198" width="400" height="62" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1042" y="222" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">后半块</text>
-<text x="1042" y="244" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">数据：每个座位一格</text>
-<rect x="1220" y="208" width="95" height="42" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1267.5" y="233.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 0</text>
-<rect x="1325" y="208" width="95" height="42" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1372.5" y="233.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 1</text>
-<text x="610" y="288" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">计数器</text>
-<text x="780" y="288" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">回答的问题</text>
-<text x="1110" y="288" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">什么时候加 1</text>
-<text x="610" y="314" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
-<text x="780" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这一片用哪半块（看奇偶）</text>
-<text x="1110" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每提交一片</text>
-<text x="610" y="340" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns[2]</text>
-<text x="780" y="340" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这半块第几轮：用哪组标志、标志编几号</text>
-<text x="1110" y="340" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程开始处理一片</text>
-<text x="610" y="366" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">halfReads[2]</text>
-<text x="780" y="366" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这半块我读完了几轮：别人能否覆盖</text>
-<text x="1110" y="366" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约拷出完成后</text>
-<text x="610" y="398" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收发双方没有握手，各数各的：taskCount 和 bufferHalfRuns 必须全组一致，halfReads 放在注册内存里供对端读。</text>
-<circle cx="623" cy="440" r="13" fill="#1f2937"/>
-<text x="623" y="445" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="446" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">例子：rank 0 是老成员，rank 1 是登记了但还没激活的新人</text>
-<text x="610" y="478" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">操作（方括号 = [前半块, 后半块]）</text>
-<text x="940" y="478" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0：taskCount / 轮次 / 已读</text>
-<text x="1200" y="478" font-size="13" fill="#7c3aed" text-anchor="start" font-weight="bold">rank 1：taskCount / 轮次 / 已读</text>
-<text x="610" y="504" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 建组</text>
-<text x="940" y="504" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">0 / [0,0] / [0,0]</text>
-<text x="1200" y="504" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
-<text x="610" y="530" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 all_reduce（前半块）</text>
-<text x="940" y="530" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1 / [1,0] / [1,0]</text>
-<text x="1200" y="530" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
-<text x="610" y="556" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 1 登记进组，未激活</text>
-<text x="940" y="556" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
-<text x="1200" y="556" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">0 / [0,0] / [0,0]</text>
-<text x="610" y="582" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 1 all_reduce（前半块，只算自己）</text>
-<text x="940" y="582" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
-<text x="1200" y="582" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1 / [1,0] / [1,0]</text>
-<text x="610" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 all_reduce（后半块）</text>
-<text x="940" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">2 / [1,1] / [1,1]</text>
-<text x="1200" y="608" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
-<rect x="602" y="616" width="838" height="26" rx="4" fill="#fef2f2"/>
-<text x="610" y="634" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 被激活之前</text>
-<text x="940" y="634" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">2 / [1,1] / [1,1]</text>
-<text x="1200" y="634" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">1 / [1,0] / [1,0]</text>
-<text x="610" y="668" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">两个 rank 各数各的，数出来不一样。rank 1 被激活后会怎样、源码怎么处理，见 5.6。</text>
-<text x="610" y="690" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">数值按上游源码推算，没有在运行时打印核对。</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一半缓冲区里有什么：数据区 + 两组标志</text>
+<rect x="610" y="192" width="830" height="150" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="622" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">前半块（rank 1 的接收侧，4 个座位）</text>
+<text x="622" y="248" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold">数据区</text>
+<rect x="730" y="228" width="168" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="814.0" y="248" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 0 的数据</text>
+<rect x="904" y="228" width="168" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="988.0" y="248" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 1 的数据</text>
+<rect x="1078" y="228" width="168" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1162.0" y="248" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 2 的数据</text>
+<rect x="1252" y="228" width="168" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1336.0" y="248" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">空座位</text>
+<text x="622" y="284" font-size="13" fill="#d97706" text-anchor="start" font-weight="bold">标志组 0</text>
+<rect x="730" y="264" width="168" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="814.0" y="284" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 0 的 flag</text>
+<rect x="904" y="264" width="168" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="988.0" y="284" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 1 的 flag</text>
+<rect x="1078" y="264" width="168" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1162.0" y="284" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 2 的 flag</text>
+<rect x="1252" y="264" width="168" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1336.0" y="284" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">空</text>
+<text x="622" y="320" font-size="13" fill="#d97706" text-anchor="start" font-weight="bold">标志组 1</text>
+<rect x="730" y="300" width="168" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="814.0" y="320" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 0 的 flag</text>
+<rect x="904" y="300" width="168" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="988.0" y="320" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 1 的 flag</text>
+<rect x="1078" y="300" width="168" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1162.0" y="320" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 2 的 flag</text>
+<rect x="1252" y="300" width="168" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1336.0" y="320" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">空</text>
+<text x="610" y="360" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">后半块结构相同。每个座位在每组里有一个 flag，只由那个座位的 rank 来写。</text>
+<text x="610" y="410" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">一个 flag</text>
+<text x="610" y="428" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">16 字节，两个字</text>
+<rect x="730" y="390" width="150" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="805" y="410" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">tag（32 位）</text>
+<rect x="884" y="390" width="190" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="979" y="410" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">发送方前半块的已读计数</text>
+<text x="730" y="438" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">字 0</text>
+<rect x="1086" y="390" width="150" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1161" y="410" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">tag（32 位）</text>
+<rect x="1240" y="390" width="190" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1335" y="410" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">发送方后半块的已读计数</text>
+<text x="1086" y="438" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">字 1</text>
+<text x="610" y="482" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">tag</text>
+<rect x="730" y="462" width="250" height="30" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="855.0" y="482" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">发送方进程代数的低 8 位</text>
+<rect x="986" y="462" width="300" height="30" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1136.0" y="482" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">轮次号（23 位）</text>
+<rect x="1292" y="462" width="140" height="30" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1362.0" y="482" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">有效位 = 1</text>
+<text x="610" y="514" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">轮次号从 0 数起：这半块的偶数轮用标志组 0，奇数轮用标志组 1。等标志 = 等本轮那一组里每个活跃 rank 的 flag 都带上</text>
+<text x="610" y="536" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">本轮的轮次号。</text>
+<circle cx="623" cy="578" r="13" fill="#1f2937"/>
+<text x="623" y="583" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="584" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">三个计数器</text>
+<text x="610" y="616" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">计数器</text>
+<text x="780" y="616" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">回答的问题</text>
+<text x="1110" y="616" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">什么时候加 1</text>
+<text x="610" y="642" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
+<text x="780" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这一片用哪半块（看奇偶）</text>
+<text x="1110" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每提交一片</text>
+<text x="610" y="668" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns[2]</text>
+<text x="780" y="668" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这半块第几轮：用哪组标志、标志编几号</text>
+<text x="1110" y="668" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程开始处理一片</text>
+<text x="610" y="694" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">halfReads[2]</text>
+<text x="780" y="694" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这半块我读完了几轮：别人能否覆盖</text>
+<text x="1110" y="694" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约拷出完成后</text>
+<text x="610" y="726" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收发双方没有握手，各数各的：taskCount 和 bufferHalfRuns 必须全组一致，halfReads 放在注册内存里供对端读。</text>
+<circle cx="623" cy="768" r="13" fill="#1f2937"/>
+<text x="623" y="773" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="774" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">例子：rank 0 是老成员，rank 1 是登记了但还没激活的新人</text>
+<text x="610" y="806" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">操作（方括号 = [前半块, 后半块]）</text>
+<text x="940" y="806" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0：taskCount / 轮次 / 已读</text>
+<text x="1200" y="806" font-size="13" fill="#7c3aed" text-anchor="start" font-weight="bold">rank 1：taskCount / 轮次 / 已读</text>
+<text x="610" y="832" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 建组</text>
+<text x="940" y="832" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">0 / [0,0] / [0,0]</text>
+<text x="1200" y="832" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<text x="610" y="858" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 all_reduce（前半块）</text>
+<text x="940" y="858" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1 / [1,0] / [1,0]</text>
+<text x="1200" y="858" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<text x="610" y="884" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 1 登记进组，未激活</text>
+<text x="940" y="884" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<text x="1200" y="884" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">0 / [0,0] / [0,0]</text>
+<text x="610" y="910" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 1 all_reduce（前半块，只算自己）</text>
+<text x="940" y="910" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<text x="1200" y="910" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1 / [1,0] / [1,0]</text>
+<text x="610" y="936" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 all_reduce（后半块）</text>
+<text x="940" y="936" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">2 / [1,1] / [1,1]</text>
+<text x="1200" y="936" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal"></text>
+<rect x="602" y="944" width="838" height="26" rx="4" fill="#fef2f2"/>
+<text x="610" y="962" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 被激活之前</text>
+<text x="940" y="962" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">2 / [1,1] / [1,1]</text>
+<text x="1200" y="962" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">1 / [1,0] / [1,0]</text>
+<text x="610" y="996" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">两个 rank 各数各的，数出来不一样。rank 1 被激活后会怎样、源码怎么处理，见 5.6。</text>
+<text x="610" y="1018" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">数值按上游源码推算，没有在运行时打印核对。</text>
 </svg>

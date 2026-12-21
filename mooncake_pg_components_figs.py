@@ -337,15 +337,46 @@ def fig_counters():
     yl = y
 
     x = RX
-    y = head(f, x, 166, 1, "定义")
-    for i, name in enumerate(("前半块", "后半块")):
-        xx = x + i * 420
-        f.rect(xx, y, 400, 62, stroke=LINE, fill="#f9fafb", rx=8)
-        f.text(xx + 12, y + 24, name, size=14, bold=True)
-        f.text(xx + 12, y + 46, "数据：每个座位一格", size=12, fill=MUTED)
-        f.box(xx + 190, y + 10, 95, 42, "标志组 0", color=ORANGE, fill=SOFT[ORANGE], head_size=13)
-        f.box(xx + 295, y + 10, 95, 42, "标志组 1", color=ORANGE, fill=SOFT[ORANGE], head_size=13)
-    y += 90
+    y = head(f, x, 166, 1, "一半缓冲区里有什么：数据区 + 两组标志")
+    f.rect(x, y - 6, RW, 150, stroke=LINE, fill="#f9fafb", rx=8)
+    f.text(x + 12, y + 16, "前半块（rank 1 的接收侧，4 个座位）", size=14, bold=True)
+    lab_w, cw_, cg = 120, 168, 6
+    rows_ = [
+        ("数据区", BLUE, ["rank 0 的数据", "rank 1 的数据", "rank 2 的数据", "空座位"]),
+        ("标志组 0", ORANGE, ["rank 0 的 flag", "rank 1 的 flag", "rank 2 的 flag", "空"]),
+        ("标志组 1", ORANGE, ["rank 0 的 flag", "rank 1 的 flag", "rank 2 的 flag", "空"]),
+    ]
+    for r, (name, c, vals) in enumerate(rows_):
+        yy = y + 30 + r * 36
+        f.text(x + 12, yy + 20, name, size=13, fill=c, bold=True)
+        for k, v in enumerate(vals):
+            empty = k == 3
+            f.rect(x + lab_w + k * (cw_ + cg), yy, cw_, 30, stroke=LINE if empty else c,
+                   fill="#f3f4f6" if empty else SOFT[c], rx=5)
+            f.text(x + lab_w + k * (cw_ + cg) + cw_ / 2, yy + 20, v, size=13, fill=MUTED if empty else c,
+                   anchor="middle")
+    y += 162
+    f.text(x, y, "后半块结构相同。每个座位在每组里有一个 flag，只由那个座位的 rank 来写。", size=14)
+    y += 30
+    f.text(x, y + 20, "一个 flag", size=14, fill=ORANGE, bold=True)
+    f.text(x, y + 38, "16 字节，两个字", size=12, fill=MUTED)
+    for k, half in enumerate(("前半块", "后半块")):
+        wx = x + lab_w + k * 356
+        f.rect(wx, y, 150, 30, stroke=ORANGE, fill=SOFT[ORANGE], rx=5)
+        f.text(wx + 75, y + 20, "tag（32 位）", size=13, fill=ORANGE, anchor="middle", bold=True)
+        f.rect(wx + 154, y, 190, 30, stroke=GREEN, fill=SOFT[GREEN], rx=5)
+        f.text(wx + 249, y + 20, f"发送方{half}的已读计数", size=13, fill=GREEN, anchor="middle")
+        f.text(wx, y + 48, f"字 {k}", size=12, fill=MUTED)
+    y += 72
+    f.text(x, y + 20, "tag", size=14, fill=ORANGE, bold=True)
+    for k, (t, wd) in enumerate((("发送方进程代数的低 8 位", 250), ("轮次号（23 位）", 300), ("有效位 = 1", 140))):
+        tx = x + lab_w + sum((250, 300, 140)[:k]) + k * 6
+        f.rect(tx, y, wd, 30, stroke=ORANGE, fill="#ffffff", rx=5)
+        f.text(tx + wd / 2, y + 20, t, size=13, fill=ORANGE, anchor="middle")
+    y += 52
+    y = note(f, x, y, "轮次号从 0 数起：这半块的偶数轮用标志组 0，奇数轮用标志组 1。等标志 = 等本轮那一组里每个活跃 rank 的 flag 都带上本轮的轮次号。")
+
+    y = head(f, x, y + 26, 2, "三个计数器")
     for dx, h in ((0, "计数器"), (170, "回答的问题"), (500, "什么时候加 1")):
         f.text(x + dx, y, h, size=13, fill=MUTED)
     for name, c, q, inc in [
@@ -359,7 +390,7 @@ def fig_counters():
         f.text(x + 500, y, inc, size=14)
     y = note(f, x, y + 32, "收发双方没有握手，各数各的：taskCount 和 bufferHalfRuns 必须全组一致，halfReads 放在注册内存里供对端读。")
 
-    y = head(f, x, y + 26, 2, "例子：rank 0 是老成员，rank 1 是登记了但还没激活的新人")
+    y = head(f, x, y + 26, 3, "例子：rank 0 是老成员，rank 1 是登记了但还没激活的新人")
     hx = (0, 330, 590)
     f.text(x + hx[0], y, "操作（方括号 = [前半块, 后半块]）", size=13, fill=MUTED)
     f.text(x + hx[1], y, "rank 0：taskCount / 轮次 / 已读", size=13, fill=GREEN, bold=True)

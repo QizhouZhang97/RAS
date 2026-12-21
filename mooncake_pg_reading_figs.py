@@ -134,7 +134,7 @@ def fig_seats():
 
 def fig_roles():
     f = Fig("pgr_roles", 1280, 828, "每个进程里有什么，谁和谁说话",
-            "画了 3 个 rank。每个进程的内部结构相同，只有 rank 0 多一个 Coordinator。")
+            "画了例子里的 rank 0–2（rank 3 和 rank 1、2 相同）。每个进程的内部结构相同，只有 rank 0 多一个 Coordinator。")
     px = [40, 450, 860]
     pw = 380
     for i, x in enumerate(px):
@@ -256,7 +256,7 @@ def fig_states():
 
 def fig_allreduce():
     f = Fig("pgr_allreduce", 1280, 720, "一次 all_reduce：数据面怎么走",
-            "3 个活跃 rank，只画了 rank 1 发出去的数据，其余 rank 同时做同样的事。全程不经过 Coordinator。")
+            "例子里有 4 个活跃 rank，这里画 rank 0–2，而且只画 rank 1 发出去的数据；其余 rank 同时做同样的事。全程不经过 Coordinator。")
     px, pw = [40, 450, 860], 380
     rows_y = [262, 336, 410]
     for i, x in enumerate(px):
@@ -343,7 +343,7 @@ def fig_build():
 
 def fig_fault():
     f = Fig("pgr_fault_vs", 1280, 800, "一个 rank 死了之后：NCCL 和 Mooncake PG 的处理路径",
-            "4 个 rank 的组，rank 1 的进程退出。紫色的步骤要框架自己做，其余由库完成。")
+            "为了看出 NCCL 会重新编号，这里让中间的 rank 1 退出（全文例子里是 rank 3）。紫色的步骤要框架自己做。")
     lane(f, 136, PURPLE, "NCCL", "库只报错，判定和对齐都在框架", [
         ("① 传输层", MUTED, ["IB 的 QP 重试耗尽，", "返回 ncclRemoteError"]),
         ("② proxy 线程", MUTED, ["把错误记进异步结果。", "GPU kernel 还在", "自旋等待"]),

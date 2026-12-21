@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="952" viewBox="0 0 1480 952" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="962" viewBox="0 0 1480 962" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">CoordinatorHost：成员由谁说了算</title>
 <desc id="desc">每个 world 1 个，跑在 global rank 0 的进程里。宿主只管收发，判断全在状态机里。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="952" fill="#ffffff"/>
+<rect width="1480" height="962" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">CoordinatorHost：成员由谁说了算</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个 world 1 个，跑在 global rank 0 的进程里。宿主只管收发，判断全在状态机里。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
@@ -122,10 +122,10 @@
 <text x="610" y="538" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">心跳 30 s 超时不走窗口，直接判 Offline（能确定的只是 Agent 会话失联）。</text>
 <circle cx="623" cy="580" r="13" fill="#1f2937"/>
 <text x="623" y="585" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="586" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">提案：要等的回执到齐才算完成（例：组里有 rank 0、1、2，rank 0 提议停用 rank 2）</text>
+<text x="646" y="586" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">提案：要等的回执到齐才算完成（例子的第 ⑥ 步：rank 0 提议停用 rank 4）</text>
 <rect x="610" y="618" width="250" height="84" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="735.0" y="644.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">① 提案</text>
-<text x="735.0" y="665.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">动作：停用    目标：rank 2</text>
+<text x="735.0" y="665.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">动作：停用    目标：rank 4</text>
 <text x="735.0" y="686.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">提案者：rank 0</text>
 <text x="610" y="722" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">排队等准入，一组一次处理一个</text>
 <text x="610" y="740" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">超过 20 s 还不能准入：拒绝，什么都不改</text>
@@ -134,42 +134,59 @@
 <rect x="900" y="618" width="250" height="84" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
 <text x="912" y="638" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">② 新视图，组 epoch 加 1</text>
 <text x="912" y="664" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">旧</text>
-<rect x="934" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="947.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="964" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="977.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="994" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1007.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<text x="1038" y="664" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">新</text>
-<rect x="1060" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1073.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="1090" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1103.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="1120" y="648" width="26" height="24" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1133.0" y="669" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
-<text x="912" y="694" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">推给所有在线的组内成员</text>
+<rect x="934" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="947.0" y="666" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="964" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="977.0" y="666" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="994" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1007.0" y="666" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1024" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1037.0" y="666" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1054" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1067.0" y="666" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="912" y="690" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">新</text>
+<rect x="934" y="673" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="947.0" y="694" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="964" y="673" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="977.0" y="694" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="994" y="673" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1007.0" y="694" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1024" y="673" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1037.0" y="694" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1054" y="673" width="26" height="25" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1067.0" y="694" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="900" y="722" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">推给所有在线的组内成员</text>
 <text x="1190" y="646" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">要等回执的 = 新旧视图里 Active 的并集</text>
-<text x="1190" y="668" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">= rank 0、1、2</text>
-<text x="1190" y="690" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">被停用的 rank 2 也在内</text>
+<text x="1190" y="668" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">= rank 0–4，五个都要</text>
+<text x="1190" y="690" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">被停用的 rank 4 也在内</text>
 <text x="610" y="782" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">③ 等回执（每个 rank 改完数据面才回）</text>
-<rect x="610" y="794" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="670" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 0：已回</text>
-<rect x="738" y="794" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="798" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：已回</text>
-<rect x="866" y="794" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="926" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 2：已回</text>
-<polygon points="1020.0,808.0 1009.0,813.0 1009.0,803.0" fill="#059669"/>
-<path d="M990.0 808.0 L1012.0 808.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1030" y="813" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">回复提案者 Applied</text>
-<rect x="610" y="832" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="670" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 0：已回</text>
-<rect x="738" y="832" width="120" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="798" y="851" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 1：20 s 没回</text>
-<rect x="866" y="832" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="926" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 2：已回</text>
-<polygon points="1020.0,846.0 1009.0,851.0 1009.0,841.0" fill="#dc2626"/>
-<path d="M990.0 846.0 L1012.0 846.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1030" y="851" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">rank 1 判 Offline，照样提交、不回滚，回复 AppliedWithDroppedRanks</text>
-<text x="610" y="884" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被停用的 rank 也要回执：它知道自己出局，才不会继续往别人的缓冲区里写。激活要求目标已声明就绪；join 和 activate 可</text>
-<text x="610" y="906" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">以并发发起，activate 先到就排队。</text>
+<rect x="610" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="656" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 0：已回</text>
+<rect x="708" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="754" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：已回</text>
+<rect x="806" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="852" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 2：已回</text>
+<rect x="904" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="950" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 3：已回</text>
+<rect x="1002" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1048" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 4：已回</text>
+<polygon points="1132.0,808.0 1121.0,813.0 1121.0,803.0" fill="#059669"/>
+<path d="M1102.0 808.0 L1124.0 808.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1140" y="813" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">回复提案者 Applied</text>
+<rect x="610" y="832" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="656" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 0：已回</text>
+<rect x="708" y="832" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="754" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：已回</text>
+<rect x="806" y="832" width="92" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="852" y="851" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 2：没回</text>
+<rect x="904" y="832" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="950" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 3：已回</text>
+<rect x="1002" y="832" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1048" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 4：已回</text>
+<polygon points="1132.0,846.0 1121.0,851.0 1121.0,841.0" fill="#dc2626"/>
+<path d="M1102.0 846.0 L1124.0 846.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1140" y="851" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">rank 2 判 Offline，照样提交、不回滚</text>
+<text x="1140" y="866" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">回复 AppliedWithDroppedRanks（20 s 没回）</text>
+<text x="610" y="894" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被停用的 rank 也要回执：它知道自己出局，才不会继续往别人的缓冲区里写。激活要求目标已声明就绪；join 和 activate 可</text>
+<text x="610" y="916" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">以并发发起，activate 先到就排队。</text>
 </svg>

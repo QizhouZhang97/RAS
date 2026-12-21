@@ -442,7 +442,9 @@ def fig_group_meta():
     y = warn(f, x, y + 2, "部分字段非原子；发布顺序不等于线程同步（见 5.13）。")
 
     y = head(f, x, y + 26, 2, "数组有两种下标：组内 rank 和 global rank")
-    f.text(x, y, "例：world 里有 global rank 0–7；这个组容量 4，成员是 global rank 2、5、7，它们在组里是 rank 0、1、2。", size=14)
+    f.text(x, y - 4, "全文例子里组内 rank 和 global rank 相等，看不出区别，所以这里换一个子组：", size=14, fill=MUTED)
+    y += 20
+    f.text(x, y, "world 里有 global rank 0–7；这个组容量 4，成员是 global rank 2、5、7，它们在组里是 rank 0、1、2。", size=14)
     y += 30
     cw, gap, x0 = 46, 4, x + 200
 
@@ -582,13 +584,13 @@ def fig_p2p():
     yl += 30
 
     x = RX
-    y = head(f, x, 166, 1, "A 发一片数据给 B：三次单向 WRITE")
+    y = head(f, x, 166, 1, "rank 0 发一片数据给 rank 1：三次单向 WRITE")
     ax, bx, bw = x, x + 560, 270
     f.rect(ax, y, bw, 250, stroke=PURPLE, fill=SOFT[PURPLE])
-    f.text(ax + bw / 2, y + 26, "发方 A", size=16, fill=PURPLE, anchor="middle", bold=True)
+    f.text(ax + bw / 2, y + 26, "发方 rank 0", size=16, fill=PURPLE, anchor="middle", bold=True)
     f.rect(bx, y, bw, 250, stroke=BLUE, fill=SOFT[BLUE])
-    f.text(bx + bw / 2, y + 26, "收方 B", size=16, fill=BLUE, anchor="middle", bold=True)
-    f.box(ax + 16, y + 42, bw - 32, 40, "A 的 credit 区", color=ORANGE, head_size=14)
+    f.text(bx + bw / 2, y + 26, "收方 rank 1", size=16, fill=BLUE, anchor="middle", bold=True)
+    f.box(ax + 16, y + 42, bw - 32, 40, "rank 0 的 credit 区", color=ORANGE, head_size=14)
     f.box(bx + 16, y + 42, bw - 32, 40, "从接收池拿一块", color=BLUE, head_size=14)
     f.arrow([(bx, y + 62), (ax + bw, y + 62)], ORANGE)
     f.text(x + 415, y + 54, "① credit：提供地址、限制流量", size=13, fill=ORANGE, anchor="middle")
@@ -597,15 +599,15 @@ def fig_p2p():
     f.box(bx + 16, y + 100, bw - 32, 52, "接收池的那一块", ["就是①里给出的地址"], color=BLUE, head_size=14, line_size=12)
     f.arrow([(ax + bw, y + 126), (bx, y + 126)], PURPLE)
     f.text(x + 415, y + 118, "② 数据", size=13, fill=PURPLE, anchor="middle")
-    f.box(ax + 16, y + 170, bw - 32, 62, "ack 写完，归还发送池的块", ["不等 B 拷出"], color=PURPLE, head_size=14, line_size=12)
-    f.box(bx + 16, y + 170, bw - 32, 62, "B 的 ack 区", ["看到后：拷给用户，归还这块"], color=ORANGE, head_size=14,
+    f.box(ax + 16, y + 170, bw - 32, 62, "ack 写完，归还发送池的块", ["不等 rank 1 拷出"], color=PURPLE, head_size=14, line_size=12)
+    f.box(bx + 16, y + 170, bw - 32, 62, "rank 1 的 ack 区", ["看到后：拷给用户，归还这块"], color=ORANGE, head_size=14,
           line_size=12)
     f.arrow([(ax + bw, y + 190), (bx, y + 190)], ORANGE)
     f.text(x + 415, y + 182, "③ ack：数据已到", size=13, fill=ORANGE, anchor="middle")
     y += 276
-    f.text(x, y + 4, "一个 credit 格（64 字节，B 直接写进 A 的内存，A 的线程轮询着读）：", size=14)
+    f.text(x, y + 4, "一个 credit 格（64 字节，rank 1 直接写进 rank 0 的内存，rank 0 的线程轮询着读）：", size=14)
     y += 18
-    parts = [("头编号", "8 字节", "epoch | 序号", 150, ORANGE), ("接收地址", "8 字节", "B 那一块的地址", 170, BLUE),
+    parts = [("头编号", "8 字节", "epoch | 序号", 150, ORANGE), ("接收地址", "8 字节", "rank 1 那一块的地址", 170, BLUE),
              ("长度", "4 字节", "", 90, BLUE), ("留空", "36 字节", "", 270, MUTED),
              ("尾编号", "8 字节", "和头编号相同", 150, ORANGE)]
     cx = x
@@ -616,7 +618,7 @@ def fig_p2p():
             f.text(cx + w_ / 2, y + 40, ds, size=11, fill=INK, anchor="middle")
         cx += w_
     y += 74
-    y = note(f, x, y, "B 先写中间和尾，最后写头。A 读到“头 = 尾”才用；网卡只写了一半时头尾不等，下一轮再读。ack 格同理，只是没有地址。")
+    y = note(f, x, y, "rank 1 先写中间和尾，最后写头。rank 0 读到“头 = 尾”才用；网卡只写了一半时头尾不等，下一轮再读。ack 格同理，只是没有地址。")
 
     y = head(f, x, y + 26, 2, "内存池：每设备共享，收发分开")
 
@@ -870,8 +872,8 @@ def fig_coordinator_host():
     y = note(f, x, y, "一份“0 到 3 不通”分不清谁坏，报告又是陆续到的；窗口必须比集合通信的超时长。")
     y = note(f, x, y, "心跳 30 s 超时不走窗口，直接判 Offline（能确定的只是 Agent 会话失联）。")
 
-    y = head(f, x, y + 26, 3, "提案：要等的回执到齐才算完成（例：组里有 rank 0、1、2，rank 0 提议停用 rank 2）")
-    f.box(x, y, 250, 84, "① 提案", ["动作：停用    目标：rank 2", "提案者：rank 0"], color=PURPLE, fill=SOFT[PURPLE],
+    y = head(f, x, y + 26, 3, "提案：要等的回执到齐才算完成（例子的第 ⑥ 步：rank 0 提议停用 rank 4）")
+    f.box(x, y, 250, 84, "① 提案", ["动作：停用    目标：rank 4", "提案者：rank 0"], color=PURPLE, fill=SOFT[PURPLE],
           head_size=14, line_size=13)
     f.text(x, y + 104, "排队等准入，一组一次处理一个", size=12, fill=MUTED)
     f.text(x, y + 122, "超过 20 s 还不能准入：拒绝，什么都不改", size=12, fill=RED, bold=True)
@@ -880,28 +882,30 @@ def fig_coordinator_host():
     f.rect(vx, y, 250, 84, stroke=ORANGE, fill="#ffffff")
     f.text(vx + 12, y + 20, "② 新视图，组 epoch 加 1", size=14, fill=ORANGE, bold=True)
     f.text(vx + 12, y + 46, "旧", size=12, fill=MUTED)
-    cells(f, vx + 34, y + 30, [1, 1, 1], GREEN, w=26, h=24)
-    f.text(vx + 138, y + 46, "新", size=12, fill=MUTED)
-    cells(f, vx + 160, y + 30, [1, 1, 0], GREEN, w=26, h=24)
-    f.text(vx + 12, y + 76, "推给所有在线的组内成员", size=12)
+    cells(f, vx + 34, y + 27, [1, 1, 1, 1, 1], GREEN, w=26, h=25)
+    f.text(vx + 12, y + 72, "新", size=12, fill=MUTED)
+    cells(f, vx + 34, y + 55, [1, 1, 1, 1, 0], GREEN, w=26, h=25)
+    f.text(vx, y + 104, "推给所有在线的组内成员", size=12, fill=MUTED)
     f.text(vx + 290, y + 28, "要等回执的 = 新旧视图里 Active 的并集", size=13)
-    f.text(vx + 290, y + 50, "= rank 0、1、2", size=13, bold=True)
-    f.text(vx + 290, y + 72, "被停用的 rank 2 也在内", size=13, fill=MUTED)
+    f.text(vx + 290, y + 50, "= rank 0–4，五个都要", size=13, bold=True)
+    f.text(vx + 290, y + 72, "被停用的 rank 4 也在内", size=13, fill=MUTED)
     y += 164
     f.text(x, y, "③ 等回执（每个 rank 改完数据面才回）", size=14, fill=BLUE, bold=True)
     y += 12
-    for title, marks, res, rc in [
-        ("都回了", (True, True, True), "回复提案者 Applied", GREEN),
-        ("rank 1 没回", (True, False, True), "rank 1 判 Offline，照样提交、不回滚，回复 AppliedWithDroppedRanks", RED),
+    for marks, res, rc in [
+        ((True,) * 5, "回复提案者 Applied", GREEN),
+        ((True, True, False, True, True), "rank 2 判 Offline，照样提交、不回滚", RED),
     ]:
         for k, ok in enumerate(marks):
             c = GREEN if ok else RED
-            f.rect(x + k * 128, y, 120, 28, stroke=c, fill=SOFT[c], rx=5)
-            f.text(x + k * 128 + 60, y + 19, f"rank {k}：" + ("已回" if ok else "20 s 没回"), size=12, fill=c,
+            f.rect(x + k * 98, y, 92, 28, stroke=c, fill=SOFT[c], rx=5)
+            f.text(x + k * 98 + 46, y + 19, f"rank {k}：" + ("已回" if ok else "没回"), size=12, fill=c,
                    anchor="middle", bold=True)
-        f.arrow([(x + 380, y + 14), (x + 410, y + 14)], rc)
-        f.text(x + 420, y + 19, res, size=13, fill=rc, bold=True)
+        f.arrow([(x + 492, y + 14), (x + 522, y + 14)], rc)
+        f.text(x + 530, y + 19, res, size=13, fill=rc, bold=True)
         y += 38
+    f.text(x + 530, y - 4, "回复 AppliedWithDroppedRanks（20 s 没回）", size=13, fill=RED, bold=True)
+    y += 10
     y += 14
     y = note(f, x, y, "被停用的 rank 也要回执：它知道自己出局，才不会继续往别人的缓冲区里写。激活要求目标已声明就绪；join 和 activate 可以并发发起，activate 先到就排队。")
     finish(f, yl, y)
@@ -926,7 +930,7 @@ def fig_healthy_set():
     ], 2.2)
 
     x = RX
-    y = head(f, x, 166, 1, "输入：链路矩阵（例：只有 1–3 不通，rank 1 报了上来）")
+    y = head(f, x, 166, 1, "输入：链路矩阵（例子的变体：rank 3 没死，只是 1–3 不通）")
     cw = 40
     f.text(x + 96 + 2 * cw, y + 10, "到谁", size=12, fill=MUTED, anchor="middle")
     for j in range(4):
@@ -1006,25 +1010,25 @@ def fig_world_vs_group():
     for i in range(4):
         f.box(x + 14 + i * 120, y + 58, 110, 28, f"rank {i}：Healthy", color=GREEN, head_size=12)
     y += 110
-    for i, (name, seats, c) in enumerate((("组 A", (0, 1, 2), BLUE), ("组 B", (1, 2, 3), PURPLE))):
-        xx = x + i * 420
-        f.rect(xx, y, 410, 92, stroke=c, fill=SOFT[c])
+    for name, seats, c, xx, bw_ in (("组 A（例子里的组）", (0, 1, 2, 3), BLUE, x, 470),
+                                    ("组 B（另一个组）", (1, 2, 3), PURPLE, x + 480, 350)):
+        f.rect(xx, y, bw_, 92, stroke=c, fill=SOFT[c])
         f.text(xx + 14, y + 24, f"group 层：{name}，成员 {list(seats)}", size=14, fill=c, bold=True)
         f.text(xx + 14, y + 46, "成员状态、端点、epoch、rank_order", size=12)
         for k, r in enumerate(seats):
-            f.box(xx + 14 + k * 130, y + 56, 120, 28, f"rank {r}：Active", color=c, head_size=12)
+            f.box(xx + 12 + k * 112, y + 56, 104, 28, f"rank {r}：Active", color=c, head_size=12)
     y += 136
 
-    y = head(f, x, y, 2, "同样是组 A 少了 rank 2，两种原因的波及范围")
+    y = head(f, x, y, 2, "同样是组 A 少了 rank 3，两种原因的波及范围")
     colx = (x + 150, x + 380, x + 610)
     for cx, h in zip(colx, ("world 层", "组 A", "组 B")):
         f.text(cx + 110, y, h, size=14, anchor="middle", bold=True)
     y += 14
     rows = [
-        ("故障摘除", "组 A 里 1–2 传输失败", RED,
-         [("rank 2 → Synced", ORANGE), ("rank 2 → Inactive", RED), ("rank 2 → Inactive", RED)]),
+        ("故障摘除", "组 A 里到 rank 3 传输失败", RED,
+         [("rank 3 → Synced", ORANGE), ("rank 3 → Inactive", RED), ("rank 3 → Inactive", RED)]),
         ("主动停用", "组 A 调 deactivate", BLUE,
-         [("不变", GREEN), ("rank 2 → Inactive", BLUE), ("不变，收不到视图", GREEN)]),
+         [("不变", GREEN), ("rank 3 → Inactive", BLUE), ("不变，收不到视图", GREEN)]),
     ]
     for i, (name, cause, c, vals) in enumerate(rows):
         yy = y + i * 78
@@ -1035,7 +1039,7 @@ def fig_world_vs_group():
     y += 2 * 78 + 16
     y = note(f, x, y, "链路在进程之间，不在组之间：故障报告只带 rank 号，记在 world 层；提案只改它所在的组。")
     y = warn(f, x, y, "组 B 被波及的条件：已经 Ready 且开了 auto_deactivate。它自己一次通信都没失败。")
-    y = warn(f, x, y, "健康恢复不等于自动入组：rank 2 回到 Healthy 后，每个组都要各自 join + activate。")
+    y = warn(f, x, y, "健康恢复不等于自动入组：rank 3 回到 Healthy 后，每个组都要各自 join + activate。")
     y = para(f, x, y, "这个例子没有跑过，是按 applyAutoDeactivate 遍历所有组的代码推的。", fill=MUTED)
     finish(f, yl, y)
 

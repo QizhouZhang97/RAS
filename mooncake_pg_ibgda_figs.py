@@ -342,7 +342,7 @@ def fig_ring():
 # ---------------------------------------------------------------- view change
 
 def fig_view():
-    f = Fig("pgi_view", W, 100, "成员变化怎么进到 kernel 里",
+    f = Fig("pgi_view", W, 100, "视图怎么进到 kernel 里",
             "rank 3 接回来。两样东西要换：到 rank 3 的 RDMA 连接（整个进程一份），和这个组的 Ring 计划（每组一份）。epoch 的数字是举例。")
     y = 128
 

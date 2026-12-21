@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1132" viewBox="0 0 1480 1132" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">GroupView：成员变化怎么下发、怎么落地</title>
+<desc id="desc">成员的任何变化，都是 Coordinator 改一份 GroupView 再整份推下来。例子：rank 3 接回之后的那一份，epoch 的数字是举例。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1132" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">GroupView：成员变化怎么下发、怎么落地</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">成员的任何变化，都是 Coordinator 改一份 GroupView 再整份推下来。例子：rank 3 接回之后的那一份，epoch 的数字是举例。</text>
+<text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
+<text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
+<path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/control_plane/control_types.h</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">325 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">229–235</text>
+<rect x="138" y="177" width="21.0" height="14" rx="2" fill="#2563eb"/>
+<text x="167.0" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员状态 GroupMemberState</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">238–259</text>
+<rect x="138" y="202" width="66.0" height="14" rx="2" fill="#2563eb"/>
+<text x="212.0" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">GroupMember：状态、端点、偏好的后端</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">271–275</text>
+<rect x="138" y="227" width="15.0" height="14" rx="2" fill="#6b7280"/>
+<text x="161.0" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组状态 GroupStatus</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">293–307</text>
+<rect x="138" y="252" width="45.0" height="14" rx="2" fill="#d97706"/>
+<text x="191.0" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">GroupView</text>
+<text x="40" y="296" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_communicator.cpp</text>
+<text x="560" y="296" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2045 行</text>
+<text x="128" y="325" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1774–1778</text>
+<rect x="138" y="313" width="15.0" height="14" rx="2" fill="#7c3aed"/>
+<text x="161.0" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState() 从这里开始，到 2006</text>
+<text x="128" y="350" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1780–1784</text>
+<rect x="138" y="338" width="15.0" height="14" rx="2" fill="#6b7280"/>
+<text x="161.0" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">视图比已有的旧：直接丢弃</text>
+<text x="128" y="375" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1802–1807</text>
+<rect x="138" y="363" width="18.0" height="14" rx="2" fill="#d97706"/>
+<text x="164.0" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">决定模式：自己是 Active 就进 Normal</text>
+<text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1813–1817</text>
+<rect x="138" y="388" width="15.0" height="14" rx="2" fill="#d97706"/>
+<text x="161.0" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">决定后端：按视图里选的</text>
+<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1841–1848</text>
+<rect x="138" y="413" width="24.0" height="14" rx="2" fill="#6b7280"/>
+<text x="170.0" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">算 activeSize</text>
+<text x="128" y="450" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1898–1918</text>
+<rect x="138" y="438" width="63.0" height="14" rx="2" fill="#059669"/>
+<text x="209.0" y="450" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写成员表 activeRanks</text>
+<text x="128" y="475" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1930–1954</text>
+<rect x="138" y="463" width="75.0" height="14" rx="2" fill="#2563eb"/>
+<text x="221.0" y="475" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank_order、端点、rank 状态</text>
+<text x="128" y="500" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1958</text>
+<rect x="138" y="488" width="3" height="14" rx="2" fill="#059669"/>
+<text x="149" y="500" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发布 activeSize</text>
+<text x="128" y="525" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1960–1972</text>
+<rect x="138" y="513" width="39.0" height="14" rx="2" fill="#7c3aed"/>
+<text x="185.0" y="525" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">交给设备运行时</text>
+<text x="128" y="550" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1977–1992</text>
+<rect x="138" y="538" width="48.0" height="14" rx="2" fill="#6b7280"/>
+<text x="194.0" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">更新调用方的镜像数组</text>
+<text x="128" y="575" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1999–2001</text>
+<rect x="138" y="563" width="9.0" height="14" rx="2" fill="#7c3aed"/>
+<text x="155.0" y="575" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发布 epoch</text>
+<text x="128" y="600" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2003–2005</text>
+<rect x="138" y="588" width="9.0" height="14" rx="2" fill="#7c3aed"/>
+<text x="155.0" y="600" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发布模式</text>
+<text x="40" y="632" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">跳过的 1850–1893、1923–1928 是 legacy 路径的计数器，不讲。</text>
+<text x="40" y="658" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">下发：src/control_plane/agent_host.cpp:483–500、808。</text>
+<circle cx="623" cy="160" r="13" fill="#1f2937"/>
+<text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">GroupView 里有什么</text>
+<rect x="610" y="198" width="830" height="222" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="626" y="225" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">epoch</text>
+<text x="872" y="225" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">9</text>
+<text x="1040" y="225" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">每改一次视图加 1；比本地旧的视图会被丢弃</text>
+<text x="626" y="255" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">status</text>
+<text x="872" y="255" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Ready</text>
+<text x="1040" y="255" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">组的阶段：Bootstrapping → BootstrapSyncing → Ready</text>
+<text x="626" y="285" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">rank_order</text>
+<text x="872" y="285" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">[0, 1, 2, 3]，容量 5</text>
+<text x="1040" y="285" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">座位号 → global rank，只增不减</text>
+<text x="626" y="315" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">members</text>
+<text x="872" y="315" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 0–3 = Active</text>
+<text x="1040" y="315" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 一项：成员状态、端点、偏好的后端</text>
+<text x="626" y="345" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">gpu_collective_backend</text>
+<text x="872" y="345" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">new</text>
+<text x="1040" y="345" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 为全组选定的 GPU 后端</text>
+<text x="626" y="375" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">all_reduce_algorithm_choices</text>
+<text x="872" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">≤ N 字节 → 算法</text>
+<text x="1040" y="375" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">按字节数选算法的表</text>
+<text x="626" y="405" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">auto_deactivate</text>
+<text x="872" y="405" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">true</text>
+<text x="1040" y="405" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">出故障时是否由 Coordinator 摘人</text>
+<text x="610" y="446" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 的健康状态、rank_epoch、“可激活”不在视图里：它们是 world 级的，和视图一起传给 applyGroupState()。</text>
+<circle cx="623" cy="488" r="13" fill="#1f2937"/>
+<text x="623" y="493" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="494" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一份视图走的路</text>
+<rect x="610" y="526" width="152" height="58" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="686.0" y="549.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator 改视图</text>
+<text x="686.0" y="569.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">epoch 加 1</text>
+<rect x="778" y="526" width="152" height="58" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="854.0" y="549.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">PushViewUpdate</text>
+<text x="854.0" y="569.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">整份视图推给成员</text>
+<polygon points="778.0,555.0 767.0,560.0 767.0,550.0" fill="#6b7280"/>
+<path d="M762.0 555.0 L770.0 555.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="946" y="526" width="152" height="58" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1022.0" y="549.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">AgentHost</text>
+<text x="1022.0" y="569.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">在执行线程上处理</text>
+<polygon points="946.0,555.0 935.0,560.0 935.0,550.0" fill="#6b7280"/>
+<path d="M930.0 555.0 L938.0 555.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1114" y="526" width="152" height="58" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1190.0" y="549.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">applyGroupState()</text>
+<text x="1190.0" y="569.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">写进本组的状态</text>
+<polygon points="1114.0,555.0 1103.0,560.0 1103.0,550.0" fill="#6b7280"/>
+<path d="M1098.0 555.0 L1106.0 555.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1282" y="526" width="152" height="58" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1358.0" y="549.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">ViewUpdateAck</text>
+<text x="1358.0" y="569.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">回执给 Coordinator</text>
+<polygon points="1282.0,555.0 1271.0,560.0 1271.0,550.0" fill="#6b7280"/>
+<path d="M1266.0 555.0 L1274.0 555.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="612" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">会推视图的地方：注册、发布端点、声明就绪、激活或停用、组状态转换、超时摘人、自动摘除。</text>
+<text x="610" y="634" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只有建组同步和激活 / 停用这两类，Coordinator 要等齐回执才算提交（20 s 超时）。</text>
+<text x="610" y="656" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">退组也加 epoch，但组里还有其他成员时不推。</text>
+<circle cx="623" cy="698" r="13" fill="#1f2937"/>
+<text x="623" y="703" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="704" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">applyGroupState()：同一份视图，不同模式写出不同成员表</text>
+<rect x="610" y="736" width="380" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="624" y="762" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">GroupView（rank 3 重启登记后、激活前）</text>
+<text x="624" y="788" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank_order = [0, 1, 2, 3]，容量 5</text>
+<text x="624" y="812" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">members：rank 0–2 = Active，rank 3 = Inactive</text>
+<polygon points="1080.0,764.0 1069.0,769.0 1069.0,759.0" fill="#059669"/>
+<path d="M990.0 764.0 L1072.0 764.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1080.0,826.0 1068.2,828.5 1070.3,818.7" fill="#6b7280"/>
+<path d="M990.0 806.0 L1072.2 824.3" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1090" y="750" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0：Normal</text>
+<rect x="1090" y="758" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1109.0" y="779" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1132" y="758" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1151.0" y="779" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1174" y="758" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1193.0" y="779" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1216" y="758" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1235.0" y="779" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1258" y="758" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1277.0" y="779" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1310" y="779" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">照抄视图</text>
+<text x="1090" y="814" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">rank 3：Isolated</text>
+<rect x="1090" y="822" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1109.0" y="843" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1132" y="822" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1151.0" y="843" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1174" y="822" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1193.0" y="843" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1216" y="822" width="38" height="30" rx="5" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
+<text x="1235.0" y="843" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1258" y="822" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1277.0" y="843" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1310" y="843" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只有自己</text>
+<text x="610" y="882" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">视图里自己是 Active 才进 Normal；否则模式不变，Isolated 和 Quiescing 的成员表固定为“只有自己”。</text>
+<circle cx="623" cy="924" r="13" fill="#1f2937"/>
+<text x="623" y="929" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="646" y="930" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">写入顺序：数据在前，epoch 和模式在后</text>
+<rect x="610" y="962" width="152" height="74" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="686.0" y="993.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">成员表、端点</text>
+<text x="686.0" y="1013.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">写进 TransferGroupMeta</text>
+<rect x="778" y="962" width="152" height="74" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="854.0" y="983.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">交给设备运行时</text>
+<text x="854.0" y="1003.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Normal：applyGroupView</text>
+<text x="854.0" y="1023.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">否则：useLocalOnly</text>
+<polygon points="778.0,999.0 767.0,1004.0 767.0,994.0" fill="#6b7280"/>
+<path d="M762.0 999.0 L770.0 999.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="946" y="962" width="152" height="74" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1022.0" y="993.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">镜像数组</text>
+<text x="1022.0" y="1013.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">调用方看到的成员表</text>
+<polygon points="946.0,999.0 935.0,1004.0 935.0,994.0" fill="#6b7280"/>
+<path d="M930.0 999.0 L938.0 999.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1114" y="962" width="152" height="74" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1190.0" y="993.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">epoch</text>
+<text x="1190.0" y="1013.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">前面都写完才发布</text>
+<polygon points="1114.0,999.0 1103.0,1004.0 1103.0,994.0" fill="#6b7280"/>
+<path d="M1098.0 999.0 L1106.0 999.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1282" y="962" width="152" height="74" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1358.0" y="993.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">模式</text>
+<text x="1358.0" y="1013.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">最后发布</text>
+<polygon points="1282.0,999.0 1271.0,1004.0 1271.0,994.0" fill="#6b7280"/>
+<path d="M1266.0 999.0 L1274.0 999.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="1064" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">函数不加锁。看到新 epoch 的线程应当读到完整的新成员表；模式一变成 Normal，checkOpState 就放行全组通信。</text>
+<text x="610" y="1086" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">设备运行时算出 Ring 计划、放进控制信箱，kernel 下一次开头才换上（见下一张图）。同一个 epoch 不会重复清零。</text>
+</svg>

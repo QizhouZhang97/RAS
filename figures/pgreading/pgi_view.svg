@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="826" viewBox="0 0 1480 826" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">成员变化怎么进到 kernel 里</title>
+<title id="title">视图怎么进到 kernel 里</title>
 <desc id="desc">rank 3 接回来。两样东西要换：到 rank 3 的 RDMA 连接（整个进程一份），和这个组的 Ring 计划（每组一份）。epoch 的数字是举例。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1480" height="826" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">成员变化怎么进到 kernel 里</text>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">视图怎么进到 kernel 里</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 接回来。两样东西要换：到 rank 3 的 RDMA 连接（整个进程一份），和这个组的 Ring 计划（每组一份）。epoch 的数字是举例。</text>
 <text x="40" y="128" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">① 连接：rank 3 的新进程带来新的地址和 QP 号</text>
 <text x="170.4" y="158" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 的 Agent</text>

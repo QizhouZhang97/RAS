@@ -108,7 +108,7 @@ kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时�
 
 行号对应上游 `main`（`3c1cfbf6`），路径相对 `mooncake-pg/`。红字只标异常和关键限制。
 
-顺序是从应用往下：对象怎么建起来（5.1–5.2）；一个组内部：Communicator（5.3）、内存（5.4）、一次 `all_reduce`（5.5）、成员变化（5.6）；然后是控制面（5.7–5.9）；5.10 讲四种编号，5.11 是加入的完整流程，5.12 是复刻指南。
+顺序是从应用往下：对象怎么建起来（5.1–5.2）；一个组内部：Communicator（5.3）、内存（5.4）、一次 `all_reduce`（5.5）、GroupView（5.6）；然后是控制面（5.7–5.9）；5.10 讲四种编号，5.11 是加入的完整流程，5.12 是复刻指南。
 
 图里的例子：rank 0–3 的组，每个 rank 出 rank + 1，结果是 10；讲故障和接回时是 rank 3。
 
@@ -166,9 +166,15 @@ dist.init_process_group(backend="mooncake")
 
 ![一个 GPU 上的 all_reduce](figures/pgreading/pgi_task.svg)
 
-### 5.6 成员变化怎么进到 kernel 里
+### 5.6 GroupView：成员变化怎么下发、怎么落地
 
-![成员变化怎么进到 kernel 里](figures/pgreading/pgi_view.svg)
+成员的任何变化（注册、接回、摘除、缩容），都是 Coordinator 改一份 GroupView，再把整份推给组里的成员。Communicator 的 `applyGroupState()` 是视图进入数据面的唯一入口。
+
+![GroupView：成员变化怎么下发、怎么落地](figures/pgreading/pgc_group_view.svg)
+
+IBGDA 路径上，`applyGroupState()` 把视图交给设备运行时之后还有一段：视图要变成 Ring 的“计划”，等 kernel 下一次开头换上；rank 3 的新进程带来的 RDMA 连接也要先装好。
+
+![视图怎么进到 kernel 里](figures/pgreading/pgi_view.svg)
 
 新人在被激活之前（模式是 Isolated 或 Quiescing），拿到的计划里只有自己，`all_reduce` 就是把输入拷到输出。这样在激活前录好的 CUDA Graph，激活后不用重录：kernel 不变，变的只是它读到的计划（`src/mooncake_communicator.cpp:1809-1817`）。
 

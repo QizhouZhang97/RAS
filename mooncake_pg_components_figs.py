@@ -322,46 +322,64 @@ def fig_communicator():
 
 # ---------------------------------------------------------------- 5.6 applyGroupState
 
-def fig_apply():
-    f = start("pgc_apply_group_state", "applyGroupState()：成员变化怎么落到正在运行的数据面",
-              "在 Agent 的执行线程上被调用。输入是 Coordinator 的一份 GroupView，输出是本地的 TransferGroupMeta。")
-    yl = filemap(f, 160, "src/mooncake_communicator.cpp:1774–2006", 233, [
+def fig_group_view():
+    f = start("pgc_group_view", "GroupView：成员变化怎么下发、怎么落地",
+              "成员的任何变化，都是 Coordinator 改一份 GroupView 再整份推下来。例子：rank 3 接回之后的那一份，epoch 的数字是举例。")
+    yl = filemap(f, 160, "include/control_plane/control_types.h", 325, [
+        (229, 235, "成员状态 GroupMemberState", BLUE),
+        (238, 259, "GroupMember：状态、端点、偏好的后端", BLUE),
+        (271, 275, "组状态 GroupStatus", MUTED),
+        (293, 307, "GroupView", ORANGE),
+    ], 3.0)
+    yl = filemap(f, yl, "src/mooncake_communicator.cpp", 2045, [
+        (1774, 1778, "applyGroupState() 从这里开始，到 2006", PURPLE),
         (1780, 1784, "视图比已有的旧：直接丢弃", MUTED),
-        (1791, 1807, "决定模式：自己是 Active 就进 Normal", ORANGE),
-        (1838, 1848, "算 activeSize", MUTED),
-        (1855, 1893, "有人加入：轮次计数归零并交接", RED),
-        (1895, 1918, "写成员表 activeRanks", GREEN),
-        (1920, 1928, "成员表或模式变了：taskCount 清零", RED),
-        (1930, 1954, "rank_order、对端地址、rank 状态", BLUE),
-        (1956, 1958, "发布 activeSize", GREEN),
-        (1974, 1992, "更新调用方的镜像数组", MUTED),
-        (1996, 2001, "发布 epoch", PURPLE),
+        (1802, 1807, "决定模式：自己是 Active 就进 Normal", ORANGE),
+        (1813, 1817, "决定后端：按视图里选的", ORANGE),
+        (1841, 1848, "算 activeSize", MUTED),
+        (1898, 1918, "写成员表 activeRanks", GREEN),
+        (1930, 1954, "rank_order、端点、rank 状态", BLUE),
+        (1958, 1958, "发布 activeSize", GREEN),
+        (1960, 1972, "交给设备运行时", PURPLE),
+        (1977, 1992, "更新调用方的镜像数组", MUTED),
+        (1999, 2001, "发布 epoch", PURPLE),
         (2003, 2005, "发布模式", PURPLE),
     ], 3.0)
-    f.text(MAP_X, yl, "中间跳过的行主要是 GPU 后端选择的分支。", size=14, fill=MUTED)
+    f.text(MAP_X, yl, "跳过的 1850–1893、1923–1928 是 legacy 路径的计数器，不讲。", size=14, fill=MUTED)
+    yl += 26
+    f.text(MAP_X, yl, "下发：src/control_plane/agent_host.cpp:483–500、808。", size=14, fill=MUTED)
     yl += 30
 
     x = RX
     y = 140
-    y = head(f, x, y + 26, 1, "轮次计数的规则：加入归零，离开不归零")
-    f.text(x, y + 20, "加入", size=14, fill=GREEN, bold=True)
-    f.box(x + 50, y, 170, 30, "rank 0：前 2 · 后 2", color=MUTED, head_size=13)
-    f.box(x + 230, y, 170, 30, "rank 3：前 1 · 后 0", color=MUTED, head_size=13)
-    f.arrow([(x + 400, y + 15), (x + 450, y + 15)], GREEN)
-    f.box(x + 450, y, 150, 30, "都是 前 0 · 后 0", color=GREEN, fill=SOFT[GREEN], head_size=13)
-    f.text(x + 612, y + 20, "rank 3 接回：全组一起归零", size=13)
-    y += 42
-    f.text(x, y + 20, "离开", size=14, fill=RED, bold=True)
-    f.box(x + 50, y, 170, 30, "rank 0：前 8 · 后 7", color=MUTED, head_size=13)
-    f.box(x + 230, y, 170, 30, "rank 1：前 7 · 后 7", color=MUTED, head_size=13)
-    f.arrow([(x + 400, y + 15), (x + 450, y + 15)], MUTED)
-    f.box(x + 450, y, 150, 30, "保持不动", color=MUTED, head_size=13)
-    f.text(x + 612, y + 20, "rank 3 被摘，幸存者不归零", size=13)
-    y += 58
-    y = note(f, x, y, "摘除 rank 3 的视图到达时，rank 0 已经开始了下一片，rank 1 还没有（差的这一轮马上会补上）。这时各自归零，反而一个从 0 数、一个从 1 数。")
-    y = note(f, x, y, "taskCount 不同：成员表或模式一变就清零，加入和离开都清。")
+    y = head(f, x, y + 26, 1, "GroupView 里有什么")
+    rows = [("epoch", "9", "每改一次视图加 1；比本地旧的视图会被丢弃"),
+            ("status", "Ready", "组的阶段：Bootstrapping → BootstrapSyncing → Ready"),
+            ("rank_order", "[0, 1, 2, 3]，容量 5", "座位号 → global rank，只增不减"),
+            ("members", "rank 0–3 = Active", "每个 rank 一项：成员状态、端点、偏好的后端"),
+            ("gpu_collective_backend", "new", "Coordinator 为全组选定的 GPU 后端"),
+            ("all_reduce_algorithm_choices", "≤ N 字节 → 算法", "按字节数选算法的表"),
+            ("auto_deactivate", "true", "出故障时是否由 Coordinator 摘人")]
+    f.rect(x, y, RW, len(rows) * 30 + 12, stroke=ORANGE, fill="#ffffff")
+    for i, (k, v, d) in enumerate(rows):
+        yy = y + 27 + i * 30
+        f.text(x + 16, yy, k, size=14, fill=ORANGE, bold=True)
+        f.text(x + 262, yy, v, size=14, bold=True)
+        f.text(x + 430, yy, d, size=13)
+    y += len(rows) * 30 + 12 + 26
+    y = note(f, x, y, "rank 的健康状态、rank_epoch、“可激活”不在视图里：它们是 world 级的，和视图一起传给 applyGroupState()。")
 
-    y = head(f, x, y + 26, 2, "成员表：同一份视图，不同模式写出不同结果")
+    y = head(f, x, y + 26, 2, "一份视图走的路")
+    y = chain(f, x, y, [
+        ("Coordinator 改视图", ["epoch 加 1"], ORANGE), ("PushViewUpdate", ["整份视图推给成员"], ORANGE),
+        ("AgentHost", ["在执行线程上处理"], BLUE), ("applyGroupState()", ["写进本组的状态"], PURPLE),
+        ("ViewUpdateAck", ["回执给 Coordinator"], BLUE),
+    ], 152, h=58, gap=16, head_size=13) + 28
+    y = note(f, x, y, "会推视图的地方：注册、发布端点、声明就绪、激活或停用、组状态转换、超时摘人、自动摘除。")
+    y = note(f, x, y, "只有建组同步和激活 / 停用这两类，Coordinator 要等齐回执才算提交（20 s 超时）。")
+    y = note(f, x, y, "退组也加 epoch，但组里还有其他成员时不推。")
+
+    y = head(f, x, y + 26, 3, "applyGroupState()：同一份视图，不同模式写出不同成员表")
     f.rect(x, y, 380, 96, stroke=ORANGE, fill=SOFT[ORANGE])
     f.text(x + 14, y + 26, "GroupView（rank 3 重启登记后、激活前）", size=15, fill=ORANGE, bold=True)
     f.text(x + 14, y + 52, "rank_order = [0, 1, 2, 3]，容量 5", size=13)
@@ -377,12 +395,15 @@ def fig_apply():
     y += 146
     y = note(f, x, y, "视图里自己是 Active 才进 Normal；否则模式不变，Isolated 和 Quiescing 的成员表固定为“只有自己”。")
 
-    y = head(f, x, y + 26, 3, "发布顺序：数据在前，epoch 和模式在后")
+    y = head(f, x, y + 26, 4, "写入顺序：数据在前，epoch 和模式在后")
     y = chain(f, x, y, [
-        ("成员表", [], GREEN), ("地址、rank 状态", [], BLUE), ("activeSize", [], GREEN),
-        ("镜像数组", [], MUTED), ("epoch", [], PURPLE), ("模式", [], PURPLE),
-    ], 125, h=38, gap=16, head_size=13) + 28
+        ("成员表、端点", ["写进 TransferGroupMeta"], GREEN),
+        ("交给设备运行时", ["Normal：applyGroupView", "否则：useLocalOnly"], PURPLE),
+        ("镜像数组", ["调用方看到的成员表"], MUTED), ("epoch", ["前面都写完才发布"], PURPLE),
+        ("模式", ["最后发布"], PURPLE),
+    ], 152, h=74, gap=16, head_size=13) + 28
     y = note(f, x, y, "函数不加锁。看到新 epoch 的线程应当读到完整的新成员表；模式一变成 Normal，checkOpState 就放行全组通信。")
+    y = note(f, x, y, "设备运行时算出 Ring 计划、放进控制信箱，kernel 下一次开头才换上（见下一张图）。同一个 epoch 不会重复清零。")
     finish(f, yl, y)
 
 
@@ -1211,7 +1232,7 @@ def fig_flow_fault():
 
 # fig_apply, fig_group_meta, fig_worker, fig_p2p and fig_flow_fault describe the legacy data path (MooncakeWorker,
 # P2PProxy); the notes now cover only the IBGDA path, so they are no longer generated.
-FIGS = [fig_create, fig_communicator, fig_link_manager, fig_agent_host, fig_coordinator_host, fig_healthy_set,
+FIGS = [fig_create, fig_communicator, fig_group_view, fig_link_manager, fig_agent_host, fig_coordinator_host, fig_healthy_set,
         fig_world_vs_group, fig_epochs, fig_flow_join, fig_demos]
 
 if __name__ == "__main__":

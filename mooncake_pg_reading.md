@@ -2,7 +2,7 @@
 
 代码版本：Mooncake 上游 `main`（`3c1cfbf6`），NCCL v2.32.7（`351f33fd`）。路径相对 `mooncake-pg/`。
 
-图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py` 和 `mooncake_pg_components_figs.py` 生成；`figures/survey/` 里的 `ep_pg_*.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
+图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（第 1–4 章）、`mooncake_pg_components_figs.py`（第 5 章的组件图和时序图）、`mooncake_pg_mechanism_figs.py`（讲单个机制的整幅图）生成；`figures/survey/` 里的 `ep_pg_*.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
 
 ## 1. PG 是什么
 
@@ -10,9 +10,9 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 做法是把“有几个座位”和“谁在座位上”分开：
 
-![座位固定，人可以不在](figures/pgreading/pgr_seats.svg)
+![贯穿全文的例子：一个组的六个阶段](figures/pgreading/pgr_seats.svg)
 
-摘人、接回、扩容、缩容，都只是改 `active_ranks` 这张掩码。
+摘人、接回、扩容、缩容，都只是改 `active_ranks` 这张掩码。全文的图都用这一个例子：讲到哪一步，就是这六行里的哪一行。`size` 是最高活跃 rank 加一，不是人数；要知道有几个人参与，得数 `active_ranks` 里的 1。
 
 ## 2. 有哪些角色
 
@@ -36,7 +36,9 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ![Coordinator 手里的两套状态](figures/pgreading/pgr_states.svg)
 
-后面所有流程，都是在这两套状态上走箭头。
+后面所有流程，都是在这两套状态上走箭头。每个 rank 本地还有第三套：Communicator 的执行模式（Isolated、Quiescing、Normal，5.3 细讲）。三套放在一起，跟着 rank 3 从故障到接回走一遍：
+
+![跟着 rank 3 走一遍](figures/pgreading/pgm_rank3_life.svg)
 
 ## 4. 角色怎么配合
 
@@ -197,19 +199,19 @@ rank 3 重启后要接回来。它不在的这段时间，rank 0–2 又做了�
 
 ![四种编号](figures/pgreading/pgc_epochs.svg)
 
-### 5.12 两条完整流程：加入和故障摘除
+### 5.12 两条完整流程：扩容和故障摘除
 
-**加入**
+**扩容（例子的第 ⑤ 步）。** 看两件事：新人从哪一步起能参加全组通信，老成员从哪一步知道新人已加入。接回 rank 3（第 ④ 步）走的是同一条流程。
 
-![一次加入，从头到尾](figures/pgreading/pgc_flow_join.svg)
+![一次扩容，从头到尾](figures/pgreading/pgc_flow_join.svg)
 
-**故障摘除**
+**故障摘除（例子的第 ②③ 步）。** 看 rank 0 的第一次 all_reduce 卡了多久、卡在哪。
 
 ![一次故障摘除，从头到尾](figures/pgreading/pgc_flow_fault.svg)
 
 **实跑对照（可以跳过）**
 
-上面两条流程各有一个可以跑的实验：加入对应 [mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 是上图的 rank 0，X 是 rank 1），故障摘除对应 [mooncake_pg_demo/](mooncake_pg_demo/) 的第 3 步（实测第一次 all_reduce 约 30.7 s 返回）。
+上面两条流程各有一个可以跑的实验：加入对应 [mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 相当于上图的老成员，X 相当于新人），故障摘除对应 [mooncake_pg_demo/](mooncake_pg_demo/) 的第 3 步（实测第一次 all_reduce 约 30.7 s 返回）。
 
 ![两个可以实跑的实验](figures/pgreading/pgc_demos.svg)
 

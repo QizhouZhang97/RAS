@@ -1109,8 +1109,15 @@ def fig_epochs():
 
 # ----------------------------------------------------------------  demo flows
 
-def flow(f, y, lanes, rows, box_w=400, row_h=74):
-    """A sequence figure. lanes: (name, colour). rows: note string, or list of (lane, head, sub, [to lanes], red)."""
+def flow(f, y, lanes, rows, box_w=400, row_h=74, blocks=()):
+    """A sequence figure.
+
+    lanes: (name, colour).
+    rows: a note string; a dict {"snap": [(label, values or None, changed, colour, text, bad)]} drawn as a strip of
+          member tables; or a list of steps (lane, head, body, [to lanes], optional mark). A mark is red text, or
+          (text, colour).
+    blocks: (lane, first step, last step, label, colour, level): a bar beside the lane for as long as a call blocks.
+    """
     centers = [150 + box_w / 2 + i * ((W - 300 - box_w) / (len(lanes) - 1)) for i in range(len(lanes))]
     bottom = y + 50 + len(rows) * row_h
     for (name, c), cx in zip(lanes, centers):
@@ -1118,19 +1125,41 @@ def flow(f, y, lanes, rows, box_w=400, row_h=74):
         f.line([(cx, y + 40), (cx, bottom)], c, dash=True)
     yy = y + 60
     n = 0
+    step_y = {}
     for row in rows:
         if isinstance(row, str):
-            f.rect(40, yy + 6, W - 80, row_h - 26, stroke=PURPLE, fill=SOFT[PURPLE])
+            f.rect(150, yy + 6, W - 300, row_h - 26, stroke=PURPLE, fill=SOFT[PURPLE])
             f.text(W / 2, yy + row_h / 2 + 2, row, size=15, fill=PURPLE, anchor="middle", bold=True)
+        elif isinstance(row, dict):
+            items = row["snap"]
+            f.rect(150, yy + 4, W - 300, row_h - 22, stroke=LINE, fill="#f9fafb")
+            iw = (W - 300) / len(items)
+            for k, (label, vals, changed, c, txt, *bad) in enumerate(items):
+                ix = 150 + k * iw + 16
+                f.text(ix, yy + row_h / 2 + 1, label, size=14, fill=c, bold=True)
+                cx0 = ix + text_px(label, 14) + 12
+                if vals:
+                    for j, v in enumerate(vals):
+                        isbad = bad and j in bad[0]
+                        hl = j in changed
+                        cc = RED if isbad else (c if v else MUTED)
+                        f.rect(cx0 + j * 34, yy + row_h / 2 - 17, 30, 28,
+                               stroke=ORANGE if hl else (cc if v else LINE), fill=SOFT[cc] if v else "#f3f4f6", rx=5,
+                               sw=3.4 if hl else 1.8)
+                        f.text(cx0 + j * 34 + 15, yy + row_h / 2 + 3, str(v), size=15, fill=cc, anchor="middle", bold=True)
+                    cx0 += len(vals) * 34 + 10
+                f.text(cx0, yy + row_h / 2 + 1, txt, size=14)
         else:
             for lane, hd, body, to, *red in row:
                 n += 1
+                step_y[n] = yy
                 c, cx = lanes[lane][1], centers[lane]
                 f.rect(cx - box_w / 2, yy, box_w, row_h - 14, stroke=c, fill="#ffffff")
                 f.text(cx - box_w / 2 + 12, yy + 24, f"{n}  {hd}", size=14, fill=c, bold=True)
                 f.text(cx - box_w / 2 + 12, yy + 46, body, size=13)
                 if red:
-                    f.text(cx + box_w / 2 - 12, yy + 46, red[0], size=13, fill=RED, anchor="end", bold=True)
+                    mt, mc = red[0] if isinstance(red[0], tuple) else (red[0], RED)
+                    f.text(cx + box_w / 2 - 12, yy + 46, mt, size=13, fill=mc, anchor="end", bold=True)
                 for t in to:
                     t, lab = t if isinstance(t, tuple) else (t, None)
                     tx = centers[t]
@@ -1139,39 +1168,54 @@ def flow(f, y, lanes, rows, box_w=400, row_h=74):
                     if lab:
                         f.text((edge + tx) / 2, yy + 22, lab, size=12, fill=c, anchor="middle", bold=True)
         yy += row_h
+    for lane, first, last, label, c, level in blocks:
+        cx = centers[lane]
+        left = lane == 0
+        bx = cx - box_w / 2 - 18 - level * 34 if left else cx + box_w / 2 + 8 + level * 34
+        y1, y2 = step_y[first], step_y[last] + row_h - 14
+        f.rect(bx, y1, 10, y2 - y1, stroke=None, fill=c, rx=4)
+        tx = bx - 6 if left else bx + 24
+        f.add(f'<text x="{tx}" y="{(y1 + y2) / 2}" font-size="13" fill="{c}" font-weight="bold" text-anchor="middle" '
+              f'transform="rotate(-90 {tx} {(y1 + y2) / 2})">{label}</text>')
     return bottom + 10
 
 
 def fig_flow_join():
-    f = Fig("pgc_flow_join", W, 100, "一次加入，从头到尾",
-            "rank 0 一个人建的组（就绪时组 epoch = 2），rank 1 是新人。箭头上的字是发出去的东西。")
-    lanes = [("rank 1：新人", BLUE), ("Coordinator", ORANGE), ("rank 0：老成员", GREEN)]
+    f = Fig("pgc_flow_join", W, 100, "一次扩容，从头到尾（例子的第 ⑤ 步：rank 4 加入）",
+            "箭头上的字是发出去的东西；侧边的竖条是调用阻塞的时间；灰底横条是当时各 rank 的成员表，橙框是刚变的位。")
+    lanes = [("rank 4：新人", BLUE), ("Coordinator", ORANGE), ("rank 0：老成员（rank 1–3 相同）", GREEN)]
     y = flow(f, 110, lanes, [
+        {"snap": [("rank 0–3", [1, 1, 1, 1, 0], (), GREEN, "all_reduce = 10"), ("rank 4", None, (), BLUE, "还没进组")]},
         [(0, "CommCreate（扩展方式）", "登记入组：registerGroup", [(1, "注册")])],
-        [(1, "processGroupRegistration（组 epoch 3）", "rank 1：None → Inactive", [(0, "视图 3"), (2, "视图 3")])],
+        [(1, "processGroupRegistration（组 epoch +1）", "rank 4：None → Inactive", [(0, "视图"), (2, "视图")])],
         [(0, "applyGroupState", "模式 Isolated；成员表里只有自己", []),
-         (2, "applyGroupState", "成员表不变：只有 rank 0", [])],
-        [(0, "publishLocalEndpoint（组 epoch 4）", "公布缓冲区地址；CommCreate 返回", [(1, "缓冲区地址")])],
-        "这时两边的 all_reduce 都只算自己",
-        [(0, "CommJoin", "声明就绪；Isolated → Quiescing", [(1, "我准备好了")], "阻塞，最多 300 s")],
-        [(1, "handleConfirmReadyForActivation（组 epoch 5）", "rank 1：Inactive → AwaitingActivation", [])],
-        [(2, "CommActivateRanks([1])", "提案激活；可与 CommJoin 并发，先到就排队", [(1, "提案：激活 rank 1")], "准入最多等 20 s")],
-        [(1, "tryAdmitPendingProposals（组 epoch 6）", "批准激活；rank 1：AwaitingActivation → Active", [(0, "视图 6"), (2, "视图 6")], "回执最多等 20 s")],
-        [(0, "applyGroupState", "Quiescing → Normal；成员表：rank 0、1；CommJoin 返回", [(1, "回执")]),
-         (2, "applyGroupState", "成员表：rank 0 → rank 0、1", [(1, "回执")])],
-        [(1, "commitBarrier", "两份回执都到了；回复提案者", [(2, "Applied")])],
-        "此后两边的 all_reduce 都算 rank 0 + rank 1",
-    ])
-    finish(f, y)
+         (2, "applyGroupState", "成员表不变", [])],
+        [(0, "publishLocalEndpoint（组 epoch +1）", "公布缓冲区地址；CommCreate 返回", [(1, "缓冲区地址")])],
+        {"snap": [("rank 0–3", [1, 1, 1, 1, 0], (), GREEN, "all_reduce = 10"),
+                  ("rank 4（Isolated）", [0, 0, 0, 0, 1], (4,), BLUE, "只算自己 = 5")]},
+        [(0, "CommJoin", "声明就绪；Isolated → Quiescing", [(1, "我准备好了")], "最多等 300 s")],
+        [(1, "handleConfirmReadyForActivation（组 epoch +1）", "rank 4：Inactive → AwaitingActivation", [])],
+        [(2, "CommActivateRanks([4])", "提案激活；可与 CommJoin 并发，先到就排队", [(1, "提案：激活 rank 4")], "准入最多等 20 s")],
+        [(1, "tryAdmitPendingProposals（组 epoch +1）", "批准；rank 4：AwaitingActivation → Active", [(0, "视图"), (2, "视图")], "回执最多等 20 s")],
+        [(0, "applyGroupState", "Quiescing → Normal；CommJoin 返回", [(1, "回执")], ("新人从这里能全组通信", BLUE)),
+         (2, "applyGroupState", "成员表加上 rank 4", [(1, "回执")], ("老成员从这里知道新人", GREEN))],
+        [(1, "commitBarrier", "五份回执都到了；回复提案者", [(2, "Applied")])],
+        {"snap": [("rank 0–3", [1, 1, 1, 1, 1], (4,), GREEN, "all_reduce = 15"),
+                  ("rank 4（Normal）", [1, 1, 1, 1, 1], (0, 1, 2, 3), BLUE, "all_reduce = 15")]},
+    ], blocks=[(0, 6, 10, "CommJoin 阻塞", BLUE, 0), (2, 8, 12, "CommActivateRanks 阻塞", GREEN, 0)])
+    y = para(f, 40, y + 16, "步骤 10、11 之间没有先后保证：各 rank 各自收到视图、各自应用。全组“都换好了”这件事，只有 Coordinator 在步骤 12 收齐回执时才知道。",
+             width=W - 80, size=14)
+    finish(f, y - 10)
 
 
 def fig_flow_fault():
     f = Fig("pgc_flow_fault", W, 100, "一次故障摘除，从头到尾",
-            "组里有 rank 0–3，每个 rank 贡献 rank + 1。rank 3 的进程直接退出后，其余三个各发起一次 all_reduce。画的是其中一个幸存者。")
-    lanes = [("幸存 rank 的 Worker 线程", GREEN), ("同一进程的 Agent", BLUE), ("Coordinator", ORANGE)]
+            "例子的第 ②③ 步：rank 3 的进程直接退出，rank 0–2 各发起一次 all_reduce。画的是 rank 0；侧边竖条是阻塞的时间。")
+    lanes = [("rank 0 的 Worker 线程", GREEN), ("rank 0 的 Agent", BLUE), ("Coordinator", ORANGE)]
     y = flow(f, 110, lanes, [
+        {"snap": [("rank 0 的成员表", [1, 1, 1, 1, 0], (), GREEN, "rank 3 进程已退出，表还没改；rank 0 发起 all_reduce", (3,))]},
         [(0, "到 rank 3 的传输失败", "标记、跳过，其余照常", [])],
-        [(0, "pushLinkEvent", "失败提示数组 = [0,0,0,1]（应用事后可读）", [(1, "到 rank 3 失败")])],
+        [(0, "pushLinkEvent", "失败提示数组 = [0,0,0,1,0]（应用事后可读）", [(1, "到 rank 3 失败")])],
         [(1, "reportLinkEvent", "上报给 Coordinator", [(2, "链路报告")])],
         [(2, "processLinkEventReport", "矩阵一格变 0，开对账窗口", [])],
         [(0, "syncAfterFailure", "请求裁决，经 Agent 发出；可捎带未确认的链路报告", [(1, "sync 请求")])],
@@ -1179,12 +1223,13 @@ def fig_flow_fault():
         [(2, "窗口期内", "其他幸存者的报告陆续到；sync 先存着", [], "默认 30 s")],
         [(2, "tick：rank 3 心跳超时（组 epoch 加 1）", "rank 3 → Offline，组里 → Inactive", [(1, "新视图")], "30 s 无心跳")],
         [(1, "applyGroupState", "应用新视图；成员表去掉 rank 3", [])],
+        {"snap": [("rank 0 的成员表", [1, 1, 1, 0, 0], (3,), GREEN, "从这里起 rank 0 不再等 rank 3；但 all_reduce 还没返回")]},
         [(2, "tryCloseReconciliationWindow", "窗口到期：已无可摘；回复存着的 sync", [(1, "sync 回复 + 视图")])],
         [(1, "sync 回复到达", "再应用一次视图（幂等）", [(0, "返回")])],
         [(0, "syncAfterFailure 返回，放开任务槽", "归约按新成员表：1+2+3 = 6", [])],
         "第一次返回：等了约一个对账窗口，结果 6，local_success = False，失败提示指向 rank 3",
         [(0, "第二次 all_reduce", "新成员表下全部传输成功：6", [])],
-    ])
+    ], blocks=[(0, 1, 12, "第一次 all_reduce 没返回", GREEN, 1), (0, 5, 12, "syncAfterFailure 阻塞", ORANGE, 0)])
     y += 20
     f.text(40, y, "第一次 6", size=15, fill=RED, bold=True)
     f.text(130, y, "传输失败，结果作废。数值碰巧对，是因为归约排在成员表更新之后。", size=15)

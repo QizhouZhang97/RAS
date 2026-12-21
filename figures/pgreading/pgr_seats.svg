@@ -1,57 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">座位固定，人可以不在</title>
-<desc id="desc">容量 5、初始 4 人的组。成员变化改的是 active_ranks 这张掩码（新 rank 入座时 rank_order 变长），rank 编号始终不变。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">贯穿全文的例子：一个组的六个阶段</title>
+<desc id="desc">容量 5 的组，rank 0–3 建组，每个 rank 给 all_reduce 贡献 rank + 1。座位固定，变的只是 active_ranks 这张掩码。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1280" height="500" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">座位固定，人可以不在</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">容量 5、初始 4 人的组。成员变化改的是 active_ranks 这张掩码（新 rank 入座时 rank_order 变长），rank 编号始终不变。</text>
-<text x="40" y="186" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">① 建组</text>
-<text x="40" y="212" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">4 个 rank 入座，留 1 个空位</text>
-<rect x="400" y="160" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="443.0" y="197.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<text x="443.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
-<rect x="504" y="160" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="547.0" y="197.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<text x="547.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
-<rect x="608" y="160" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="651.0" y="197.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<text x="651.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
-<rect x="712" y="160" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="755.0" y="197.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<text x="755.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
-<rect x="816" y="160" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="859.0" y="197.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
-<text x="859.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4</text>
-<text x="960" y="186" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">参与者 4 人</text>
-<text x="960" y="212" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">size = 4</text>
-<text x="40" y="290" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">② rank 3 故障</text>
-<text x="40" y="316" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">被摘除，座位还在</text>
-<rect x="400" y="264" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="443.0" y="301.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="504" y="264" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="547.0" y="301.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="608" y="264" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="651.0" y="301.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="712" y="264" width="86" height="56" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="755.0" y="301.0" font-size="26" fill="#dc2626" text-anchor="middle" font-weight="bold">0</text>
-<rect x="816" y="264" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="859.0" y="301.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
-<text x="960" y="290" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">参与者 3 人</text>
-<text x="960" y="316" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">size = 3</text>
-<text x="40" y="394" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">③ 新进程加入 rank 4</text>
-<text x="40" y="420" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">占用预留的空位，不去填 rank 3</text>
-<rect x="400" y="368" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="443.0" y="405.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="504" y="368" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="547.0" y="405.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="608" y="368" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="651.0" y="405.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="712" y="368" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="755.0" y="405.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
-<rect x="816" y="368" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="3.2"/>
-<text x="859.0" y="405.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<text x="960" y="394" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">参与者 4 人</text>
-<text x="960" y="420" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">size = 5，中间有空位</text>
-<path d="M40 448 L1240 448" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="40" y="478" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">size 是最高活跃 rank 加一，不是人数。要知道有几个人参与，得数 active_ranks 里的 1。</text>
+<rect width="1280" height="760" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">贯穿全文的例子：一个组的六个阶段</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">容量 5 的组，rank 0–3 建组，每个 rank 给 all_reduce 贡献 rank + 1。座位固定，变的只是 active_ranks 这张掩码。</text>
+<text x="940" y="136" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">all_reduce 结果</text>
+<text x="40" y="186" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">① 初始</text>
+<text x="40" y="212" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">4 个 rank 入座，留 1 个空位</text>
+<rect x="380" y="160" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="423.0" y="197.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="423.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<rect x="480" y="160" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="197.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="523.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<rect x="580" y="160" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="623.0" y="197.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="623.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<rect x="680" y="160" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="723.0" y="197.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="723.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
+<rect x="780" y="160" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="823.0" y="197.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="823.0" y="148" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4</text>
+<text x="940" y="188" font-size="22" fill="#059669" text-anchor="start" font-weight="bold">10</text>
+<text x="940" y="212" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">1 + 2 + 3 + 4</text>
+<text x="40" y="276" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">② 故障</text>
+<text x="40" y="302" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 进程退出，成员表还没改</text>
+<rect x="380" y="250" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="423.0" y="287.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="480" y="250" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="287.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="580" y="250" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="623.0" y="287.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="680" y="250" width="86" height="56" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="723.0" y="287.0" font-size="26" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
+<rect x="780" y="250" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="823.0" y="287.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="940" y="278" font-size="22" fill="#dc2626" text-anchor="start" font-weight="bold">6，作废</text>
+<text x="940" y="302" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">等不到 rank 3，传输失败</text>
+<text x="40" y="366" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">③ 摘除</text>
+<text x="40" y="392" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">Coordinator 摘掉 rank 3，座位还在</text>
+<rect x="380" y="340" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="423.0" y="377.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="480" y="340" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="377.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="580" y="340" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="623.0" y="377.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="680" y="340" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="723.0" y="377.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="780" y="340" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="823.0" y="377.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="940" y="368" font-size="22" fill="#059669" text-anchor="start" font-weight="bold">6</text>
+<text x="940" y="392" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">1 + 2 + 3</text>
+<text x="40" y="456" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">④ 接回</text>
+<text x="40" y="482" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">替换进程坐回 rank 3</text>
+<rect x="380" y="430" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="423.0" y="467.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="480" y="430" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="467.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="580" y="430" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="623.0" y="467.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="680" y="430" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="3.2"/>
+<text x="723.0" y="467.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="780" y="430" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="823.0" y="467.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="940" y="458" font-size="22" fill="#059669" text-anchor="start" font-weight="bold">10</text>
+<text x="940" y="482" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">1 + 2 + 3 + 4</text>
+<text x="40" y="546" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">⑤ 扩容</text>
+<text x="40" y="572" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">新进程占用预留的 rank 4</text>
+<rect x="380" y="520" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="423.0" y="557.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="480" y="520" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="557.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="580" y="520" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="623.0" y="557.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="680" y="520" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="723.0" y="557.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="780" y="520" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="3.2"/>
+<text x="823.0" y="557.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="940" y="548" font-size="22" fill="#059669" text-anchor="start" font-weight="bold">15</text>
+<text x="940" y="572" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">1 + 2 + 3 + 4 + 5</text>
+<text x="40" y="636" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">⑥ 缩容</text>
+<text x="40" y="662" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">rank 4 主动离开</text>
+<rect x="380" y="610" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="423.0" y="647.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="480" y="610" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="647.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="580" y="610" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="623.0" y="647.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="680" y="610" width="86" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="723.0" y="647.0" font-size="26" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="780" y="610" width="86" height="56" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="823.0" y="647.0" font-size="26" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="940" y="638" font-size="22" fill="#059669" text-anchor="start" font-weight="bold">10</text>
+<text x="940" y="662" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">1 + 2 + 3 + 4</text>
+<path d="M40 706 L1240 706" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="736" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">后面每一章讲的都是这六步里的某一步。讲局部机制时只画其中两个 rank（一般是 rank 0 和 rank 3）。</text>
 </svg>

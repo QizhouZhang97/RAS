@@ -100,28 +100,34 @@ class Fig:
 
 
 def fig_seats():
-    f = Fig("pgr_seats", 1280, 500, "座位固定，人可以不在",
-            "容量 5、初始 4 人的组。成员变化改的是 active_ranks 这张掩码（新 rank 入座时 rank_order 变长），rank 编号始终不变。")
+    f = Fig("pgr_seats", 1280, 760, "贯穿全文的例子：一个组的六个阶段",
+            "容量 5 的组，rank 0–3 建组，每个 rank 给 all_reduce 贡献 rank + 1。座位固定，变的只是 active_ranks 这张掩码。")
     rows = [
-        ("① 建组", "4 个 rank 入座，留 1 个空位", ["on", "on", "on", "on", "off"],
-         "参与者 4 人", "size = 4"),
-        ("② rank 3 故障", "被摘除，座位还在", ["on", "on", "on", "bad", "off"],
-         "参与者 3 人", "size = 3"),
-        ("③ 新进程加入 rank 4", "占用预留的空位，不去填 rank 3", ["on", "on", "on", "off", "new"],
-         "参与者 4 人", "size = 5，中间有空位"),
+        ("① 初始", "4 个 rank 入座，留 1 个空位", [1, 1, 1, 1, 0], ["on", "on", "on", "on", "off"],
+         "10", GREEN, "1 + 2 + 3 + 4"),
+        ("② 故障", "rank 3 进程退出，成员表还没改", [1, 1, 1, 1, 0], ["on", "on", "on", "bad", "off"],
+         "6，作废", RED, "等不到 rank 3，传输失败"),
+        ("③ 摘除", "Coordinator 摘掉 rank 3，座位还在", [1, 1, 1, 0, 0], ["on", "on", "on", "off", "off"],
+         "6", GREEN, "1 + 2 + 3"),
+        ("④ 接回", "替换进程坐回 rank 3", [1, 1, 1, 1, 0], ["on", "on", "on", "new", "off"],
+         "10", GREEN, "1 + 2 + 3 + 4"),
+        ("⑤ 扩容", "新进程占用预留的 rank 4", [1, 1, 1, 1, 1], ["on", "on", "on", "on", "new"],
+         "15", GREEN, "1 + 2 + 3 + 4 + 5"),
+        ("⑥ 缩容", "rank 4 主动离开", [1, 1, 1, 1, 0], ["on", "on", "on", "on", "off"],
+         "10", GREEN, "1 + 2 + 3 + 4"),
     ]
-    x0, step = 400, 104
-    for r, (head, sub, seats, n, size) in enumerate(rows):
-        y = 160 + r * 104
+    x0, step = 380, 100
+    f.text(940, 136, "all_reduce 结果", size=15, fill=MUTED)
+    for r, (head, sub, vals, seats, res, rc, how) in enumerate(rows):
+        y = 160 + r * 90
         f.text(40, y + 26, head, size=20, bold=True)
-        f.text(40, y + 52, sub, size=16, fill=MUTED)
-        for i, s in enumerate(seats):
-            f.seat(x0 + i * step, y, 0 if s in ("off", "bad") else 1, s,
-                   label=f"rank {i}" if r == 0 else None)
-        f.text(960, y + 26, n, size=18, bold=True)
-        f.text(960, y + 52, size, size=16, fill=MUTED)
-    f.line([(40, 448), (1240, 448)])
-    f.text(40, 478, "size 是最高活跃 rank 加一，不是人数。要知道有几个人参与，得数 active_ranks 里的 1。",
+        f.text(40, y + 52, sub, size=15, fill=MUTED)
+        for i, (v, st) in enumerate(zip(vals, seats)):
+            f.seat(x0 + i * step, y, v, st, label=f"rank {i}" if r == 0 else None)
+        f.text(940, y + 28, res, size=22, fill=rc, bold=True)
+        f.text(940, y + 52, how, size=14, fill=MUTED)
+    f.line([(40, 706), (1240, 706)])
+    f.text(40, 736, "后面每一章讲的都是这六步里的某一步。讲局部机制时只画其中两个 rank（一般是 rank 0 和 rank 3）。",
            size=16, fill=MUTED)
     f.save()
 

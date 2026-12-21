@@ -303,7 +303,82 @@ def fig_apply_mismatch():
     finish(f, y - 8)
 
 
-FIGS = [fig_double_buffer, fig_counters, fig_apply_mismatch]
+# ---------------------------------------------------------------- the three kinds of state, followed along rank 3
+
+def fig_rank3_life():
+    f = Fig("pgm_rank3_life", W, 100, "跟着 rank 3 走一遍：为什么要三套状态",
+            "rank 3 从正常、故障、被摘，到替换进程启动、接回。三套状态由不同的人、在不同的时刻改。")
+    cols = [
+        ("正常运行", "", "Healthy", "Active", "Normal", ["参加 all_reduce", "结果 10"]),
+        ("进程退出", "Coordinator 还不知道", "Healthy（过时）", "Active（过时）", "进程没了", ["其他人卡住最多约 30 s", "第一次得到 6，作废"]),
+        ("心跳超时", "30 s 没心跳", "Offline", "Inactive", "进程没了", ["rank 0–2 继续", "结果 6"]),
+        ("替换进程启动", "Agent 重新注册", "Synced", "Inactive", "Isolated", ["链路还在建", ""]),
+        ("链路互通", "", "Healthy", "Inactive", "Isolated", ["只能本地预热：", "all_reduce 只算自己 = 4"]),
+        ("调 join_group", "", "Healthy", "AwaitingActivation", "Quiescing", ["拒绝新操作", "阻塞，等激活"]),
+        ("activate_ranks 获批", "", "Healthy", "Active", "Normal", ["参加 all_reduce", "结果恢复 10"]),
+    ]
+    color = {"Healthy": GREEN, "Synced": ORANGE, "Offline": RED, "Healthy（过时）": MUTED,
+             "Active": GREEN, "AwaitingActivation": ORANGE, "Inactive": MUTED, "Active（过时）": MUTED,
+             "Normal": GREEN, "Quiescing": ORANGE, "Isolated": PURPLE, "进程没了": RED}
+    lw = 290
+    cw = (FW - lw) / len(cols)
+    y0 = 120
+    for i, (hd, sub, *_r) in enumerate(cols):
+        cx = X0 + lw + i * cw
+        f.text(cx + cw / 2, y0 + 20, hd, size=15, anchor="middle", bold=True)
+        if sub:
+            f.text(cx + cw / 2, y0 + 40, sub, size=12, fill=MUTED, anchor="middle")
+    f.arrow([(X0 + lw, y0 + 54), (W - 40, y0 + 54)], MUTED)
+    f.text(X0 + lw - 14, y0 + 59, "时间", size=13, fill=MUTED, anchor="end")
+    tracks = [
+        ("进程状态", "这个进程还健康吗？", "Coordinator 记，全 world 一份", 2),
+        ("组成员状态", "这个组允许它参加吗？", "Coordinator 记，每个组一份", 3),
+        ("本地执行模式", "它现在能发起什么通信？", "rank 3 自己的 Communicator 记", 4),
+    ]
+    th = 96
+    y = y0 + 74
+    hi = 4
+    f.rect(X0 + lw + hi * cw + 2, y - 8, cw - 4, 3 * th + 96, stroke=ORANGE, fill=SOFT[ORANGE], rx=10, sw=2.6)
+    for t, (nm, q, who, idx) in enumerate(tracks):
+        ty = y + t * th
+        f.text(X0, ty + 24, nm, size=17, bold=True)
+        f.text(X0, ty + 48, q, size=14)
+        f.text(X0, ty + 68, who, size=12, fill=MUTED)
+        i = 0
+        while i < len(cols):
+            j = i
+            while j + 1 < len(cols) and cols[j + 1][idx] == cols[i][idx]:
+                j += 1
+            st = cols[i][idx]
+            c = color[st]
+            bx = X0 + lw + i * cw + 6
+            bwid = (j - i + 1) * cw - 12
+            stale = "过时" in st
+            f.rect(bx, ty + 10, bwid, 50, stroke=LINE if stale else c, fill=GREY if c == MUTED else SOFT[c], rx=8,
+                   dash=stale)
+            f.text(bx + bwid / 2, ty + 41, st, size=14 if len(st) > 12 else 15, fill=c, anchor="middle", bold=True)
+            i = j + 1
+    ty = y + 3 * th
+    f.text(X0, ty + 24, "这时的 all_reduce", size=17, bold=True)
+    for i, c_ in enumerate(cols):
+        cx = X0 + lw + i * cw + cw / 2
+        for k, ln in enumerate(c_[5]):
+            f.text(cx, ty + 22 + k * 22, ln, size=13, fill=ORANGE if i == hi else INK, anchor="middle", bold=i == hi)
+    y = ty + 104
+    f.rect(X0, y, FW, 92, stroke=ORANGE, fill="#ffffff")
+    f.text(X0 + 20, y + 30, "最反直觉的一格：进程已经 Healthy，组里还是 Inactive，本地是 Isolated。", size=17, fill=ORANGE, bold=True)
+    f.text(X0 + 20, y + 56, "Healthy 只说明“连得上”。要参加集合通信，还差两步：rank 3 自己排空并声明就绪（join_group），"
+           "全组在同一版视图上一起换成员表、清计数器（activate_ranks）。", size=14)
+    f.text(X0 + 20, y + 78, "在这之前它可以用 Isolated 模式在本地预热，all_reduce 只算自己，不打扰别人。", size=14)
+    y += 120
+    y = para(f, X0, y, "如果只有一套状态，就分不清“连得上但还没对齐”和“已经在组里”；也分不清“Coordinator 认为它在”和“它自己认为能发”。"
+             "三条带子上任何一条不是绿色，rank 3 就不参加全组的 all_reduce。", width=FW, size=15, gap=24)
+    y = para(f, X0, y, "依据：上游设计文档 Recovery 一节（替换进程从 Synced 开始，可在 Isolated 下预热，再走正常的 join 和激活）；"
+             "模式的三条规则见 mooncake_communicator.cpp:1791–1807。", width=FW, size=13, fill=MUTED, gap=20)
+    finish(f, y - 8)
+
+
+FIGS = [fig_double_buffer, fig_counters, fig_apply_mismatch, fig_rank3_life]
 
 if __name__ == "__main__":
     for old in OUT.glob("pgm_*.svg"):

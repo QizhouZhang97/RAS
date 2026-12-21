@@ -102,7 +102,7 @@ Worker 报告的是“**我到谁不通**”。Coordinator 发回的是“**这�
 
 在 rank 1 上再建一个同设备的组，新增的是成员表和缓冲区，执行通信的线程仍可共用。代价是一个组在 Worker 里阻塞时，同设备其他组的任务也可能停下来。
 
-![一个进程内，Context 持有控制面，Worker 按设备共享，Communicator 和缓冲区按组分配](figures/pgreading/pgr_ownership.svg)
+![Context 里的两个 Manager 各是一张设备号到 Worker 的表；组 A 和组 B 拿到同一个 Worker，各自只新增 Communicator 和缓冲区](figures/pgreading/pgr_ownership.svg)
 
 <details>
 <summary>查线程和销毁顺序</summary>

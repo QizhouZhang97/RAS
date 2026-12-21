@@ -294,32 +294,98 @@ def fig_fault():
 
 
 def fig_ownership():
-    f = Fig("pgr_ownership", 1080, 562, "再建一个组，哪些对象可以共用？",
-            "只画一个进程在一个 world 中的本地 Context。线程和点对点内存池可以共享，每组仍需独立的收发缓冲区。")
-    f.box(40, 114, 430, 162, "本地 MooncakePGContext",
-          ["AgentHost、LinkManager 和两类 Worker 管理器", "TransferEngine（自建或外部提供）",
-           "仅全局 rank 0 有 CoordinatorHost"],
-          color=BLUE, fill=SOFT[BLUE], head_size=20, line_size=17)
+    f = Fig("pgr_ownership", 1280, 812, "再建一个组，哪些对象可以共用？",
+            "例：一个进程在 GPU 0 上先后建了组 A 和组 B。两个 Manager 各是一张“设备号 → Worker”的表。")
+    GREY = "#f3f4f6"
 
-    f.rect(40, 300, 430, 230, stroke=GREEN, fill=SOFT[GREEN])
-    f.text(255, 336, "同一 Context、同一设备的组共享", size=20, fill=GREEN, anchor="middle", bold=True)
-    f.box(60, 354, 390, 70, "MooncakeWorker", ["集合通信线程，随 Context 释放"],
-          color=GREEN, head_size=19, line_size=17)
-    f.box(60, 440, 390, 70, "P2PDeviceWorker", ["点对点收发线程和两个内存池"],
-          color=GREEN, head_size=19, line_size=17)
+    # ---- column 1: the Context and what it owns
+    f.rect(40, 110, 380, 630, stroke=None, fill=SOFT[BLUE])
+    f.text(60, 138, "MooncakePGContext（每个 world 一个）", size=17, fill=BLUE, bold=True)
+    for y, name, note, dash in ((152, "CoordinatorHost", "仅 global rank 0", True), (200, "AgentHost", "", False),
+                                (248, "LinkManager", "", False), (296, "TransferEngine", "自建或外部传入", False)):
+        f.rect(60, y, 340, 40, stroke=BLUE, dash=dash, rx=8)
+        f.text(74, y + 26, name, size=16, fill=BLUE, bold=True)
+        if note:
+            f.text(386, y + 26, note, size=13, fill=MUTED, anchor="end")
 
-    f.rect(610, 114, 430, 416, stroke=PURPLE, fill=SOFT[PURPLE])
-    f.text(825, 153, "每组一个 MooncakeCommunicator", size=20, fill=PURPLE, anchor="middle", bold=True)
-    for y, name, note in ((178, "TransferGroupMeta", "成员、端点地址和计数器"),
-                          (296, "集合通信缓冲区", "本组的发送区、接收区和同步区"),
-                          (414, "P2PProxy", "本组的收发队列和 credit / ack 控制区")):
-        f.box(630, y, 390, 94, name, [note], color=PURPLE, head_size=19, line_size=17)
+    def manager(y, name, ptr):
+        f.rect(60, y, 340, 180, stroke=BLUE, rx=10)
+        f.text(74, y + 26, name, size=16, fill=BLUE, bold=True)
+        f.text(74, y + 48, f"workers_：设备号 → {ptr}", size=13, fill=MUTED)
+        for k, (key, val) in enumerate((("0（GPU 0）", ptr), ("1（GPU 1）", None), ("-1（CPU）", None))):
+            ry = y + 60 + k * 38
+            f.rect(74, ry, 120, 30, stroke=LINE, fill="#ffffff", rx=5)
+            f.text(134, ry + 21, key, size=14, anchor="middle")
+            f.rect(198, ry, 188, 30, stroke=GREEN if val else LINE, fill=SOFT[GREEN] if val else GREY, rx=5)
+            f.text(292, ry + 21, val or "空：这个设备上还没有组", size=14 if val else 12, fill=GREEN if val else MUTED,
+                   anchor="middle", bold=bool(val))
+        return y + 75
 
-    f.arrow([(606, 196), (474, 196)], BLUE, dash=True)
-    f.text(540, 184, "引用", fill=BLUE, anchor="middle")
-    f.arrow([(606, 416), (474, 416)], GREEN)
-    f.text(540, 404, "共同持有", fill=GREEN, anchor="middle")
-    f.text(540, 442, "shared_ptr", fill=MUTED, anchor="middle")
+    my = manager(352, "MooncakeWorkerManager", "shared_ptr")
+    py = manager(548, "P2PDeviceWorkerManager", "weak_ptr")
+
+    # ---- column 2: how a worker is obtained, and the per-device workers
+    f.rect(470, 110, 370, 630, stroke=None, fill=SOFT[GREEN])
+    f.text(490, 138, "每个设备一份，同设备的组共用", size=17, fill=GREEN, bold=True)
+    f.text(490, 170, "建组时向 Manager 要 Worker：", size=14)
+    for k, (who, what, c) in enumerate((("① 组 A：GetCUDAWorker(0)", "表里没有 → 新建，记进表", ORANGE),
+                                        ("② 组 B：GetCUDAWorker(0)", "表里有 → 返回同一个", GREEN))):
+        ry = 184 + k * 76
+        f.rect(490, ry, 330, 64, stroke=c, fill="#ffffff", rx=8)
+        f.text(504, ry + 26, who, size=15, fill=c, bold=True)
+        f.text(504, ry + 50, what, size=14)
+
+    f.rect(490, 352, 330, 180, stroke=GREEN, rx=10)
+    f.text(504, 378, "MooncakeWorker（GPU 0）", size=16, fill=GREEN, bold=True)
+    f.rect(504, 392, 96, 30, stroke=ORANGE, fill=SOFT[ORANGE], rx=5)
+    f.text(552, 413, "1 个线程", size=14, fill=ORANGE, anchor="middle", bold=True)
+    f.text(612, 413, "轮流推进 4 个任务槽", size=13)
+    for k, t in enumerate(("CPU 槽", "CPU 槽", "GPU 槽", "GPU 槽")):
+        f.rect(504 + k * 76, 432, 70, 30, stroke=GREEN, fill=SOFT[GREEN], rx=5)
+        f.text(539 + k * 76, 453, t, size=13, fill=GREEN, anchor="middle")
+    f.text(504, 486, "槽里带着所属组的 TransferGroupMeta 指针", size=13)
+    f.text(504, 516, "Manager 一直持有 → 活到 Context 销毁", size=13, fill=MUTED)
+
+    f.rect(490, 548, 330, 180, stroke=GREEN, rx=10)
+    f.text(504, 574, "P2PDeviceWorker（GPU 0）", size=16, fill=GREEN, bold=True)
+    for k, t in enumerate(("发线程", "收线程")):
+        f.rect(504 + k * 86, 586, 80, 28, stroke=ORANGE, fill=SOFT[ORANGE], rx=5)
+        f.text(544 + k * 86, 606, t, size=14, fill=ORANGE, anchor="middle", bold=True)
+    for r, t in enumerate(("发送池", "接收池")):
+        ry = 624 + r * 32
+        f.text(504, ry + 19, t, size=13)
+        for k in range(8):
+            f.rect(556 + k * 32, ry, 28, 26, stroke=GREEN, fill=SOFT[GREEN], rx=4)
+    f.text(504, 712, "只有各组持有 → 最后一个组销毁时释放", size=13, fill=MUTED)
+
+    f.arrow([(386, my), (490, my)], GREEN)
+    f.text(438, my - 8, "shared_ptr", size=13, fill=GREEN, anchor="middle")
+    f.arrow([(386, py), (490, py)], MUTED, dash=True)
+    f.text(438, py - 8, "weak_ptr", size=13, fill=MUTED, anchor="middle")
+
+    # ---- column 3: one Communicator per group
+    f.rect(890, 110, 350, 630, stroke=None, fill=SOFT[PURPLE])
+    f.text(910, 138, "每个组一份", size=17, fill=PURPLE, bold=True)
+    rows = ("worker_", "p2p_device_worker_", "TransferGroupMeta", "收发缓冲区（各两块）", "P2PProxy")
+    ends = {}
+    for g, (name, y) in enumerate((("组 A 的 MooncakeCommunicator", 152), ("组 B 的 MooncakeCommunicator", 450))):
+        f.rect(906, y, 318, 276, stroke=PURPLE, rx=10)
+        f.text(920, y + 28, name, size=16, fill=PURPLE, bold=True)
+        for k, t in enumerate(rows):
+            ry = y + 44 + k * 44
+            ptr = k < 2
+            c = (GREEN, ORANGE)[k] if ptr else PURPLE
+            f.rect(920, ry, 290, 36, stroke=c, fill="#ffffff" if ptr else SOFT[PURPLE], rx=6)
+            f.text(1065, ry + 24, t, size=14, fill=c, anchor="middle", bold=ptr)
+            if ptr:
+                ends[(g, k)] = ry + 18
+    for (g, k), ey in ends.items():
+        c = (GREEN, ORANGE)[k]
+        lane = 850 + (g * 2 + k) * 10
+        ty = (400, 600)[k] + g * 34
+        f.arrow([(920, ey), (lane, ey), (lane, ty), (820, ty)], c)
+    f.text(40, 778, "实线箭头：shared_ptr，持有对象。虚线箭头：weak_ptr，只在表里记着，不持有。", size=15, fill=MUTED)
+    f.text(40, 800, "所以再建一个同设备的组，新增的只有右边一整块；线程、任务槽和点对点内存池不变。", size=15)
     f.save()
 
 

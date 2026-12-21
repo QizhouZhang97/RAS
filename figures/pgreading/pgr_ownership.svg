@@ -1,38 +1,140 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="562" viewBox="0 0 1080 562" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="812" viewBox="0 0 1280 812" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">再建一个组，哪些对象可以共用？</title>
-<desc id="desc">只画一个进程在一个 world 中的本地 Context。线程和点对点内存池可以共享，每组仍需独立的收发缓冲区。</desc>
-<rect width="1080" height="562" fill="#ffffff"/>
+<desc id="desc">例：一个进程在 GPU 0 上先后建了组 A 和组 B。两个 Manager 各是一张“设备号 → Worker”的表。</desc>
+<rect width="1280" height="812" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">再建一个组，哪些对象可以共用？</text>
-<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">只画一个进程在一个 world 中的本地 Context。线程和点对点内存池可以共享，每组仍需独立的收发缓冲区。</text>
-<rect x="40" y="114" width="430" height="162" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="255.0" y="165.5" font-size="20" fill="#2563eb" text-anchor="middle" font-weight="bold">本地 MooncakePGContext</text>
-<text x="255.0" y="190.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">AgentHost、LinkManager 和两类 Worker 管理器</text>
-<text x="255.0" y="215.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">TransferEngine（自建或外部提供）</text>
-<text x="255.0" y="240.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">仅全局 rank 0 有 CoordinatorHost</text>
-<rect x="40" y="300" width="430" height="230" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="255" y="336" font-size="20" fill="#047857" text-anchor="middle" font-weight="bold">同一 Context、同一设备的组共享</text>
-<rect x="60" y="354" width="390" height="70" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="255.0" y="384.0" font-size="19" fill="#047857" text-anchor="middle" font-weight="bold">MooncakeWorker</text>
-<text x="255.0" y="409.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信线程，随 Context 释放</text>
-<rect x="60" y="440" width="390" height="70" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="255.0" y="470.0" font-size="19" fill="#047857" text-anchor="middle" font-weight="bold">P2PDeviceWorker</text>
-<text x="255.0" y="495.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">点对点收发线程和两个内存池</text>
-<rect x="610" y="114" width="430" height="416" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="825" y="153" font-size="20" fill="#7c3aed" text-anchor="middle" font-weight="bold">每组一个 MooncakeCommunicator</text>
-<rect x="630" y="178" width="390" height="94" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="825.0" y="220.0" font-size="19" fill="#7c3aed" text-anchor="middle" font-weight="bold">TransferGroupMeta</text>
-<text x="825.0" y="245.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">成员、端点地址和计数器</text>
-<rect x="630" y="296" width="390" height="94" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="825.0" y="338.0" font-size="19" fill="#7c3aed" text-anchor="middle" font-weight="bold">集合通信缓冲区</text>
-<text x="825.0" y="363.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">本组的发送区、接收区和同步区</text>
-<rect x="630" y="414" width="390" height="94" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="825.0" y="456.0" font-size="19" fill="#7c3aed" text-anchor="middle" font-weight="bold">P2PProxy</text>
-<text x="825.0" y="481.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">本组的收发队列和 credit / ack 控制区</text>
-<polygon points="474.0,196.0 485.0,191.0 485.0,201.0" fill="#2563eb"/>
-<path d="M606.0 196.0 L482.0 196.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="540" y="184" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="normal">引用</text>
-<polygon points="474.0,416.0 485.0,411.0 485.0,421.0" fill="#059669"/>
-<path d="M606.0 416.0 L482.0 416.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="540" y="404" font-size="17" fill="#047857" text-anchor="middle" font-weight="normal">共同持有</text>
-<text x="540" y="442" font-size="17" fill="#4b5563" text-anchor="middle" font-weight="normal">shared_ptr</text>
+<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">例：一个进程在 GPU 0 上先后建了组 A 和组 B。两个 Manager 各是一张“设备号 → Worker”的表。</text>
+<rect x="40" y="110" width="380" height="630" rx="12" fill="#eff6ff"/>
+<text x="60" y="138" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">MooncakePGContext（每个 world 一个）</text>
+<rect x="60" y="152" width="340" height="40" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="74" y="178" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">CoordinatorHost</text>
+<text x="386" y="178" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">仅 global rank 0</text>
+<rect x="60" y="200" width="340" height="40" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="74" y="226" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">AgentHost</text>
+<rect x="60" y="248" width="340" height="40" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="74" y="274" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">LinkManager</text>
+<rect x="60" y="296" width="340" height="40" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="74" y="322" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">TransferEngine</text>
+<text x="386" y="322" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">自建或外部传入</text>
+<rect x="60" y="352" width="340" height="180" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="74" y="378" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">MooncakeWorkerManager</text>
+<text x="74" y="400" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">workers_：设备号 → shared_ptr</text>
+<rect x="74" y="412" width="120" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="134" y="433" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">0（GPU 0）</text>
+<rect x="198" y="412" width="188" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="292" y="433" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">shared_ptr</text>
+<rect x="74" y="450" width="120" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="134" y="471" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">1（GPU 1）</text>
+<rect x="198" y="450" width="188" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="292" y="471" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">空：这个设备上还没有组</text>
+<rect x="74" y="488" width="120" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="134" y="509" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">-1（CPU）</text>
+<rect x="198" y="488" width="188" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="292" y="509" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">空：这个设备上还没有组</text>
+<rect x="60" y="548" width="340" height="180" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="74" y="574" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">P2PDeviceWorkerManager</text>
+<text x="74" y="596" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">workers_：设备号 → weak_ptr</text>
+<rect x="74" y="608" width="120" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="134" y="629" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">0（GPU 0）</text>
+<rect x="198" y="608" width="188" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="292" y="629" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">weak_ptr</text>
+<rect x="74" y="646" width="120" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="134" y="667" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">1（GPU 1）</text>
+<rect x="198" y="646" width="188" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="292" y="667" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">空：这个设备上还没有组</text>
+<rect x="74" y="684" width="120" height="30" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="134" y="705" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">-1（CPU）</text>
+<rect x="198" y="684" width="188" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="292" y="705" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">空：这个设备上还没有组</text>
+<rect x="470" y="110" width="370" height="630" rx="12" fill="#ecfdf5"/>
+<text x="490" y="138" font-size="17" fill="#047857" text-anchor="start" font-weight="bold">每个设备一份，同设备的组共用</text>
+<text x="490" y="170" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">建组时向 Manager 要 Worker：</text>
+<rect x="490" y="184" width="330" height="64" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="504" y="210" font-size="15" fill="#92400e" text-anchor="start" font-weight="bold">① 组 A：GetCUDAWorker(0)</text>
+<text x="504" y="234" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">表里没有 → 新建，记进表</text>
+<rect x="490" y="260" width="330" height="64" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="504" y="286" font-size="15" fill="#047857" text-anchor="start" font-weight="bold">② 组 B：GetCUDAWorker(0)</text>
+<text x="504" y="310" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">表里有 → 返回同一个</text>
+<rect x="490" y="352" width="330" height="180" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="504" y="378" font-size="16" fill="#047857" text-anchor="start" font-weight="bold">MooncakeWorker（GPU 0）</text>
+<rect x="504" y="392" width="96" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="552" y="413" font-size="14" fill="#92400e" text-anchor="middle" font-weight="bold">1 个线程</text>
+<text x="612" y="413" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">轮流推进 4 个任务槽</text>
+<rect x="504" y="432" width="70" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="539" y="453" font-size="13" fill="#047857" text-anchor="middle" font-weight="normal">CPU 槽</text>
+<rect x="580" y="432" width="70" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="615" y="453" font-size="13" fill="#047857" text-anchor="middle" font-weight="normal">CPU 槽</text>
+<rect x="656" y="432" width="70" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="691" y="453" font-size="13" fill="#047857" text-anchor="middle" font-weight="normal">GPU 槽</text>
+<rect x="732" y="432" width="70" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="767" y="453" font-size="13" fill="#047857" text-anchor="middle" font-weight="normal">GPU 槽</text>
+<text x="504" y="486" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">槽里带着所属组的 TransferGroupMeta 指针</text>
+<text x="504" y="516" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">Manager 一直持有 → 活到 Context 销毁</text>
+<rect x="490" y="548" width="330" height="180" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="504" y="574" font-size="16" fill="#047857" text-anchor="start" font-weight="bold">P2PDeviceWorker（GPU 0）</text>
+<rect x="504" y="586" width="80" height="28" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="544" y="606" font-size="14" fill="#92400e" text-anchor="middle" font-weight="bold">发线程</text>
+<rect x="590" y="586" width="80" height="28" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="630" y="606" font-size="14" fill="#92400e" text-anchor="middle" font-weight="bold">收线程</text>
+<text x="504" y="643" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">发送池</text>
+<rect x="556" y="624" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="588" y="624" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="620" y="624" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="652" y="624" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="684" y="624" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="716" y="624" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="748" y="624" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="780" y="624" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="504" y="675" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">接收池</text>
+<rect x="556" y="656" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="588" y="656" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="620" y="656" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="652" y="656" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="684" y="656" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="716" y="656" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="748" y="656" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<rect x="780" y="656" width="28" height="26" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="504" y="712" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">只有各组持有 → 最后一个组销毁时释放</text>
+<polygon points="490.0,427.0 479.0,432.0 479.0,422.0" fill="#059669"/>
+<path d="M386.0 427.0 L482.0 427.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="438" y="419" font-size="13" fill="#047857" text-anchor="middle" font-weight="normal">shared_ptr</text>
+<polygon points="490.0,623.0 479.0,628.0 479.0,618.0" fill="#6b7280"/>
+<path d="M386.0 623.0 L482.0 623.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="438" y="615" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">weak_ptr</text>
+<rect x="890" y="110" width="350" height="630" rx="12" fill="#f5f3ff"/>
+<text x="910" y="138" font-size="17" fill="#7c3aed" text-anchor="start" font-weight="bold">每个组一份</text>
+<rect x="906" y="152" width="318" height="276" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="920" y="180" font-size="16" fill="#7c3aed" text-anchor="start" font-weight="bold">组 A 的 MooncakeCommunicator</text>
+<rect x="920" y="196" width="290" height="36" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1065" y="220" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">worker_</text>
+<rect x="920" y="240" width="290" height="36" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1065" y="264" font-size="14" fill="#92400e" text-anchor="middle" font-weight="bold">p2p_device_worker_</text>
+<rect x="920" y="284" width="290" height="36" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1065" y="308" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">TransferGroupMeta</text>
+<rect x="920" y="328" width="290" height="36" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1065" y="352" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">收发缓冲区（各两块）</text>
+<rect x="920" y="372" width="290" height="36" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1065" y="396" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">P2PProxy</text>
+<rect x="906" y="450" width="318" height="276" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="920" y="478" font-size="16" fill="#7c3aed" text-anchor="start" font-weight="bold">组 B 的 MooncakeCommunicator</text>
+<rect x="920" y="494" width="290" height="36" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1065" y="518" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">worker_</text>
+<rect x="920" y="538" width="290" height="36" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1065" y="562" font-size="14" fill="#92400e" text-anchor="middle" font-weight="bold">p2p_device_worker_</text>
+<rect x="920" y="582" width="290" height="36" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1065" y="606" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">TransferGroupMeta</text>
+<rect x="920" y="626" width="290" height="36" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1065" y="650" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">收发缓冲区（各两块）</text>
+<rect x="920" y="670" width="290" height="36" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1065" y="694" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">P2PProxy</text>
+<polygon points="820.0,400.0 831.0,395.0 831.0,405.0" fill="#059669"/>
+<path d="M920.0 214.0 L850.0 214.0 L850.0 400.0 L828.0 400.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="820.0,600.0 831.0,595.0 831.0,605.0" fill="#d97706"/>
+<path d="M920.0 258.0 L860.0 258.0 L860.0 600.0 L828.0 600.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="820.0,434.0 831.0,429.0 831.0,439.0" fill="#059669"/>
+<path d="M920.0 512.0 L870.0 512.0 L870.0 434.0 L828.0 434.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="820.0,634.0 831.0,629.0 831.0,639.0" fill="#d97706"/>
+<path d="M920.0 556.0 L880.0 556.0 L880.0 634.0 L828.0 634.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="40" y="778" font-size="15" fill="#4b5563" text-anchor="start" font-weight="normal">实线箭头：shared_ptr，持有对象。虚线箭头：weak_ptr，只在表里记着，不持有。</text>
+<text x="40" y="800" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">所以再建一个同设备的组，新增的只有右边一整块；线程、任务槽和点对点内存池不变。</text>
 </svg>

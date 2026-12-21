@@ -1,0 +1,313 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1468" viewBox="0 0 1480 1468" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">8 个 rank 的组：双缓冲怎么布局</title>
+<desc id="desc">以 rank 2 为例。CPU 路径和默认的 legacy GPU 路径；数字按 kBufferSize = 16 MiB、组容量 8 算。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1468" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">8 个 rank 的组：双缓冲怎么布局</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">以 rank 2 为例。CPU 路径和默认的 legacy GPU 路径；数字按 kBufferSize = 16 MiB、组容量 8 算。</text>
+<circle cx="53" cy="134" r="13" fill="#1f2937"/>
+<text x="53" y="139" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+<text x="76" y="140" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">rank 2 为这个组分配的内存：发送区、接收区各两块</text>
+<rect x="40" y="172" width="330" height="62" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="205.0" y="200.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">发送区 · 第 0 块</text>
+<text x="205.0" y="220.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">16 MiB</text>
+<rect x="40" y="242" width="330" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="205.0" y="263.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">发送标志区 0</text>
+<rect x="396" y="172" width="330" height="62" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="561.0" y="200.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">发送区 · 第 1 块</text>
+<text x="561.0" y="220.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">16 MiB</text>
+<rect x="396" y="242" width="330" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="561.0" y="263.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">发送标志区 1</text>
+<rect x="752" y="172" width="330" height="62" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="917.0" y="200.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">接收区 · 第 0 块</text>
+<text x="917.0" y="220.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">16 MiB</text>
+<rect x="752" y="242" width="330" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="917.0" y="263.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">接收标志区 0</text>
+<rect x="1108" y="172" width="330" height="62" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1273.0" y="200.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">接收区 · 第 1 块</text>
+<text x="1273.0" y="220.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">16 MiB</text>
+<rect x="1108" y="242" width="330" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1273.0" y="263.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">接收标志区 1</text>
+<text x="40" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">4 × 16 MiB = 64 MiB，都注册给 Transfer Engine。接收区和接收标志区是别的 rank 直接写进来的；发送区和发送标志区只有自己用。8 个 rank 每人都有这样一套。</text>
+<circle cx="53" cy="338" r="13" fill="#1f2937"/>
+<text x="53" y="343" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="76" y="344" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">接收区的一块：8 个 rank 各占一格</text>
+<rect x="42.0" y="376" width="171.0" height="64" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="127.5" y="405.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 0 写</text>
+<text x="127.5" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">0–2 MiB</text>
+<rect x="217.0" y="376" width="171.0" height="64" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="302.5" y="405.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 1 写</text>
+<text x="302.5" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">2–4 MiB</text>
+<rect x="392.0" y="376" width="171.0" height="64" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="477.5" y="405.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">rank 2 写（自己）</text>
+<text x="477.5" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">4–6 MiB</text>
+<rect x="567.0" y="376" width="171.0" height="64" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="652.5" y="405.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 3 写</text>
+<text x="652.5" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">6–8 MiB</text>
+<rect x="742.0" y="376" width="171.0" height="64" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="827.5" y="405.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 4 写</text>
+<text x="827.5" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">8–10 MiB</text>
+<rect x="917.0" y="376" width="171.0" height="64" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1002.5" y="405.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 5 写</text>
+<text x="1002.5" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">10–12 MiB</text>
+<rect x="1092.0" y="376" width="171.0" height="64" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1177.5" y="405.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 6 写</text>
+<text x="1177.5" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">12–14 MiB</text>
+<rect x="1267.0" y="376" width="171.0" height="64" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1352.5" y="405.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 7 写</text>
+<text x="1352.5" y="425.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">14–16 MiB</text>
+<text x="40" y="464" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">一片最大 = 16 MiB ÷ 8 = 2 MiB。</text>
+<text x="310" y="464" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">格子起点 = 写的人的组内编号 × 这一片的大小。满片时 8 格正好占满 16 MiB。</text>
+<text x="40" y="508" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">片小一些时（例：这一片 0.5 MiB），格子跟着缩小，后面空着：</text>
+<rect x="41.0" y="520" width="41.75" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="61.875" y="546" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="84.75" y="520" width="41.75" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="105.625" y="546" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="128.5" y="520" width="41.75" height="40" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="149.375" y="546" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">2</text>
+<rect x="172.25" y="520" width="41.75" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="193.125" y="546" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">3</text>
+<rect x="216.0" y="520" width="41.75" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="236.875" y="546" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">4</text>
+<rect x="259.75" y="520" width="41.75" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="280.625" y="546" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">5</text>
+<rect x="303.5" y="520" width="41.75" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="324.375" y="546" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">6</text>
+<rect x="347.25" y="520" width="41.75" height="40" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="368.125" y="546" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">7</text>
+<rect x="392.0" y="520" width="1048.0" height="40" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="916.0" y="545.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">4–16 MiB：这一片没用到</text>
+<text x="40" y="580" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">rank 2 的格子从 2 × 0.5 = 1 MiB 开始。格子的位置每片都可能不同，所以不能按“上次谁写过哪”来判断会不会覆盖。</text>
+<circle cx="53" cy="620" r="13" fill="#1f2937"/>
+<text x="53" y="625" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="76" y="626" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">发送区的一块：all_reduce 只放自己这一片</text>
+<rect x="42" y="658" width="171.0" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="127.5" y="680.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 的这一片</text>
+<text x="127.5" y="700.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">0–2 MiB</text>
+<rect x="217.0" y="658" width="1223.0" height="50" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="828.5" y="688.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">没用到（all_to_all、scatter 这类操作才按目标 rank 分成 8 格）</text>
+<circle cx="53" cy="748" r="13" fill="#1f2937"/>
+<text x="53" y="753" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="76" y="754" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一片 all_reduce：8 个 rank 互相写，rank k 把自己的数据写进所有人的第 k 格</text>
+<text x="293.0" y="790" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">第 0 格</text>
+<text x="419.0" y="790" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">第 1 格</text>
+<text x="545.0" y="790" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">第 2 格</text>
+<text x="671.0" y="790" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">第 3 格</text>
+<text x="797.0" y="790" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">第 4 格</text>
+<text x="923.0" y="790" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">第 5 格</text>
+<text x="1049.0" y="790" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">第 6 格</text>
+<text x="1175.0" y="790" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">第 7 格</text>
+<text x="218" y="819" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 0 的接收区</text>
+<rect x="232" y="798" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="293.0" y="819" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0 写</text>
+<rect x="358" y="798" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="419.0" y="819" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1 写</text>
+<rect x="484" y="798" width="122" height="30" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="545.0" y="819" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 写</text>
+<rect x="610" y="798" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="671.0" y="819" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 写</text>
+<rect x="736" y="798" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="797.0" y="819" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4 写</text>
+<rect x="862" y="798" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="923.0" y="819" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5 写</text>
+<rect x="988" y="798" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1049.0" y="819" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6 写</text>
+<rect x="1114" y="798" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1175.0" y="819" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7 写</text>
+<text x="218" y="853" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 1 的接收区</text>
+<rect x="232" y="832" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="293.0" y="853" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0 写</text>
+<rect x="358" y="832" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="419.0" y="853" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1 写</text>
+<rect x="484" y="832" width="122" height="30" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="545.0" y="853" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 写</text>
+<rect x="610" y="832" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="671.0" y="853" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 写</text>
+<rect x="736" y="832" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="797.0" y="853" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4 写</text>
+<rect x="862" y="832" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="923.0" y="853" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5 写</text>
+<rect x="988" y="832" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1049.0" y="853" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6 写</text>
+<rect x="1114" y="832" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1175.0" y="853" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7 写</text>
+<text x="218" y="887" font-size="13" fill="#7c3aed" text-anchor="end" font-weight="bold">rank 2 的接收区</text>
+<rect x="232" y="866" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="293.0" y="887" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0 写</text>
+<rect x="358" y="866" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="419.0" y="887" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1 写</text>
+<rect x="484" y="866" width="122" height="30" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="545.0" y="887" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 写</text>
+<rect x="610" y="866" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="671.0" y="887" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 写</text>
+<rect x="736" y="866" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="797.0" y="887" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4 写</text>
+<rect x="862" y="866" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="923.0" y="887" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5 写</text>
+<rect x="988" y="866" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1049.0" y="887" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6 写</text>
+<rect x="1114" y="866" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1175.0" y="887" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7 写</text>
+<text x="218" y="921" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 3 的接收区</text>
+<rect x="232" y="900" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="293.0" y="921" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0 写</text>
+<rect x="358" y="900" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="419.0" y="921" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1 写</text>
+<rect x="484" y="900" width="122" height="30" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="545.0" y="921" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 写</text>
+<rect x="610" y="900" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="671.0" y="921" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 写</text>
+<rect x="736" y="900" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="797.0" y="921" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4 写</text>
+<rect x="862" y="900" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="923.0" y="921" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5 写</text>
+<rect x="988" y="900" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1049.0" y="921" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6 写</text>
+<rect x="1114" y="900" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1175.0" y="921" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7 写</text>
+<text x="218" y="955" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 4 的接收区</text>
+<rect x="232" y="934" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="293.0" y="955" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0 写</text>
+<rect x="358" y="934" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="419.0" y="955" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1 写</text>
+<rect x="484" y="934" width="122" height="30" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="545.0" y="955" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 写</text>
+<rect x="610" y="934" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="671.0" y="955" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 写</text>
+<rect x="736" y="934" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="797.0" y="955" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4 写</text>
+<rect x="862" y="934" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="923.0" y="955" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5 写</text>
+<rect x="988" y="934" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1049.0" y="955" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6 写</text>
+<rect x="1114" y="934" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1175.0" y="955" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7 写</text>
+<text x="218" y="989" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 5 的接收区</text>
+<rect x="232" y="968" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="293.0" y="989" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0 写</text>
+<rect x="358" y="968" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="419.0" y="989" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1 写</text>
+<rect x="484" y="968" width="122" height="30" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="545.0" y="989" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 写</text>
+<rect x="610" y="968" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="671.0" y="989" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 写</text>
+<rect x="736" y="968" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="797.0" y="989" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4 写</text>
+<rect x="862" y="968" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="923.0" y="989" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5 写</text>
+<rect x="988" y="968" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1049.0" y="989" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6 写</text>
+<rect x="1114" y="968" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1175.0" y="989" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7 写</text>
+<text x="218" y="1023" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 6 的接收区</text>
+<rect x="232" y="1002" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="293.0" y="1023" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0 写</text>
+<rect x="358" y="1002" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="419.0" y="1023" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1 写</text>
+<rect x="484" y="1002" width="122" height="30" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="545.0" y="1023" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 写</text>
+<rect x="610" y="1002" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="671.0" y="1023" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 写</text>
+<rect x="736" y="1002" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="797.0" y="1023" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4 写</text>
+<rect x="862" y="1002" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="923.0" y="1023" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5 写</text>
+<rect x="988" y="1002" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1049.0" y="1023" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6 写</text>
+<rect x="1114" y="1002" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1175.0" y="1023" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7 写</text>
+<text x="218" y="1057" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 7 的接收区</text>
+<rect x="232" y="1036" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="293.0" y="1057" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0 写</text>
+<rect x="358" y="1036" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="419.0" y="1057" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1 写</text>
+<rect x="484" y="1036" width="122" height="30" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="545.0" y="1057" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2 写</text>
+<rect x="610" y="1036" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="671.0" y="1057" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3 写</text>
+<rect x="736" y="1036" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="797.0" y="1057" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 4 写</text>
+<rect x="862" y="1036" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="923.0" y="1057" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 5 写</text>
+<rect x="988" y="1036" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1049.0" y="1057" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 6 写</text>
+<rect x="1114" y="1036" width="122" height="30" rx="4" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1175.0" y="1057" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 7 写</text>
+<rect x="226" y="862" width="1016" height="38" rx="7" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="6 5"/>
+<text x="1264" y="822" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">蓝色一列</text>
+<text x="1264" y="844" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank 2 发出的 8 次 WRITE</text>
+<text x="1264" y="864" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">（含写给自己）</text>
+<text x="1264" y="887" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">紫色虚线一行</text>
+<text x="1264" y="909" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank 2 归约时读的 8 格</text>
+<circle cx="53" cy="1100" r="13" fill="#1f2937"/>
+<text x="53" y="1105" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="76" y="1106" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">接收标志区（每块一份）：2 组 × 64 个座位，8 个 rank 只用前 8 个</text>
+<text x="40" y="1160" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">标志组 0</text>
+<rect x="130" y="1138" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="174.0" y="1159.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 0</text>
+<rect x="222" y="1138" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="266.0" y="1159.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 1</text>
+<rect x="314" y="1138" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="358.0" y="1159.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 2</text>
+<rect x="406" y="1138" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="450.0" y="1159.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 3</text>
+<rect x="498" y="1138" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="542.0" y="1159.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 4</text>
+<rect x="590" y="1138" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="634.0" y="1159.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 5</text>
+<rect x="682" y="1138" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="726.0" y="1159.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 6</text>
+<rect x="774" y="1138" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="818.0" y="1159.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 7</text>
+<rect x="866" y="1138" width="574" height="32" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1153.0" y="1159.0" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">座位 8–63：空着（上限 64 个 rank）</text>
+<text x="40" y="1200" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">标志组 1</text>
+<rect x="130" y="1178" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="174.0" y="1199.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 0</text>
+<rect x="222" y="1178" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="266.0" y="1199.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 1</text>
+<rect x="314" y="1178" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="358.0" y="1199.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 2</text>
+<rect x="406" y="1178" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="450.0" y="1199.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 3</text>
+<rect x="498" y="1178" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="542.0" y="1199.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 4</text>
+<rect x="590" y="1178" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="634.0" y="1199.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 5</text>
+<rect x="682" y="1178" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="726.0" y="1199.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 6</text>
+<rect x="774" y="1178" width="88" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="818.0" y="1199.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">rank 7</text>
+<rect x="866" y="1178" width="574" height="32" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1153.0" y="1199.0" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">座位 8–63：空着（上限 64 个 rank）</text>
+<text x="40" y="1236" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个标志 16 字节，由那个座位的 rank 在写完数据后写进来。同一块的第 0、2、4… 轮用标志组 0，第 1、3、5… 轮用标志组 1。</text>
+<circle cx="53" cy="1274" r="13" fill="#1f2937"/>
+<text x="53" y="1279" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<text x="76" y="1280" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">两块轮着用（例：计数从 0 开始，10 MiB 的张量切成 5 片，每片 2 MiB）</text>
+<rect x="40" y="1312" width="240" height="54" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="160.0" y="1336.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">片 1 → 第 0 块</text>
+<text x="160.0" y="1356.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
+<rect x="330" y="1312" width="240" height="54" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="450.0" y="1336.0" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">片 2 → 第 1 块</text>
+<text x="450.0" y="1356.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
+<polygon points="326.0,1339.0 315.0,1344.0 315.0,1334.0" fill="#6b7280"/>
+<path d="M284.0 1339.0 L318.0 1339.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="620" y="1312" width="240" height="54" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="740.0" y="1336.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">片 3 → 第 0 块</text>
+<text x="740.0" y="1356.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 1</text>
+<polygon points="616.0,1339.0 605.0,1344.0 605.0,1334.0" fill="#6b7280"/>
+<path d="M574.0 1339.0 L608.0 1339.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="910" y="1312" width="240" height="54" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1030.0" y="1336.0" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">片 4 → 第 1 块</text>
+<text x="1030.0" y="1356.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 1</text>
+<polygon points="906.0,1339.0 895.0,1344.0 895.0,1334.0" fill="#6b7280"/>
+<path d="M864.0 1339.0 L898.0 1339.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1200" y="1312" width="240" height="54" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1320.0" y="1336.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">片 5 → 第 0 块</text>
+<text x="1320.0" y="1356.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
+<polygon points="1196.0,1339.0 1185.0,1344.0 1185.0,1334.0" fill="#6b7280"/>
+<path d="M1154.0 1339.0 L1188.0 1339.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="620" y="1388" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">↑ 又轮到第 0 块：写每个对端之前，先确认它已经把片 1 读完（看它的 halfReads）</text>
+<text x="40" y="1418" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：kBufferSize（include/mooncake_worker.cuh:29）；片的大小（src/mooncake_worker_host.cpp:193）；写到哪一格（src/mooncake_worker_thread.cpp:522–555）；标志区</text>
+<text x="40" y="1438" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（include/mooncake_worker.cuh:105–125）。上游 3c1cfbf6。</text>
+</svg>

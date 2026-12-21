@@ -1139,28 +1139,42 @@ def fig_epochs():
     ])
 
     x = RX
-    y = head(f, x, 166, 1, "每种编号配一个旧消息（例：rank 3 的进程挂了，新进程顶替 rank 3）")
-    for dx, h in ((16, "编号：回答的问题"), (300, "范围，谁加 1"), (540, "它挡住的旧东西")):
-        f.text(x + dx, y, h, size=13, fill=MUTED)
-    y += 30
-    for name, c, q, scope, late in [
-        ("rank_epoch", ORANGE, "这个 rank 还是原来那个进程吗？", "每个 global rank。新进程注册时 Coordinator 加 1",
-         "幸存者迟到的“我到 rank 3 不通”，说的是旧进程；幸存者还连着旧进程的链路"),
-        ("组 epoch", BLUE, "这份组视图是不是旧的？", "每个组。Coordinator 每推一版视图加 1",
-         "晚到的旧视图（比如摘除 rank 3 的那一版），会把刚接回的 rank 3 再摘一次"),
-        ("endpoint_epoch", GREEN, "对端的内存注册换过没有？", "每个 global rank。每次公布地址时 Coordinator 加 1",
-         "本地缓存的旧 segment 描述：地址可能被复用，rkey 却是旧的"),
-        ("通信轮次", PURPLE, "这个同步标志是不是这一次操作的？", "每组、每 rank、每半块。Worker 每跑一片加 1",
-         "同一组标志上更早一轮晚到的标志，会让没写完的数据被当成写完去归约"),
+    y = head(f, x, 166, 1, "每种编号挡住一种旧东西（例：rank 3 的进程挂了，新进程顶替 rank 3）")
+    bx0, bw_, bg = x + 214, 190, 18
+    for k, h in enumerate(("我手里记的", "这时来了一个旧的", "比一比，怎么处理")):
+        f.text(bx0 + k * (bw_ + bg), y, h, size=13, fill=MUTED)
+    y += 14
+    for name, c, q, scope, mine, late, act in [
+        ("rank_epoch", ORANGE, "这个 rank 还是原来那个进程吗？", "每个 global rank 一个；新进程注册时加 1",
+         ("rank 3 是第 2 代", ["新进程已经注册"]),
+         ("链路报告：到 rank 3 不通", ["报告里写的是第 1 代"]),
+         ("1 < 2：丢弃", ["说的是旧进程，", "不能拿来摘新进程"])),
+        ("组 epoch", BLUE, "这份组视图是不是旧的？", "每个组一个；每推一版视图加 1",
+         ("组视图 epoch 7", ["rank 3 已经接回"]),
+         ("组视图 epoch 3", ["内容：摘除 rank 3"]),
+         ("3 < 7：丢弃", ["否则刚接回的 rank 3", "又被摘一次"])),
+        ("endpoint_epoch", GREEN, "对端的内存注册换过没有？", "每个 global rank 一个；每次公布地址加 1",
+         ("rank 3 的缓冲区：第 1 版", ["本地缓存着怎么访问它"]),
+         ("新视图：rank 3 第 2 版", ["地址可能一样"]),
+         ("1 ≠ 2：重新打开", ["否则拿旧的访问凭证", "（rkey）去写新内存"])),
+        ("通信轮次", PURPLE, "这个标志是不是这一次操作的？", "每组、每 rank、每半块一个；每跑一片加 1",
+         ("在等：标志组 1，轮次 7", ["这一片的标志"]),
+         ("格子里是轮次 5 的标志", ["同一组上更早一轮，晚到"]),
+         ("5 ≠ 7：不算数", ["继续等；否则没写完的", "数据被当成写完去归约"])),
     ]:
-        y0 = y
-        f.text(x + 16, y, name, size=15, fill=c, bold=True)
-        y1 = para(f, x + 16, y + 24, q, 270)
-        y2 = para(f, x + 300, y, scope, 230)
-        y3 = para(f, x + 540, y, late, 290)
-        y = max(y1, y2, y3)
-        f.rect(x, y0 - 16, 6, y - y0 + 4, stroke=None, fill=c, rx=2)
-        y += 22
+        f.rect(x, y, 6, 92, stroke=None, fill=c, rx=2)
+        f.text(x + 16, y + 18, name, size=15, fill=c, bold=True)
+        yq = para(f, x + 16, y + 40, q, 200, size=12, gap=18)
+        para(f, x + 16, yq, scope, 200, size=12, fill=MUTED, gap=18)
+        for k, (hd, ls) in enumerate((mine, late, act)):
+            bx = bx0 + k * (bw_ + bg)
+            last = k == 2
+            f.box(bx, y, bw_, 92, hd, ls, color=c if not last else INK, fill=SOFT[c] if k == 1 else "#ffffff",
+                  head_size=13, line_size=12)
+            if k:
+                f.arrow([(bx - bg, y + 46), (bx, y + 46)], MUTED)
+        y += 112
+    y += 6
     y = warn(f, x, y, "等待同步标志只检查轮次，不检查发送进程代数（mooncake_worker_thread.cpp:720）；核对已读计数时才比较完整的 tag。")
     finish(f, yl, y)
 

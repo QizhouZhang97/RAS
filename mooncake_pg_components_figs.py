@@ -611,16 +611,38 @@ def fig_worker():
     y = note(f, x, y, "标记该 rank、跳过、其余照常；失败的 rank 写进失败提示数组并上报 Agent，由 Coordinator 决定摘谁。")
     y = warn(f, x, y, "传输失败不会让集合通信返回错误；对端活着但卡住不算失败，会一直等。")
 
-    y = head(f, x, y + 26, 2, "缓冲区怎么安全复用")
-    y = sub(f, x, y, "防止覆盖未读数据")
-    y = note(f, x, y, "标志只说明数据到了，不说明对方读走了。再写同一半之前要确认对端已读完：优先用对端标志带回的已读计数，不够新时才 READ（AWAITING_READERS 状态）。")
-    y = sub(f, x, y + 10, "固定 rank，动态偏移")
-    f.text(x, y, "偏移 = rank × 这一片的大小。rank 1 的同一半缓冲区，连续两次通信（数字是示意）：", size=14)
-    y += 22
+    y = head(f, x, y + 26, 2, "缓冲区反复用：怎么不盖掉对端还没读的数据")
+    y = note(f, x, y, "一片做完，下一片还往同一块缓冲区里写。标志只说明数据到了，不说明对方读走了。两个办法配合：")
+
+    y = sub(f, x, y + 8, "办法一：缓冲区分两半，一片换一半")
+    f.text(x, y, "rank 0 连续往 rank 1 的接收缓冲区写三片：", size=14)
+    f.text(x + 150 + 165, y + 26, "前半", size=13, fill=MUTED, anchor="middle")
+    f.text(x + 150 + 340 + 165, y + 26, "后半", size=13, fill=MUTED, anchor="middle")
+    y += 34
+    for label, front, back in [
+        ("写第 0 片", ("第 0 片：正在写", BLUE), ("空", MUTED)),
+        ("写第 1 片", ("第 0 片：rank 1 可能还在读", MUTED), ("第 1 片：正在写", BLUE)),
+        ("写第 2 片", ("要盖掉第 0 片：先确认 rank 1 读完", RED), ("第 1 片：rank 1 可能还在读", MUTED)),
+    ]:
+        f.text(x, y + 21, label, size=14, bold=True)
+        for k, (t, c) in enumerate((front, back)):
+            xx = x + 150 + k * 340
+            f.rect(xx, y, 330, 32, stroke=c if c != MUTED else LINE, fill=SOFT[c] if c != MUTED else "#f3f4f6", rx=6)
+            f.text(xx + 165, y + 21, t, size=13, fill=c, anchor="middle", bold=c != MUTED)
+        y += 40
+    y += 16
+    y = note(f, x, y, "两半轮着用：写第 N+1 片不用等对端读完第 N 片，只要它读完了第 N−1 片（这个意图是我的推断，源码没明说）。")
+
+    y = sub(f, x, y + 8, "办法二：回到同一半之前，查对端的已读计数")
+    y = note(f, x, y, "对端每读完一片，把这一半的已读计数加 1。写的一方先看对端标志里带回的计数，不够新才去 READ；等的这段时间任务槽处在 AWAITING_READERS 状态。")
+
+    y = sub(f, x, y + 8, "没参加上一片的新人也要等：格子的位置不固定")
+    y = note(f, x, y, "每个 rank 的格子从“组内 rank × 这一片的大小”开始，而片的大小会变（最后一片更小）。同一半缓冲区里先后两片（数字是示意）：")
+    y += 4
     cw = 46
     for row, (label, spans) in enumerate([
-        ("第一次：2 个 rank，这一片每人 6 个元素", [(0, 6, "rank 0", BLUE), (6, 6, "rank 1", GREEN)]),
-        ("第二次：3 个 rank，这一片每人 4 个元素", [(0, 4, "rank 0", BLUE), (4, 4, "rank 1", GREEN), (8, 4, "rank 2", RED)]),
+        ("上一片：每人 6 个元素", [(0, 6, "rank 0", BLUE), (6, 6, "rank 1", GREEN)]),
+        ("这一片：每人 4 个元素", [(0, 4, "rank 0", BLUE), (4, 4, "rank 1", GREEN), (8, 4, "rank 2", RED)]),
     ]):
         yy = y + row * 58
         f.text(x, yy + 22, label, size=13, bold=True)
@@ -630,15 +652,8 @@ def fig_worker():
                    anchor="middle", bold=True)
     f.arrow([(x + 270 + 10 * cw, y + 58), (x + 270 + 10 * cw, y + 34)], RED)
     y += 114
-    y = warn(f, x, y, "rank 2 写进 8–11，盖住第一次 rank 1 数据的后一半。所以从没参加过上一轮的新人，也要等老成员读完。")
-    y = sub(f, x, y + 10, "双缓冲交替复用")
-    f.text(x, y + 16, "分片", size=13, fill=MUTED)
-    for i in range(6):
-        c = BLUE if i % 2 == 0 else ORANGE
-        f.rect(x + 50 + i * 98, y - 4, 90, 30, stroke=c, fill=SOFT[c], rx=6)
-        f.text(x + 95 + i * 98, y + 16, f"第 {i} 片 → {'前' if i % 2 == 0 else '后'}半", size=12, fill=c, anchor="middle")
-    y += 50
-    y = note(f, x, y, "每片换一半（taskCount 的奇偶），片大小上限 = 16 MiB ÷ 座位数，最后一片更小。写第 N+1 片只需对端读完第 N−1 片（意图是我的推断，源码没明说）。")
+    y = warn(f, x, y, "rank 2 上一片没参与，但它这一片的格子 8–11 压在 rank 1 上一片的数据上。所以要等的是“对端把这一半的上一片读完”，不是“自己上次写的被读完”。")
+    y = note(f, x, y, "片大小上限 = 16 MiB ÷ 座位数。用哪一半、等几号标志、对端读完没有，各由一个计数器回答，见下一张图。")
     finish(f, yl, y)
 
 

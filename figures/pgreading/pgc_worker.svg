@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="964" viewBox="0 0 1480 964" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1158" viewBox="0 0 1480 1158" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">MooncakeWorker：一次集合通信怎么完成</title>
 <desc id="desc">每设备 1 个 Worker（4 个任务槽 + 1 个线程），同一设备上所有组共用。数据直接写进对端的缓冲区。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="964" fill="#ffffff"/>
+<rect width="1480" height="1158" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">MooncakeWorker：一次集合通信怎么完成</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每设备 1 个 Worker（4 个任务槽 + 1 个线程），同一设备上所有组共用。数据直接写进对端的缓冲区。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
@@ -111,41 +111,49 @@
 <text x="610" y="466" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">传输失败不会让集合通信返回错误；对端活着但卡住不算失败，会一直等。</text>
 <circle cx="623" cy="508" r="13" fill="#1f2937"/>
 <text x="623" y="513" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="514" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">缓冲区怎么安全复用</text>
-<text x="610" y="546" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">防止覆盖未读数据</text>
-<text x="610" y="572" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标志只说明数据到了，不说明对方读走了。再写同一半之前要确认对端已读完：优先用对端标志带回的已读计数，不够新时才 READ</text>
-<text x="610" y="594" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">（AWAITING_READERS 状态）。</text>
-<text x="610" y="626" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">固定 rank，动态偏移</text>
-<text x="610" y="652" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">偏移 = rank × 这一片的大小。rank 1 的同一半缓冲区，连续两次通信（数字是示意）：</text>
-<text x="610" y="696" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">第一次：2 个 rank，这一片每人 6 个元素</text>
-<rect x="880" y="674" width="272" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1016.0" y="695" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：0–5</text>
-<rect x="1156" y="674" width="272" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1292.0" y="695" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：6–11</text>
-<text x="610" y="754" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">第二次：3 个 rank，这一片每人 4 个元素</text>
-<rect x="880" y="732" width="180" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="970.0" y="753" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：0–3</text>
-<rect x="1064" y="732" width="180" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1154.0" y="753" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：4–7</text>
-<rect x="1248" y="732" width="180" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="1338.0" y="753" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 2：8–11</text>
-<polygon points="1340.0,708.0 1345.0,719.0 1335.0,719.0" fill="#dc2626"/>
-<path d="M1340.0 732.0 L1340.0 716.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="788" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">rank 2 写进 8–11，盖住第一次 rank 1 数据的后一半。所以从没参加过上一轮的新人，也要等老成员读完。</text>
-<text x="610" y="820" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">双缓冲交替复用</text>
-<text x="610" y="862" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">分片</text>
-<rect x="660" y="842" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="705" y="862" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 0 片 → 前半</text>
-<rect x="758" y="842" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="803" y="862" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 1 片 → 后半</text>
-<rect x="856" y="842" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="901" y="862" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 2 片 → 前半</text>
-<rect x="954" y="842" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="999" y="862" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 3 片 → 后半</text>
-<rect x="1052" y="842" width="90" height="30" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1097" y="862" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 4 片 → 前半</text>
-<rect x="1150" y="842" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1195" y="862" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 5 片 → 后半</text>
-<text x="610" y="896" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每片换一半（taskCount 的奇偶），片大小上限 = 16 MiB ÷ 座位数，最后一片更小。写第 N+1 片只需对端读完第 N−1 片（意</text>
-<text x="610" y="918" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">图是我的推断，源码没明说）。</text>
+<text x="646" y="514" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">缓冲区反复用：怎么不盖掉对端还没读的数据</text>
+<text x="610" y="546" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一片做完，下一片还往同一块缓冲区里写。标志只说明数据到了，不说明对方读走了。两个办法配合：</text>
+<text x="610" y="576" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">办法一：缓冲区分两半，一片换一半</text>
+<text x="610" y="602" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0 连续往 rank 1 的接收缓冲区写三片：</text>
+<text x="925" y="628" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">前半</text>
+<text x="1265" y="628" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">后半</text>
+<text x="610" y="657" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">写第 0 片</text>
+<rect x="760" y="636" width="330" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="925" y="657" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">第 0 片：正在写</text>
+<rect x="1100" y="636" width="330" height="32" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1265" y="657" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">空</text>
+<text x="610" y="697" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">写第 1 片</text>
+<rect x="760" y="676" width="330" height="32" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="925" y="697" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">第 0 片：rank 1 可能还在读</text>
+<rect x="1100" y="676" width="330" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1265" y="697" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">第 1 片：正在写</text>
+<text x="610" y="737" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">写第 2 片</text>
+<rect x="760" y="716" width="330" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="925" y="737" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">要盖掉第 0 片：先确认 rank 1 读完</text>
+<rect x="1100" y="716" width="330" height="32" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1265" y="737" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">第 1 片：rank 1 可能还在读</text>
+<text x="610" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">两半轮着用：写第 N+1 片不用等对端读完第 N 片，只要它读完了第 N−1 片（这个意图是我的推断，源码没明说）。</text>
+<text x="610" y="802" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">办法二：回到同一半之前，查对端的已读计数</text>
+<text x="610" y="828" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">对端每读完一片，把这一半的已读计数加 1。写的一方先看对端标志里带回的计数，不够新才去 READ；等的这段时间任务槽处在</text>
+<text x="610" y="850" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">AWAITING_READERS 状态。</text>
+<text x="610" y="880" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">没参加上一片的新人也要等：格子的位置不固定</text>
+<text x="610" y="906" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 的格子从“组内 rank × 这一片的大小”开始，而片的大小会变（最后一片更小）。同一半缓冲区里先后两片（数字是示</text>
+<text x="610" y="928" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">意）：</text>
+<text x="610" y="976" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">上一片：每人 6 个元素</text>
+<rect x="880" y="954" width="272" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1016.0" y="975" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：0–5</text>
+<rect x="1156" y="954" width="272" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1292.0" y="975" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：6–11</text>
+<text x="610" y="1034" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">这一片：每人 4 个元素</text>
+<rect x="880" y="1012" width="180" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="970.0" y="1033" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：0–3</text>
+<rect x="1064" y="1012" width="180" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1154.0" y="1033" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：4–7</text>
+<rect x="1248" y="1012" width="180" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1338.0" y="1033" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 2：8–11</text>
+<polygon points="1340.0,988.0 1345.0,999.0 1335.0,999.0" fill="#dc2626"/>
+<path d="M1340.0 1012.0 L1340.0 996.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="1068" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">rank 2 上一片没参与，但它这一片的格子 8–11 压在 rank 1 上一片的数据上。所以要等的是“对端把这一半的上一片读完”，不</text>
+<text x="610" y="1090" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">是“自己上次写的被读完”。</text>
+<text x="610" y="1112" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">片大小上限 = 16 MiB ÷ 座位数。用哪一半、等几号标志、对端读完没有，各由一个计数器回答，见下一张图。</text>
 </svg>

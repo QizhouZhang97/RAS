@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="694" viewBox="0 0 1480 694" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="716" viewBox="0 0 1480 716" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">Context 和 Communicator 是怎么建起来的</title>
-<desc id="desc">Context 每进程一个，装进程级的东西；Communicator 每组一个，建它的时候才真正“进组”。</desc>
+<desc id="desc">Context 每个 world 一个（PyTorch 下每进程一个），装所有组共用的东西；Communicator 每组一个，建它的时候才真正“进组”。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="694" fill="#ffffff"/>
+<rect width="1480" height="716" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Context 和 Communicator 是怎么建起来的</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">Context 每进程一个，装进程级的东西；Communicator 每组一个，建它的时候才真正“进组”。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">Context 每个 world 一个（PyTorch 下每进程一个），装所有组共用的东西；Communicator 每组一个，建它的时候才真正“进组”。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
@@ -18,7 +18,7 @@
 <text x="162.38" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">initControlPlane()：下面三步</text>
 <text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">84–110</text>
 <rect x="138" y="227" width="11.34" height="14" rx="2" fill="#059669"/>
-<text x="157.34" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">createMooncakeBackend()</text>
+<text x="157.34" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">createMooncakeBackend()、注册后端</text>
 <text x="40" y="271" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_communicator.cpp</text>
 <text x="560" y="271" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2045 行</text>
 <text x="128" y="300" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">211–287</text>
@@ -107,5 +107,6 @@
 <text x="1341.0" y="607.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">阻塞，最多 300 s</text>
 <polygon points="1243.0,592.0 1232.0,597.0 1232.0,587.0" fill="#6b7280"/>
 <path d="M1228.0 592.0 L1235.0 592.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="648" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组就绪 = 所有创始成员都健康、两两互通、都公布了地址。创始成员缺一个，先到的就卡在这里，最多等 300 s。</text>
+<text x="610" y="648" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组就绪 = 所有创始成员都健康、两两互通、都公布了地址，并且都回执了一轮视图。创始成员缺一个，先到的就卡在这里，最多等</text>
+<text x="610" y="670" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">300 s。</text>
 </svg>

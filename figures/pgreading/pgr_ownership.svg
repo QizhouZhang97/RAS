@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="730" viewBox="0 0 1280 730" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">include/ 里的类：谁拥有谁</title>
-<desc id="desc">一个 world 里所有组共用的东西放在 Context 里，每个组独有的东西放在 Communicator 里。箭头是引用，不是拥有。</desc>
+<desc id="desc">一个 world 里所有组共用的东西放在 Context 里，每个组独有的东西放在 Communicator 里。箭头是引用。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1280" height="730" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">include/ 里的类：谁拥有谁</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">一个 world 里所有组共用的东西放在 Context 里，每个组独有的东西放在 Communicator 里。箭头是引用，不是拥有。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">一个 world 里所有组共用的东西放在 Context 里，每个组独有的东西放在 Communicator 里。箭头是引用。</text>
 <rect x="40" y="110" width="660" height="450" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="60" y="142" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">MooncakePGContext（每个 world 1 个；PyTorch 下每进程 1 个）</text>
 <rect x="60" y="160" width="300" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
@@ -34,7 +34,7 @@
 <rect x="380" y="452" width="300" height="84" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="530.0" y="478.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">P2PDeviceWorkerManager</text>
 <text x="530.0" y="500.5" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">P2PDeviceWorker：每设备 1 个</text>
-<text x="530.0" y="522.5" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">收发 2 个线程，2 个内存池</text>
+<text x="530.0" y="522.5" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">2 个线程，2 个内存池；Manager 只留弱引用</text>
 <rect x="830" y="110" width="410" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1035.0" y="136.5" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">MooncakeBackend（每组 1 个）</text>
 <text x="1035.0" y="158.5" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">继承 c10d::ProcessGroup，经 C API 调下层</text>

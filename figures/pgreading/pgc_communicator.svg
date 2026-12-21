@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="794" viewBox="0 0 1480 794" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="816" viewBox="0 0 1480 816" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">Communicator：控制面和数据面之间的桥</title>
 <desc id="desc">每组 1 个。往上接应用的调用，往旁边听 Agent 的成员决定，往下把任务交给 Worker 和 P2PProxy。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="794" fill="#ffffff"/>
+<rect width="1480" height="816" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Communicator：控制面和数据面之间的桥</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个。往上接应用的调用，往旁边听 Agent 的成员决定，往下把任务交给 Worker 和 P2PProxy。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
@@ -109,18 +109,19 @@
 <text x="1308.0" y="527.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">all_reduce 算全组</text>
 <polygon points="1176.0,500.0 1165.0,505.0 1165.0,495.0" fill="#6b7280"/>
 <path d="M1157.0 500.0 L1168.0 500.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="570" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被摘除的 rank 不退回 Isolated：留在 Normal，自己那位是 0，下一次集合通信直接报错。</text>
-<circle cx="623" cy="612" r="13" fill="#1f2937"/>
-<text x="623" y="617" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="618" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每次操作前的检查（checkOpState，:839–864）</text>
-<text x="610" y="650" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">正在销毁</text>
-<text x="740" y="650" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
-<text x="610" y="674" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">自己是 Offline</text>
-<text x="740" y="674" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
-<text x="610" y="698" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Quiescing</text>
-<text x="740" y="698" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝，集合通信和点对点都不行</text>
-<text x="610" y="722" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">集合通信</text>
-<text x="740" y="722" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">要求 Isolated，或成员表里自己是 1</text>
-<text x="610" y="746" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">点对点</text>
-<text x="740" y="746" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只要求组注册成功；被摘除的 rank 仍可点对点</text>
+<text x="610" y="570" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">创始成员从 Isolated 直接进 Normal，不经过 Quiescing。被摘除的 rank 不退回 Isolated：留在 Normal，自己那位是 0，</text>
+<text x="610" y="592" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">下一次集合通信直接报错；它原位接回时走 Normal → Quiescing → Normal。</text>
+<circle cx="623" cy="634" r="13" fill="#1f2937"/>
+<text x="623" y="639" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="640" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每次操作前的检查（checkOpState，:839–864）</text>
+<text x="610" y="672" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">正在销毁</text>
+<text x="740" y="672" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
+<text x="610" y="696" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">自己是 Offline</text>
+<text x="740" y="696" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
+<text x="610" y="720" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Quiescing</text>
+<text x="740" y="720" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝，集合通信和点对点都不行</text>
+<text x="610" y="744" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">集合通信</text>
+<text x="740" y="744" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">要求 Isolated，或成员表里自己是 1</text>
+<text x="610" y="768" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">点对点</text>
+<text x="740" y="768" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只要求组注册成功；被摘除的 rank 仍可点对点</text>
 </svg>

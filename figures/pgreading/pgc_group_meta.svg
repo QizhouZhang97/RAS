@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="674" viewBox="0 0 1480 674" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="696" viewBox="0 0 1480 696" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">TransferGroupMeta：控制面和数据面共享的那块状态</title>
-<desc id="desc">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、自己维护计数。</desc>
+<desc id="desc">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、给计数加 1；计数归零由控制面做。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="674" fill="#ffffff"/>
+<rect width="1480" height="696" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">TransferGroupMeta：控制面和数据面共享的那块状态</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、自己维护计数。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、给计数加 1；计数归零由控制面做。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
@@ -15,7 +15,7 @@
 <text x="170.0" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">我是谁、座位表多大、rank_order</text>
 <text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">190–222</text>
 <rect x="138" y="202" width="99.0" height="14" rx="2" fill="#dc2626"/>
-<text x="245.0" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">数据面自己的计数</text>
+<text x="245.0" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">三个计数器：数据面加 1，控制面归零</text>
 <text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">227–242</text>
 <rect x="138" y="227" width="48.0" height="14" rx="2" fill="#dc2626"/>
 <text x="194.0" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">peerReads[]：对端读到哪了</text>
@@ -115,5 +115,6 @@
 <rect x="928" y="574" width="20" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="938.0" y="595" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
 <text x="990" y="595" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rankStates、rankEpochs（示意值）</text>
-<text x="610" y="628" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员是组的事，按座位存；健康状态和进程代数是进程的事，所有组共用，按 global rank 存。rank_order 负责翻译。</text>
+<text x="610" y="628" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员是组的事，按座位存；健康状态和进程代数是进程的事，各组的值相同（每组各存一份），按 global rank 存。rank_order</text>
+<text x="610" y="650" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">负责翻译。</text>
 </svg>

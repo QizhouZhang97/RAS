@@ -101,7 +101,7 @@ class Fig:
 
 def fig_seats():
     f = Fig("pgr_seats", 1280, 500, "座位固定，人可以不在",
-            "容量 5、初始 4 人的组。成员变化只改 active_ranks 这张掩码，rank 编号始终不变。")
+            "容量 5、初始 4 人的组。成员变化改的是 active_ranks 这张掩码（新 rank 入座时 rank_order 变长），rank 编号始终不变。")
     rows = [
         ("① 建组", "4 个 rank 入座，留 1 个空位", ["on", "on", "on", "on", "off"],
          "参与者 4 人", "size = 4"),
@@ -188,7 +188,7 @@ def fig_roles():
 
 def fig_states():
     f = Fig("pgr_states", 1280, 640, "Coordinator 手里的两套状态",
-            "两套状态互相独立。一个 rank 要参与某个组的通信，必须同时是 Healthy 和 Active。")
+            "两套状态互相独立。被激活时必须是 Healthy；集合通信要求自己是 Active；默认配置下不 Healthy 的 Active 成员会被自动摘除。")
     bx = [150, 520, 890]
     bw, bh = 240, 78
 
@@ -233,7 +233,7 @@ def fig_states():
 
 
 def fig_allreduce():
-    f = Fig("pgr_allreduce", 1280, 690, "一次 all_reduce：数据面怎么走",
+    f = Fig("pgr_allreduce", 1280, 720, "一次 all_reduce：数据面怎么走",
             "3 个活跃 rank，只画了 rank 1 发出去的数据，其余 rank 同时做同样的事。全程不经过 Coordinator。")
     px, pw = [40, 450, 860], 380
     rows_y = [262, 336, 410]
@@ -252,7 +252,7 @@ def fig_allreduce():
             else:
                 f.box(x + 20, y, 280, 62, f"接收格：来自 rank {j}", ["（同理，未画）"], color=MUTED,
                       fill="#ffffff", head_size=16, line_size=14)
-        f.box(x + 20, 486, 340, 40, "Worker 线程驱动以上各步", color=GREEN, fill=SOFT[GREEN], head_size=15)
+        f.box(x + 20, 486, 340, 40, "Worker 线程驱动 ②③ 和 ④ 的等待", color=GREEN, fill=SOFT[GREEN], head_size=15)
 
     # rank 1: copy in via the right-hand channel, then write out to both neighbours
     f.arrow([(785, 204), (785, 352), (754, 352)], GREEN)
@@ -268,8 +268,8 @@ def fig_allreduce():
     f.text(835, 408, "③ 标志", size=14, fill=ORANGE, anchor="middle", bold=True)
 
     steps = [
-        ("①", "Worker 把用户数据拷进发送区。"),
-        ("②", "通过 Transfer Engine 把数据直接写进每个活跃 peer 的接收缓冲区里属于自己的那一格。"),
+        ("①", "用户数据拷进发送区。"),
+        ("②", "通过 Transfer Engine 把数据直接写进每个活跃成员（含自己）的接收缓冲区里属于自己的那一格。"),
         ("③", "再给每个 peer 写一个同步标志，表示“我的数据到了”。"),
         ("④", "等所有活跃 peer 给自己的标志到齐，对各格数据做归约，写回用户张量。"),
     ]
@@ -277,8 +277,7 @@ def fig_allreduce():
         y = 578 + k * 27
         f.text(40, y, n, size=16, fill=GREEN, bold=True)
         f.text(66, y, t, size=16)
-    f.text(800, 632, "等不到标志（默认 10 秒）：记进 failed_ranks_hint，", size=16, fill=RED)
-    f.text(800, 659, "把观察交给 Agent。Worker 自己不改成员。", size=16, fill=RED)
+    f.text(40, 696, "传输失败，或超时 10 秒且探测到对端不存活：记进 failed_ranks_hint，把观察交给 Agent。对端活着就继续等。Worker 自己不改成员。", size=16, fill=RED)
     f.save()
 
 
@@ -310,7 +309,7 @@ def fig_build():
         ("① 起 Coordinator", ORANGE, ["rank 0 启动 Coordinator，", "其他进程按地址连上去"]),
         ("② Agent 注册", BLUE, ["每个进程的 Agent 注册，", "开始每 1 秒发心跳"]),
         ("③ 建链路", BLUE, ["LinkManager 建 TE 链路，", "Coordinator 把互通的 rank", "标成 Healthy"]),
-        ("④ 登记组", INK, ["Communicator 注册缓冲区，", "发布端点，登记组，", "收到第一份 GroupView"]),
+        ("④ 登记组", INK, ["Communicator 注册缓冲区，", "登记组，发布端点，", "等组就绪"]),
         ("建完之后", ORANGE, ["Coordinator 和 Agent", "一直运行：心跳、链路报告、", "成员裁决"]),
     ], w=w, gap=gap, h=112)
     f.line([(40, 498), (1240, 498)])
@@ -365,7 +364,7 @@ def fig_fault():
 
 def fig_ownership():
     f = Fig("pgr_ownership", 1280, 730, "include/ 里的类：谁拥有谁",
-            "一个 world 里所有组共用的东西放在 Context 里，每个组独有的东西放在 Communicator 里。箭头是引用，不是拥有。")
+            "一个 world 里所有组共用的东西放在 Context 里，每个组独有的东西放在 Communicator 里。箭头是引用。")
     # process-wide context
     f.rect(40, 110, 660, 450, stroke=LINE, fill="#f9fafb")
     f.text(60, 142, "MooncakePGContext（每个 world 1 个；PyTorch 下每进程 1 个）", size=19, bold=True)
@@ -381,7 +380,7 @@ def fig_ownership():
     f.box(rx, 262, w, 70, "LinkManager", ["探测链路，1 个轮询线程"], color=BLUE, head_size=17, line_size=14)
     f.box(rx, 350, w, 84, "MooncakeWorkerManager", ["MooncakeWorker：每设备 1 个", "1 个线程，4 个任务槽"],
           color=GREEN, fill=SOFT[GREEN], head_size=17, line_size=14)
-    f.box(rx, 452, w, 84, "P2PDeviceWorkerManager", ["P2PDeviceWorker：每设备 1 个", "收发 2 个线程，2 个内存池"],
+    f.box(rx, 452, w, 84, "P2PDeviceWorkerManager", ["P2PDeviceWorker：每设备 1 个", "2 个线程，2 个内存池；Manager 只留弱引用"],
           color=GREEN, fill=SOFT[GREEN], head_size=17, line_size=14)
 
     # torch adapter

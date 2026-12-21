@@ -20,7 +20,7 @@
 <text x="242.72000000000003" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧命令丢，新的先拆旧链路</text>
 <rect x="40" y="252" width="6" height="14" rx="2" fill="#d97706"/>
 <text x="56" y="264" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">agent.cpp:144、188</text>
-<text x="197.48000000000002" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧的 rank 状态推送丢</text>
+<text x="197.48000000000002" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧的对端加入、rank 状态推送丢</text>
 <text x="40" y="296" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">组 epoch</text>
 <rect x="40" y="313" width="6" height="14" rx="2" fill="#2563eb"/>
 <text x="56" y="325" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">agent.cpp:234</text>
@@ -63,24 +63,24 @@
 <rect x="610" y="212" width="6" height="50" rx="2" fill="#d97706"/>
 <text x="626" y="296" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">组 epoch</text>
 <text x="626" y="320" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这份组视图是不是旧的？</text>
-<text x="910" y="296" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个组。组里任何变化</text>
-<text x="910" y="318" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 都加 1</text>
+<text x="910" y="296" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个组。Coordinator 每推一版</text>
+<text x="910" y="318" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">视图加 1</text>
 <text x="1150" y="296" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">晚到的旧视图（比如摘除 rank 3 的那一版），</text>
 <text x="1150" y="318" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">会把刚接回的 rank 3 再摘一次</text>
 <rect x="610" y="280" width="6" height="50" rx="2" fill="#2563eb"/>
 <text x="626" y="364" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">endpoint_epoch</text>
-<text x="626" y="388" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">对端的缓冲区地址换过没有？</text>
-<text x="910" y="364" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每次公布地址时 Coordinator 加</text>
-<text x="910" y="386" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">1</text>
-<text x="1150" y="364" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">幸存者手里旧进程的缓冲区地址，那块内存</text>
-<text x="1150" y="386" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">已经不存在</text>
+<text x="626" y="388" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">对端的内存注册换过没有？</text>
+<text x="910" y="364" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 global rank。每次公布地</text>
+<text x="910" y="386" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">址时 Coordinator 加 1</text>
+<text x="1150" y="364" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">本地缓存的旧 segment 描述：地址可能被</text>
+<text x="1150" y="386" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">复用，rkey 却是旧的</text>
 <rect x="610" y="348" width="6" height="50" rx="2" fill="#059669"/>
 <text x="626" y="432" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">通信轮次</text>
 <text x="626" y="456" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这个同步标志是不是这一次操作的？</text>
 <text x="910" y="432" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每组、每 rank、每半块。Worker</text>
 <text x="910" y="454" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每跑一片加 1</text>
-<text x="1150" y="432" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">上一轮操作晚到的标志，会让没写完的数据</text>
-<text x="1150" y="454" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被当成写完去归约</text>
+<text x="1150" y="432" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">同一组标志上更早一轮晚到的标志，会让没</text>
+<text x="1150" y="454" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">写完的数据被当成写完去归约</text>
 <rect x="610" y="416" width="6" height="50" rx="2" fill="#7c3aed"/>
-<text x="610" y="500" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">等待同步标志只检查轮次，不检查发送进程代数（mooncake_worker_thread.cpp:720）。</text>
+<text x="610" y="500" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">等待同步标志只检查轮次，不检查发送进程代数（mooncake_worker_thread.cpp:720）；核对已读计数时才比较完整的 tag。</text>
 </svg>

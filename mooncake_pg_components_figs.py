@@ -194,12 +194,12 @@ def fig_demos():
 
 def fig_create():
     f = start("pgc_create", "Context 和 Communicator 是怎么建起来的",
-              "Context 每进程一个，装进程级的东西；Communicator 每组一个，建它的时候才真正“进组”。")
+              "Context 每个 world 一个（PyTorch 下每进程一个），装所有组共用的东西；Communicator 每组一个，建它的时候才真正“进组”。")
     sc = 0.42
     y = filemap(f, 160, "torch/src/pg_py.cpp（PyTorch 入口）", 403, [
         (31, 42, "进程级单例 g_ctx", MUTED),
         (45, 83, "initControlPlane()：下面三步", GREEN),
-        (84, 110, "createMooncakeBackend()", GREEN),
+        (84, 110, "createMooncakeBackend()、注册后端", GREEN),
     ], sc)
     yl = filemap(f, y, "src/mooncake_communicator.cpp", 2045, [
         (211, 287, "Context::initialize()", GREEN),
@@ -239,7 +239,7 @@ def fig_create():
         ("publishLocalEndpoint", ["公布缓冲区地址"], ORANGE),
         ("等组就绪", ["阻塞，最多 300 s"], RED),
     ], 196, h=56, gap=15, head_size=14, line_size=13) + 28
-    y = note(f, x, y, "组就绪 = 所有创始成员都健康、两两互通、都公布了地址。创始成员缺一个，先到的就卡在这里，最多等 300 s。")
+    y = note(f, x, y, "组就绪 = 所有创始成员都健康、两两互通、都公布了地址，并且都回执了一轮视图。创始成员缺一个，先到的就卡在这里，最多等 300 s。")
     finish(f, yl, y)
 
 
@@ -297,7 +297,7 @@ def fig_communicator():
         ("Quiescing", ["调了 joinGroup：拒绝新操作，排空", "调用方阻塞在 join"], ORANGE),
         ("Normal", ["视图里自己是 Active，成员表照抄", "all_reduce 算全组"], GREEN),
     ], 264, h=84, gap=19, head_size=16, line_size=13) + 28
-    y = note(f, x, y, "被摘除的 rank 不退回 Isolated：留在 Normal，自己那位是 0，下一次集合通信直接报错。")
+    y = note(f, x, y, "创始成员从 Isolated 直接进 Normal，不经过 Quiescing。被摘除的 rank 不退回 Isolated：留在 Normal，自己那位是 0，下一次集合通信直接报错；它原位接回时走 Normal → Quiescing → Normal。")
 
     y = head(f, x, y + 26, 3, "每次操作前的检查（checkOpState，:839–864）")
     for a, b, c in [
@@ -349,7 +349,7 @@ def fig_counters():
     for dx, h in ((0, "计数器"), (170, "回答的问题"), (500, "什么时候加 1")):
         f.text(x + dx, y, h, size=13, fill=MUTED)
     for name, c, q, inc in [
-        ("taskCount", BLUE, "这一片用哪半块（看奇偶）", "应用线程每提交一片"),
+        ("taskCount", BLUE, "这一片用哪半块（看奇偶）", "每提交一片"),
         ("bufferHalfRuns[2]", ORANGE, "这半块第几轮：用哪组标志、标志编几号", "Worker 线程开始处理一片"),
         ("halfReads[2]", GREEN, "这半块我读完了几轮：别人能否覆盖", "归约拷出完成后"),
     ]:
@@ -402,7 +402,7 @@ def fig_apply():
         (1996, 2001, "发布 epoch", PURPLE),
         (2003, 2005, "发布模式", PURPLE),
     ], 3.0)
-    f.text(MAP_X, yl, "中间跳过的行是 GPU 后端选择的分支。", size=14, fill=MUTED)
+    f.text(MAP_X, yl, "中间跳过的行主要是 GPU 后端选择的分支。", size=14, fill=MUTED)
     yl += 30
 
     x = RX
@@ -478,10 +478,10 @@ def fig_apply():
 
 def fig_group_meta():
     f = start("pgc_group_meta", "TransferGroupMeta：控制面和数据面共享的那块状态",
-              "每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、自己维护计数。")
+              "每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、给计数加 1；计数归零由控制面做。")
     y = filemap(f, 160, "include/mooncake_worker.cuh:181–261", 81, [
         (182, 189, "我是谁、座位表多大、rank_order", MUTED),
-        (190, 222, "数据面自己的计数", RED),
+        (190, 222, "三个计数器：数据面加 1，控制面归零", RED),
         (227, 242, "peerReads[]：对端读到哪了", RED),
         (244, 247, "组 ID、epoch、模式", PURPLE),
         (249, 254, "成员表、rank 状态", GREEN),
@@ -526,7 +526,7 @@ def fig_group_meta():
     cells(f, x + 150, y, [2, 2, 2, 1, 0, 0, 0, 0], BLUE, w=20, label="按 global rank")
     f.text(x + 380, y + 21, "rankStates、rankEpochs（示意值）", size=13)
     y += 54
-    y = note(f, x, y, "成员是组的事，按座位存；健康状态和进程代数是进程的事，所有组共用，按 global rank 存。rank_order 负责翻译。")
+    y = note(f, x, y, "成员是组的事，按座位存；健康状态和进程代数是进程的事，各组的值相同（每组各存一份），按 global rank 存。rank_order 负责翻译。")
     finish(f, yl, y)
 
 
@@ -583,7 +583,7 @@ def fig_worker():
     y = note(f, x, y, "单向 WRITE，被写的一方收不到任何通知，所以数据之后要再写一个标志。")
     y = sub(f, x, y + 8, "传输失败处理")
     y = note(f, x, y, "标记该 rank、跳过、其余照常；失败的 rank 写进失败提示数组并上报 Agent，由 Coordinator 决定摘谁。")
-    y = warn(f, x, y, "集合通信本身不返回错误；对端活着但卡住不算失败，会一直等。")
+    y = warn(f, x, y, "传输失败不会让集合通信返回错误；对端活着但卡住不算失败，会一直等。")
 
     y = head(f, x, y + 26, 2, "缓冲区怎么安全复用")
     y = sub(f, x, y, "防止覆盖未读数据")
@@ -593,8 +593,8 @@ def fig_worker():
     y += 22
     cw = 46
     for row, (label, spans) in enumerate([
-        ("第一次：rank 0、1，每人 6 个元素", [(0, 6, "rank 0", BLUE), (6, 6, "rank 1", GREEN)]),
-        ("第二次：rank 2 加入，每人 4 个元素", [(0, 4, "rank 0", BLUE), (4, 4, "rank 1", GREEN), (8, 4, "rank 2", RED)]),
+        ("第一次：2 个 rank，这一片每人 6 个元素", [(0, 6, "rank 0", BLUE), (6, 6, "rank 1", GREEN)]),
+        ("第二次：3 个 rank，这一片每人 4 个元素", [(0, 4, "rank 0", BLUE), (4, 4, "rank 1", GREEN), (8, 4, "rank 2", RED)]),
     ]):
         yy = y + row * 58
         f.text(x, yy + 22, label, size=13, bold=True)
@@ -612,7 +612,7 @@ def fig_worker():
         f.rect(x + 50 + i * 98, y - 4, 90, 30, stroke=c, fill=SOFT[c], rx=6)
         f.text(x + 95 + i * 98, y + 16, f"第 {i} 片 → {'前' if i % 2 == 0 else '后'}半", size=12, fill=c, anchor="middle")
     y += 50
-    y = note(f, x, y, "每片换一半（taskCount 的奇偶），片大小 = 16 MiB ÷ 座位数。写第 N+1 片只需对端读完第 N−1 片（意图是我的推断，源码没明说）。")
+    y = note(f, x, y, "每片换一半（taskCount 的奇偶），片大小上限 = 16 MiB ÷ 座位数，最后一片更小。写第 N+1 片只需对端读完第 N−1 片（意图是我的推断，源码没明说）。")
     finish(f, yl, y)
 
 
@@ -665,7 +665,7 @@ def fig_p2p():
     f.box(bx + 16, y + 100, bw - 32, 52, "接收池的那一块", ["就是①里给出的地址"], color=BLUE, head_size=14, line_size=12)
     f.arrow([(ax + bw, y + 126), (bx, y + 126)], PURPLE)
     f.text(x + 415, y + 118, "② 数据", size=13, fill=PURPLE, anchor="middle")
-    f.box(ax + 16, y + 170, bw - 32, 62, "发完，归还发送池的块", ["不等 B 拷出"], color=PURPLE, head_size=14, line_size=12)
+    f.box(ax + 16, y + 170, bw - 32, 62, "ack 写完，归还发送池的块", ["不等 B 拷出"], color=PURPLE, head_size=14, line_size=12)
     f.box(bx + 16, y + 170, bw - 32, 62, "B 的 ack 区", ["看到后：拷给用户，归还这块"], color=ORANGE, head_size=14,
           line_size=12)
     f.arrow([(ax + bw, y + 190), (bx, y + 190)], ORANGE)
@@ -803,9 +803,9 @@ def fig_agent_host():
         ("④ 唤醒建组", ["等“组就绪”的"], PURPLE),
         ("⑤ 回执", ["告诉 Coordinator"], ORANGE),
     ], 154, h=56, gap=15, head_size=14, line_size=12) + 28
-    y = note(f, x, y, "所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好；join 和建组返回时应用可以立刻通信。")
+    y = note(f, x, y, "所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。④ 和 ⑤ 之间还有一步：给 ① 刷新过的对端更新 segment ID。")
 
-    y = head(f, x, y + 26, 3, "单线程执行：所有输入排进一个队列")
+    y = head(f, x, y + 26, 3, "单线程执行：状态机的输入排进一个队列")
     ins = [("Coordinator 的推送", BLUE), ("应用线程的调用", GREEN), ("LinkManager 的回调", MUTED), ("Worker、P2P 的上报", RED)]
     for i, (n, c) in enumerate(ins):
         f.box(x, y + i * 34, 210, 28, n, color=c, fill=SOFT[c], head_size=13)
@@ -816,7 +816,7 @@ def fig_agent_host():
     f.text(x + 610, y + 48, "发 RPC、回调 Communicator、", size=13)
     f.text(x + 610, y + 70, "指挥 LinkManager、唤醒等待者", size=13)
     y += 152
-    y = note(f, x, y, "状态机不碰网络和线程，所以不需要锁，也能脱离网络单独测试。")
+    y = note(f, x, y, "状态机不碰网络和线程，所以不需要锁。提案、join、sync 的同步 RPC 在调用方线程上发，不占执行线程。")
     y = warn(f, x, y, "心跳每秒一次，失败被直接忽略（agent_host.cpp:711）：Coordinator 挂掉，Agent 不会察觉。")
     finish(f, yl, y)
 
@@ -905,8 +905,8 @@ def fig_healthy_set():
     yl = filemap(f, 160, "src/control_plane/coordinator.cpp", 2175, [
         (601, 608, "打开对账窗口", MUTED),
         (610, 625, "窗口到期：依次调下面几步", RED),
-        (627, 688, "收链路报告：只改矩阵的一格", GREEN),
-        (1090, 1113, "isMutuallyConnected()：什么叫互通", BLUE),
+        (627, 688, "收链路报告：只改报告者那一行", GREEN),
+        (1100, 1113, "isMutuallyConnected()：什么叫互通", BLUE),
         (1115, 1124, "① 从现在的 Healthy 集合出发", PURPLE),
         (1126, 1152, "② 反复摘掉连接数最少的", PURPLE),
         (1154, 1169, "③ 只剩一个且谁也连不上：清空", PURPLE),
@@ -946,7 +946,7 @@ def fig_healthy_set():
                fill=RED if deg[r] == 2 else MUTED)
     f.text(gx + 178, gy + 133, "平局，编号大的被摘", size=13, fill=RED, bold=True)
     y += 196
-    y = note(f, x, y, "互通 = 两个都不是 Offline，且矩阵里双向两格都是 1。一方报告不通，这条边就断了。")
+    y = note(f, x, y, "互通 = 两个都不是 Offline，且矩阵里双向两格都是 1（有设备端点的 rank 还要设备链路已通）。一方报告不通，这条边就断了。")
 
     y = head(f, x, y + 26, 2, "五步裁决")
     y = chain(f, x, y, [
@@ -1038,7 +1038,7 @@ def fig_epochs():
         ("coordinator.cpp:198", "新会话注册时加 1", ORANGE),
         ("coordinator.cpp:634、660", "核对链路报告", ORANGE),
         ("link_manager.cpp:177–180", "旧命令丢，新的先拆旧链路", ORANGE),
-        ("agent.cpp:144、188", "旧的 rank 状态推送丢", ORANGE),
+        ("agent.cpp:144、188", "旧的对端加入、rank 状态推送丢", ORANGE),
     ])
     y = where(f, y, "组 epoch", [
         ("agent.cpp:234", "比已有的旧就丢", BLUE),
@@ -1063,12 +1063,12 @@ def fig_epochs():
     for name, c, q, scope, late in [
         ("rank_epoch", ORANGE, "这个 rank 还是原来那个进程吗？", "每个 global rank。新进程注册时 Coordinator 加 1",
          "幸存者迟到的“我到 rank 3 不通”，说的是旧进程；幸存者还连着旧进程的链路"),
-        ("组 epoch", BLUE, "这份组视图是不是旧的？", "每个组。组里任何变化 Coordinator 都加 1",
+        ("组 epoch", BLUE, "这份组视图是不是旧的？", "每个组。Coordinator 每推一版视图加 1",
          "晚到的旧视图（比如摘除 rank 3 的那一版），会把刚接回的 rank 3 再摘一次"),
-        ("endpoint_epoch", GREEN, "对端的缓冲区地址换过没有？", "每次公布地址时 Coordinator 加 1",
-         "幸存者手里旧进程的缓冲区地址，那块内存已经不存在"),
+        ("endpoint_epoch", GREEN, "对端的内存注册换过没有？", "每个 global rank。每次公布地址时 Coordinator 加 1",
+         "本地缓存的旧 segment 描述：地址可能被复用，rkey 却是旧的"),
         ("通信轮次", PURPLE, "这个同步标志是不是这一次操作的？", "每组、每 rank、每半块。Worker 每跑一片加 1",
-         "上一轮操作晚到的标志，会让没写完的数据被当成写完去归约"),
+         "同一组标志上更早一轮晚到的标志，会让没写完的数据被当成写完去归约"),
     ]:
         y0 = y
         f.text(x + 16, y, name, size=15, fill=c, bold=True)
@@ -1078,7 +1078,7 @@ def fig_epochs():
         y = max(y1, y2, y3)
         f.rect(x, y0 - 16, 6, y - y0 + 4, stroke=None, fill=c, rx=2)
         y += 22
-    y = warn(f, x, y, "等待同步标志只检查轮次，不检查发送进程代数（mooncake_worker_thread.cpp:720）。")
+    y = warn(f, x, y, "等待同步标志只检查轮次，不检查发送进程代数（mooncake_worker_thread.cpp:720）；核对已读计数时才比较完整的 tag。")
     finish(f, yl, y)
 
 
@@ -1149,8 +1149,10 @@ def fig_flow_fault():
         [(0, "syncAfterFailure", "请求裁决，经 Agent 发出；可捎带未确认的链路报告", [1])],
         [(1, "AgentHost::syncAfterFailure", "同步 RPC，在执行线程之外发；Worker 线程阻塞到返回", [2])],
         [(2, "窗口期内", "其他幸存者的报告陆续到；sync 先存着", [], "默认 30 s")],
-        [(2, "tryCloseReconciliationWindow（epoch 加 1）", "关窗裁决；健康集合 {0,1,2}；rank 3 → Inactive", [1])],
-        [(1, "applyGroupState", "应用裁决后的视图；[1,1,1,1] → [1,1,1,0]", [0])],
+        [(2, "tick：rank 3 心跳超时（epoch 加 1）", "rank 3 → Offline，组里 → Inactive；推新视图", [1], "30 s 无心跳")],
+        [(1, "applyGroupState", "应用新视图；[1,1,1,1] → [1,1,1,0]", [])],
+        [(2, "tryCloseReconciliationWindow", "窗口到期：已无可摘；回复存着的 sync", [1])],
+        [(1, "sync 回复到达", "再应用一次视图（幂等）", [0])],
         [(0, "syncAfterFailure 返回，放开任务槽", "归约按新成员表：1+2+3 = 6", [])],
         "第一次返回：等了约一个对账窗口，结果 6，local_success = False，失败提示指向 rank 3",
         [(0, "第二次 all_reduce", "新成员表下全部传输成功：6", [])],
@@ -1162,7 +1164,10 @@ def fig_flow_fault():
     f.text(130, y + 28, "新成员表下通信成功，结果有效。", size=15)
     f.text(40, y + 56, "注意", size=15, fill=RED, bold=True)
     f.text(130, y + 56, "syncAfterFailure 成功只保证本 rank 已应用裁决后的视图，不是所有幸存者都过了同一个 barrier。", size=15, fill=RED)
-    finish(f, y + 64)
+    f.text(40, y + 84, "谁摘的", size=15, bold=True)
+    f.text(130, y + 84, "进程直接退出：心跳超时比窗口到期先到，由它摘。进程活着只是链路断：关窗时由健康集合摘（5.10）。", size=15)
+    f.text(130, y + 110, "先后顺序是按两个 30 s 常量和 tick() 里的代码顺序推出的，没有实测。", size=14, fill=MUTED)
+    finish(f, y + 118)
 
 
 FIGS = [fig_create, fig_communicator, fig_counters, fig_apply, fig_group_meta, fig_worker, fig_p2p,

@@ -141,7 +141,7 @@ dist.init_process_group(backend="mooncake")
 
 ![MooncakeWorker](figures/pgreading/pgc_worker.svg)
 
-Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，线程按这个指针找到组。归约在 CPU 路径上由 Worker 线程的收尾回调做；GPU 路径上由排在同一个 stream 上的 kernel 做，Worker 线程只负责传输和放开任务槽。
+Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，线程按这个指针找到组。归约在 CPU 路径上由 Worker 线程的收尾回调做；GPU 路径上由排在同一个 stream 上的 kernel 做，Worker 线程只负责传输和放开任务槽。这一节讲的是 CPU 和默认的 legacy GPU 后端；GPU 选了 new 后端时，`all_reduce` 不经过 MooncakeWorker 和这三个计数器（`mooncake_communicator.cpp:1052`）。
 
 收发双方没有握手。上图里“这一片用哪半块”“等几号标志”“对端读完没有”，各由一个计数器回答，每个 rank 自己数：
 
@@ -279,5 +279,5 @@ B 和 X 在加入之前各自执行过不同次数的 all_reduce。现在 Coordi
 - 机制描述：对着源码或源码注释写的。设计意图有三种来源：源码注释写明的（握手方向、收发池分开、计数归零的不对称、epoch 最后发布）；设计文档 `docs/source/design/mooncake-backend-pg.md` 写明的（对账窗口、失败提示只是证据）；我从代码行为推的，其中“双缓冲是为了读写错开”在图里标了是推断。
 - 三个计数器那张图里 rank 0、rank 1 的数值，是按上游源码推算的，没有在运行时打印核对。
 - 裁决算法的例子是按 `extendHealthySet()` 手算的；“一个组出故障影响另一个组”的例子没有跑过。
-- 两张流程图：加入流程的 epoch 和两个 world 实验的输出一致。故障流程的步骤顺序来自源码，“30 秒主要花在对账窗口”是从耗时推断的，没有逐段计时。
+- 两张流程图：加入流程的 epoch 和两个 world 实验的输出一致。故障流程的步骤顺序来自源码。“进程直接退出时心跳超时先于关窗”是按两个 30 秒常量和 `tick()` 的代码顺序（`coordinator.cpp:807` 在 `:867` 之前）推出的，“30 秒主要花在对账窗口”是从耗时推断的，都没有逐段计时。
 - 实验用的是 Mooncake-hip 分支，它和上游有差异（例如 `coordinator.cpp` 多 14 行），所以图里的行号在 hip 分支上会有偏移。

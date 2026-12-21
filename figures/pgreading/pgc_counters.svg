@@ -69,7 +69,7 @@
 <text x="1110" y="288" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">什么时候加 1</text>
 <text x="610" y="314" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
 <text x="780" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这一片用哪半块（看奇偶）</text>
-<text x="1110" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">应用线程每提交一片</text>
+<text x="1110" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每提交一片</text>
 <text x="610" y="340" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns[2]</text>
 <text x="780" y="340" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这半块第几轮：用哪组标志、标志编几号</text>
 <text x="1110" y="340" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Worker 线程开始处理一片</text>

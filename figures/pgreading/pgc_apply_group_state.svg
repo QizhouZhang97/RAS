@@ -43,7 +43,7 @@
 <text x="128" y="439" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2003–2005</text>
 <rect x="138" y="427" width="9.0" height="14" rx="2" fill="#7c3aed"/>
 <text x="155.0" y="439" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发布模式</text>
-<text x="40" y="471" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">中间跳过的行是 GPU 后端选择的分支。</text>
+<text x="40" y="471" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">中间跳过的行主要是 GPU 后端选择的分支。</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
 <text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">只改成员表不够：两个 rank 的计数器对不上</text>

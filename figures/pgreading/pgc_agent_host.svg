@@ -115,10 +115,10 @@
 <text x="1363.0" y="499.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">告诉 Coordinator</text>
 <polygon points="1286.0,484.0 1275.0,489.0 1275.0,479.0" fill="#6b7280"/>
 <path d="M1271.0 484.0 L1278.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="540" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好；join 和建组返回时应用可以立刻通信。</text>
+<text x="610" y="540" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。④ 和 ⑤ 之间还有一步：给 ① 刷新过的对端更新 segment ID。</text>
 <circle cx="623" cy="582" r="13" fill="#1f2937"/>
 <text x="623" y="587" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="588" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">单线程执行：所有输入排进一个队列</text>
+<text x="646" y="588" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">单线程执行：状态机的输入排进一个队列</text>
 <rect x="610" y="620" width="210" height="28" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="715.0" y="638.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">Coordinator 的推送</text>
 <polygon points="890.0,685.0 878.2,682.6 884.1,674.5" fill="#2563eb"/>
@@ -143,6 +143,6 @@
 <path d="M1140.0 685.0 L1202.0 685.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="1220" y="668" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">发 RPC、回调 Communicator、</text>
 <text x="1220" y="690" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">指挥 LinkManager、唤醒等待者</text>
-<text x="610" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">状态机不碰网络和线程，所以不需要锁，也能脱离网络单独测试。</text>
+<text x="610" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">状态机不碰网络和线程，所以不需要锁。提案、join、sync 的同步 RPC 在调用方线程上发，不占执行线程。</text>
 <text x="610" y="794" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">心跳每秒一次，失败被直接忽略（agent_host.cpp:711）：Coordinator 挂掉，Agent 不会察觉。</text>
 </svg>

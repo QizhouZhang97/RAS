@@ -108,7 +108,7 @@
 <text x="610" y="388" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">单向 WRITE，被写的一方收不到任何通知，所以数据之后要再写一个标志。</text>
 <text x="610" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">传输失败处理</text>
 <text x="610" y="444" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标记该 rank、跳过、其余照常；失败的 rank 写进失败提示数组并上报 Agent，由 Coordinator 决定摘谁。</text>
-<text x="610" y="466" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">集合通信本身不返回错误；对端活着但卡住不算失败，会一直等。</text>
+<text x="610" y="466" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">传输失败不会让集合通信返回错误；对端活着但卡住不算失败，会一直等。</text>
 <circle cx="623" cy="508" r="13" fill="#1f2937"/>
 <text x="623" y="513" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <text x="646" y="514" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">缓冲区怎么安全复用</text>
@@ -117,12 +117,12 @@
 <text x="610" y="594" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">（AWAITING_READERS 状态）。</text>
 <text x="610" y="626" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">固定 rank，动态偏移</text>
 <text x="610" y="652" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">偏移 = rank × 这一片的大小。rank 1 的同一半缓冲区，连续两次通信（数字是示意）：</text>
-<text x="610" y="696" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">第一次：rank 0、1，每人 6 个元素</text>
+<text x="610" y="696" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">第一次：2 个 rank，这一片每人 6 个元素</text>
 <rect x="880" y="674" width="272" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1016.0" y="695" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：0–5</text>
 <rect x="1156" y="674" width="272" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="1292.0" y="695" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：6–11</text>
-<text x="610" y="754" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">第二次：rank 2 加入，每人 4 个元素</text>
+<text x="610" y="754" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">第二次：3 个 rank，这一片每人 4 个元素</text>
 <rect x="880" y="732" width="180" height="32" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="970.0" y="753" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0：0–3</text>
 <rect x="1064" y="732" width="180" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
@@ -146,6 +146,6 @@
 <text x="1097" y="862" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">第 4 片 → 前半</text>
 <rect x="1150" y="842" width="90" height="30" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="1195" y="862" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">第 5 片 → 后半</text>
-<text x="610" y="896" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每片换一半（taskCount 的奇偶），片大小 = 16 MiB ÷ 座位数。写第 N+1 片只需对端读完第 N−1 片（意图是我的推断，源码</text>
-<text x="610" y="918" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">没明说）。</text>
+<text x="610" y="896" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每片换一半（taskCount 的奇偶），片大小上限 = 16 MiB ÷ 座位数，最后一片更小。写第 N+1 片只需对端读完第 N−1 片（意</text>
+<text x="610" y="918" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">图是我的推断，源码没明说）。</text>
 </svg>

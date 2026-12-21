@@ -39,7 +39,7 @@
 <text x="1309.6000000000001" y="233.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">按掉线处理</text>
 <polygon points="1179.2,208.0 1168.2,213.0 1168.2,203.0" fill="#6b7280"/>
 <path d="M1155.2 208.0 L1171.2 208.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="40" y="270" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所有参与者都回执（或被判掉线）后，Coordinator 才把 rank 3 的设备链路算作通的；链路不通的 rank 不会被判为健康。</text>
+<text x="40" y="270" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所有参与者都回执（或被判掉线）后，Coordinator 才把 rank 3 的设备链路算作通的；链路不通的 rank 不会被判为健康。停在故障恢复里等裁决的 kernel 也会应答暂停，不用等它退出；主机等暂停最多 30 s。</text>
 <text x="40" y="312" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">② 计划：这个组的 Ring 里多了一个人</text>
 <text x="170.4" y="342" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Coordinator → Agent</text>
 <rect x="40.0" y="350" width="260.8" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
@@ -108,10 +108,10 @@
 <polygon points="976.0,634.0 987.0,629.0 987.0,639.0" fill="#dc2626"/>
 <path d="M1224.0 634.0 L984.0 634.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <text x="1100.0" y="598" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">9</text>
-<text x="1100.0" y="654" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">8，或一直没来</text>
-<text x="40" y="706" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">右边的情况：rank 2 等到的不是 9，或者等了 10 s 没等到，这一次 all_reduce 就按“rank 3 出故障”处理，不会拿旧的计数去传数据。信号和进度在换计划时一起清零，所以对上视图号之后，两边都从</text>
-<text x="40" y="730" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">0 开始数。</text>
-<text x="40" y="756" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：路由安装（src/device_comm/device_transfer/transfer_service.cpp:679–723、…/rdma_route/rdma_route.cpp:170–269）；快照（src/control_plane/coordinator.cpp:1021–1097）；applyGroupView 和打包发布</text>
+<text x="1100.0" y="654" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">9 一直没来</text>
+<text x="40" y="706" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">右边的情况：rank 2 一直等 rank 3 写来的视图号到 9。10 s 内等到了就照常开始；等不到，或者写来的比 9 还大，这一次 all_reduce 就按“rank 3 出故障”处理，不会拿旧的计数去传数据。信号和</text>
+<text x="40" y="730" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">进度在换计划时一起清零，所以对上视图号之后，两边都从 0 开始数。</text>
+<text x="40" y="756" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：路由安装（src/device_comm/device_transfer/transfer_service.cpp:679–723、…/rdma_route/rdma_route.cpp:170–269）；快照（src/control_plane/coordinator.cpp:1021–1098）；applyGroupView 和打包发布</text>
 <text x="40" y="776" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（src/device_comm/device_collective/device_collective.cpp:232–262、469–528）；清零（…/protocols/simple/simple_resources.cpp:143–152）；对视图号</text>
 <text x="40" y="796" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（include/device_comm/device_collective/device_collective_kernel.cuh:38–84）。</text>
 </svg>

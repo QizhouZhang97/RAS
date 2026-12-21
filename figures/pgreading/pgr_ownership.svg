@@ -36,8 +36,8 @@
 <text x="635.0" y="380.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">DeviceCollectiveWorkspace</text>
 <text x="635.0" y="401.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">工作区 32 MiB，从上面那块显存里切</text>
 <rect x="474" y="436" width="322" height="64" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="635.0" y="464.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">DeviceCollectiveRecoveryWorker</text>
-<text x="635.0" y="485.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">1 个线程，轮询每个组的控制信箱</text>
+<text x="635.0" y="463.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">DeviceCollectiveRecoveryWorker</text>
+<text x="635.0" y="484.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">1 个线程，轮询每个组的控制信箱</text>
 <polygon points="534.0,352.0 529.0,341.0 539.0,341.0" fill="#059669"/>
 <path d="M534.0 332.0 L534.0 344.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <text x="474" y="540" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">四个都是 Context 的成员（unique_ptr）。</text>
@@ -65,16 +65,16 @@
 <text x="996" y="410" font-size="16" fill="#7c3aed" text-anchor="start" font-weight="bold">DeviceCollectiveRuntime（unique_ptr）</text>
 <rect x="996" y="424" width="408" height="42" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="1010" y="450" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">SimpleResources</text>
-<text x="1200" y="450" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">传输信号、每个对端的进度</text>
+<text x="1216" y="450" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">传输信号、每个对端的进度</text>
 <rect x="996" y="474" width="408" height="42" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="1010" y="500" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">RingAllReduceAlgorithm</text>
-<text x="1200" y="500" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Ring 的计划，放在显存里</text>
+<text x="1216" y="500" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Ring 的计划，放在显存里</text>
 <rect x="996" y="524" width="408" height="42" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="1010" y="550" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">控制信箱</text>
-<text x="1200" y="550" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">新计划进，故障报告出</text>
+<text x="1216" y="550" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">新计划进，故障报告出</text>
 <rect x="996" y="574" width="408" height="42" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="1010" y="600" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">视图号信号</text>
-<text x="1200" y="600" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">邻居往这里写它的 epoch</text>
+<text x="1216" y="600" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">邻居往这里写它的 epoch</text>
 <text x="980" y="664" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator 里还留着 legacy 路径的成员（Worker、</text>
 <text x="980" y="686" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">P2PProxy、4 块 16 MiB 的收发缓冲区），这里不画。</text>
 <polygon points="796.0,216.0 807.0,211.0 807.0,221.0" fill="#059669"/>

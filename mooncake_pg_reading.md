@@ -8,13 +8,13 @@
 
 | 条件 | 怎么满足 |
 |---|---|
-| GPU 后端选 new | 组里每个活跃 rank 都设 `MOONCAKE_PG_PREFERRED_GPU_COLLECTIVE_BACKEND=new`。有一个不一样，Coordinator 就让全组退回 legacy（`src/control_plane/coordinator.cpp:1539-1606`） |
+| GPU 后端选 new | 组里每个活跃 rank 都设 `MOONCAKE_PG_PREFERRED_GPU_COLLECTIVE_BACKEND=new`。有一个不一样，或者有一个 rank 不支持 new，Coordinator 就让全组退回 legacy（`src/control_plane/coordinator.cpp:1539-1607`） |
 | 打开 RDMA 路由 | `MOONCAKE_PG_DISABLE_RDMA_ROUTE=0`。默认是关的（`include/device_comm/device_transfer/routes/rdma_route/rdma_route.h:17`） |
-| 对端走不了 P2P | 路由的优先级是 P2P > RDMA > 主机代理（`src/device_comm/device_transfer/transfer_service.cpp:226-238`）。P2P 通的对端不会走 IBGDA；`MOONCAKE_PG_DISABLE_P2P_ROUTE=1` 可以强制关掉 P2P。P2P 什么时候算通我没有读，按名字应是同机的 GPU |
+| 对端走不了 P2P | 路由的优先级是 P2P > RDMA > 主机代理（`src/device_comm/device_transfer/transfer_service.cpp:227-237`）。P2P 通的对端不会走 IBGDA；`MOONCAKE_PG_DISABLE_P2P_ROUTE=1` 可以强制关掉 P2P。P2P 什么时候算通我没有读，按名字应是同机的 GPU |
 | 硬件 | CUDA，mlx5 网卡。new 后端的编译开关只认 `USE_CUDA`（`include/device_comm/device_collective/device_collective_feature.h`） |
-| 操作是 `all_reduce` | new 后端只接管 `all_reduce`（`src/mooncake_communicator.cpp:1052`）。`broadcast`、`all_gather` 等其他 GPU 集合通信仍走 legacy |
+| 操作是 `all_reduce` | new 后端只接管 `all_reduce`（`src/mooncake_communicator.cpp:1052`）。`broadcast`、`all_gather` 等其他 GPU 集合通信仍走 legacy。new 后端不支持的数据类型和归约操作直接报 `NotSupported`，不会退回 legacy（`:1056-1061`） |
 
-算法：IBGDA 上默认是 Ring，可以用 `MOONCAKE_PG_COLLECTIVE_ALGORITHM=tree` 换成 Tree。oneshot 和 twoshot 依赖 P2P，跨机用不了。本文只讲 Ring。
+算法：默认值是 auto，即不超过 512 KiB 且组里每一对 rank 都走得了 P2P 时用 oneshot，否则用 Ring（`src/control_plane/coordinator.cpp:1625-1640`）。IBGDA 的前提是对端走不了 P2P，所以这条路径上默认就是 Ring。可以用 `MOONCAKE_PG_COLLECTIVE_ALGORITHM=tree` 换成 Tree，这个环境变量只有 rank 0（Coordinator 所在的进程）读。oneshot 和 twoshot 依赖 P2P，跨机用不了。本文只讲 Ring。
 
 图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）生成；`figures/survey/` 里的 `ep_pg_rejoin.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
 
@@ -42,7 +42,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 | GPU kernel | `ringAllReduceKernel` | 真正干活的：发 RDMA、等信号、做归约 | `src/device_comm/device_collective/algorithms/ring/ring_all_reduce.cu` |
 | 设备传输服务 | `DeviceTransferService` + `RdmaRoute` | 管对端可写的显存、QP、路由表 | `src/device_comm/device_transfer/` |
 | 恢复线程 | `DeviceCollectiveRecoveryWorker` | kernel 报故障时，替它去问控制面 | `src/device_comm/device_collective/device_collective_recovery.cpp` |
-| IBGDA | `mlx5gda`、`ibgda_device.cuh` | 让 GPU 能直接写网卡的队列和 doorbell，不属于 PG | `mooncake-transfer-engine/src/transport/device/` |
+| IBGDA | `mlx5gda`、`ibgda_device.cuh` | 让 GPU 能直接写网卡的队列和 doorbell，不属于 PG | `mooncake-transfer-engine/include/transport/device/`、`src/transport/device/` |
 
 Coordinator 和 Agent 各拆成两个类：状态机只做判断，收到输入后返回一串要做的事；宿主（`*Host`）负责线程、RPC、定时器，把这些事做掉。
 
@@ -64,22 +64,22 @@ Coordinator 和 Agent 各拆成两个类：状态机只做判断，收到输入�
 
 ### 4.2 正常通信
 
-只走数据面，不经过 Coordinator，也不经过主机上的任何线程。各 rank 排成一个环，数据绕两圈：
+只走数据面，不经过 Coordinator，也不经过主机上的任何线程。各 rank 排成一个环，每份数据先沿环传 P−1 次做归约，再传 P−1 次把结果发下去：
 
-![Ring：数据怎么绕一圈算出 10](figures/pgreading/pgi_ring.svg)
+![Ring：数据怎么在环上算出 10](figures/pgreading/pgi_ring.svg)
 
 ### 4.3 故障摘除
 
 ![all_reduce 跑到一半，rank 3 挂了](figures/pgreading/pgi_failure.svg)
 
-kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时，再等 Coordinator 裁决。裁决要么等对账窗口到期（30 s），要么等 rank 3 的心跳超时（30 s），哪个先到算哪个。
+kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时，再排空 RDMA，然后等 Coordinator 答复 `syncAfterFailure`。上报会开一个 30 s 的对账窗口，窗口开着时 Coordinator 把答复挂起，到期才一起答（`src/control_plane/coordinator.cpp:722-726`、`611-625`）。所以图里的情形大约是 10 s + 30 s。rank 3 的心跳超时（30 s）会更早把它摘掉并推新视图，但不放行挂起的答复。只有心跳超时先于上报发生时才会短：rank 3 已经是 Offline，上报不再开窗口，答复立刻回来。
 
-上图是默认配置。谁决定摘人、失败的操作等不等裁决，有三种配置（`torch/src/mooncake_backend.cpp:390-402`）：
+上图是默认配置。谁决定摘人、失败的操作等不等裁决，有三种配置（`torch/src/mooncake_backend.cpp:390-401`）：
 
 | 配置 | `MOONCAKE_PG_AUTO_DEACTIVATE_ON_FAILURE` | `MOONCAKE_PG_AUTO_SYNC_ON_FAILURE` | 谁决定摘人 | 上图的第 ⑥ 步 |
 |---|---|---|---|---|
 | PG 管，同步（默认） | 1 | 1 | Coordinator | 做：kernel 等到裁决才退出 |
-| PG 管，延后同步 | 1 | 0 | Coordinator | 不做：kernel 上报后就退出，计划不变；应用稍后自己调 `sync_after_failure` |
+| PG 管，延后同步 | 1 | 0 | Coordinator | 不做：kernel 上报后就退出，成员表和 epoch 不变（传输计数照样清零）；Coordinator 仍会在窗口到期时摘人并推新视图，应用可以稍后自己调 `sync_after_failure` 等这个结果 |
 | 框架管 | 0 | 0 | 上层框架调 `deactivate_ranks` | 不做 |
 
 第四种组合（0 和 1）在建组时被拒绝。
@@ -89,6 +89,8 @@ kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时�
 扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 还导出 `recover_ranks`，两者都调 C++ 的 `activateRanks`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
 
 ![接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么](figures/survey/ep_pg_rejoin.svg)
+
+这张图复用自 EP 调研，画的是控制面。图里 `join_group` 的 `drainTasks()` 排空的是 legacy 的 Worker 和 P2PProxy（`src/mooncake_communicator.cpp:1732-1738`）；`joinGroup` 里没有针对 IBGDA kernel 的排空步骤。
 
 三种情形只在开头不同：
 
@@ -119,13 +121,13 @@ kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时�
 | MooncakePGContext | 本进程参加的每个 world 1 个；PyTorch 入口把它做成进程单例 | 无 | 手动销毁；必须先销毁它的所有 Communicator | `src/mooncake_communicator.cpp:211-483` | 约 270 |
 | MooncakeCommunicator | 每组 1 个 | 无 | 手动销毁；最后一步才退组 | `src/mooncake_communicator.cpp:488-2043` | 约 1560 |
 | DeviceCollectiveRuntime | 每组 1 个 | 无 | 随 Communicator；还有 CUDA Graph 引用它时不让销毁 | `src/device_comm/device_collective/device_collective.cpp` | 630 |
-| Ring 算法 + Simple 协议 | 每组 1 份 | 无（在 kernel 里跑） | 随设备运行时 | `…/algorithms/ring/ring_all_reduce.cu`、`…/protocols/simple/simple_primitives.cuh` | 332 + 402 |
-| DeviceTransferService + RdmaRoute | 每进程每块 GPU 1 个 | 无 | 同 Context | `src/device_comm/device_transfer/transfer_service.cpp`、`…/routes/rdma_route/rdma_route.cpp`、`rdma_route.cuh` | 742 + 315 + 227 |
-| DeviceCollectiveWorkspace | 每进程每块 GPU 1 个 | 无 | 同 Context | `src/device_comm/device_collective/device_collective_workspace.cpp` | 88 |
-| StrongStream | 每进程每块 GPU 1 个 | 无 | 同 Context | `src/device_comm/device_collective/strong_stream.cpp` | 337 |
-| DeviceCollectiveRecoveryWorker | 每进程 1 个 | 1 个 | 同 Context | `src/device_comm/device_collective/device_collective_recovery.cpp` | 165 |
+| Ring 算法 + Simple 协议 | 每组 1 份 | 无（在 kernel 里跑） | 随设备运行时 | `src/…/algorithms/ring/ring_all_reduce.cu`、`include/…/protocols/simple/simple_primitives.cuh` | 332 + 402 |
+| DeviceTransferService + RdmaRoute | 每个 Context 1 个，绑定初始化时的当前 GPU | 这两个类没有；服务还会加载默认开启的主机代理路由，它有一个线程，不在 RDMA 数据路径上 | 同 Context | `src/device_comm/device_transfer/transfer_service.cpp`、`…/routes/rdma_route/rdma_route.cpp`、`include/…/rdma_route.cuh` | 742 + 315 + 227 |
+| DeviceCollectiveWorkspace | 每个 Context 1 个，同上 | 无 | 同 Context | `src/device_comm/device_collective/device_collective_workspace.cpp` | 88 |
+| StrongStream | 每个 Context 1 个，同上 | 无 | 同 Context | `src/device_comm/device_collective/strong_stream.cpp` | 337 |
+| DeviceCollectiveRecoveryWorker | 每个 Context 1 个 | 1 个 | 同 Context | `src/device_comm/device_collective/device_collective_recovery.cpp` | 165 |
 | LinkManager | 每个 Context 1 个 | 1 个轮询线程 | 同 Context | `src/control_plane/link_manager.cpp` | 555 |
-| AgentHost + 状态机 | 每个 Context 1 个 | 2 个执行线程，2 个 RPC 线程；另有一个执行器专门装 RDMA 端点 | 同 Context | `src/control_plane/agent_host.cpp`、`agent.cpp` | 844 + 499 |
+| AgentHost + 状态机 | 每个 Context 1 个 | 2 个执行线程（其中一个专门装设备传输的端点），2 个 RPC 线程 | 同 Context | `src/control_plane/agent_host.cpp`、`agent.cpp` | 844 + 499 |
 | CoordinatorHost + 状态机 | 每个 world 1 个 | 1 个执行线程，2 个 RPC 线程 | 同 global rank 0 的 Context | `src/control_plane/coordinator_host.cpp`、`coordinator.cpp` | 372 + 2175 |
 
 IBGDA 本身在 Transfer Engine 里：`mooncake-transfer-engine/include/transport/device/ibgda_device.cuh`（311 行，kernel 里写 WQE、敲 doorbell、看完成队列）和 `src/transport/device/mlx5gda.cpp`、`ibgda_device_transport.cpp`（714 + 1124 行，主机上建 QP、把队列和 doorbell 映射给 GPU）。这部分我只看了接口，没有细读。
@@ -158,7 +160,7 @@ dist.init_process_group(backend="mooncake")
 
 ![IBGDA 路径用到的内存](figures/pgreading/pgi_memory.svg)
 
-工作区是每块 GPU 一份、所有组共用的，所以同一块 GPU 上的 `all_reduce` 必须一个一个来，这就是 StrongStream 做的事。“因为共用所以串行”是我从这两件事推出来的，源码注释只分别说了“工作区是进程级的”和“每个设备一个排序域”。
+工作区是每个 Context 一份、所有组共用的，同一个 Context 里的 `all_reduce` 由 StrongStream 排成一个一个来。源码注释把因果写成：StrongStream 把借用这些缓冲的 kernel 串行化了，所以工作区和暂存区可以让所有 Communicator 共用（`include/device_comm/device_collective/device_collective_workspace.h:24-26`）。
 
 ### 5.5 一次 all_reduce：提交到哪，谁传，谁算
 
@@ -206,9 +208,7 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 
 这条流程有一个可以跑的实验：[mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 是上图的 rank 0，X 是 rank 1）。实验是在 AMD GPU 上用 Mooncake-hip 分支跑的，数据面走的是 legacy 路径，不是 IBGDA；能对照的只有控制面，也就是组 epoch 怎么变。
 
-![两个可以实跑的实验](figures/pgreading/pgc_demos.svg)
-
-图里另一个实验（[mooncake_pg_demo/](mooncake_pg_demo/)，故障摘除，第一次 `all_reduce` 约 30.7 s 返回）测的是 legacy 数据面的行为，和 4.3 讲的 IBGDA 路径不是一回事。
+![一个可以实跑的实验：两个 world](figures/pgreading/pgc_demos.svg)
 
 组 epoch 的每一次加 1 都能在源码里找到出处，两个 world 实验实跑的数字和下表一致。
 
@@ -246,9 +246,9 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 | 条件 | 不满足会怎样 | Mooncake 怎么做到的 |
 |---|---|---|
 | 一次集合通信里，所有参与者用同一张成员表 | 有的 rank 的环里是三个人、有的是四个人，数据发给不在等的人 | 成员只由 Coordinator 改；带 epoch 的视图；kernel 开始传数据前先和邻居对 epoch，对不上就按故障处理（5.6） |
-| 换计划时，没有 kernel 还在用旧计划 | kernel 读到换了一半的邻居表或地址 | 主机只往信箱里放；kernel 只在开头换；出故障时等所有线程块停手后才换；同一块 GPU 同一时刻只有一个 `all_reduce` kernel（5.6、4.3） |
-| 换 RDMA 连接时，没有 kernel 正在发 | WQE 写进正在重置的 QP | 暂停信箱：跑着的等它跑完，新来的停在入口，换完再放行（5.6） |
-| 两边的传输计数从同一个起点数 | 互相等不到，或把上一片当成这一片 | 换视图时两边都清零；对上 epoch 才开始数（5.6、5.10） |
+| 换计划时，没有 kernel 还在用旧计划 | kernel 读到换了一半的邻居表或地址 | 主机只往信箱里放；kernel 只在开头换；出故障时等所有线程块都结束，由最后一个来换；同一块 GPU 同一时刻只有一个 `all_reduce` kernel（5.6、4.3） |
+| 换 RDMA 连接时，没有 kernel 正在发 | WQE 写进正在重置的 QP | 暂停信箱：跑着的等它跑完，新来的停在入口，停在故障恢复里的也会应答暂停，换完再放行（5.6） |
+| 两边的传输计数从同一个起点数 | 互相等不到，或把上一片当成这一片 | 换视图和故障恢复时都清零；对上 epoch 才开始数（5.6、5.10） |
 | 对端没读完的数据不能被覆盖 | 结果算错且没有报错 | 每个槽一个“读完了”计数；写之前等它（4.2、5.4） |
 | 换掉的进程、旧视图、旧连接、上一片的信号都要能认出来 | 新进程被旧证据摘掉，或 WQE 发给不存在的 QP | 四种编号各挡一类（5.10） |
 | 留下的成员两两互通 | 换一个视图，环上的邻居就变了，任何两个 rank 都可能相邻 | 健康集合算法（5.9）。“因为邻居会变所以要两两互通”是我的理解 |
@@ -266,7 +266,7 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 | `all_reduce` 是用户流上的一个 kernel，自己发 RDMA | 主机线程不在数据路径上；可以录进 CUDA Graph，成员变了不用重录 | 等信号是在 GPU 上忙等；出故障时 kernel 停在 GPU 上，整条流卡住；要 CUDA + mlx5 |
 | 只用 RDMA WRITE 和原子加，收的一方只盯自己显存里的计数 | 收的一方不用处理任何消息 | 需要“到了 / 读完了 / 缓冲就绪 / 视图号”这一整套计数来补“被写方不知情” |
 | 成员变化做成“计划”，经信箱交给 kernel | kernel 不会看到换了一半的状态 | 新成员表要到下一次 `all_reduce` 开头才真正生效，中间靠对 epoch 发现不一致 |
-| 工作区、QP、恢复线程按设备共享，同设备的 `all_reduce` 串行 | 组再多，显存和线程也不涨 | 一个组的 kernel 卡住（超时加等裁决），同设备其他组的 `all_reduce` 都排着 |
+| 工作区、QP、恢复线程每个 Context 一份，所有组共用，`all_reduce` 串行 | 组再多，显存和线程也不涨 | 一个组的 kernel 卡住（超时加等裁决），其他组的 `all_reduce` 都排着；恢复线程一次只处理一个组，其他组的故障上报也排着 |
 | 加入是两段式：新人 join，老成员 activate | 新人排空、老成员同意，两边都准备好才切换 | 任何一方不动，另一方只能等到超时 |
 
 **三、可以改进的地方**
@@ -275,9 +275,9 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 2. **Agent 不处理心跳失败**（`agent_host.cpp:711`）。Coordinator 挂掉后 Agent 没有任何反应。
 3. **慢和死不区分。** kernel 等信号超过 10 s 就按对端故障上报，对端只是慢也一样。
 4. **`all_reduce` 不因对端故障报错。** 提交时 kernel 还没跑，只能事后看失败提示数组或查 epoch；输出可能已被写了一部分，不重试也不回滚。
-5. **恢复线程出错，kernel 就永远停在 GPU 上**（`device_collective_recovery.cpp:42-52`）。
+5. **恢复线程出错有两种结果。** 问控制面失败（比如 `syncAfterFailure` 的 RPC 出错）有兜底：把所有计划作废，kernel 退出，之后的 `all_reduce` 报计划未就绪（`device_collective.cpp:554-567`、`307-308`）。发布更新失败或者有异常抛出时没有兜底：kernel 永远停在 GPU 上，恢复线程也退出，这个进程里以后任何组出故障都会永远停住（`device_collective_recovery.cpp:42-52`、`65-84`）。
 6. **只有 `all_reduce` 走这条路径**，其他 GPU 集合通信仍是 legacy；IBGDA 路由默认关；只支持 CUDA 加 mlx5。
-7. **建组被拒不报错。** Communicator 静默退化成只有自己的本地模式（`mooncake_communicator.cpp:791-805`）。
+7. **建组被拒不报错。** Communicator 静默退化成只有自己的本地模式（`mooncake_communicator.cpp:792-805`）。
 8. **`joinGroup` 失败后这个 Communicator 就废了**，模式停在 Quiescing，只能销毁重建。
 9. **回执超时不回滚。** 视图已经推出去，20 秒内没回执的 rank 被判 Offline，变更照样提交。这和提案准入超时是两回事：提案在队列里等了 20 秒仍不满足条件（比如目标还没 join），结果是拒绝，什么都不改。
 10. **创始成员缺一个，其他人等满 300 秒。** 建组时所有创始成员在注册之前就算 Active。
@@ -289,6 +289,6 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 - IBGDA 路径（4.2、4.3、5.4–5.6）是这次对着上游 `3c1cfbf6` 的源码读出来的，读过的文件：`device_collective.cpp`、`device_collective_kernel.cuh`、`device_collective_recovery.cpp`、`transfer_service.cpp`、`transfer_lane.cuh`、`transfer_types.cuh`、`rdma_route.cpp`、`rdma_route.cuh`、`ring_all_reduce.cu`、`ring_all_reduce.cpp`、`simple_types.cuh`、`simple_primitives.cuh`、`simple_resources.cpp`、`payload_writer.cuh`，以及 `mooncake_communicator.cpp`、`coordinator.cpp` 里相关的段落。**一行都没有跑过**：手头没有 CUDA 加 mlx5 的环境。
 - 没有读的：Tree、oneshot、twoshot 三种算法，LL 协议，P2P 和主机代理两条路由，StrongStream 的实现（只读了头文件注释），IBGDA 在 Transfer Engine 里的实现（只看了接口）。
 - 图里的行号是用 grep 从源码取的函数起止行。图里的 epoch 数字（7、8、9）是举例，不是实测。
-- 4.3 里“kernel 停多久”是按三个常量（10 s、30 s、30 s）推的，没有计时。
+- 4.3 里“kernel 停多久”是按常量（超时 10 s、对账窗口 30 s、心跳超时 30 s）和 Coordinator 挂起答复的代码推的，没有计时。
 - 控制面（5.7–5.9、5.11）沿用之前的核实结果：函数起止行用 grep 取过；裁决算法的例子是按 `extendHealthySet()` 手算的；“一个组出故障影响另一个组”的例子没有跑过；加入流程的 epoch 和两个 world 实验的输出一致。
 - 实验用的是 Mooncake-hip 分支（`pg-hip-rdma`，`11756277`），跑在 AMD GPU 上，数据面是 legacy。这个分支里也有 `device_comm/` 目录，但 new 后端的编译开关同样只认 `USE_CUDA`，所以在 AMD GPU 上 IBGDA 这条路径目前编不进去。它和上游 `3c1cfbf6` 在控制面上还有一处不同：`coordinator.cpp` 的 `resolveGroupId()` 允许已分配但未激活的旧座位以扩展方式重新注册，上游这一版只接受注册者落在新增后缀里（`coordinator.cpp:1861-1866`）。

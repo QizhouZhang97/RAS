@@ -72,9 +72,9 @@
 <text x="1025.0" y="340.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">TransferGroupMeta</text>
 <text x="1025.0" y="360.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">座位表、对端端点、epoch</text>
 <rect x="1240" y="294" width="200" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1340.0" y="316.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">DeviceCollectiveRuntime</text>
-<text x="1340.0" y="337.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">数据面</text>
-<text x="1340.0" y="358.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">排 kernel、发布计划</text>
+<text x="1340.0" y="315.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">DeviceCollectiveRuntime</text>
+<text x="1340.0" y="336.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">数据面</text>
+<text x="1340.0" y="357.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">排 kernel、发布计划</text>
 <polygon points="1025.0,284.0 1020.0,273.0 1030.0,273.0" fill="#6b7280"/>
 <path d="M1025.0 248.0 L1025.0 276.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="1035" y="271" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">all_reduce：先过 checkOpState</text>

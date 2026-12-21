@@ -22,12 +22,12 @@
 <text x="230.0" y="222.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等 rank 3 的信号超过 10 s（默认）</text>
 <text x="230.0" y="242.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">发出去的 RDMA 不逐个等完成，靠信号发现</text>
 <rect x="40" y="262" width="380" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="230.0" y="278.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 所有线程块停手</text>
-<text x="230.0" y="298.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">记下出错的是 rank 3</text>
-<text x="230.0" y="318.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">32 个线程块都不再碰计划和缓冲</text>
+<text x="230.0" y="278.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">② 记下出错的 rank</text>
+<text x="230.0" y="298.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">先发现的线程块记下 rank 3（只记一个）</text>
+<text x="230.0" y="318.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">没有广播中止：其他线程块跑完或各自超时</text>
 <rect x="40" y="338" width="380" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
 <text x="230.0" y="354.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">③ 最后一个线程块收尾</text>
-<text x="230.0" y="374.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">把发了一半的 RDMA 排空（最多 5 s）</text>
+<text x="230.0" y="374.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">把发了一半的 RDMA 排空（每个 QP 最多 5 s）</text>
 <text x="230.0" y="394.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">故障报告写进控制信箱</text>
 <rect x="520" y="338" width="380" height="62" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="710.0" y="364.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">④ 收到报告</text>
@@ -50,7 +50,7 @@
 <rect x="520" y="490" width="380" height="62" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="710.0" y="506.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">⑥ syncAfterFailure()</text>
 <text x="710.0" y="526.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等 Coordinator 的裁决</text>
-<text x="710.0" y="546.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">这一步可以关掉，那样计划不变</text>
+<text x="710.0" y="546.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">这一步可以关掉，那样成员表不变</text>
 <rect x="1000" y="490" width="440" height="62" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="1220.0" y="516.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">裁决：摘掉 rank 3</text>
 <text x="1220.0" y="536.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">新视图 epoch 7：rank 0–2 活跃</text>
@@ -81,11 +81,11 @@
 <text x="530.6666666666667" y="788" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">用新计划，在 rank 0–2 之间转。</text>
 <text x="530.6666666666667" y="810" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">先和新邻居对视图号 7。</text>
 <rect x="989.3333333333334" y="734" width="450.6666666666667" height="112" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
-<text x="1005.3333333333334" y="762" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">恢复线程自己出错</text>
-<text x="1005.3333333333334" y="788" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 等不到回复，永远停在 GPU 上。</text>
-<text x="1005.3333333333334" y="810" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">源码日志原话：</text>
-<text x="1005.3333333333334" y="832" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">the last channel CTA remains waiting</text>
-<text x="40" y="874" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：kernel 里的收尾和等待（include/device_comm/device_collective/device_collective_kernel.cuh:144–213）；恢复线程（src/device_comm/device_collective/device_collective_recovery.cpp:23–61）；回调：</text>
+<text x="1005.3333333333334" y="762" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">恢复线程出错</text>
+<text x="1005.3333333333334" y="788" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">问控制面失败有兜底：计划作废，kernel 退出，</text>
+<text x="1005.3333333333334" y="810" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">之后的 all_reduce 报“计划未就绪”。</text>
+<text x="1005.3333333333334" y="832" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">发布更新失败或抛异常：kernel 永远停在 GPU 上。</text>
+<text x="40" y="874" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：kernel 里的收尾和等待（include/device_comm/device_collective/device_collective_kernel.cuh:144–213）；恢复线程（src/device_comm/device_collective/device_collective_recovery.cpp:23–84）；回调：</text>
 <text x="40" y="894" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">上报 + syncAfterFailure（src/mooncake_communicator.cpp:735–764）；钉住的更新（src/device_comm/device_collective/device_collective.cpp:534–568）；排空 QP</text>
 <text x="40" y="914" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（include/device_comm/device_transfer/routes/rdma_route/rdma_route.cuh:193–223）。</text>
 </svg>

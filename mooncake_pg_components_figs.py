@@ -156,17 +156,13 @@ def finish(f, *ys):
 # ---------------------------------------------------------------- chapter opening: the two experiments
 
 def fig_demos():
-    f = Fig("pgc_demos", W, 100, "两个可以实跑的实验",
-            "前面的图都不依赖它们；这里是实跑结果，用来对照。")
     half = (W - 100) / 2
-    for i, (title, desc) in enumerate([
-        ("实验一：两个 world（mooncake_pg_two_worlds）", "C API，CPU 张量。进程 A、B、X 每次 all_reduce 各贡献 1、100、10。"),
-        ("实验二：故障摘除（mooncake_pg_demo）", "Python，GPU 张量。1 个 world，每个 rank 贡献 rank + 1。"),
-    ]):
-        x = 40 + i * (half + 20)
-        f.rect(x, 110, half, 330, stroke=LINE, fill="#ffffff")
-        f.text(x + 20, 142, title, size=18, bold=True)
-        f.text(x + 20, 168, desc, size=14, fill=MUTED)
+    f = Fig("pgc_demos", int(half) + 80, 100, "一个可以实跑的实验：两个 world",
+            "前面的图都不依赖它；这里是实跑结果，用来对照控制面。")
+    x = 40
+    f.rect(x, 110, half, 330, stroke=LINE, fill="#ffffff")
+    f.text(x + 20, 142, "mooncake_pg_two_worlds", size=18, bold=True)
+    f.text(x + 20, 168, "C API，CPU 张量。进程 A、B、X 每次 all_reduce 各贡献 1、100、10。", size=14, fill=MUTED)
 
     x = 60
     f.rect(x, 190, 310, 104, stroke=BLUE, fill=SOFT[BLUE])
@@ -182,20 +178,6 @@ def fig_demos():
     f.arrow([(x + 310, 381), (x + 340, 381)], MUTED)
     f.box(x + 340, 346, 310, 70, "X join，B activate 之后", ["100 + 10 = 110"], color=GREEN, fill=SOFT[GREEN],
           head_size=14, line_size=15)
-
-    x = 60 + half + 20
-    for i in range(5):
-        on = i < 4
-        f.box(x + i * 96, 200, 86, 52, f"rank {i}", [f"贡献 {i + 1}"] if on else ["空位"], color=GREEN if on else MUTED,
-              fill=SOFT[GREEN] if on else "#f3f4f6", dash=not on, head_size=14, line_size=12)
-    f.text(x + 500, 222, "Coordinator 在 rank 0", size=13, fill=MUTED)
-    f.text(x + 500, 244, "正常：1+2+3+4 = 10", size=13, fill=MUTED)
-    f.text(x, 326, "rank 3 的进程直接退出，其余三个各做两次 all_reduce：", size=14)
-    f.box(x, 346, 310, 70, "第一次：6", ["约 30.7 s，local_success = False"], color=RED, fill=SOFT[RED], head_size=14,
-          line_size=13)
-    f.arrow([(x + 310, 381), (x + 340, 381)], MUTED)
-    f.box(x + 340, 346, 310, 70, "第二次：6", ["成员表 [1,1,1,0,0]，epoch 3"], color=GREEN, fill=SOFT[GREEN], head_size=14,
-          line_size=13)
     finish(f, 440)
 
 
@@ -295,7 +277,7 @@ def fig_communicator():
     f.box(x + 290, y + 124, 250, 46, "TransferGroupMeta", ["座位表、对端端点、epoch"], color=PURPLE, fill=SOFT[PURPLE],
           head_size=14, line_size=12)
     f.box(x + 630, y + 96, 200, 76, "DeviceCollectiveRuntime", ["数据面", "排 kernel、发布计划"], color=GREEN, fill=SOFT[GREEN],
-          head_size=15, line_size=13)
+          head_size=13, line_size=13)
     f.arrow([(x + 415, y + 50), (x + 415, y + 86)], MUTED)
     f.text(x + 425, y + 73, "all_reduce：先过 checkOpState", size=12, fill=MUTED)
     f.arrow([(x + 200, y + 118), (x + 270, y + 118)], BLUE)

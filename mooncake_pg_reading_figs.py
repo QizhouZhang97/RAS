@@ -408,7 +408,7 @@ def fig_ownership():
     f.box(rx, ys[2], w, 64, "DeviceCollectiveWorkspace", ["工作区 32 MiB，从上面那块显存里切"], color=GREEN,
           fill=W_, head_size=17, line_size=13)
     f.box(rx, ys[3], w, 64, "DeviceCollectiveRecoveryWorker", ["1 个线程，轮询每个组的控制信箱"], color=GREEN,
-          fill=W_, head_size=17, line_size=13)
+          fill=W_, head_size=15, line_size=13)
     f.arrow([(rx + 60, ys[1] + 64), (rx + 60, ys[2])], GREEN, dash=True)
     for i, t in enumerate(("四个都是 Context 的成员（unique_ptr）。", "Context 初始化时建在当前这块 GPU 上，",
                            "活到 Context 销毁。", "", "线程和大块显存都在这一栏：",
@@ -437,7 +437,7 @@ def fig_ownership():
         yy = 424 + i * 50
         f.rect(cx + 16, yy, cw - 32, 42, stroke=LINE, fill="#f9fafb", rx=8)
         f.text(cx + 30, yy + 26, n, size=14, fill=PURPLE, bold=True)
-        f.text(cx + 220, yy + 26, d, size=13)
+        f.text(cx + 236, yy + 26, d, size=13)
     f.text(cx, 664, "Communicator 里还留着 legacy 路径的成员（Worker、", size=13, fill=MUTED)
     f.text(cx, 686, "P2PProxy、4 块 16 MiB 的收发缓冲区），这里不画。", size=13, fill=MUTED)
 

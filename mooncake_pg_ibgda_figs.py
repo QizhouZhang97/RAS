@@ -56,10 +56,10 @@ def fig_task():
             "IBGDA 路径。整个 all_reduce 是排在用户流上的一个 kernel：它自己发 RDMA、等信号、做归约，主机线程不参与。")
     lanes = [("应用线程", "调用 all_reduce 的线程", BLUE, 40, 270),
              ("GPU：all_reduce kernel", "排在用户自己的流上", GREEN, 380, 330),
-             ("本机网卡", "mlx5，队列在显存里", ORANGE, 780, 190),
+             ("本机网卡", "mlx5，GPU 直接写它的队列", ORANGE, 780, 190),
              ("邻居 rank", "Ring 上的前驱和后继", MUTED, 1040, 400)]
     top = 110
-    L = lanes_header(f, lanes, top, 1016)
+    L = lanes_header(f, lanes, top, 1092)
     step, link = make_step(f, L), make_link(f, L)
 
     y = 190
@@ -72,7 +72,7 @@ def fig_task():
     kx, kw, _ = L[1]
     f.rect(kx + 20, y + 226, kw - 40, 54, stroke=GREEN, fill=SOFT[GREEN], rx=6)
     f.text(kx + kw / 2, y + 248, "ringAllReduceKernel", size=14, fill=GREEN, anchor="middle", bold=True)
-    f.text(kx + kw / 2, y + 268, "32 个线程块 × 512 线程，每块一个通道", size=12, anchor="middle")
+    f.text(kx + kw / 2, y + 268, "32 个线程块，前 N 个各管一个通道", size=12, anchor="middle")
     f.arrow([(L[0][0] + L[0][1], ym), (kx + 20, ym)], BLUE)
     y += 300
     f.line([(40, y), (W - 40, y)], LINE)
@@ -81,39 +81,46 @@ def fig_task():
 
     step(1, y, "a  取新计划", ["主机放在信箱里：成员、邻居、地址", "没有新的就沿用上一次的"])
     y += 76
-    ya = step(1, y, "b  和邻居对视图号", ["把我的 epoch 写给前驱、后继", "再等它们写来的 epoch 和我相等"])
+    ya = step(1, y, "b  和邻居对视图号", ["最先到的线程块把 epoch 写给前驱、后继", "等写完成，再等它们写来的 epoch"])
     step(2, y, "RDMA WRITE", ["8 字节，直接放在 WQE 里"], c=ORANGE)
     step(3, y, "邻居的视图号信号", ["它们也在往我这边写"], c=MUTED)
     link(1, 2, ya, "WQE", GREEN)
     link(2, 3, ya, None, ORANGE)
     y += 76
-    yc = step(1, y, "c  发一片", ["算好的数据写进本机暂存区", "写 WQE，敲 doorbell，不等完成"])
+    yh = step(1, y, "c  握手：我准备好收了", ["给前驱的“缓冲就绪”信号加 1", "再等后继给我的加 1（最多 10 s）"])
+    step(2, y, "加 1", ["RDMA 原子加"], c=ORANGE)
+    step(3, y, "前驱的“缓冲就绪”信号", ["每次 all_reduce 开头做一次"], c=MUTED)
+    link(1, 2, yh, "WQE", GREEN)
+    link(2, 3, yh, None, ORANGE)
+    y += 76
+    yc = step(1, y, "d  发一片", ["算好的数据写进本机暂存区", "写 WQE，敲 doorbell，不逐个等完成"])
     step(2, y, "RDMA WRITE + 加 1", ["数据，再给“到了”信号加 1"], c=ORANGE)
     step(3, y, "后继的工作区", ["我这个通道的一个槽"], c=MUTED)
     link(1, 2, yc, "WQE", GREEN)
     link(2, 3, yc, None, ORANGE)
     y += 76
-    yd = step(1, y, "d  收一片", ["等前驱的“到了”信号", "从自己的工作区读出来，和自己的数据归约"])
+    yd = step(1, y, "e  收一片", ["等前驱的“到了”信号", "从自己的工作区读出来，和自己的数据归约"])
     step(3, y, "前驱", ["数据和信号由它的网卡写进我的显存"], c=MUTED)
     link(3, 1, yd, "写进我的工作区", MUTED)
     y += 76
-    ye = step(1, y, "e  告诉前驱：读完了", ["给前驱的“读完了”信号加 1", "它才能再写这个槽"])
+    ye = step(1, y, "f  告诉前驱：读完了", ["给前驱的“读完了”信号加 1", "它才能再写这个槽"])
     step(2, y, "加 1", ["RDMA 原子加"], c=ORANGE)
     step(3, y, "前驱的“读完了”信号", [], c=MUTED)
     link(1, 2, ye, "WQE", GREEN)
     link(2, 3, ye, None, ORANGE)
     y += 76
-    step(1, y, "c、d、e 重复", ["4 个 rank 的 Ring：每片发 6 次、收 6 次"], h=50, dash=True)
+    step(1, y, "d、e、f 重复", ["4 个 rank 的 Ring：每片发 6 次、收 6 次"], h=50, dash=True)
     y += 64
-    yf = step(1, y, "f  等后继读完最后一片", ["然后 kernel 结束"])
+    yf = step(1, y, "g  等后继读完最后一片", ["然后 kernel 结束"])
     step(0, y, "⑤ 用户的流继续", ["后面的计算和 work.wait() 往下走"])
     link(1, 0, yf, "结束", GREEN)
     y += 86
     y = para(f, X0, y, "谁在算：归约、拷贝、发 RDMA、等信号，全在 GPU kernel 里。主机上没有线程替它传数据；"
-             "Coordinator 和 Agent 只在成员变化和出故障时才参与。", FW, size=15, gap=24)
-    y = para(f, X0, y + 2, "代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1087）；enqueueAllReduce"
-             "（src/device_comm/device_collective/device_collective.cpp:280–361）；kernel"
-             "（…/algorithms/ring/ring_all_reduce.cu:252–269）；发 RDMA（include/device_comm/device_transfer/"
+             "Coordinator 和 Agent 只在成员变化和出故障时才参与。通道数 N 按数据量定：从 32 往下减半，直到每个通道至少 8 KiB。"
+             "“队列在显存里”要 CUDA DMA-BUF 可用，否则退到主机内存映射给 GPU。", FW, size=15, gap=24)
+    y = para(f, X0, y + 2, "代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1090）；enqueueAllReduce"
+             "（src/device_comm/device_collective/device_collective.cpp:280–364）；kernel"
+             "（…/algorithms/ring/ring_all_reduce.cu:251–272）；发 RDMA（include/device_comm/device_transfer/"
              "routes/rdma_route/rdma_route.cuh:120–183）。上游 3c1cfbf6。", FW, size=13, fill=MUTED, gap=20)
     finish(f, y - 14)
 
@@ -122,7 +129,7 @@ def fig_task():
 
 def fig_memory():
     f = Fig("pgi_memory", W, 100, "IBGDA 路径的内存：在哪个对象里，收和发怎么分",
-            "绿色 = Context 的成员，每个进程每块 GPU 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。")
+            "绿色 = Context 的成员，每个 Context 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。")
     bx, bw = 250, W - 40 - 250
 
     def piece(x, w, name, c, dash=False, fill=None):
@@ -164,7 +171,7 @@ def fig_memory():
     cards = [("DeviceTransferService", "Context 的成员", GREEN, ["路由表：每个 rank 一项（地址、rkey、QP）", "暂停信箱（主机内存，映射给 GPU）"]),
              ("RdmaRoute", "DeviceTransferService 的成员", GREEN, ["QP：每个对端最多 8 个", "发送队列、完成队列、doorbell"]),
              ("DeviceCollectiveRuntime", "Communicator 的成员，每组 1 个", PURPLE, ["控制信箱（主机内存，映射给 GPU）", "本次调用的状态：谁出错了"]),
-             ("SimpleResources、Ring 算法", "DeviceCollectiveRuntime 的成员", PURPLE, ["进度：对每个对端发到、收到第几片", "计划：前驱、后继、epoch"])]
+             ("SimpleResources、Ring 算法", "DeviceCollectiveRuntime 的成员", PURPLE, ["进度：对每个对端发到、收到第几条", "计划：前驱、后继、epoch"])]
     cw = (FW - 3 * 16) / 4
     for k, (nm, own, c, lines) in enumerate(cards):
         x = X0 + k * (cw + 16)
@@ -235,21 +242,21 @@ def fig_memory():
         f.text(x + sw_ / 2, y + 65, why, size=12, fill=MUTED, anchor="middle")
     y += 106
     y = para(f, X0, y, "代码：两大块显存和大小（src/mooncake_communicator.cpp:45–55、252–280）；从里面切（src/device_comm/"
-             "device_collective/device_collective_workspace.cpp:22–54、device_collective.cpp:102–105、"
+             "device_collective/device_collective_workspace.cpp:22–54、device_collective.cpp:102–106、"
              "…/protocols/simple/simple_resources.cpp:28–40）；通道和槽的偏移（include/device_comm/device_collective/"
-             "protocols/simple/simple_primitives.cuh:14–27、simple_types.cuh:15–29）；信号布局（simple_types.cuh:47–151）；"
-             "通道数（…/algorithms/ring/ring_all_reduce.cu:22–40）；QP 数（…/rdma_route/rdma_route.cpp:15–21）。“不用按 rank 分格子”"
-             "的原因是我的理解。", FW, size=13, fill=MUTED, gap=20)
+             "protocols/simple/simple_primitives.cuh:17–30、343–353、simple_types.cuh:15–29）；信号布局（simple_types.cuh:47–151）；"
+             "通道数（…/algorithms/ring/ring_all_reduce.cu:20–39）；QP 数（…/rdma_route/rdma_route.cpp:15–21）。“不用按 rank 分格子”"
+             "的原因是我的理解。这几样绑定初始化时的当前 GPU。", FW, size=13, fill=MUTED, gap=20)
     finish(f, y - 14)
 
 
 # ---------------------------------------------------------------- ring
 
 def fig_ring():
-    f = Fig("pgi_ring", W, 100, "Ring：数据怎么绕一圈算出 10",
+    f = Fig("pgi_ring", W, 100, "Ring：数据怎么在环上算出 10",
             "rank 0–3 各出 1、2、3、4。张量切成 4 份，这里跟着第 0 份走；另外 3 份同时在转，只是起点不同。")
     y = 128
-    f.text(X0, y, "① 第 0 份走的路：先绕一圈加起来，再绕一圈发下去", size=16, bold=True)
+    f.text(X0, y, "① 第 0 份走的路：先沿环传 3 次加起来，再传 3 次发下去", size=16, bold=True)
     y += 20
     hops = [("rank 0", "发出自己的", "1", BLUE), ("rank 1", "收，加上 2，转发", "3", BLUE),
             ("rank 2", "收，加上 3，转发", "6", BLUE), ("rank 3", "收，加上 4", "10", GREEN),
@@ -305,7 +312,7 @@ def fig_ring():
     y += 46
     lw = 400
     snd = [("等这个槽空出来", "对端对这个槽的“读完了”够数"), ("把算好的一片写进暂存区", "归约的结果直接写在这里，不多拷一次"),
-           ("写 WQE，敲 doorbell", "RDMA WRITE 数据 + “到了”加 1，不等完成")]
+           ("写 WQE，敲 doorbell", "RDMA WRITE 数据 + “到了”加 1，不等完成（队列满了才等）")]
     rcv = [("等“到了”够数", "盯着自己显存里的计数，最多等 10 s"), ("从工作区的槽里读，做归约或拷贝", ""),
            ("给发的人的“读完了”加 1", "这个槽可以再写了")]
     f.text(X0 + lw / 2, y, "发的一方（rank 1）", size=15, fill=BLUE, anchor="middle", bold=True)
@@ -323,7 +330,8 @@ def fig_ring():
     f.text((mx0 + mx1) / 2, y + 2 * 66 + 62, "网卡：“读完了”加 1（下一次用这个槽时才等它）", size=13, fill=PURPLE,
            anchor="middle", bold=True)
     y += 3 * 66 + 34
-    y = para(f, X0, y, "两个槽轮流用：第 n 片用槽 n % 2，收的人等这个槽的“到了”数到 n / 2 + 1。所以发的人最多领先收的人两片；"
+    y = para(f, X0, y, "两个槽轮流用：对同一个对端的第 n 次传输用槽 n % 2，收的人等这个槽的“到了”数到 n / 2 + 1。"
+             "n 跨 all_reduce 一直往上数，换视图或故障恢复时才清零。所以发的人最多领先收的人两次；"
              "收的人没读完，发的人就停在第一步。", FW, size=15, gap=24)
     y = para(f, X0, y + 2, "代码：Ring 的 7 步（src/device_comm/device_collective/algorithms/ring/ring_all_reduce.cu:132–179）；"
              "收发原语（include/device_comm/device_collective/protocols/simple/simple_primitives.cuh:103–207、355–379）；"
@@ -359,7 +367,8 @@ def fig_view():
         ("让 kernel 停一下", ["正在跑的等它跑完", "新来的停在入口"], "每个 rank 的 Agent"),
         ("连 QP，换路由表", ["到 rank 3 的 QP 先重置", "再按新编号连上"], "同上"),
         ("放行，回执", ["20 s 内没回执", "按掉线处理"], "同上"),
-    ], "所有参与者都回执（或被判掉线）后，Coordinator 才把 rank 3 的设备链路算作通的；链路不通的 rank 不会被判为健康。")
+    ], "所有参与者都回执（或被判掉线）后，Coordinator 才把 rank 3 的设备链路算作通的；链路不通的 rank 不会被判为健康。"
+       "停在故障恢复里等裁决的 kernel 也会应答暂停，不用等它退出；主机等暂停最多 30 s。")
     y += 20
     y = chain(y, "② 计划：这个组的 Ring 里多了一个人", GREEN, [
         ("新视图到了", ["epoch 9：rank 0–3 活跃"], "Coordinator → Agent"),
@@ -394,13 +403,14 @@ def fig_view():
     f.arrow([(x2 + 216, y + 76), (x2 + cw2 - 216, y + 76)], GREEN)
     f.arrow([(x2 + cw2 - 216, y + 104), (x2 + 216, y + 104)], RED, dash=True)
     f.text(x2 + cw2 / 2, y + 68, "9", size=15, fill=GREEN, anchor="middle", bold=True)
-    f.text(x2 + cw2 / 2, y + 124, "8，或一直没来", size=13, fill=RED, anchor="middle", bold=True)
+    f.text(x2 + cw2 / 2, y + 124, "9 一直没来", size=13, fill=RED, anchor="middle", bold=True)
     y += 176
-    y = para(f, X0, y, "右边的情况：rank 2 等到的不是 9，或者等了 10 s 没等到，这一次 all_reduce 就按“rank 3 出故障”处理，"
-             "不会拿旧的计数去传数据。信号和进度在换计划时一起清零，所以对上视图号之后，两边都从 0 开始数。",
+    y = para(f, X0, y, "右边的情况：rank 2 一直等 rank 3 写来的视图号到 9。10 s 内等到了就照常开始；等不到，或者写来的比 9 还大，"
+             "这一次 all_reduce 就按“rank 3 出故障”处理，不会拿旧的计数去传数据。"
+             "信号和进度在换计划时一起清零，所以对上视图号之后，两边都从 0 开始数。",
              FW, size=15, gap=24)
     y = para(f, X0, y + 2, "代码：路由安装（src/device_comm/device_transfer/transfer_service.cpp:679–723、"
-             "…/rdma_route/rdma_route.cpp:170–269）；快照（src/control_plane/coordinator.cpp:1021–1097）；"
+             "…/rdma_route/rdma_route.cpp:170–269）；快照（src/control_plane/coordinator.cpp:1021–1098）；"
              "applyGroupView 和打包发布（src/device_comm/device_collective/device_collective.cpp:232–262、469–528）；"
              "清零（…/protocols/simple/simple_resources.cpp:143–152）；对视图号"
              "（include/device_comm/device_collective/device_collective_kernel.cuh:38–84）。", FW, size=13, fill=MUTED,
@@ -422,9 +432,9 @@ def fig_failure():
     y = 186
     step(0, y, "① 等不到", ["等 rank 3 的信号超过 10 s（默认）", "发出去的 RDMA 不逐个等完成，靠信号发现"], c=RED)
     y += 76
-    step(0, y, "② 所有线程块停手", ["记下出错的是 rank 3", "32 个线程块都不再碰计划和缓冲"])
+    step(0, y, "② 记下出错的 rank", ["先发现的线程块记下 rank 3（只记一个）", "没有广播中止：其他线程块跑完或各自超时"])
     y += 76
-    y3 = step(0, y, "③ 最后一个线程块收尾", ["把发了一半的 RDMA 排空（最多 5 s）", "故障报告写进控制信箱"])
+    y3 = step(0, y, "③ 最后一个线程块收尾", ["把发了一半的 RDMA 排空（每个 QP 最多 5 s）", "故障报告写进控制信箱"])
     y4 = step(1, y, "④ 收到报告", ["失败提示数组里 rank 3 置 1"])
     link(0, 1, y3, "报告", GREEN)
     y += 76
@@ -435,7 +445,7 @@ def fig_failure():
     step(2, y, "记下证据", ["开对账窗口，等其他 rank 的报告"])
     link(1, 2, y5, "上报", BLUE)
     y += 76
-    y6 = step(1, y, "⑥ syncAfterFailure()", ["等 Coordinator 的裁决", "这一步可以关掉，那样计划不变"])
+    y6 = step(1, y, "⑥ syncAfterFailure()", ["等 Coordinator 的裁决", "这一步可以关掉，那样成员表不变"])
     step(2, y, "裁决：摘掉 rank 3", ["新视图 epoch 7：rank 0–2 活跃"])
     link(2, 1, y6, "新视图", PURPLE)
     y += 76
@@ -449,7 +459,7 @@ def fig_failure():
     cw3 = (FW - 48) / 3
     notes = [("调用方怎么知道", ["all_reduce 不报错。", "要看失败提示数组，或查 epoch 变了没有。", "输入要自己留着，重算一次。"], INK),
              ("下一次 all_reduce", ["用新计划，在 rank 0–2 之间转。", "先和新邻居对视图号 7。"], GREEN),
-             ("恢复线程自己出错", ["kernel 等不到回复，永远停在 GPU 上。", "源码日志原话：", "the last channel CTA remains waiting"], RED)]
+             ("恢复线程出错", ["问控制面失败有兜底：计划作废，kernel 退出，", "之后的 all_reduce 报“计划未就绪”。", "发布更新失败或抛异常：kernel 永远停在 GPU 上。"], RED)]
     for k, (hd, lines, c) in enumerate(notes):
         x = X0 + k * (cw3 + 24)
         f.rect(x, y, cw3, 112, stroke=c if c != INK else LINE, fill="#ffffff", rx=10)
@@ -458,7 +468,7 @@ def fig_failure():
             f.text(x + 16, y + 54 + i * 22, ln, size=13)
     y += 140
     y = para(f, X0, y, "代码：kernel 里的收尾和等待（include/device_comm/device_collective/device_collective_kernel.cuh:"
-             "144–213）；恢复线程（src/device_comm/device_collective/device_collective_recovery.cpp:23–61）；"
+             "144–213）；恢复线程（src/device_comm/device_collective/device_collective_recovery.cpp:23–84）；"
              "回调：上报 + syncAfterFailure（src/mooncake_communicator.cpp:735–764）；钉住的更新"
              "（src/device_comm/device_collective/device_collective.cpp:534–568）；排空 QP"
              "（include/device_comm/device_transfer/routes/rdma_route/rdma_route.cuh:193–223）。", FW, size=13,

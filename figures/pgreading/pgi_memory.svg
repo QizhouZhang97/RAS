@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1086" viewBox="0 0 1480 1086" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">IBGDA 路径的内存：在哪个对象里，收和发怎么分</title>
-<desc id="desc">绿色 = Context 的成员，每个进程每块 GPU 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。</desc>
+<desc id="desc">绿色 = Context 的成员，每个 Context 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1480" height="1086" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">IBGDA 路径的内存：在哪个对象里，收和发怎么分</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">绿色 = Context 的成员，每个进程每块 GPU 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">绿色 = Context 的成员，每个 Context 一份，所有组共用。紫色 = 某个组的 Communicator 的成员，每组一份。大小是默认值。</text>
 <text x="40" y="128" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">① 两大块显存：都是 DeviceTransferService 分配的，各个对象从里面切一段</text>
 <text x="40" y="168" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">对端可写，96 MiB</text>
 <text x="40" y="188" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">注册给网卡；地址和 rkey</text>
@@ -57,7 +57,7 @@
 <rect x="1102.0" y="392" width="338.0" height="104" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="1116.0" y="418" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">SimpleResources、Ring 算法</text>
 <text x="1116.0" y="438" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">DeviceCollectiveRuntime 的成员</text>
-<text x="1116.0" y="462" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">进度：对每个对端发到、收到第几片</text>
+<text x="1116.0" y="462" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">进度：对每个对端发到、收到第几条</text>
 <text x="1116.0" y="482" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">计划：前驱、后继、epoch</text>
 <path d="M40 514 L1440 514" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="540" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">③ 收和发怎么分：工作区只用来收，暂存区只用来发，两块的切法完全一样</text>
@@ -171,7 +171,7 @@
 <text x="1212.0" y="934" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">缓冲就绪 × 1</text>
 <text x="1212.0" y="956" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">后继的网卡加 1</text>
 <text x="1212.0" y="975" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">每次 all_reduce 开始时：它准备好收了</text>
-<text x="40" y="1016" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：两大块显存和大小（src/mooncake_communicator.cpp:45–55、252–280）；从里面切（src/device_comm/device_collective/device_collective_workspace.cpp:22–54、device_collective.cpp:102–105、</text>
-<text x="40" y="1036" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">…/protocols/simple/simple_resources.cpp:28–40）；通道和槽的偏移（include/device_comm/device_collective/protocols/simple/simple_primitives.cuh:14–27、simple_types.cuh:15–29）；信号布局</text>
-<text x="40" y="1056" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（simple_types.cuh:47–151）；通道数（…/algorithms/ring/ring_all_reduce.cu:22–40）；QP 数（…/rdma_route/rdma_route.cpp:15–21）。“不用按 rank 分格子”的原因是我的理解。</text>
+<text x="40" y="1016" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：两大块显存和大小（src/mooncake_communicator.cpp:45–55、252–280）；从里面切（src/device_comm/device_collective/device_collective_workspace.cpp:22–54、device_collective.cpp:102–106、</text>
+<text x="40" y="1036" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">…/protocols/simple/simple_resources.cpp:28–40）；通道和槽的偏移（include/device_comm/device_collective/protocols/simple/simple_primitives.cuh:17–30、343–353、simple_types.cuh:15–29）；信号布局</text>
+<text x="40" y="1056" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（simple_types.cuh:47–151）；通道数（…/algorithms/ring/ring_all_reduce.cu:20–39）；QP 数（…/rdma_route/rdma_route.cpp:15–21）。“不用按 rank 分格子”的原因是我的理解。这几样绑定初始化时的当前 GPU。</text>
 </svg>

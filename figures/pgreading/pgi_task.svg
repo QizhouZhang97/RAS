@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1150" viewBox="0 0 1480 1150" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1250" viewBox="0 0 1480 1250" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">一个 GPU 上的 all_reduce：提交到哪，谁传，谁算</title>
 <desc id="desc">IBGDA 路径。整个 all_reduce 是排在用户流上的一个 kernel：它自己发 RDMA、等信号、做归约，主机线程不参与。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="1150" fill="#ffffff"/>
+<rect width="1480" height="1250" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">一个 GPU 上的 all_reduce：提交到哪，谁传，谁算</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">IBGDA 路径。整个 all_reduce 是排在用户流上的一个 kernel：它自己发 RDMA、等信号、做归约，主机线程不参与。</text>
 <rect x="40" y="110" width="270" height="52" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="175.0" y="133" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">应用线程</text>
 <text x="175.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">调用 all_reduce 的线程</text>
-<path d="M175.0 162 L175.0 1016" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M175.0 162 L175.0 1092" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="380" y="110" width="330" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="545.0" y="133" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">GPU：all_reduce kernel</text>
 <text x="545.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">排在用户自己的流上</text>
-<path d="M545.0 162 L545.0 1016" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M545.0 162 L545.0 1092" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="780" y="110" width="190" height="52" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="875.0" y="133" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">本机网卡</text>
-<text x="875.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">mlx5，队列在显存里</text>
-<path d="M875.0 162 L875.0 1016" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="875.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">mlx5，GPU 直接写它的队列</text>
+<path d="M875.0 162 L875.0 1092" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="1040" y="110" width="400" height="52" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1240.0" y="133" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">邻居 rank</text>
 <text x="1240.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Ring 上的前驱和后继</text>
-<path d="M1240.0 162 L1240.0 1016" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M1240.0 162 L1240.0 1092" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <text x="40" y="190" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">提交（在调用方线程上，很快返回）</text>
 <rect x="40" y="204" width="270" height="62" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="175.0" y="220.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">① all_reduce(GPU 张量)</text>
@@ -39,7 +39,7 @@
 <text x="175.0" y="472.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">只排队，不等它执行，然后返回</text>
 <rect x="400" y="430" width="290" height="54" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="545.0" y="452" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">ringAllReduceKernel</text>
-<text x="545.0" y="472" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">32 个线程块 × 512 线程，每块一个通道</text>
+<text x="545.0" y="472" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">32 个线程块，前 N 个各管一个通道</text>
 <polygon points="400.0,457.0 389.0,462.0 389.0,452.0" fill="#2563eb"/>
 <path d="M310.0 457.0 L392.0 457.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M40 504 L1440 504" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
@@ -50,8 +50,8 @@
 <text x="545.0" y="600.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">没有新的就沿用上一次的</text>
 <rect x="380" y="620" width="330" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
 <text x="545.0" y="636.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">b  和邻居对视图号</text>
-<text x="545.0" y="656.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">把我的 epoch 写给前驱、后继</text>
-<text x="545.0" y="676.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">再等它们写来的 epoch 和我相等</text>
+<text x="545.0" y="656.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">最先到的线程块把 epoch 写给前驱、后继</text>
+<text x="545.0" y="676.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等写完成，再等它们写来的 epoch</text>
 <rect x="780" y="620" width="190" height="62" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
 <text x="875.0" y="646.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">RDMA WRITE</text>
 <text x="875.0" y="666.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">8 字节，直接放在 WQE 里</text>
@@ -64,57 +64,73 @@
 <polygon points="1040.0,651.0 1029.0,656.0 1029.0,646.0" fill="#d97706"/>
 <path d="M970.0 651.0 L1032.0 651.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="380" y="696" width="330" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="545.0" y="712.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">c  发一片</text>
-<text x="545.0" y="732.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">算好的数据写进本机暂存区</text>
-<text x="545.0" y="752.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">写 WQE，敲 doorbell，不等完成</text>
+<text x="545.0" y="712.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">c  握手：我准备好收了</text>
+<text x="545.0" y="732.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">给前驱的“缓冲就绪”信号加 1</text>
+<text x="545.0" y="752.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">再等后继给我的加 1（最多 10 s）</text>
 <rect x="780" y="696" width="190" height="62" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="875.0" y="722.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">RDMA WRITE + 加 1</text>
-<text x="875.0" y="742.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">数据，再给“到了”信号加 1</text>
+<text x="875.0" y="722.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">加 1</text>
+<text x="875.0" y="742.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">RDMA 原子加</text>
 <rect x="1040" y="696" width="400" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1240.0" y="722.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">后继的工作区</text>
-<text x="1240.0" y="742.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我这个通道的一个槽</text>
+<text x="1240.0" y="722.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">前驱的“缓冲就绪”信号</text>
+<text x="1240.0" y="742.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">每次 all_reduce 开头做一次</text>
 <polygon points="780.0,727.0 769.0,732.0 769.0,722.0" fill="#059669"/>
 <path d="M710.0 727.0 L772.0 727.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="745.0" y="720.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">WQE</text>
 <polygon points="1040.0,727.0 1029.0,732.0 1029.0,722.0" fill="#d97706"/>
 <path d="M970.0 727.0 L1032.0 727.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="380" y="772" width="330" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="545.0" y="788.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">d  收一片</text>
-<text x="545.0" y="808.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等前驱的“到了”信号</text>
-<text x="545.0" y="828.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">从自己的工作区读出来，和自己的数据归约</text>
+<text x="545.0" y="788.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">d  发一片</text>
+<text x="545.0" y="808.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">算好的数据写进本机暂存区</text>
+<text x="545.0" y="828.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">写 WQE，敲 doorbell，不逐个等完成</text>
+<rect x="780" y="772" width="190" height="62" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="875.0" y="798.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">RDMA WRITE + 加 1</text>
+<text x="875.0" y="818.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">数据，再给“到了”信号加 1</text>
 <rect x="1040" y="772" width="400" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1240.0" y="798.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">前驱</text>
-<text x="1240.0" y="818.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">数据和信号由它的网卡写进我的显存</text>
-<polygon points="710.0,803.0 721.0,798.0 721.0,808.0" fill="#6b7280"/>
-<path d="M1040.0 803.0 L718.0 803.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="875.0" y="796.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="bold">写进我的工作区</text>
+<text x="1240.0" y="798.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">后继的工作区</text>
+<text x="1240.0" y="818.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我这个通道的一个槽</text>
+<polygon points="780.0,803.0 769.0,808.0 769.0,798.0" fill="#059669"/>
+<path d="M710.0 803.0 L772.0 803.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="745.0" y="796.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">WQE</text>
+<polygon points="1040.0,803.0 1029.0,808.0 1029.0,798.0" fill="#d97706"/>
+<path d="M970.0 803.0 L1032.0 803.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="380" y="848" width="330" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="545.0" y="864.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">e  告诉前驱：读完了</text>
-<text x="545.0" y="884.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">给前驱的“读完了”信号加 1</text>
-<text x="545.0" y="904.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">它才能再写这个槽</text>
-<rect x="780" y="848" width="190" height="62" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="875.0" y="874.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">加 1</text>
-<text x="875.0" y="894.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">RDMA 原子加</text>
+<text x="545.0" y="864.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">e  收一片</text>
+<text x="545.0" y="884.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">等前驱的“到了”信号</text>
+<text x="545.0" y="904.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">从自己的工作区读出来，和自己的数据归约</text>
 <rect x="1040" y="848" width="400" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1240.0" y="884.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">前驱的“读完了”信号</text>
-<polygon points="780.0,879.0 769.0,884.0 769.0,874.0" fill="#059669"/>
-<path d="M710.0 879.0 L772.0 879.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="745.0" y="872.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">WQE</text>
-<polygon points="1040.0,879.0 1029.0,884.0 1029.0,874.0" fill="#d97706"/>
-<path d="M970.0 879.0 L1032.0 879.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="380" y="924" width="330" height="50" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="545.0" y="944.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">c、d、e 重复</text>
-<text x="545.0" y="964.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">4 个 rank 的 Ring：每片发 6 次、收 6 次</text>
-<rect x="380" y="988" width="330" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="545.0" y="1014.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">f  等后继读完最后一片</text>
-<text x="545.0" y="1034.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">然后 kernel 结束</text>
-<rect x="40" y="988" width="270" height="62" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="175.0" y="1014.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">⑤ 用户的流继续</text>
-<text x="175.0" y="1034.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">后面的计算和 work.wait() 往下走</text>
-<polygon points="310.0,1019.0 321.0,1014.0 321.0,1024.0" fill="#059669"/>
-<path d="M380.0 1019.0 L318.0 1019.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="345.0" y="1012.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">结束</text>
-<text x="40" y="1074" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">谁在算：归约、拷贝、发 RDMA、等信号，全在 GPU kernel 里。主机上没有线程替它传数据；Coordinator 和 Agent 只在成员变化和出故障时才参与。</text>
-<text x="40" y="1100" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1087）；enqueueAllReduce（src/device_comm/device_collective/device_collective.cpp:280–361）；kernel</text>
-<text x="40" y="1120" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（…/algorithms/ring/ring_all_reduce.cu:252–269）；发 RDMA（include/device_comm/device_transfer/routes/rdma_route/rdma_route.cuh:120–183）。上游 3c1cfbf6。</text>
+<text x="1240.0" y="874.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">前驱</text>
+<text x="1240.0" y="894.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">数据和信号由它的网卡写进我的显存</text>
+<polygon points="710.0,879.0 721.0,874.0 721.0,884.0" fill="#6b7280"/>
+<path d="M1040.0 879.0 L718.0 879.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="875.0" y="872.0" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="bold">写进我的工作区</text>
+<rect x="380" y="924" width="330" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="545.0" y="940.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">f  告诉前驱：读完了</text>
+<text x="545.0" y="960.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">给前驱的“读完了”信号加 1</text>
+<text x="545.0" y="980.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">它才能再写这个槽</text>
+<rect x="780" y="924" width="190" height="62" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="875.0" y="950.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">加 1</text>
+<text x="875.0" y="970.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">RDMA 原子加</text>
+<rect x="1040" y="924" width="400" height="62" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1240.0" y="960.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">前驱的“读完了”信号</text>
+<polygon points="780.0,955.0 769.0,960.0 769.0,950.0" fill="#059669"/>
+<path d="M710.0 955.0 L772.0 955.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="745.0" y="948.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">WQE</text>
+<polygon points="1040.0,955.0 1029.0,960.0 1029.0,950.0" fill="#d97706"/>
+<path d="M970.0 955.0 L1032.0 955.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="380" y="1000" width="330" height="50" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="545.0" y="1020.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">d、e、f 重复</text>
+<text x="545.0" y="1040.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">4 个 rank 的 Ring：每片发 6 次、收 6 次</text>
+<rect x="380" y="1064" width="330" height="62" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="545.0" y="1090.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">g  等后继读完最后一片</text>
+<text x="545.0" y="1110.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">然后 kernel 结束</text>
+<rect x="40" y="1064" width="270" height="62" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="175.0" y="1090.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">⑤ 用户的流继续</text>
+<text x="175.0" y="1110.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">后面的计算和 work.wait() 往下走</text>
+<polygon points="310.0,1095.0 321.0,1090.0 321.0,1100.0" fill="#059669"/>
+<path d="M380.0 1095.0 L318.0 1095.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="345.0" y="1088.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">结束</text>
+<text x="40" y="1150" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">谁在算：归约、拷贝、发 RDMA、等信号，全在 GPU kernel 里。主机上没有线程替它传数据；Coordinator 和 Agent 只在成员变化和出故障时才参与。通道数 N 按数据量定：从 32 往下减半，直到每个</text>
+<text x="40" y="1174" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">通道至少 8 KiB。“队列在显存里”要 CUDA DMA-BUF 可用，否则退到主机内存映射给 GPU。</text>
+<text x="40" y="1200" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1090）；enqueueAllReduce（src/device_comm/device_collective/device_collective.cpp:280–364）；kernel</text>
+<text x="40" y="1220" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（…/algorithms/ring/ring_all_reduce.cu:251–272）；发 RDMA（include/device_comm/device_transfer/routes/rdma_route/rdma_route.cuh:120–183）。上游 3c1cfbf6。</text>
 </svg>

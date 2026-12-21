@@ -1073,6 +1073,7 @@ def fig_healthy_set():
                fill=RED if deg[r] == 2 else MUTED)
     f.text(gx + 178, gy + 133, "平局，编号大的被摘", size=13, fill=RED, bold=True)
     y += 196
+    y = note(f, x, y, "矩阵谁来填：1 是 LinkManager 握手成功后经 Agent 报上来的“通了”；0 是 Worker 或 P2P 传输失败后经 Agent 报上来的。每个 rank 只填自己那一行。")
     y = note(f, x, y, "互通 = 两个都不是 Offline，且矩阵里双向两格都是 1（有设备端点的 rank 还要设备链路已通）。一方报告不通，这条边就断了。")
 
     y = head(f, x, y + 26, 2, "五步裁决")

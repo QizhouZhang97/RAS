@@ -189,7 +189,7 @@ def fig_roles():
 
 
 def fig_states():
-    f = Fig("pgr_states", 1280, 640, "Coordinator 手里的两套状态",
+    f = Fig("pgr_states", 1280, 750, "Coordinator 手里的两套状态",
             "两套状态互相独立。被激活时必须是 Healthy；集合通信要求自己是 Active；默认配置下不 Healthy 的 Active 成员会被自动摘除。")
     bx = [150, 520, 890]
     bw, bh = 240, 78
@@ -229,8 +229,22 @@ def fig_states():
            fill=RED, anchor="middle")
     f.text(1216, 386, "创始成员建组时直接是 Active", size=14, fill=MUTED, anchor="end")
 
-    f.text(40, 608, "每次成员状态变化，Coordinator 生成一份新的 GroupView（epoch 加一）发给各 Agent，Agent 应用后回确认。",
-           size=16, fill=MUTED)
+    f.text(40, 612, "GroupView：Coordinator 每改一次成员状态就发一份，Agent 照着它改本地的 active_ranks，然后回确认", size=16, bold=True)
+    f.rect(40, 628, 640, 84, stroke=ORANGE, fill=SOFT[ORANGE])
+    f.text(56, 652, "GroupView", size=15, fill=ORANGE, bold=True)
+    f.text(160, 652, "epoch = 7（每发一份加一，旧的会被丢弃）", size=14)
+    for i, st in enumerate(("Active", "Active", "Active", "Inactive", "Active")):
+        on = st == "Active"
+        c = GREEN if on else MUTED
+        f.rect(56 + i * 122, 666, 114, 32, stroke=c if on else LINE, fill="#ffffff", rx=6)
+        f.text(56 + i * 122 + 57, 687, f"rank {i}：{st}", size=13, fill=c, anchor="middle")
+    f.arrow([(680, 670), (800, 670)], BLUE)
+    f.text(740, 660, "Agent 应用", size=13, fill=BLUE, anchor="middle")
+    f.text(820, 652, "本地的 active_ranks", size=14, fill=MUTED)
+    for i, v in enumerate((1, 1, 1, 0, 1)):
+        c = GREEN if v else MUTED
+        f.rect(820 + i * 62, 666, 54, 32, stroke=c if v else LINE, fill=SOFT[GREEN] if v else "#f3f4f6", rx=6)
+        f.text(820 + i * 62 + 27, 688, str(v), size=16, fill=c, anchor="middle", bold=True)
     f.save()
 
 

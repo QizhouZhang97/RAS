@@ -141,6 +141,10 @@ dist.init_process_group(backend="mooncake")
 
 ### 5.5 Worker：一次集合通信怎么完成
 
+一个 GPU 上的 all_reduce，从提交到算完经过哪些组件：
+
+![一个 GPU 任务从提交到算完](figures/pgreading/pgm_gpu_task.svg)
+
 ![MooncakeWorker](figures/pgreading/pgc_worker.svg)
 
 Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，线程按这个指针找到组。归约在 CPU 路径上由 Worker 线程的收尾回调做；GPU 路径上由排在同一个 stream 上的 kernel 做，Worker 线程只负责传输和放开任务槽。这一节讲的是 CPU 和默认的 legacy GPU 后端；GPU 选了 new 后端时，`all_reduce` 不经过 MooncakeWorker 和这三个计数器（`mooncake_communicator.cpp:1052`）。

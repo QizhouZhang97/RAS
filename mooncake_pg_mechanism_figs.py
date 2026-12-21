@@ -303,7 +303,109 @@ def fig_apply_mismatch():
     finish(f, y - 8)
 
 
-FIGS = [fig_double_buffer, fig_counters, fig_apply_mismatch]
+# ---------------------------------------------------------------- one GPU task, from submission to result
+
+def fig_gpu_task():
+    f = Fig("pgm_gpu_task", W, 100, "一个 GPU 上的 all_reduce：任务提交到哪，谁接手，谁算",
+            "默认的 legacy GPU 路径，一片数据。调用方只是往一条 GPU 流上排 kernel；真正的传输由主机上的 Worker 线程做，两边通过一个任务槽交接。")
+    lanes = [("应用线程", "调用 all_reduce 的线程", BLUE, 40, 262),
+             ("GPU：这个槽专用的流", "kernel 按排队顺序执行", GREEN, 362, 262),
+             ("任务槽 tasks_[2]", "主机内存，GPU 也能读写", ORANGE, 684, 172),
+             ("Worker 线程", "主机上，每设备 1 个", PURPLE, 916, 262),
+             ("对端 rank", "经 Transfer Engine", MUTED, 1238, 202)]
+    top, bottom = 110, 1150
+    for name, sub, c, lx, lw in lanes:
+        f.rect(lx, top, lw, 52, stroke=c, fill=SOFT[c] if c != MUTED else GREY, rx=10)
+        f.text(lx + lw / 2, top + 23, name, size=16, fill=c, anchor="middle", bold=True)
+        f.text(lx + lw / 2, top + 43, sub, size=12, fill=MUTED, anchor="middle")
+        f.line([(lx + lw / 2, top + 52), (lx + lw / 2, bottom)], LINE, dash=True)
+    L = {i: (lx, lw, c) for i, (_n, _s, c, lx, lw) in enumerate(lanes)}
+
+    def step(lane, y, hd, lines, h=62, c=None, fill="#ffffff"):
+        lx, lw, lc = L[lane]
+        f.box(lx, y, lw, h, hd, lines, color=c or lc, fill=fill, head_size=14, line_size=12)
+        return y + h / 2
+
+    def link(a, b, y, label=None, c=MUTED, dash=False):
+        ax, aw, _ = L[a]
+        bx, bw_, _ = L[b]
+        p1, p2 = ((ax + aw, y), (bx, y)) if bx > ax else ((ax, y), (bx + bw_, y))
+        f.arrow([p1, p2], c, dash=dash)
+        if label:
+            f.text((p1[0] + p2[0]) / 2, y - 7, label, size=12, fill=c, anchor="middle", bold=True)
+
+    # ---- submission, on the caller's thread
+    y = 190
+    f.text(40, y, "提交（在调用方线程上，很快返回）", size=15, bold=True)
+    y += 14
+    step(0, y, "① all_reduce(GPU 张量)", ["Communicator 检查模式和名单", "→ worker_->putTaskCuda()"])
+    step(0, y + 74, "② 选槽", ["两个 GPU 槽轮着用：这次槽 2，下次槽 3", "每个槽配一条专用的 GPU 流"])
+    ym = step(0, y + 148, "③ 往这条流上排 4 个 kernel", ["只排队，不等它们执行", "大张量切成几片，就排几组"])
+    qx, qw, _ = L[1]
+    for k, t in enumerate(("a  拷进发送区", "b  enqueueTaskKernel", "c  归约 kernel", "d  readDoneKernel")):
+        f.rect(qx + 20, y + 100 + k * 34, qw - 40, 28, stroke=GREEN, fill=SOFT[GREEN], rx=5)
+        f.text(qx + 34, y + 119 + k * 34, t, size=13, fill=GREEN, bold=True)
+    f.text(qx + qw / 2, y + 88, "排在流上，等着执行", size=12, fill=MUTED, anchor="middle")
+    f.arrow([(L[0][0] + L[0][1], ym), (qx + 20, ym)], BLUE)
+    step(0, y + 222, "④ 返回", ["先等 Worker 线程接手这一片", "再让调用方的流等这条流排空"])
+    y += 300
+    f.line([(40, y), (W - 40, y)], LINE)
+    f.text(40, y + 26, "执行（在后台：GPU 流和 Worker 线程交替推进）", size=15, bold=True)
+    y += 40
+
+    # ---- execution
+    step(1, y, "a  拷进发送区", ["用户张量 → 本组发送区的一块", "都在 GPU 显存里"])
+    y += 76
+    yb = step(1, y, "b  把任务写进槽", ["片的大小、用哪一块、哪个组", "然后 active = 1"])
+    step(2, y, "active = 1", ["参数已填好"], c=ORANGE, fill=SOFT[ORANGE])
+    link(1, 2, yb, "写", GREEN)
+    yw = step(3, y, "⑤ 轮询到 active", ["取这一块的轮次号", "bufferHalfRuns 加 1"])
+    link(2, 3, yw, "看到", PURPLE)
+    # the kernel spins while the worker thread does the transfer
+    sx, sw_, _ = L[1]
+    f.rect(sx + 40, y + 74, sw_ - 80, 286, stroke=GREEN, fill="#ffffff", rx=10, dash=True)
+    f.text(sx + sw_ / 2, y + 206, "kernel b 在 GPU 上自旋", size=14, fill=GREEN, anchor="middle", bold=True)
+    f.text(sx + sw_ / 2, y + 228, "等 active 变回 0", size=13, fill=GREEN, anchor="middle")
+    f.text(sx + sw_ / 2, y + 250, "后面的 kernel 都排着", size=12, fill=MUTED, anchor="middle")
+    y += 76
+    yy = step(3, y, "⑥ 等对端读完上一轮", ["看对端的 halfReads", "不够新就发 READ 去读"])
+    step(4, y, "对端的 halfReads", [], h=62, c=MUTED)
+    link(3, 4, yy, "READ", PURPLE, dash=True)
+    y += 76
+    yy = step(3, y, "⑦ 写数据", ["发送区 → 每个成员的接收区", "一次 batch 交给 Transfer Engine"])
+    step(4, y, "对端的接收区", ["属于我的那一格"], c=MUTED)
+    link(3, 4, yy, "WRITE", PURPLE)
+    y += 76
+    yy = step(3, y, "⑧ 写标志", ["告诉每个成员：我的数据到了"])
+    step(4, y, "对端的接收标志区", ["我的那个座位"], c=MUTED)
+    link(3, 4, yy, "WRITE", PURPLE)
+    y += 76
+    yy = step(3, y, "⑨ 等齐别人的标志", ["别的 rank 也在往我的接收区写", "每个活跃成员的标志都到才往下"])
+    step(4, y, "对端各自做 ⑤–⑧", ["数据、标志写进我这边"], c=MUTED)
+    link(4, 3, yy, "WRITE", MUTED)
+    y += 76
+    yy = step(3, y, "⑩ 放开任务槽", ["active = 0"])
+    step(2, y, "active = 0", ["槽空了"], c=ORANGE)
+    link(3, 2, yy, "清", PURPLE)
+    step(1, y, "b  返回", ["kernel 看到 active = 0"])
+    link(2, 1, yy, "看到", GREEN)
+    y += 76
+    step(1, y, "c  归约", ["接收区里各成员的格子相加", "结果写回用户张量"])
+    y += 76
+    yd = step(1, y, "d  halfReads 加 1", ["告诉对端：这一块我读完了", "别人可以再写它"])
+    step(0, y, "⑪ 调用方的流继续", ["这条流排空 → 事件触发", "后面的计算和 work.wait() 往下走"])
+    link(1, 0, yd, "流排空", GREEN)
+    y += 88
+    f.h = 0
+    y = para(f, 40, y + 6, "谁在算：拷贝和归约是 GPU kernel（a、c）；网络传输是 Worker 线程调 Transfer Engine（⑦⑧）；两边只通过任务槽里的 active 这一位交接。"
+             "Coordinator 和 Agent 全程不参与。", width=FW, size=15, gap=24)
+    y = para(f, 40, y, "代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1087）；putTaskCuda（src/mooncake_worker_host.cpp:259–352）；"
+             "enqueueTaskKernel、readDoneKernel（src/mooncake_worker.cu:19–65）；Worker 线程的状态机（src/mooncake_worker_thread.cpp:246–911）。上游 3c1cfbf6。",
+             width=FW, size=13, fill=MUTED, gap=20)
+    finish(f, y - 8)
+
+
+FIGS = [fig_double_buffer, fig_counters, fig_apply_mismatch, fig_gpu_task]
 
 if __name__ == "__main__":
     for old in OUT.glob("pgm_*.svg"):

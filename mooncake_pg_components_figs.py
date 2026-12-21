@@ -446,38 +446,62 @@ def fig_apply():
     f.text(x + 186, y + 22, "rank 1", size=13, bold=True)
     cells(f, x + 232, y, [0, 1], INK)
     f.text(x + 330, y + 22, "计数器", size=13, fill=MUTED)
-    f.text(x + 384, y + 22, "rank 0：taskCount 2，轮次 [1,1]", size=14, fill=GREEN, bold=True)
-    f.text(x + 614, y + 22, "rank 1：taskCount 1，轮次 [1,0]", size=14, bold=True)
-    y += 62
-    f.text(x, y, "激活时怎么处理计数器（rank 0 ‖ rank 1，各是 taskCount / 轮次）", size=13, fill=MUTED)
-    y += 30
-    for label, c, state, text in [
-        ("都不清", RED, "2 / [1,1]  ‖  1 / [1,0]", "rank 0 用前半块，rank 1 用后半块，互相等不到，卡死"),
-        ("只清 taskCount", RED, "0 / [1,1]  ‖  0 / [1,0]", "第 1 次碰巧对上；第 2 次标志编号 1 对 0，卡死"),
-        ("两个都清（源码）", GREEN, "0 / [0,0]  ‖  0 / [0,0]", "半块和编号每次都一致"),
+    f.text(x + 384, y + 14, "rank 0：taskCount 2，轮次 前 1 · 后 1", size=13, fill=GREEN, bold=True)
+    f.text(x + 384, y + 34, "rank 1：taskCount 1，轮次 前 1 · 后 0", size=13, bold=True)
+    y += 66
+    f.text(x, y, "激活之后两个 rank 各自往哪半块写、标志带几号（taskCount 的奇偶选半块，那半块的轮次就是标志编号）：", size=14)
+    y += 26
+    c1, c2 = x + 160, x + 500
+    for cx_, t in ((c1, "激活后第 1 次 all_reduce"), (c2, "第 2 次")):
+        f.text(cx_, y, t, size=13, fill=MUTED)
+        f.text(cx_ + 59, y + 18, "rank 0", size=12, fill=MUTED, anchor="middle")
+        f.text(cx_ + 183, y + 18, "rank 1", size=12, fill=MUTED, anchor="middle")
+    y += 28
+
+    def chip(cx_, yy, half, run):
+        c = BLUE if half == "前半" else ORANGE
+        f.rect(cx_, yy, 118, 28, stroke=c, fill=SOFT[c], rx=6)
+        f.text(cx_ + 59, yy + 19, f"{half} · {run} 号", size=12, fill=c, anchor="middle", bold=True)
+
+    def pair(cx_, yy, a_, b_):
+        chip(cx_, yy, *a_)
+        chip(cx_ + 124, yy, *b_)
+        ok = a_ == b_
+        f.text(cx_ + 250, yy + 19, "一致" if ok else "对不上", size=13, fill=GREEN if ok else RED, bold=True)
+
+    for label, c, first, second in [
+        ("都不清", RED, (("前半", 1), ("后半", 0)), None),
+        ("只清 taskCount", RED, (("前半", 1), ("前半", 1)), (("后半", 1), ("后半", 0))),
+        ("两个都清（源码）", GREEN, (("前半", 0), ("前半", 0)), (("后半", 0), ("后半", 0))),
     ]:
-        f.rect(x, y - 16, 150, 26, stroke=c, fill=SOFT[c], rx=6)
-        f.text(x + 75, y + 2, label, size=14, fill=c, anchor="middle", bold=True)
-        f.text(x + 166, y + 2, state, size=14, bold=True)
-        f.text(x + 420, y + 2, text, size=14, fill=c if c == RED else INK)
+        f.rect(x, y, 146, 28, stroke=c, fill=SOFT[c], rx=6)
+        f.text(x + 73, y + 19, label, size=13, fill=c, anchor="middle", bold=True)
+        pair(c1, y, *first)
+        if second:
+            pair(c2, y, *second)
+        else:
+            f.text(c2, y + 19, "第 1 次就互相等不到，卡死", size=13, fill=RED)
         y += 38
-    y = note(f, x, y, "已读计数 halfReads 不清零：rank 0 归零前把旧轮次 [1,1] 交接给 rank 1，rank 1 读到 rank 0 的已读计数不小于它才开始写。")
+    y += 22
+    y = note(f, x, y, "对不上 = 我写的半块或编号不是对方在等的，对方又活着，所以不会判失败，一直等下去。")
+    y = note(f, x, y, "已读计数不清零：rank 0 归零前把旧轮次（前 1 · 后 1）交接给 rank 1，rank 1 读到 rank 0 的已读计数不小于它才开始写。")
 
     y = head(f, x, y + 26, 2, "轮次计数的规则：加入归零，离开不归零")
     f.text(x, y + 20, "加入", size=14, fill=GREEN, bold=True)
-    f.box(x + 50, y, 150, 30, "rank 0 轮次 [1, 1]", color=MUTED, head_size=13)
-    f.box(x + 210, y, 150, 30, "rank 1 轮次 [1, 0]", color=MUTED, head_size=13)
-    f.arrow([(x + 360, y + 15), (x + 420, y + 15)], GREEN)
-    f.box(x + 420, y, 150, 30, "都是 [0, 0]", color=GREEN, fill=SOFT[GREEN], head_size=13)
-    f.text(x + 584, y + 20, "全组一起归零，旧值交接给新人", size=13)
+    f.box(x + 50, y, 170, 30, "rank 0：前 1 · 后 1", color=MUTED, head_size=13)
+    f.box(x + 230, y, 170, 30, "rank 1：前 1 · 后 0", color=MUTED, head_size=13)
+    f.arrow([(x + 400, y + 15), (x + 450, y + 15)], GREEN)
+    f.box(x + 450, y, 150, 30, "都是 前 0 · 后 0", color=GREEN, fill=SOFT[GREEN], head_size=13)
+    f.text(x + 612, y + 20, "全组在同一版视图上一起归零", size=13)
     y += 42
     f.text(x, y + 20, "离开", size=14, fill=RED, bold=True)
-    f.box(x + 50, y, 150, 30, "rank 0 轮次 [8, 7]", color=MUTED, head_size=13)
-    f.box(x + 210, y, 150, 30, "rank 1 轮次 [7, 7]", color=MUTED, head_size=13)
-    f.arrow([(x + 360, y + 15), (x + 420, y + 15)], MUTED)
-    f.box(x + 420, y, 150, 30, "保持不动", color=MUTED, head_size=13)
-    f.text(x + 584, y + 20, "视图落在两片之间，可差一轮", size=13)
+    f.box(x + 50, y, 170, 30, "rank 0：前 8 · 后 7", color=MUTED, head_size=13)
+    f.box(x + 230, y, 170, 30, "rank 1：前 7 · 后 7", color=MUTED, head_size=13)
+    f.arrow([(x + 400, y + 15), (x + 450, y + 15)], MUTED)
+    f.box(x + 450, y, 150, 30, "保持不动", color=MUTED, head_size=13)
+    f.text(x + 612, y + 20, "rank 3 被摘，幸存者不归零", size=13)
     y += 58
+    y = note(f, x, y, "摘除 rank 3 的视图到达时，rank 0 已经开始了下一片，rank 1 还没有（差的这一轮马上会补上）。这时各自归零，反而一个从 0 数、一个从 1 数。")
     y = note(f, x, y, "taskCount 不同：成员表或模式一变就清零，加入和离开都清。")
 
     y = head(f, x, y + 26, 3, "成员表：同一份视图，不同模式写出不同结果")
@@ -963,20 +987,40 @@ def fig_coordinator_host():
     y = note(f, x, y, "一份“0 到 3 不通”分不清谁坏，报告又是陆续到的；窗口必须比集合通信的超时长。")
     y = note(f, x, y, "心跳 30 s 超时不走窗口，直接判 Offline（能确定的只是 Agent 会话失联）。")
 
-    y = head(f, x, y + 26, 3, "提案：所有相关 rank 回执后才算完成")
-    y = chain(f, x, y, [
-        ("① 排队等准入", ["一组一次只处理一个", "激活要求目标已声明就绪"], PURPLE),
-        ("② 推新视图", ["epoch 加 1，发给在线的", "组内成员，含 Inactive"], ORANGE),
-        ("③ 等回执", ["只等新旧视图 Active", "的并集，不含 Offline"], BLUE),
-        ("④ 回复提案者", ["收齐：Applied"], GREEN),
-    ], 196, h=74, gap=15, head_size=15, line_size=13) + 22
-    f.text(x + 98, y, "超过 20 s：拒绝", size=13, fill=RED, anchor="middle", bold=True)
-    f.text(x + 98, y + 20, "什么都不改", size=13, fill=RED, anchor="middle")
-    f.text(x + 520, y, "超过 20 s：未回执者判 Offline", size=13, fill=RED, anchor="middle", bold=True)
-    f.text(x + 520, y + 20, "照样提交，回复 AppliedWithDroppedRanks", size=13, fill=RED, anchor="middle")
-    y += 46
-    y = note(f, x, y, "被停用的 rank 在旧视图里是 Active，所以也要回执：它知道自己出局，才不会继续往别人的缓冲区里写。")
-    y = note(f, x, y, "join 和 activate 可以并发发起，activate 先到就在队列里等；不要写成“等 join 返回再 activate”，两边会互相等。")
+    y = head(f, x, y + 26, 3, "提案：要等的回执到齐才算完成（例：组里有 rank 0、1、2，rank 0 提议停用 rank 2）")
+    f.box(x, y, 250, 84, "① 提案", ["动作：停用    目标：rank 2", "提案者：rank 0"], color=PURPLE, fill=SOFT[PURPLE],
+          head_size=14, line_size=13)
+    f.text(x, y + 104, "排队等准入，一组一次处理一个", size=12, fill=MUTED)
+    f.text(x, y + 122, "超过 20 s 还不能准入：拒绝，什么都不改", size=12, fill=RED, bold=True)
+    f.arrow([(x + 250, y + 42), (x + 290, y + 42)], MUTED)
+    vx = x + 290
+    f.rect(vx, y, 250, 84, stroke=ORANGE, fill="#ffffff")
+    f.text(vx + 12, y + 20, "② 新视图，组 epoch 加 1", size=14, fill=ORANGE, bold=True)
+    f.text(vx + 12, y + 46, "旧", size=12, fill=MUTED)
+    cells(f, vx + 34, y + 30, [1, 1, 1], GREEN, w=26, h=24)
+    f.text(vx + 138, y + 46, "新", size=12, fill=MUTED)
+    cells(f, vx + 160, y + 30, [1, 1, 0], GREEN, w=26, h=24)
+    f.text(vx + 12, y + 76, "推给所有在线的组内成员", size=12)
+    f.text(vx + 290, y + 28, "要等回执的 = 新旧视图里 Active 的并集", size=13)
+    f.text(vx + 290, y + 50, "= rank 0、1、2", size=13, bold=True)
+    f.text(vx + 290, y + 72, "被停用的 rank 2 也在内", size=13, fill=MUTED)
+    y += 164
+    f.text(x, y, "③ 等回执（每个 rank 改完数据面才回）", size=14, fill=BLUE, bold=True)
+    y += 12
+    for title, marks, res, rc in [
+        ("都回了", (True, True, True), "回复提案者 Applied", GREEN),
+        ("rank 1 没回", (True, False, True), "rank 1 判 Offline，照样提交、不回滚，回复 AppliedWithDroppedRanks", RED),
+    ]:
+        for k, ok in enumerate(marks):
+            c = GREEN if ok else RED
+            f.rect(x + k * 128, y, 120, 28, stroke=c, fill=SOFT[c], rx=5)
+            f.text(x + k * 128 + 60, y + 19, f"rank {k}：" + ("已回" if ok else "20 s 没回"), size=12, fill=c,
+                   anchor="middle", bold=True)
+        f.arrow([(x + 380, y + 14), (x + 410, y + 14)], rc)
+        f.text(x + 420, y + 19, res, size=13, fill=rc, bold=True)
+        y += 38
+    y += 14
+    y = note(f, x, y, "被停用的 rank 也要回执：它知道自己出局，才不会继续往别人的缓冲区里写。激活要求目标已声明就绪；join 和 activate 可以并发发起，activate 先到就排队。")
     finish(f, yl, y)
 
 

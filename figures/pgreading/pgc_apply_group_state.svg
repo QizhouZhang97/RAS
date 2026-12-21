@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1038" viewBox="0 0 1480 1038" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1132" viewBox="0 0 1480 1132" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">applyGroupState()：成员变化怎么落到正在运行的数据面</title>
 <desc id="desc">在 Agent 的执行线程上被调用。输入是 Coordinator 的一份 GroupView，输出是本地的 TransferGroupMeta。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="1038" fill="#ffffff"/>
+<rect width="1480" height="1132" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">applyGroupState()：成员变化怎么落到正在运行的数据面</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">在 Agent 的执行线程上被调用。输入是 Coordinator 的一份 GroupView，输出是本地的 TransferGroupMeta。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
@@ -60,95 +60,123 @@
 <rect x="884" y="212" width="38" height="30" rx="5" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
 <text x="903.0" y="233" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">1</text>
 <text x="940" y="234" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">计数器</text>
-<text x="994" y="234" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">rank 0：taskCount 2，轮次 [1,1]</text>
-<text x="1224" y="234" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1：taskCount 1，轮次 [1,0]</text>
-<text x="610" y="274" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">激活时怎么处理计数器（rank 0 ‖ rank 1，各是 taskCount / 轮次）</text>
-<rect x="610" y="288" width="150" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="685" y="306" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">都不清</text>
-<text x="776" y="306" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">2 / [1,1]  ‖  1 / [1,0]</text>
-<text x="1030" y="306" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">rank 0 用前半块，rank 1 用后半块，互相等不到，卡死</text>
-<rect x="610" y="326" width="150" height="26" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="685" y="344" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">只清 taskCount</text>
-<text x="776" y="344" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">0 / [1,1]  ‖  0 / [1,0]</text>
-<text x="1030" y="344" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">第 1 次碰巧对上；第 2 次标志编号 1 对 0，卡死</text>
-<rect x="610" y="364" width="150" height="26" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="685" y="382" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">两个都清（源码）</text>
-<text x="776" y="382" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">0 / [0,0]  ‖  0 / [0,0]</text>
-<text x="1030" y="382" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">半块和编号每次都一致</text>
-<text x="610" y="418" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">已读计数 halfReads 不清零：rank 0 归零前把旧轮次 [1,1] 交接给 rank 1，rank 1 读到 rank 0 的已读计数不小于它才</text>
-<text x="610" y="440" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">开始写。</text>
-<circle cx="623" cy="482" r="13" fill="#1f2937"/>
-<text x="623" y="487" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="488" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">轮次计数的规则：加入归零，离开不归零</text>
-<text x="610" y="540" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">加入</text>
-<rect x="660" y="520" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="735.0" y="539.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 0 轮次 [1, 1]</text>
-<rect x="820" y="520" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="895.0" y="539.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 1 轮次 [1, 0]</text>
-<polygon points="1030.0,535.0 1019.0,540.0 1019.0,530.0" fill="#059669"/>
-<path d="M970.0 535.0 L1022.0 535.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1030" y="520" width="150" height="30" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1105.0" y="539.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">都是 [0, 0]</text>
-<text x="1194" y="540" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">全组一起归零，旧值交接给新人</text>
-<text x="610" y="582" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">离开</text>
-<rect x="660" y="562" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="735.0" y="581.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 0 轮次 [8, 7]</text>
-<rect x="820" y="562" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="895.0" y="581.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 1 轮次 [7, 7]</text>
-<polygon points="1030.0,577.0 1019.0,582.0 1019.0,572.0" fill="#6b7280"/>
-<path d="M970.0 577.0 L1022.0 577.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1030" y="562" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1105.0" y="581.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">保持不动</text>
-<text x="1194" y="582" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">视图落在两片之间，可差一轮</text>
-<text x="610" y="620" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">taskCount 不同：成员表或模式一变就清零，加入和离开都清。</text>
-<circle cx="623" cy="662" r="13" fill="#1f2937"/>
-<text x="623" y="667" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="668" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">成员表：同一份视图，不同模式写出不同结果</text>
-<rect x="610" y="700" width="380" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="624" y="726" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">GroupView（rank 1 登记后、激活前）</text>
-<text x="624" y="752" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank_order = [0, 1]</text>
-<text x="624" y="776" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">members：rank 0 = Active，rank 1 = Inactive</text>
-<polygon points="1080.0,728.0 1069.0,733.0 1069.0,723.0" fill="#059669"/>
-<path d="M990.0 728.0 L1072.0 728.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1080.0,790.0 1068.2,792.5 1070.3,782.7" fill="#6b7280"/>
-<path d="M990.0 770.0 L1072.2 788.3" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1090" y="714" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0：Normal</text>
-<rect x="1090" y="722" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1109.0" y="743" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="1132" y="722" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1151.0" y="743" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
-<text x="1190" y="743" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">照抄视图</text>
-<text x="1090" y="778" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1：Isolated</text>
-<rect x="1090" y="786" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1109.0" y="807" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
-<rect x="1132" y="786" width="38" height="30" rx="5" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
-<text x="1151.0" y="807" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">1</text>
-<text x="1190" y="807" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">不看视图，只有自己</text>
-<text x="610" y="846" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">视图里自己是 Active 才进 Normal；否则模式不变，Isolated 和 Quiescing 的成员表固定为“只有自己”。</text>
-<circle cx="623" cy="888" r="13" fill="#1f2937"/>
-<text x="623" y="893" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
-<text x="646" y="894" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">发布顺序：数据在前，epoch 和模式在后</text>
-<rect x="610" y="926" width="125" height="38" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="672.5" y="949.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">成员表</text>
-<rect x="751" y="926" width="125" height="38" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="813.5" y="949.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">地址、rank 状态</text>
-<polygon points="751.0,945.0 740.0,950.0 740.0,940.0" fill="#6b7280"/>
-<path d="M735.0 945.0 L743.0 945.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="892" y="926" width="125" height="38" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="954.5" y="949.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">activeSize</text>
-<polygon points="892.0,945.0 881.0,950.0 881.0,940.0" fill="#6b7280"/>
-<path d="M876.0 945.0 L884.0 945.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1033" y="926" width="125" height="38" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1095.5" y="949.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">镜像数组</text>
-<polygon points="1033.0,945.0 1022.0,950.0 1022.0,940.0" fill="#6b7280"/>
-<path d="M1017.0 945.0 L1025.0 945.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1174" y="926" width="125" height="38" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1236.5" y="949.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">epoch</text>
-<polygon points="1174.0,945.0 1163.0,950.0 1163.0,940.0" fill="#6b7280"/>
-<path d="M1158.0 945.0 L1166.0 945.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1315" y="926" width="125" height="38" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1377.5" y="949.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">模式</text>
-<polygon points="1315.0,945.0 1304.0,950.0 1304.0,940.0" fill="#6b7280"/>
-<path d="M1299.0 945.0 L1307.0 945.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="992" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">函数不加锁。看到新 epoch 的线程应当读到完整的新成员表；模式一变成 Normal，checkOpState 就放行全组通信。</text>
+<text x="994" y="226" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0：taskCount 2，轮次 前 1 · 后 1</text>
+<text x="994" y="246" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1：taskCount 1，轮次 前 1 · 后 0</text>
+<text x="610" y="278" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">激活之后两个 rank 各自往哪半块写、标志带几号（taskCount 的奇偶选半块，那半块的轮次就是标志编号）：</text>
+<text x="770" y="304" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">激活后第 1 次 all_reduce</text>
+<text x="829" y="322" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<text x="953" y="322" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<text x="1110" y="304" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">第 2 次</text>
+<text x="1169" y="322" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<text x="1293" y="322" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<rect x="610" y="332" width="146" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="683" y="351" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">都不清</text>
+<rect x="770" y="332" width="118" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="829" y="351" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">前半 · 1 号</text>
+<rect x="894" y="332" width="118" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="953" y="351" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">后半 · 0 号</text>
+<text x="1020" y="351" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">对不上</text>
+<text x="1110" y="351" font-size="13" fill="#dc2626" text-anchor="start" font-weight="normal">第 1 次就互相等不到，卡死</text>
+<rect x="610" y="370" width="146" height="28" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="683" y="389" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">只清 taskCount</text>
+<rect x="770" y="370" width="118" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="829" y="389" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">前半 · 1 号</text>
+<rect x="894" y="370" width="118" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="953" y="389" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">前半 · 1 号</text>
+<text x="1020" y="389" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">一致</text>
+<rect x="1110" y="370" width="118" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1169" y="389" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">后半 · 1 号</text>
+<rect x="1234" y="370" width="118" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1293" y="389" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">后半 · 0 号</text>
+<text x="1360" y="389" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">对不上</text>
+<rect x="610" y="408" width="146" height="28" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="683" y="427" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">两个都清（源码）</text>
+<rect x="770" y="408" width="118" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="829" y="427" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">前半 · 0 号</text>
+<rect x="894" y="408" width="118" height="28" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="953" y="427" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">前半 · 0 号</text>
+<text x="1020" y="427" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">一致</text>
+<rect x="1110" y="408" width="118" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1169" y="427" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">后半 · 0 号</text>
+<rect x="1234" y="408" width="118" height="28" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1293" y="427" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">后半 · 0 号</text>
+<text x="1360" y="427" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">一致</text>
+<text x="610" y="468" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">对不上 = 我写的半块或编号不是对方在等的，对方又活着，所以不会判失败，一直等下去。</text>
+<text x="610" y="490" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">已读计数不清零：rank 0 归零前把旧轮次（前 1 · 后 1）交接给 rank 1，rank 1 读到 rank 0 的已读计数不小于它才开始写。</text>
+<circle cx="623" cy="532" r="13" fill="#1f2937"/>
+<text x="623" y="537" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="538" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">轮次计数的规则：加入归零，离开不归零</text>
+<text x="610" y="590" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">加入</text>
+<rect x="660" y="570" width="170" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="745.0" y="589.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 0：前 1 · 后 1</text>
+<rect x="840" y="570" width="170" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="925.0" y="589.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 1：前 1 · 后 0</text>
+<polygon points="1060.0,585.0 1049.0,590.0 1049.0,580.0" fill="#059669"/>
+<path d="M1010.0 585.0 L1052.0 585.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1060" y="570" width="150" height="30" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1135.0" y="589.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">都是 前 0 · 后 0</text>
+<text x="1222" y="590" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">全组在同一版视图上一起归零</text>
+<text x="610" y="632" font-size="14" fill="#dc2626" text-anchor="start" font-weight="bold">离开</text>
+<rect x="660" y="612" width="170" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="745.0" y="631.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 0：前 8 · 后 7</text>
+<rect x="840" y="612" width="170" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="925.0" y="631.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 1：前 7 · 后 7</text>
+<polygon points="1060.0,627.0 1049.0,632.0 1049.0,622.0" fill="#6b7280"/>
+<path d="M1010.0 627.0 L1052.0 627.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1060" y="612" width="150" height="30" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1135.0" y="631.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">保持不动</text>
+<text x="1222" y="632" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 被摘，幸存者不归零</text>
+<text x="610" y="670" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">摘除 rank 3 的视图到达时，rank 0 已经开始了下一片，rank 1 还没有（差的这一轮马上会补上）。这时各自归零，反而一个</text>
+<text x="610" y="692" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">从 0 数、一个从 1 数。</text>
+<text x="610" y="714" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">taskCount 不同：成员表或模式一变就清零，加入和离开都清。</text>
+<circle cx="623" cy="756" r="13" fill="#1f2937"/>
+<text x="623" y="761" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="762" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">成员表：同一份视图，不同模式写出不同结果</text>
+<rect x="610" y="794" width="380" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="624" y="820" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">GroupView（rank 1 登记后、激活前）</text>
+<text x="624" y="846" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank_order = [0, 1]</text>
+<text x="624" y="870" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">members：rank 0 = Active，rank 1 = Inactive</text>
+<polygon points="1080.0,822.0 1069.0,827.0 1069.0,817.0" fill="#059669"/>
+<path d="M990.0 822.0 L1072.0 822.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1080.0,884.0 1068.2,886.5 1070.3,876.7" fill="#6b7280"/>
+<path d="M990.0 864.0 L1072.2 882.3" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1090" y="808" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0：Normal</text>
+<rect x="1090" y="816" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1109.0" y="837" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1132" y="816" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1151.0" y="837" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1190" y="837" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">照抄视图</text>
+<text x="1090" y="872" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1：Isolated</text>
+<rect x="1090" y="880" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1109.0" y="901" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1132" y="880" width="38" height="30" rx="5" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
+<text x="1151.0" y="901" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">1</text>
+<text x="1190" y="901" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">不看视图，只有自己</text>
+<text x="610" y="940" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">视图里自己是 Active 才进 Normal；否则模式不变，Isolated 和 Quiescing 的成员表固定为“只有自己”。</text>
+<circle cx="623" cy="982" r="13" fill="#1f2937"/>
+<text x="623" y="987" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="646" y="988" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">发布顺序：数据在前，epoch 和模式在后</text>
+<rect x="610" y="1020" width="125" height="38" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="672.5" y="1043.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">成员表</text>
+<rect x="751" y="1020" width="125" height="38" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="813.5" y="1043.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">地址、rank 状态</text>
+<polygon points="751.0,1039.0 740.0,1044.0 740.0,1034.0" fill="#6b7280"/>
+<path d="M735.0 1039.0 L743.0 1039.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="892" y="1020" width="125" height="38" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="954.5" y="1043.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">activeSize</text>
+<polygon points="892.0,1039.0 881.0,1044.0 881.0,1034.0" fill="#6b7280"/>
+<path d="M876.0 1039.0 L884.0 1039.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1033" y="1020" width="125" height="38" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1095.5" y="1043.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">镜像数组</text>
+<polygon points="1033.0,1039.0 1022.0,1044.0 1022.0,1034.0" fill="#6b7280"/>
+<path d="M1017.0 1039.0 L1025.0 1039.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1174" y="1020" width="125" height="38" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1236.5" y="1043.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">epoch</text>
+<polygon points="1174.0,1039.0 1163.0,1044.0 1163.0,1034.0" fill="#6b7280"/>
+<path d="M1158.0 1039.0 L1166.0 1039.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1315" y="1020" width="125" height="38" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1377.5" y="1043.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">模式</text>
+<polygon points="1315.0,1039.0 1304.0,1044.0 1304.0,1034.0" fill="#6b7280"/>
+<path d="M1299.0 1039.0 L1307.0 1039.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="1086" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">函数不加锁。看到新 epoch 的线程应当读到完整的新成员表；模式一变成 Normal，checkOpState 就放行全组通信。</text>
 </svg>

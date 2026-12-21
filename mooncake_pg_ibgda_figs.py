@@ -342,79 +342,128 @@ def fig_ring():
 # ---------------------------------------------------------------- view change
 
 def fig_view():
-    f = Fig("pgi_view", W, 100, "视图怎么进到 kernel 里",
-            "rank 3 接回来。两样东西要换：到 rank 3 的 RDMA 连接（整个进程一份），和这个组的 Ring 计划（每组一份）。epoch 的数字是举例。")
+    f = Fig("pgi_view", W, 100, "epoch 6 的视图怎么进到 kernel 里",
+            "接着上一张图：rank 3 被激活。每个 rank 的设备运行时把视图变成一份 Ring 计划，kernel 在下一次 all_reduce 开头换上。")
     y = 128
+    f.text(X0, y, "① Ring 怎么变：按座位号排一圈，只算 Active 的 rank", size=16, bold=True)
+    y += 18
 
-    def chain(y, title, c, steps, note):
-        f.text(X0, y, title, size=16, bold=True)
-        y += 16
-        n = len(steps)
-        gap = 24
-        bw = (FW - (n - 1) * gap) / n
-        for k, (hd, lines, who) in enumerate(steps):
-            x = X0 + k * (bw + gap)
-            f.text(x + bw / 2, y + 14, who, size=12, fill=MUTED, anchor="middle")
-            f.box(x, y + 22, bw, 84, hd, lines, color=c, head_size=14, line_size=12)
+    def ring(x, title, ranks, c, new=None):
+        f.text(x, y + 14, title, size=14, fill=c, bold=True)
+        bw, gap = 96, 34
+        for k, r in enumerate(ranks):
+            xx = x + k * (bw + gap)
+            hot = r == new
+            f.rect(xx, y + 26, bw, 40, stroke=c, fill=SOFT[c], rx=8, sw=3 if hot else 1.8)
+            f.text(xx + bw / 2, y + 52, "rank %d" % r, size=14, fill=c, anchor="middle", bold=True)
             if k:
-                f.arrow([(x - gap, y + 64), (x, y + 64)], MUTED)
-        y += 126
-        return para(f, X0, y, note, FW, size=14, gap=22)
+                f.arrow([(xx - gap, y + 46), (xx, y + 46)], c)
+        x_last = x + (len(ranks) - 1) * (bw + gap) + bw / 2
+        f.arrow([(x_last, y + 66), (x_last, y + 88), (x + bw / 2, y + 88), (x + bw / 2, y + 66)], c)
+        f.text((x + bw / 2 + x_last) / 2, y + 106, "最后一个的后继是第一个", size=12, fill=MUTED, anchor="middle")
 
-    y = chain(y, "① 连接：rank 3 的新进程带来新的地址和 QP 号", ORANGE, [
-        ("上报端点", ["显存地址、rkey", "每个 QP 的编号"], "rank 3 的 Agent"),
-        ("出一份快照", ["所有在线 rank 的端点", "带版本号，推给大家"], "Coordinator"),
-        ("让 kernel 停一下", ["正在跑的等它跑完", "新来的停在入口"], "每个 rank 的 Agent"),
-        ("连 QP，换路由表", ["到 rank 3 的 QP 先重置", "再按新编号连上"], "同上"),
-        ("放行，回执", ["20 s 内没回执", "按掉线处理"], "同上"),
-    ], "所有参与者都回执（或被判掉线）后，Coordinator 才把 rank 3 的设备链路算作通的；链路不通的 rank 不会被判为健康。"
-       "停在故障恢复里等裁决的 kernel 也会应答暂停，不用等它退出；主机等暂停最多 30 s。")
-    y += 20
-    y = chain(y, "② 计划：这个组的 Ring 里多了一个人", GREEN, [
-        ("新视图到了", ["epoch 9：rank 0–3 活跃"], "Coordinator → Agent"),
-        ("算出新计划", ["我的前驱、后继是谁", "它们的工作区和信号在哪"], "Communicator（主机）"),
-        ("放进控制信箱", ["计划 + 信号清零 + 进度清零", "打包成一次更新"], "同上"),
-        ("取出来，换上", ["下一个 all_reduce 的 kernel", "一开始就做"], "kernel"),
-        ("和邻居对视图号", ["互相写 epoch = 9", "对上了才开始传数据"], "kernel ↔ 邻居的 kernel"),
-    ], "主机不直接改 kernel 用的数据，只往信箱里放；kernel 在两次 all_reduce 之间自己换，所以不会换到一半。"
-       "连续来几个视图，信箱里只留最新的。")
-    y += 24
+    ring(X0, "epoch 5：rank 0、1、2", [0, 1, 2], MUTED)
+    ring(X0 + 620, "epoch 6：rank 0、1、2、3", [0, 1, 2, 3], GREEN, new=3)
+    y += 132
+    cw4 = (FW - 3 * 16) / 4
+    cards = [("rank 0", "前驱：rank 2 → rank 3", "后继：rank 1（不变）", GREEN),
+             ("rank 1", "前驱：rank 0（不变）", "后继：rank 2（不变）", MUTED),
+             ("rank 2", "前驱：rank 1（不变）", "后继：rank 0 → rank 3", GREEN),
+             ("rank 3", "epoch 5 时只有自己", "现在前驱：rank 2，后继：rank 0", GREEN)]
+    for k, (nm, l1, l2, c) in enumerate(cards):
+        x = X0 + k * (cw4 + 16)
+        f.rect(x, y, cw4, 76, stroke=c if c != MUTED else LINE, fill="#ffffff", rx=8)
+        f.text(x + 14, y + 24, nm, size=14, fill=c if c != MUTED else INK, bold=True)
+        f.text(x + 14, y + 46, l1, size=13)
+        f.text(x + 14, y + 66, l2, size=13)
+    y += 96
+    y = para(f, X0, y, "每个 rank 只从前驱收、往后继发。rank 1 的邻居没变，但它也要换计划：计划里带着视图的 epoch。", FW, size=14, gap=22)
+    y += 16
 
-    f.line([(X0, y - 16), (W - 40, y - 16)], LINE)
-    f.text(X0, y + 10, "③ 为什么要对视图号：两边换计划的时刻不一样", size=16, bold=True)
+    f.line([(X0, y - 10), (W - 40, y - 10)], LINE)
+    f.text(X0, y + 16, "② 以 rank 2 为例：主机算计划，放进信箱；kernel 在开头取出来换上", size=16, bold=True)
+    top = y + 34
+    lanes = [("主机：Agent 的执行线程", "在 applyGroupState() 里，调 applyGroupView()", BLUE, 40, 500),
+             ("控制信箱", "每组 1 个；主机内存，映射给 GPU", PURPLE, 590, 300),
+             ("GPU：下一个 all_reduce 的 kernel", "排在用户的流上", GREEN, 940, 500)]
+    L = lanes_header(f, lanes, top, top + 52 + 4 * 80 + 10)
+    step, link = make_step(f, L), make_link(f, L)
+    y = top + 70
+    step(0, y, "1  挑出 Active 的 rank", ["视图 6：rank 0、1、2、3", "rank 2 在其中排第 2 个（从 0 数）"], h=68)
+    y5 = step(2, y, "5  最先到的线程块取出更新", ["其他线程块等它做完", "照更新里的顺序写进显存：先清零，后计划"], h=68)
+    y += 80
+    step(0, y, "2  算 Ring 计划", ["view_epoch = 6，participant_count = 4", "前驱 rank 1，后继 rank 3"], h=68)
+    step(2, y, "6  把 6 写给前驱和后继", ["写到 rank 1、rank 3 显存里的视图号信号", "8 字节的 RDMA WRITE，等写完成"], h=68)
+    y += 80
+    step(0, y, "3  打包成一次更新", ["对端信号的位置 + 传输信号清零", "+ 每个对端的进度清零 + 新计划"], h=68)
+    step(2, y, "7  等 rank 1、rank 3 写来的视图号", ["盯着自己显存里的两个信号，等到 6", "每个最多等 10 s"], h=68)
+    y += 80
+    y4 = step(0, y, "4  放进控制信箱，不等 kernel", ["接着发布 epoch、回 ViewUpdateAck", "上一份还没被取走，就被这一份替换"], h=68)
+    step(2, y, "8  都是 6：开始传数据", ["写不过去、没等到、或写来的比 6 大：", "按那个 rank 出故障处理"], h=68)
+    mx, mw, _ = L[1]
+    f.rect(mx + 30, y4 - 30, mw - 60, 60, stroke=PURPLE, fill=SOFT[PURPLE], rx=8)
+    f.text(mx + mw / 2, y4 - 6, "一份更新", size=14, fill=PURPLE, anchor="middle", bold=True)
+    f.text(mx + mw / 2, y4 + 16, "epoch 6 的计划", size=12, anchor="middle")
+    f.arrow([(L[0][0] + L[0][1], y4), (mx + 30, y4)], BLUE)
+    f.arrow([(mx + mw - 30, y4 - 14), (mx + mw - 6, y4 - 14), (mx + mw - 6, y5), (L[2][0], y5)], GREEN)
+    f.text(mx + mw - 14, (y4 + y5) / 2, "下一次 all_reduce", size=12, fill=GREEN, anchor="end", bold=True)
+    f.text(mx + mw - 14, (y4 + y5) / 2 + 18, "开头来取", size=12, fill=GREEN, anchor="end", bold=True)
+    y += 68 + 34
+    y = para(f, X0, y, "主机从不直接改 kernel 正在用的数据，只往信箱里放；只有 kernel 在开头换，而同一个 Context 里同一时刻只有一个 all_reduce kernel。"
+             "所以计划不会换到一半。", FW, size=14, gap=22)
+    y = para(f, X0, y, "第 6–8 步每次 all_reduce 都做，不只是换计划的那一次。两个 rank 换计划的时刻不一样：一边已经是 6、另一边还是 5，"
+             "已经是 6 的那边最多等 10 s，等对方也写来 6；还是 5 的那边如果看到 6，按故障处理。", FW, size=14, gap=22)
+    y += 18
+
+    f.line([(X0, y - 10), (W - 40, y - 10)], LINE)
+    f.text(X0, y + 16, "③ 前面几版视图各换了什么计划", size=16, bold=True)
+    y += 34
+    tx = [X0, X0 + 150, X0 + 790]
+    for x, t in zip(tx, ("视图", "rank 0、1、2 的计划", "rank 3 的计划")):
+        f.text(x, y, t, size=13, fill=MUTED, bold=True)
+    y += 10
+    for nm, a1, a2, b1, b2 in [
+            ("epoch 3、4、5", "Ring 不变：3 个人，rank 0 → 1 → 2 → 0", "但每一版都重发计划：view_epoch 跟着变，信号和进度清零",
+             "只有自己：participant_count = 1", "all_reduce 把输入拷到输出；不和任何人对视图号"),
+            ("epoch 6", "4 个人，rank 0 → 1 → 2 → 3 → 0", "view_epoch = 6，信号和进度清零",
+             "4 个人，前驱 rank 2，后继 rank 0", "view_epoch = 6，信号和进度清零")]:
+        f.rect(X0, y, FW, 58, stroke=LINE, fill="#ffffff", rx=8)
+        f.text(tx[0] + 14, y + 35, nm, size=14, bold=True)
+        f.text(tx[1], y + 24, a1, size=13, bold=True)
+        f.text(tx[1], y + 45, a2, size=13)
+        f.text(tx[2], y + 24, b1, size=13, bold=True)
+        f.text(tx[2], y + 45, b2, size=13)
+        y += 66
+    y += 12
+    y = para(f, X0, y, "rank 3 在激活前后用的是同一个 kernel，变的只是它读到的计划。", FW, size=14, gap=22)
+    y += 18
+
+    f.line([(X0, y - 10), (W - 40, y - 10)], LINE)
+    f.text(X0, y + 16, "④ 前提：到 rank 3 的 RDMA 连接在这之前已经装好（进程级的事，不在 GroupView 里）", size=16, bold=True)
     y += 30
-    cw2 = (FW - 40) / 2
-    f.rect(X0, y, cw2, 150, stroke=GREEN, fill="#ffffff", rx=10)
-    f.text(X0 + 16, y + 28, "两边都换好了", size=15, fill=GREEN, bold=True)
-    f.box(X0 + 16, y + 46, 200, 84, "rank 2", ["计划 epoch 9", "信号、进度都是 0"], color=GREEN, head_size=14, line_size=12)
-    f.box(X0 + cw2 - 216, y + 46, 200, 84, "rank 3", ["计划 epoch 9", "信号、进度都是 0"], color=GREEN, head_size=14,
-          line_size=12)
-    f.arrow([(X0 + 216, y + 76), (X0 + cw2 - 216, y + 76)], GREEN)
-    f.arrow([(X0 + cw2 - 216, y + 104), (X0 + 216, y + 104)], GREEN)
-    f.text(X0 + cw2 / 2, y + 68, "9", size=15, fill=GREEN, anchor="middle", bold=True)
-    f.text(X0 + cw2 / 2, y + 124, "9", size=15, fill=GREEN, anchor="middle", bold=True)
-    f.text(X0 + cw2 / 2, y + 96, "相等，开始传", size=13, fill=GREEN, anchor="middle", bold=True)
-    x2 = X0 + cw2 + 40
-    f.rect(x2, y, cw2, 150, stroke=RED, fill="#ffffff", rx=10)
-    f.text(x2 + 16, y + 28, "rank 3 还没换", size=15, fill=RED, bold=True)
-    f.box(x2 + 16, y + 46, 200, 84, "rank 2", ["计划 epoch 9", "等 rank 3 写来 9"], color=GREEN, head_size=14, line_size=12)
-    f.box(x2 + cw2 - 216, y + 46, 200, 84, "rank 3", ["计划还是 epoch 8", "或者还没开始"], color=RED, head_size=14,
-          line_size=12)
-    f.arrow([(x2 + 216, y + 76), (x2 + cw2 - 216, y + 76)], GREEN)
-    f.arrow([(x2 + cw2 - 216, y + 104), (x2 + 216, y + 104)], RED, dash=True)
-    f.text(x2 + cw2 / 2, y + 68, "9", size=15, fill=GREEN, anchor="middle", bold=True)
-    f.text(x2 + cw2 / 2, y + 124, "9 一直没来", size=13, fill=RED, anchor="middle", bold=True)
-    y += 176
-    y = para(f, X0, y, "右边的情况：rank 2 一直等 rank 3 写来的视图号到 9。10 s 内等到了就照常开始；等不到，或者写来的比 9 还大，"
-             "这一次 all_reduce 就按“rank 3 出故障”处理，不会拿旧的计数去传数据。"
-             "信号和进度在换计划时一起清零，所以对上视图号之后，两边都从 0 开始数。",
-             FW, size=15, gap=24)
-    y = para(f, X0, y + 2, "代码：路由安装（src/device_comm/device_transfer/transfer_service.cpp:679–723、"
-             "…/rdma_route/rdma_route.cpp:170–269）；快照（src/control_plane/coordinator.cpp:1021–1098）；"
-             "applyGroupView 和打包发布（src/device_comm/device_collective/device_collective.cpp:232–262、469–528）；"
-             "清零（…/protocols/simple/simple_resources.cpp:143–152）；对视图号"
-             "（include/device_comm/device_collective/device_collective_kernel.cuh:38–84）。", FW, size=13, fill=MUTED,
-             gap=20)
+    steps = [("注册 Agent", ["带上设备传输端点：显存区域", "的地址和大小、各路由的连接信息"], "rank 3 的进程启动时"),
+             ("出一份端点快照", ["所有没掉线的 rank 的端点", "带版本号，推给它们"], "Coordinator"),
+             ("让 kernel 停一下", ["正在跑的等它跑完", "新来的停在入口"], "每个 rank 的 Agent"),
+             ("连 QP，换路由表", ["按快照连上到 rank 3 的 QP", "然后放行 kernel"], "同上"),
+             ("回执", ["都回执了，rank 3 的", "设备链路才算通"], "同上 → Coordinator")]
+    n = len(steps)
+    gap = 24
+    bw = (FW - (n - 1) * gap) / n
+    for k, (hd, lines, who) in enumerate(steps):
+        x = X0 + k * (bw + gap)
+        f.text(x + bw / 2, y + 14, who, size=12, fill=MUTED, anchor="middle")
+        f.box(x, y + 22, bw, 80, hd, lines, color=ORANGE, head_size=14, line_size=12)
+        if k:
+            f.arrow([(x - gap, y + 62), (x, y + 62)], MUTED)
+    y += 126
+    y = para(f, X0, y, "这是上一张图里 epoch 6 能被批准的条件之一：设备链路没装好的 rank 不算和别人互通。20 s 内没回执的 rank 按掉线处理。", FW, size=14,
+             gap=22)
+    y = para(f, X0, y + 2, "代码：applyGroupView、挑 Active 的 rank、打包发布（src/device_comm/device_collective/device_collective.cpp:232–262、406–467、469–528）；"
+             "算 Ring 计划（…/algorithms/ring/ring_all_reduce.cpp:54–84）；清零（…/protocols/simple/simple_resources.cpp:143–152）；"
+             "kernel 开头取更新、对视图号（include/device_comm/device_collective/device_collective_kernel.cuh:86–102、38–84）；"
+             "信箱的替换规则（include/device_comm/device_utils/h2d_request_slot_types.h:17–39）；"
+             "端点快照和设备链路（src/control_plane/coordinator.cpp:1021–1098）；装端点（src/device_comm/device_transfer/transfer_service.cpp:679–723）。",
+             FW, size=13, fill=MUTED, gap=20)
     finish(f, y - 14)
 
 

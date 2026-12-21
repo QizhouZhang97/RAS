@@ -323,88 +323,101 @@ def fig_communicator():
 # ---------------------------------------------------------------- 5.6 applyGroupState
 
 def fig_group_view():
-    f = start("pgc_group_view", "GroupView：成员变化怎么下发、怎么落地",
-              "成员的任何变化，都是 Coordinator 改一份 GroupView 再整份推下来。例子：rank 3 接回之后的那一份，epoch 的数字是举例。")
-    yl = filemap(f, 160, "include/control_plane/control_types.h", 325, [
-        (229, 235, "成员状态 GroupMemberState", BLUE),
-        (238, 259, "GroupMember：状态、端点、偏好的后端", BLUE),
-        (271, 275, "组状态 GroupStatus", MUTED),
-        (293, 307, "GroupView", ORANGE),
-    ], 3.0)
-    yl = filemap(f, yl, "src/mooncake_communicator.cpp", 2045, [
-        (1774, 1778, "applyGroupState() 从这里开始，到 2006", PURPLE),
-        (1780, 1784, "视图比已有的旧：直接丢弃", MUTED),
-        (1802, 1807, "决定模式：自己是 Active 就进 Normal", ORANGE),
-        (1813, 1817, "决定后端：按视图里选的", ORANGE),
-        (1841, 1848, "算 activeSize", MUTED),
-        (1898, 1918, "写成员表 activeRanks", GREEN),
-        (1930, 1954, "rank_order、端点、rank 状态", BLUE),
-        (1958, 1958, "发布 activeSize", GREEN),
-        (1960, 1972, "交给设备运行时", PURPLE),
-        (1977, 1992, "更新调用方的镜像数组", MUTED),
-        (1999, 2001, "发布 epoch", PURPLE),
-        (2003, 2005, "发布模式", PURPLE),
-    ], 3.0)
-    f.text(MAP_X, yl, "跳过的 1850–1893、1923–1928 是 legacy 路径的计数器，不讲。", size=14, fill=MUTED)
-    yl += 26
-    f.text(MAP_X, yl, "下发：src/control_plane/agent_host.cpp:483–500、808。", size=14, fill=MUTED)
-    yl += 30
+    f = Fig("pgc_group_view", W, 100, "GroupView：扩容时视图怎么变，各个组件怎么配合",
+            "例子：rank 0、1、2 建的组，容量 5；rank 3 是新进程，扩容进来。这个例子里座位号和 global rank 相同。")
+    X = 40
+    y = head(f, X, 136, 1, "视图的 5 个版本：谁做了什么，Coordinator 改了哪一格")
+    cx = [X, X + 76, X + 396, X + 716, X + 846]          # epoch, trigger, coordinator, rank_order, members
+    cellw = 106
+    for x, t in zip(cx, ("epoch", "谁做了什么", "Coordinator 里的函数，改了什么", "rank_order", "members：每个 rank 的成员状态")):
+        f.text(x, y, t, size=13, fill=MUTED, bold=True)
+    for k in range(5):
+        f.text(cx[4] + k * cellw + (cellw - 8) / 2, y + 18, "rank %d" % k, size=12, fill=MUTED, anchor="middle")
+    y += 28
+    A, I, WA, N = "Active", "Inactive", "AwaitingActivation", "None"
+    rows = [
+        (2, ("建组完成", "rank 0、1、2 都回执了初始视图"), ("commitBarrier", "组状态改成 Ready"), "[0, 1, 2]",
+         [(A, ""), (A, ""), (A, ""), (N, ""), (N, "")], None),
+        (3, ("rank 3 建 Communicator", "AgentHost 发 registerGroup（扩展方式）"), ("processGroupRegistration", "rank_order 变长；rank 3：None → Inactive"),
+         "[0, 1, 2, 3]", [(A, ""), (A, ""), (A, ""), (I, "还没有端点"), (N, "")], 3),
+        (4, ("rank 3 建 Communicator（续）", "AgentHost 发 publishLocalEndpoint"), ("handlePublishEndpoint", "记下 rank 3 在这个组里的端点"),
+         "[0, 1, 2, 3]", [(A, ""), (A, ""), (A, ""), (I, "有端点了"), (N, "")], 3),
+        (5, ("rank 3 的应用调 join_group", "AgentHost 发 confirmReadyForActivation"), ("handleConfirmReadyForActivation", "rank 3：Inactive → AwaitingActivation"),
+         "[0, 1, 2, 3]", [(A, ""), (A, ""), (A, ""), (WA, "有端点"), (N, "")], 3),
+        (6, ("rank 0 的应用调 activate_ranks([3])", "AgentHost 发 proposeViewUpdate"), ("tryAdmitPendingProposals", "rank 3：AwaitingActivation → Active"),
+         "[0, 1, 2, 3]", [(A, ""), (A, ""), (A, ""), (A, "有端点"), (N, "")], 3),
+    ]
+    col = {A: GREEN, I: MUTED, WA: ORANGE, N: MUTED}
+    for ep, trig, coord, order, mem, hot in rows:
+        f.rect(X, y, W - 80, 60, stroke=LINE, fill="#ffffff", rx=8)
+        f.text(cx[0] + 16, y + 38, str(ep), size=24, fill=ORANGE, bold=True)
+        f.text(cx[1], y + 25, trig[0], size=14, bold=True)
+        f.text(cx[1], y + 46, trig[1], size=13, fill=MUTED)
+        f.text(cx[2], y + 25, coord[0], size=14, fill=ORANGE, bold=True)
+        f.text(cx[2], y + 46, coord[1], size=13)
+        f.text(cx[3], y + 36, order, size=14, bold=ep == 3)
+        for k, (st, extra) in enumerate(mem):
+            c = col[st]
+            x = cx[4] + k * cellw
+            f.rect(x, y + 8, cellw - 8, 44, stroke=c if st != N else LINE, fill=SOFT[c] if st in (A, WA) else "#f3f4f6",
+                   rx=6, dash=st == N, sw=3 if k == hot else 1.6)
+            if extra:
+                f.text(x + (cellw - 8) / 2, y + 27, st if st != WA else "AwaitingActiv.", size=11 if st == WA else 12, fill=c, anchor="middle", bold=True)
+                f.text(x + (cellw - 8) / 2, y + 44, extra, size=11, anchor="middle")
+            else:
+                f.text(x + (cellw - 8) / 2, y + 35, st, size=12, fill=c, anchor="middle", bold=st != N)
+        y += 68
+    y += 14
+    y = note(f, X, y, "每改一次，epoch 加 1，整份视图推给这个组里所有注册过的 rank（状态不是 None 的）：epoch 2 推给 rank 0、1、2，epoch 3 起也推给 rank 3。"
+             "粗框是这一版改动的那一格。", width=W - 80)
+    y = note(f, X, y, "视图里还有：组状态 status（这 5 版都是 Ready）、选定的 GPU 后端、按字节数选算法的表、auto_deactivate、容量 max_group_size = 5。AwaitingActiv. 是 AwaitingActivation 的缩写。", width=W - 80,
+             fill=MUTED)
 
-    x = RX
-    y = 140
-    y = head(f, x, y + 26, 1, "GroupView 里有什么")
-    rows = [("epoch", "9", "每改一次视图加 1；比本地旧的视图会被丢弃"),
-            ("status", "Ready", "组的阶段：Bootstrapping → BootstrapSyncing → Ready"),
-            ("rank_order", "[0, 1, 2, 3]，容量 5", "座位号 → global rank，只增不减"),
-            ("members", "rank 0–3 = Active", "每个 rank 一项：成员状态、端点、偏好的后端"),
-            ("gpu_collective_backend", "new", "Coordinator 为全组选定的 GPU 后端"),
-            ("all_reduce_algorithm_choices", "≤ N 字节 → 算法", "按字节数选算法的表"),
-            ("auto_deactivate", "true", "出故障时是否由 Coordinator 摘人")]
-    f.rect(x, y, RW, len(rows) * 30 + 12, stroke=ORANGE, fill="#ffffff")
-    for i, (k, v, d) in enumerate(rows):
-        yy = y + 27 + i * 30
-        f.text(x + 16, yy, k, size=14, fill=ORANGE, bold=True)
-        f.text(x + 262, yy, v, size=14, bold=True)
-        f.text(x + 430, yy, d, size=13)
-    y += len(rows) * 30 + 12 + 26
-    y = note(f, x, y, "rank 的健康状态、rank_epoch、“可激活”不在视图里：它们是 world 级的，和视图一起传给 applyGroupState()。")
+    y = head(f, X, y + 28, 2, "同一份视图，每个 rank 的 applyGroupState() 写出什么")
+    lx = [X, X + 150, X + 470, X + 870]
+    for x, t in zip(lx, ("视图", "rank 0、1、2 各自写出", "rank 3 写出", "为什么")):
+        f.text(x, y, t, size=13, fill=MUTED, bold=True)
+    y += 14
+    loc = [("epoch 3、4", "Normal", [1, 1, 1, 0, 0], "Isolated", [0, 0, 0, 1, 0], "rank 3 还没调 join_group：成员表里只有自己"),
+           ("epoch 5", "Normal", [1, 1, 1, 0, 0], "Quiescing", [0, 0, 0, 1, 0], "Quiescing 是 join_group 自己设的，不是视图带来的"),
+           ("epoch 6", "Normal", [1, 1, 1, 1, 0], "Normal", [1, 1, 1, 1, 0], "视图里自己是 Active 就进 Normal，成员表照抄视图")]
+    for nm, m1, v1, m2, v2, why in loc:
+        f.text(lx[0], y + 24, nm, size=14, bold=True)
+        f.text(lx[1], y + 24, m1, size=13, fill=GREEN, bold=True)
+        cells(f, lx[1] + 70, y + 3, v1, GREEN)
+        f.text(lx[2], y + 24, m2, size=13, fill=GREEN if m2 == "Normal" else INK, bold=True)
+        cells(f, lx[2] + 90, y + 3, v2, GREEN if m2 == "Normal" else INK)
+        f.text(lx[3], y + 24, why, size=13)
+        y += 40
+    y += 22
+    y = note(f, X, y, "格子是本地的 active_ranks（座位 0–4），all_reduce 按它决定和谁通信。rank 0、1、2 在 epoch 3、4、5 的成员表不变，但 epoch 照样更新。", width=W - 80)
 
-    y = head(f, x, y + 26, 2, "一份视图走的路")
-    y = chain(f, x, y, [
-        ("Coordinator 改视图", ["epoch 加 1"], ORANGE), ("PushViewUpdate", ["整份视图推给成员"], ORANGE),
-        ("AgentHost", ["在执行线程上处理"], BLUE), ("applyGroupState()", ["写进本组的状态"], PURPLE),
-        ("ViewUpdateAck", ["回执给 Coordinator"], BLUE),
-    ], 152, h=58, gap=16, head_size=13) + 28
-    y = note(f, x, y, "会推视图的地方：注册、发布端点、声明就绪、激活或停用、组状态转换、超时摘人、自动摘除。")
-    y = note(f, x, y, "只有建组同步和激活 / 停用这两类，Coordinator 要等齐回执才算提交（20 s 超时）。")
-    y = note(f, x, y, "退组也加 epoch，但组里还有其他成员时不推。")
-
-    y = head(f, x, y + 26, 3, "applyGroupState()：同一份视图，不同模式写出不同成员表")
-    f.rect(x, y, 380, 96, stroke=ORANGE, fill=SOFT[ORANGE])
-    f.text(x + 14, y + 26, "GroupView（rank 3 重启登记后、激活前）", size=15, fill=ORANGE, bold=True)
-    f.text(x + 14, y + 52, "rank_order = [0, 1, 2, 3]，容量 5", size=13)
-    f.text(x + 14, y + 76, "members：rank 0–2 = Active，rank 3 = Inactive", size=13)
-    f.arrow([(x + 380, y + 28), (x + 470, y + 28)], GREEN)
-    f.arrow([(x + 380, y + 70), (x + 470, y + 90)], MUTED)
-    f.text(x + 480, y + 14, "rank 0：Normal", size=13, fill=GREEN, bold=True)
-    cells(f, x + 480, y + 22, [1, 1, 1, 0, 0], GREEN)
-    f.text(x + 700, y + 43, "照抄视图", size=13)
-    f.text(x + 480, y + 78, "rank 3：Isolated", size=13, bold=True)
-    cells(f, x + 480, y + 86, [0, 0, 0, 1, 0], INK)
-    f.text(x + 700, y + 107, "只有自己", size=13)
-    y += 146
-    y = note(f, x, y, "视图里自己是 Active 才进 Normal；否则模式不变，Isolated 和 Quiescing 的成员表固定为“只有自己”。")
-
-    y = head(f, x, y + 26, 4, "写入顺序：数据在前，epoch 和模式在后")
-    y = chain(f, x, y, [
-        ("成员表、端点", ["写进 TransferGroupMeta"], GREEN),
-        ("交给设备运行时", ["Normal：applyGroupView", "否则：useLocalOnly"], PURPLE),
-        ("镜像数组", ["调用方看到的成员表"], MUTED), ("epoch", ["前面都写完才发布"], PURPLE),
-        ("模式", ["最后发布"], PURPLE),
-    ], 152, h=74, gap=16, head_size=13) + 28
-    y = note(f, x, y, "函数不加锁。看到新 epoch 的线程应当读到完整的新成员表；模式一变成 Normal，checkOpState 就放行全组通信。")
-    y = note(f, x, y, "设备运行时算出 Ring 计划、放进控制信箱，kernel 下一次开头才换上（见下一张图）。同一个 epoch 不会重复清零。")
-    finish(f, yl, y)
+    y = head(f, X, y + 28, 3, "epoch 5 → 6 这一版：从提案到落地，各个组件怎么配合")
+    lanes = [("老成员 rank 0、1、2", GREEN), ("Coordinator（在 rank 0 的进程里）", ORANGE), ("新人 rank 3", BLUE)]
+    y = flow(f, y - 6, lanes, [
+        [(0, "rank 0 的应用线程：activate_ranks([3])", "AgentHost 发 proposeViewUpdate，调用阻塞等结果", [(1, "提案")]),
+         (2, "应用线程：join_group() 还在等", "epoch 5 时就发了 confirmReady，模式 Quiescing", [], "最多 300 s")],
+        [(1, "状态机：tryAdmitPendingProposals", "rank 3 改成 Active，epoch 5 → 6", [(0, "视图 6"), (2, "视图 6")], "等 4 份回执，最多 20 s")],
+        [(0, "AgentHost（执行线程）→ AgentStateMachine", "比本地的视图新才往下传；旧的丢弃", []),
+         (2, "AgentHost（执行线程）→ AgentStateMachine", "比本地的视图新才往下传；旧的丢弃", [])],
+        [(0, "Communicator：applyGroupState()", "成员表 [1,1,1,0,0] → [1,1,1,1,0]", []),
+         (2, "Communicator：applyGroupState()", "Quiescing → Normal；[0,0,0,1,0] → [1,1,1,1,0]", [])],
+        [(0, "DeviceCollectiveRuntime：applyGroupView()", "算新的 Ring 计划，放进控制信箱（见下一张图）", []),
+         (2, "DeviceCollectiveRuntime：applyGroupView()", "算新的 Ring 计划，放进控制信箱（见下一张图）", [])],
+        [(0, "AgentHost：回 ViewUpdateAck", "epoch = 6，applied = true", [(1, "回执 × 3")]),
+         (2, "AgentHost：回 ViewUpdateAck", "之后 join_group() 返回", [(1, "回执")])],
+        [(1, "状态机：commitBarrier", "rank 0、1、2、3 的回执齐了；epoch 不再变", [(0, "Applied，epoch 6")])],
+        [(0, "rank 0 的应用线程：activate_ranks 返回", "此后 all_reduce 在 rank 0–3 之间做", [])],
+    ])
+    y = note(f, X, y + 8, "批准的条件（isActivatableSet）：rank 0–3 都是 Healthy，两两互通（主机链路双向通，设备链路已装好）；rank 3 是 AwaitingActivation 且有端点。"
+             "不满足就留在队列里，20 s 后拒绝。", width=W - 80)
+    y = note(f, X, y, "要回执的是新旧视图里 Active 的 rank。20 s 内没回执的 rank 被判 Offline，变更照样提交。", width=W - 80)
+    y = para(f, X, y + 4, "代码：GroupView（include/control_plane/control_types.h:293–307）；src/control_plane/coordinator.cpp："
+             "processGroupRegistration 1900–1963、handlePublishEndpoint 里加 epoch 的 563–568、handleConfirmReadyForActivation 391–431、"
+             "tryAdmitPendingProposals 1251–1416、isActivatableSet 1485–1510、commitBarrier 2040–2098、computeBarrierAckSet 2163–2173；"
+             "推视图（src/control_plane/coordinator_host.cpp:327–351）；Agent 收视图（src/control_plane/agent_host.cpp:483–500、agent.cpp:216–254）；"
+             "applyGroupState（src/mooncake_communicator.cpp:1774–2006）。上游 3c1cfbf6。", W - 80, size=13, fill=MUTED, gap=20)
+    finish(f, y - 10)
 
 
 # ---------------------------------------------------------------- 5.4 TransferGroupMeta

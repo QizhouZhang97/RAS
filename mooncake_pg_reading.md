@@ -168,13 +168,15 @@ dist.init_process_group(backend="mooncake")
 
 ### 5.6 GroupView：成员变化怎么下发、怎么落地
 
-成员的任何变化（注册、接回、摘除、缩容），都是 Coordinator 改一份 GroupView，再把整份推给组里的成员。Communicator 的 `applyGroupState()` 是视图进入数据面的唯一入口。
+成员的任何变化（注册、接回、摘除、扩容、缩容），都是 Coordinator 改一份 GroupView，再把整份推给组里的成员。Communicator 的 `applyGroupState()` 是视图进入数据面的唯一入口。
 
-![GroupView：成员变化怎么下发、怎么落地](figures/pgreading/pgc_group_view.svg)
+下面用扩容做例子：rank 0、1、2 建的组，rank 3 是新进程。图里的组 epoch 是按 `coordinator.cpp` 里每一处 `view.epoch++` 推出来的，没有实跑；5.11 的两个 world 实验里同样的四步（注册、发布端点、join、激活）实跑出来也是 3、4、5、6。
 
-IBGDA 路径上，`applyGroupState()` 把视图交给设备运行时之后还有一段：视图要变成 Ring 的“计划”，等 kernel 下一次开头换上；rank 3 的新进程带来的 RDMA 连接也要先装好。
+![GroupView：扩容时视图怎么变，各个组件怎么配合](figures/pgreading/pgc_group_view.svg)
 
-![视图怎么进到 kernel 里](figures/pgreading/pgi_view.svg)
+IBGDA 路径上，`applyGroupState()` 的最后一步是把视图交给设备运行时。视图要变成 Ring 的“计划”，等 kernel 下一次开头换上：
+
+![epoch 6 的视图怎么进到 kernel 里](figures/pgreading/pgi_view.svg)
 
 新人在被激活之前（模式是 Isolated 或 Quiescing），拿到的计划里只有自己，`all_reduce` 就是把输入拷到输出。这样在激活前录好的 CUDA Graph，激活后不用重录：kernel 不变，变的只是它读到的计划（`src/mooncake_communicator.cpp:1809-1817`）。
 

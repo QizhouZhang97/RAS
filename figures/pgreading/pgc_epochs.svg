@@ -11,43 +11,43 @@
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">rank_epoch</text>
 <rect x="40" y="177" width="6" height="14" rx="2" fill="#d97706"/>
 <text x="56" y="189" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">coordinator.cpp:198</text>
-<text x="206.32000000000002" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">新会话注册时加 1</text>
+<text x="219.38560000000004" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">新会话注册时加 1</text>
 <rect x="40" y="202" width="6" height="14" rx="2" fill="#d97706"/>
 <text x="56" y="214" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">coordinator.cpp:634、660</text>
-<text x="241.16000000000003" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">核对链路报告</text>
+<text x="257.0128" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">核对链路报告</text>
 <rect x="40" y="227" width="6" height="14" rx="2" fill="#d97706"/>
 <text x="56" y="239" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">link_manager.cpp:177–180</text>
-<text x="242.72000000000003" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧命令丢，新的先拆旧链路</text>
+<text x="258.6976000000001" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧命令丢，新的先拆旧链路</text>
 <rect x="40" y="252" width="6" height="14" rx="2" fill="#d97706"/>
 <text x="56" y="264" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">agent.cpp:144、188</text>
-<text x="197.48000000000002" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧的对端加入、rank 状态推送丢</text>
+<text x="209.83840000000004" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧的对端加入、rank 状态推送丢</text>
 <text x="40" y="296" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">组 epoch</text>
 <rect x="40" y="313" width="6" height="14" rx="2" fill="#2563eb"/>
 <text x="56" y="325" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">agent.cpp:234</text>
-<text x="162.64000000000001" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">比已有的旧就丢</text>
+<text x="172.21120000000002" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">比已有的旧就丢</text>
 <rect x="40" y="338" width="6" height="14" rx="2" fill="#2563eb"/>
-<text x="56" y="350" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_communicator.cpp:1780</text>
-<text x="286.40000000000003" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">再挡一次</text>
+<text x="56" y="350" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_communicator.cpp:1781</text>
+<text x="305.87200000000007" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">再挡一次</text>
 <rect x="40" y="363" width="6" height="14" rx="2" fill="#2563eb"/>
 <text x="56" y="375" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">p2p_proxy.cpp:300、771</text>
-<text x="226.60000000000002" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">重置前发的 credit 丢掉</text>
+<text x="241.28800000000004" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">重置前发的 credit 丢掉</text>
 <text x="40" y="407" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">endpoint_epoch</text>
 <rect x="40" y="424" width="6" height="14" rx="2" fill="#059669"/>
 <text x="56" y="436" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">coordinator.cpp:563</text>
-<text x="206.32000000000002" y="436" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">公布地址时加 1</text>
+<text x="219.38560000000004" y="436" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">公布地址时加 1</text>
 <rect x="40" y="449" width="6" height="14" rx="2" fill="#059669"/>
 <text x="56" y="461" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">agent.cpp:39–60</text>
-<text x="177.20000000000002" y="461" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">新旧视图不同就刷新地址</text>
+<text x="187.93600000000004" y="461" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">新旧视图不同就刷新地址</text>
 <text x="40" y="493" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">通信轮次</text>
 <rect x="40" y="510" width="6" height="14" rx="2" fill="#7c3aed"/>
 <text x="56" y="522" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_worker.cuh:60–75</text>
-<text x="250.00000000000003" y="522" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标志里的 tag</text>
+<text x="266.56000000000006" y="522" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标志里的 tag</text>
 <rect x="40" y="535" width="6" height="14" rx="2" fill="#7c3aed"/>
-<text x="56" y="547" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_worker_thread.cpp:258</text>
-<text x="286.40000000000003" y="547" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">取号</text>
+<text x="56" y="547" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_worker_thread.cpp:259</text>
+<text x="305.87200000000007" y="547" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">取号</text>
 <rect x="40" y="560" width="6" height="14" rx="2" fill="#7c3aed"/>
 <text x="56" y="572" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">mooncake_worker_thread.cpp:720</text>
-<text x="286.40000000000003" y="572" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">等标志时核对轮次</text>
+<text x="305.87200000000007" y="572" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">等标志时核对轮次</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
 <text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每种编号挡住一种旧东西（例：rank 3 的进程挂了，新进程顶替 rank 3）</text>
@@ -68,7 +68,7 @@
 <polygon points="1032.0,258.0 1021.0,263.0 1021.0,253.0" fill="#6b7280"/>
 <path d="M1014.0 258.0 L1024.0 258.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1240" y="212" width="190" height="92" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
-<text x="1335.0" y="242.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1 &lt; 2：丢弃</text>
+<text x="1335.0" y="242.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1 ≠ 2：丢弃</text>
 <text x="1335.0" y="262.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">说的是旧进程，</text>
 <text x="1335.0" y="282.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">不能拿来摘新进程</text>
 <polygon points="1240.0,258.0 1229.0,263.0 1229.0,253.0" fill="#6b7280"/>

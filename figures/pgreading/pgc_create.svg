@@ -10,12 +10,12 @@
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">torch/src/pg_py.cpp（PyTorch 入口）</text>
 <text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">403 行</text>
-<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">31–42</text>
-<rect x="138" y="177" width="5.04" height="14" rx="2" fill="#6b7280"/>
-<text x="151.04" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">进程级单例 g_ctx</text>
-<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">45–83</text>
-<rect x="138" y="202" width="16.38" height="14" rx="2" fill="#059669"/>
-<text x="162.38" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">initControlPlane()：下面三步</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">31–43</text>
+<rect x="138" y="177" width="5.46" height="14" rx="2" fill="#6b7280"/>
+<text x="151.46" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">进程级单例 g_ctx</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">45–82</text>
+<rect x="138" y="202" width="15.959999999999999" height="14" rx="2" fill="#059669"/>
+<text x="161.96" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">initControlPlane()：下面三步</text>
 <text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">84–110</text>
 <rect x="138" y="227" width="11.34" height="14" rx="2" fill="#059669"/>
 <text x="157.34" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">createMooncakeBackend()、注册后端</text>
@@ -35,10 +35,10 @@
 <text x="160.7" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context::shutdown()</text>
 <text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">488–518</text>
 <rect x="138" y="388" width="13.02" height="14" rx="2" fill="#2563eb"/>
-<text x="159.02" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator::create()</text>
-<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">520–816</text>
-<rect x="138" y="413" width="124.74" height="14" rx="2" fill="#2563eb"/>
-<text x="270.74" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator::initialize()</text>
+<text x="159.02" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator::create()、构造函数</text>
+<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">520–817</text>
+<rect x="138" y="413" width="125.16" height="14" rx="2" fill="#2563eb"/>
+<text x="271.15999999999997" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator::initialize()</text>
 <text x="128" y="450" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1510–1609</text>
 <rect x="138" y="438" width="42.0" height="14" rx="2" fill="#dc2626"/>
 <text x="188.0" y="450" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Communicator::shutdown()</text>

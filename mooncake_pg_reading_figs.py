@@ -183,7 +183,7 @@ def fig_roles():
     f.text(762, 751, "失败观察：Worker 和 P2P Proxy 只上报，不改成员", size=15)
     f.text(40, 782, "Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每个 Context 一个；Worker 每设备一个。",
            size=15, fill=MUTED)
-    f.text(40, 810, "图里是角色名。对应的类：Coordinator = CoordinatorHost，Agent = AgentHost，Communicator = MooncakeCommunicator，Worker = MooncakeWorker，P2P Proxy = P2PProxy。",
+    f.text(40, 810, "类名：CoordinatorHost、AgentHost、MooncakeCommunicator、MooncakeWorker、P2PProxy；角色名去掉 Host / Mooncake 前后缀。",
            size=15, fill=MUTED)
     f.save()
 
@@ -341,13 +341,13 @@ def fig_fault():
     lane(f, 136, PURPLE, "NCCL", "库只报错，判定和对齐都在框架", [
         ("① 传输层", MUTED, ["IB 的 QP 重试耗尽，", "返回 ncclRemoteError"]),
         ("② proxy 线程", MUTED, ["把错误记进异步结果。", "GPU kernel 还在", "自旋等待"]),
-        ("③ 框架", PURPLE, ["轮询", "ncclCommGetAsyncError", "只知道 comm 出错了"]),
+        ("③ 框架", PURPLE, ["轮询 ncclComm-", "GetAsyncError，", "只知道 comm 出错了"]),
         ("④ 框架", PURPLE, ["带外判定是谁死了，", "在幸存者之间", "对齐排除名单"]),
         ("⑤ 框架", PURPLE, ["每个幸存者各自调", "ncclCommShrink，", "带 SHRINK_ABORT"]),
         ("⑥ 结果", MUTED, ["得到一个新 comm，", "rank 重新编号；", "旧 comm 由框架销毁"]),
     ])
     lane(f, 326, ORANGE, "Mooncake PG", "默认模式：库判定、库摘除", [
-        ("① Worker", GREEN, ["等 rank 1 的标志", "10 秒超时，", "记进 failed_ranks_hint"]),
+        ("① Worker", GREEN, ["写 rank 1 失败，或超时", "后探测到它不存活，", "记进 failed_ranks_hint"]),
         ("② Agent", BLUE, ["把观察上报给", "Coordinator"]),
         ("③ Coordinator", ORANGE, ["开 30 秒对账窗口，", "等其他 rank 的报告", "也到"]),
         ("④ Coordinator", ORANGE, ["算出互相连通的", "健康集合，把 rank 1", "改成 Inactive"]),

@@ -109,7 +109,7 @@
 <rect x="1002.6666666666666" y="710" width="421.3333333333333" height="42" rx="8" fill="#ecfdf5"/>
 <text x="1213.3333333333333" y="737" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">对上了：位置、编号都对上</text>
 <text x="40" y="802" font-size="16" fill="#dc2626" text-anchor="start" font-weight="bold">前两种：双方写的东西都落在对方不看的地方。对端进程活着，不算失败，所以不会超时退出，而是一直等下去。</text>
-<text x="40" y="828" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">源码的做法（applyGroupState，mooncake_communicator.cpp:1855–1893、1920–1928）：有人加入的那一版视图里，全组每个 rank 都把 taskCount 和 bufferHalfRuns 清零，从同一个起点重新</text>
-<text x="40" y="852" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">数。</text>
+<text x="40" y="828" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">源码的做法（applyGroupState，mooncake_communicator.cpp:1855–1893、1920–1928）：有人加入的那一版视图里，全组每个 rank 都把 taskCount 和 bufferHalfRuns 清零，从同一个起</text>
+<text x="40" y="852" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">点重新数。</text>
 <text x="40" y="876" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">halfReads 不清零：它记的是“我读到哪了”，旧的写入还可能在途。rank 0 清零前把旧的轮次交接给 rank 3，rank 3 读到 rank 0 的已读计数不小于它才开始写。</text>
 </svg>

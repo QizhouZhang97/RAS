@@ -256,6 +256,6 @@
 <text x="706.0" y="1430" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">轮次号 = bufferHalfRuns（23 位）</text>
 <rect x="922" y="1410" width="180" height="30" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
 <text x="1012.0" y="1430" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">有效位 = 1</text>
-<text x="40" y="1468" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：include/mooncake_worker.cuh:29–125（布局）、190–215（三个计数器）；src/mooncake_worker_host.cpp:221、251（taskCount）；src/mooncake_worker_thread.cpp:258–262（轮次加 1、选标志组）、304–579</text>
-<text x="40" y="1488" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（写之前读 halfReads）、652–662（填标志）。数值按源码推算，没有在运行时打印核对。</text>
+<text x="40" y="1468" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：include/mooncake_worker.cuh:29–125（布局）、190–215（三个计数器）；src/mooncake_worker_host.cpp:221、251（taskCount）；src/mooncake_worker_thread.cpp:259–262（轮次加 1、选标志组）、304–579</text>
+<text x="40" y="1488" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（写之前读 halfReads）、655–662（填标志）。数值按源码推算，没有在运行时打印核对。</text>
 </svg>

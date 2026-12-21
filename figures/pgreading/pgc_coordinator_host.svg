@@ -169,7 +169,7 @@
 <text x="926" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 2：已回</text>
 <polygon points="1020.0,846.0 1009.0,851.0 1009.0,841.0" fill="#dc2626"/>
 <path d="M990.0 846.0 L1012.0 846.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1030" y="851" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">rank 1 判 Offline，照样提交、不回滚，回复 AppliedWithDroppedRanks</text>
+<text x="1030" y="851" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">rank 1 判 Offline，不回滚 → AppliedWithDroppedRanks</text>
 <text x="610" y="884" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被停用的 rank 也要回执：它知道自己出局，才不会继续往别人的缓冲区里写。激活要求目标已声明就绪；join 和 activate 可</text>
 <text x="610" y="906" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">以并发发起，activate 先到就排队。</text>
 </svg>

@@ -20,8 +20,8 @@
 <path d="M229.0 213.0 L233.0 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
 <rect x="444" y="154" width="190" height="118" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="456" y="180" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">③ 框架</text>
-<text x="456" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">轮询</text>
-<text x="456" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">ncclCommGetAsyncError</text>
+<text x="456" y="206" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">轮询 ncclComm-</text>
+<text x="456" y="228" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">GetAsyncError，</text>
 <text x="456" y="250" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">只知道 comm 出错了</text>
 <polygon points="443.0,213.0 432.0,218.0 432.0,208.0" fill="#6b7280"/>
 <path d="M431.0 213.0 L435.0 213.0" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linejoin="round"/>
@@ -50,8 +50,8 @@
 <text x="295" y="326" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">默认模式：库判定、库摘除</text>
 <rect x="40" y="344" width="190" height="118" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="52" y="370" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">① Worker</text>
-<text x="52" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">等 rank 1 的标志</text>
-<text x="52" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">10 秒超时，</text>
+<text x="52" y="396" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">写 rank 1 失败，或超时</text>
+<text x="52" y="418" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">后探测到它不存活，</text>
 <text x="52" y="440" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">记进 failed_ranks_hint</text>
 <rect x="242" y="344" width="190" height="118" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="254" y="370" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">② Agent</text>

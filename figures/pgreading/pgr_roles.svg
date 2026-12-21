@@ -143,5 +143,5 @@
 <rect x="740" y="738" width="14" height="14" rx="3" fill="#dc2626"/>
 <text x="762" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">失败观察：Worker 和 P2P Proxy 只上报，不改成员</text>
 <text x="40" y="782" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每个 Context 一个；Worker 每设备一个。</text>
-<text x="40" y="810" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">图里是角色名。对应的类：Coordinator = CoordinatorHost，Agent = AgentHost，Communicator = MooncakeCommunicator，Worker = MooncakeWorker，P2P Proxy = P2PProxy。</text>
+<text x="40" y="810" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">类名：CoordinatorHost、AgentHost、MooncakeCommunicator、MooncakeWorker、P2PProxy；角色名去掉 Host / Mooncake 前后缀。</text>
 </svg>

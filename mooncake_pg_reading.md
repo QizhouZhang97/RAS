@@ -2,7 +2,7 @@
 
 代码版本：Mooncake 上游 `main`（`3c1cfbf6`），NCCL v2.32.7（`351f33fd`）。路径相对 `mooncake-pg/`。
 
-图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py` 和 `mooncake_pg_components_figs.py` 生成；`figures/survey/` 里的 `ep_pg_*.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
+图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_mechanism_figs.py`（`pgm_*`）和 `mooncake_pg_buffer8_fig.py`（`pgx_*`）生成；`figures/survey/` 里的 `ep_pg_*.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
 
 ## 1. PG 是什么
 
@@ -68,7 +68,7 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ### 4.4 加入
 
-扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 侧是 `recover_ranks`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
+扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 还导出 `recover_ranks`，两者都调 C++ 的 `activateRanks`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
 
 ![接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么](figures/survey/ep_pg_rejoin.svg)
 
@@ -189,7 +189,7 @@ rank 3 重启后要接回来。它不在的这段时间，rank 0–2 又做了�
 
 ![CoordinatorHost](figures/pgreading/pgc_coordinator_host.svg)
 
-对账窗口到期时具体摘谁，由 `extendHealthySet()` 决定：
+对账窗口到期时具体摘谁，由 `extendHealthySet()` 决定。心跳或回执超时走另一条路径 `handleTimedOutAgent()`（`coordinator.cpp:908-961`）：不等窗口，立刻重算健康集合并摘人，而且不要求组已 Ready。
 
 ![裁决算法](figures/pgreading/pgc_healthy_set.svg)
 
@@ -296,4 +296,4 @@ rank 3 重启后要接回来。它不在的这段时间，rank 0–2 又做了�
 - 三个计数器那张图里 rank 0、rank 1 的数值，是按上游源码推算的，没有在运行时打印核对。
 - 裁决算法的例子是按 `extendHealthySet()` 手算的；“一个组出故障影响另一个组”的例子没有跑过。
 - 两张流程图：加入流程的 epoch 和两个 world 实验的输出一致。故障流程的步骤顺序来自源码。“进程直接退出时心跳超时先于关窗”是按两个 30 秒常量和 `tick()` 的代码顺序（`coordinator.cpp:807` 在 `:867` 之前）推出的，“30 秒主要花在对账窗口”是从耗时推断的，都没有逐段计时。
-- 实验用的是 Mooncake-hip 分支，它和上游有差异（例如 `coordinator.cpp` 多 14 行），所以图里的行号在 hip 分支上会有偏移。
+- 实验用的是 Mooncake-hip 分支（`pg-hip-rdma`，`11756277`）。它和上游 `3c1cfbf6` 不只是行号有偏移：`coordinator.cpp` 多出的 14 行改了 `resolveGroupId()`，允许已分配但未激活的旧座位以扩展方式重新注册。上游这一版只接受注册者落在新增后缀里（`coordinator.cpp:1861-1866`），所以 `mooncake_pg_demo` 里替换进程 rank 3 按容量 5 重新注册这一步，在上游 `3c1cfbf6` 上会被拒绝，只能在 hip 分支（或带这个修复的上游）复现。

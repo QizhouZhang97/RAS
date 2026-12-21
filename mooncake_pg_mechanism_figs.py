@@ -76,7 +76,7 @@ def fig_double_buffer():
     f.rect(lx, y, bw, bh, stroke=None, fill=SOFT[RED])
     f.text(lx + 20, y + 34, "错误做法：直接写", size=19, fill=RED, bold=True)
     fx = lx + (bw - fw) / 2
-    frame(fx, y + 54, "直接写入片 2", RED, ("片 2 盖住片 0", RED), ("片 1", GREEN), write=0, read=1)
+    frame(fx, y + 54, "直接写入片 2", RED, ("片 2 盖住片 0", RED), ("片 1", MUTED), write=0, read=0)
     f.arrow([(lx + bw / 2, y + 54 + fh), (lx + bw / 2, y + 54 + fh + 40)], RED)
     f.box(fx - 40, y + 54 + fh + 42, fw + 80, 84, "片 0 丢了", ["rank 1 读到的是片 2，归约结果错", "而且没有任何报错"], color=RED,
           head_size=17, line_size=14)
@@ -235,7 +235,7 @@ def fig_counters():
         tx += wd + 6
     y += 58
     y = para(f, X0, y, "代码：include/mooncake_worker.cuh:29–125（布局）、190–215（三个计数器）；src/mooncake_worker_host.cpp:221、251（taskCount）；"
-             "src/mooncake_worker_thread.cpp:258–262（轮次加 1、选标志组）、304–579（写之前读 halfReads）、652–662（填标志）。数值按源码推算，没有在运行时打印核对。",
+             "src/mooncake_worker_thread.cpp:259–262（轮次加 1、选标志组）、304–579（写之前读 halfReads）、655–662（填标志）。数值按源码推算，没有在运行时打印核对。",
              width=FW, size=13, fill=MUTED, gap=20)
     finish(f, y - 8)
 
@@ -411,7 +411,7 @@ def fig_gpu_task():
     f.h = 0
     y = para(f, 40, y + 6, "谁在算：拷贝和归约是 GPU kernel（a、c）；网络传输是 Worker 线程调 Transfer Engine（⑦⑧）；两边只通过任务槽里的 active 这一位交接。"
              "Coordinator 和 Agent 全程不参与。", width=FW, size=15, gap=24)
-    y = para(f, 40, y, "代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1087）；putTaskCuda（src/mooncake_worker_host.cpp:259–352）；"
+    y = para(f, 40, y, "代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1090）；putTaskCuda（src/mooncake_worker_host.cpp:259–351）；"
              "enqueueTaskKernel、readDoneKernel（src/mooncake_worker.cu:19–65）；Worker 线程的状态机（src/mooncake_worker_thread.cpp:246–911）。上游 3c1cfbf6。",
              width=FW, size=13, fill=MUTED, gap=20)
     finish(f, y - 8)

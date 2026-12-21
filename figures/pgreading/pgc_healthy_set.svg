@@ -10,12 +10,12 @@
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/coordinator.cpp</text>
 <text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2175 行</text>
-<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">601–608</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">602–609</text>
 <rect x="138" y="177" width="17.6" height="14" rx="2" fill="#6b7280"/>
 <text x="163.6" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">打开对账窗口</text>
-<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">610–625</text>
-<rect x="138" y="202" width="35.2" height="14" rx="2" fill="#dc2626"/>
-<text x="181.2" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">窗口到期：依次调下面几步</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">611–625</text>
+<rect x="138" y="202" width="33.0" height="14" rx="2" fill="#dc2626"/>
+<text x="179.0" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">窗口到期：依次调下面几步</text>
 <text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">627–688</text>
 <rect x="138" y="227" width="136.4" height="14" rx="2" fill="#059669"/>
 <text x="282.4" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收链路报告：只改报告者那一行</text>
@@ -105,8 +105,8 @@
 <text x="1188" y="375" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">平局，编号大的被摘</text>
 <text x="610" y="394" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">矩阵谁来填：1 是 LinkManager 握手成功后经 Agent 报上来的“通了”；0 是 Worker 或 P2P 传输失败后经 Agent 报上来的。</text>
 <text x="610" y="416" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 只填自己那一行。</text>
-<text x="610" y="438" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">互通 = 两个都不是 Offline，且矩阵里双向两格都是 1（有设备端点的 rank 还要设备链路已通）。一方报告不通，这条边就断</text>
-<text x="610" y="460" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">了。</text>
+<text x="610" y="438" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">互通 = 两个都不是 Offline，且矩阵里双向两格都是 1（有设备端点的 rank 还要设备链路已通）。一方报告不通，这条</text>
+<text x="610" y="460" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">边就断了。</text>
 <circle cx="623" cy="502" r="13" fill="#1f2937"/>
 <text x="623" y="507" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <text x="646" y="508" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">五步裁决</text>

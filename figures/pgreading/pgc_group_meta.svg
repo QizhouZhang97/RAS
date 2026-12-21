@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="840" viewBox="0 0 1480 840" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="818" viewBox="0 0 1480 818" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">TransferGroupMeta：控制面和数据面共享的那块状态</title>
 <desc id="desc">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、给计数加 1；计数归零由控制面做。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="840" fill="#ffffff"/>
+<rect width="1480" height="818" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">TransferGroupMeta：控制面和数据面共享的那块状态</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、给计数加 1；计数归零由控制面做。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
@@ -142,6 +142,5 @@
 <text x="1183.0" y="711" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
 <text x="1226" y="710" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">同样按 global rank：rankStates[]</text>
 <text x="610" y="750" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">查“组内 rank 1 的进程换过没有”：先查 rank_order[1] = 5，再查 rankEpochs[5] = 2（换过一次）。</text>
-<text x="610" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员是组的事，所以按组内 rank 存；健康状态和进程代数是进程的事，和它在哪个组、坐第几个座位无关，所以按 global rank</text>
-<text x="610" y="794" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">存。</text>
+<text x="610" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员是组的事，按组内 rank 存；健康状态和进程代数是进程的事，和它在哪个组、坐哪个座位无关，按 global rank 存。</text>
 </svg>

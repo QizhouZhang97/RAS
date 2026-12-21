@@ -13,14 +13,14 @@
 <text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">137–158</text>
 <rect x="138" y="177" width="22.0" height="14" rx="2" fill="#d97706"/>
 <text x="168.0" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">world 层：RankInfo、ranks_</text>
-<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">188–188</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">188</text>
 <rect x="138" y="202" width="3" height="14" rx="2" fill="#2563eb"/>
 <text x="149" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">group 层：group_views_</text>
 <text x="40" y="246" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/coordinator.cpp</text>
 <text x="560" y="246" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2175 行</text>
-<text x="128" y="275" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">610–625</text>
-<rect x="138" y="263" width="8.0" height="14" rx="2" fill="#dc2626"/>
-<text x="154.0" y="275" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">窗口到期：先改 rank，再扫所有组</text>
+<text x="128" y="275" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">611–625</text>
+<rect x="138" y="263" width="7.5" height="14" rx="2" fill="#dc2626"/>
+<text x="153.5" y="275" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">窗口到期：先改 rank，再扫所有组</text>
 <text x="128" y="300" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1115–1192</text>
 <rect x="138" y="288" width="39.0" height="14" rx="2" fill="#7c3aed"/>
 <text x="185.0" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">extendHealthySet()：只看 world</text>
@@ -88,7 +88,7 @@
 <rect x="1220" y="568" width="220" height="62" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="1330.0" y="604.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">不变，收不到视图</text>
 <text x="610" y="662" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">链路在进程之间，不在组之间：故障报告只带 rank 号，记在 world 层；提案只改它所在的组。</text>
-<text x="610" y="684" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">组 B 被波及的条件：已经 Ready 且开了 auto_deactivate。它自己一次通信都没失败。</text>
+<text x="610" y="684" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">组 B 被波及的条件：开了 auto_deactivate，且已经 Ready（心跳超时那条路径不查 Ready）。它自己一次通信都没失败。</text>
 <text x="610" y="706" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">健康恢复不等于自动入组：rank 2 回到 Healthy 后，每个组都要各自 join + activate。</text>
 <text x="610" y="728" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">这个例子没有跑过，是按 applyAutoDeactivate 遍历所有组的代码推的。</text>
 </svg>

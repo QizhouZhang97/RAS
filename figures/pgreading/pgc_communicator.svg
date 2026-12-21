@@ -16,17 +16,17 @@
 <text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">111–131</text>
 <rect x="138" y="202" width="8.82" height="14" rx="2" fill="#6b7280"/>
 <text x="154.82" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">建组配置</text>
-<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">133–350</text>
-<rect x="138" y="227" width="91.56" height="14" rx="2" fill="#2563eb"/>
-<text x="237.56" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeCommunicator</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">133–351</text>
+<rect x="138" y="227" width="91.97999999999999" height="14" rx="2" fill="#2563eb"/>
+<text x="237.98" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeCommunicator</text>
 <text x="40" y="271" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_communicator.cpp</text>
 <text x="560" y="271" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2045 行</text>
 <text x="128" y="300" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">211–483</text>
 <rect x="138" y="288" width="76.44000000000001" height="14" rx="2" fill="#6b7280"/>
 <text x="222.44" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context 的实现（见上一张图）</text>
-<text x="128" y="325" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">488–816</text>
-<rect x="138" y="313" width="92.12" height="14" rx="2" fill="#2563eb"/>
-<text x="238.12" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">create()、initialize()</text>
+<text x="128" y="325" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">488–817</text>
+<rect x="138" y="313" width="92.4" height="14" rx="2" fill="#2563eb"/>
+<text x="238.4" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">create()、initialize()</text>
 <text x="128" y="350" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">831–874</text>
 <rect x="138" y="338" width="12.32" height="14" rx="2" fill="#d97706"/>
 <text x="158.32" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">getSize、checkOpState、失败提示初始化</text>
@@ -122,11 +122,11 @@
 <text x="610" y="710" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">正在销毁</text>
 <text x="740" y="710" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
 <text x="610" y="734" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">自己是 Offline</text>
-<text x="740" y="734" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
+<text x="740" y="734" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝（组注册成功时才查）</text>
 <text x="610" y="758" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Quiescing</text>
 <text x="740" y="758" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝，集合通信和点对点都不行</text>
 <text x="610" y="782" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">集合通信</text>
 <text x="740" y="782" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">要求 Isolated，或成员表里自己是 1</text>
 <text x="610" y="806" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">点对点</text>
-<text x="740" y="806" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只要求组注册成功；被摘除的 rank 仍可点对点</text>
+<text x="740" y="806" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只要求组注册成功；被摘除的 rank 仍可点对点。对端座位是否已分配，由 checkP2PPeer（:105–115）另查</text>
 </svg>

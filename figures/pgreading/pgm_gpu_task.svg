@@ -161,6 +161,6 @@
 <path d="M362.0 1183.0 L310.0 1183.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="332.0" y="1176.0" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">流排空</text>
 <text x="40" y="1246" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">谁在算：拷贝和归约是 GPU kernel（a、c）；网络传输是 Worker 线程调 Transfer Engine（⑦⑧）；两边只通过任务槽里的 active 这一位交接。Coordinator 和 Agent 全程不参与。</text>
-<text x="40" y="1270" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1087）；putTaskCuda（src/mooncake_worker_host.cpp:259–352）；enqueueTaskKernel、readDoneKernel（src/mooncake_worker.cu:19–65）；Worker 线</text>
+<text x="40" y="1270" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：allReduceGpu（src/mooncake_communicator.cpp:1040–1090）；putTaskCuda（src/mooncake_worker_host.cpp:259–351）；enqueueTaskKernel、readDoneKernel（src/mooncake_worker.cu:19–65）；Worker 线</text>
 <text x="40" y="1290" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">程的状态机（src/mooncake_worker_thread.cpp:246–911）。上游 3c1cfbf6。</text>
 </svg>

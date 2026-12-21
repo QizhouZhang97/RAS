@@ -51,7 +51,16 @@ def wrap(s, width, size):
         while lines[i - 1] and lines[i - 1][-1] in "（“" and lines[i]:
             lines[i] = lines[i - 1][-1] + lines[i]
             lines[i - 1] = lines[i - 1][:-1]
-    return [ln for ln in lines if ln]
+    lines = [ln for ln in lines if ln]
+    # Don't leave one or two characters alone on the last line.
+    if len(lines) >= 2 and len(lines[-1]) <= 3 and ord(lines[-2][-1]) > 0x2E7F:
+        k = 3
+        while k < len(lines[-2]) and ord(lines[-2][-k - 1]) <= 0x2E7F:
+            k += 1
+        if ord(lines[-2][-k]) > 0x2E7F and lines[-2][-k] not in "，。；：、）”":
+            lines[-1] = lines[-2][-k:] + lines[-1]
+            lines[-2] = lines[-2][:-k]
+    return lines
 
 
 def para(f, x, y, s, width=RW, size=14, fill=INK, gap=22, bold=False):
@@ -91,7 +100,7 @@ def filemap(f, y, path, total, rows, scale):
     for start, end, label, color in rows:
         n = end - start + 1
         bar = max(3, n * scale)
-        f.text(MAP_X + 88, y + 17, f"{start}–{end}", size=13, fill=MUTED, anchor="end")
+        f.text(MAP_X + 88, y + 17, f"{start}–{end}" if end != start else f"{start}", size=13, fill=MUTED, anchor="end")
         f.rect(MAP_X + 98, y + 5, bar, 14, stroke=None, fill=color, rx=2)
         f.text(MAP_X + 98 + bar + 8, y + 17, label, size=14)
         y += 25
@@ -105,7 +114,7 @@ def where(f, y, title, rows):
     for loc, label, c in rows:
         f.rect(MAP_X, y + 5, 6, 14, stroke=None, fill=c, rx=2)
         f.text(MAP_X + 16, y + 17, loc, size=13, fill=MUTED)
-        f.text(MAP_X + 16 + text_px(loc, 13) + 12, y + 17, label, size=14)
+        f.text(MAP_X + 16 + text_px(loc, 13) * 1.08 + 14, y + 17, label, size=14)
         y += 25
     return y + 24
 
@@ -168,7 +177,7 @@ def fig_demos():
     f.text(x + 354, 214, "world D：group_D", size=14, fill=GREEN, bold=True)
     f.box(x + 354, 228, 130, 52, "座位 0：B", ["Coordinator_D"], color=GREEN, head_size=14, line_size=12)
     f.box(x + 504, 228, 130, 52, "座位 1：空", ["后来给 X"], color=MUTED, dash=True, head_size=14, line_size=12)
-    f.text(x, 326, "X 在两个 world 里各有一个 Context，先后加入 group_D、退出 group_P。", size=14)
+    f.text(x, 326, "X 在两个 world 里各有一个 Context，先加入 group_D；在 group_P 里被停用、退组，再重新注册并激活。", size=14)
     f.box(x, 346, 310, 70, "X 在 group_D 登记、未激活", ["B = 100，X = 10"], color=MUTED, head_size=14, line_size=15)
     f.arrow([(x + 310, 381), (x + 340, 381)], MUTED)
     f.box(x + 340, 346, 310, 70, "X join，B activate 之后", ["100 + 10 = 110"], color=GREEN, fill=SOFT[GREEN],
@@ -197,8 +206,8 @@ def fig_create():
               "Context 每个 world 一个（PyTorch 下每进程一个），装所有组共用的东西；Communicator 每组一个，建它的时候才真正“进组”。")
     sc = 0.42
     y = filemap(f, 160, "torch/src/pg_py.cpp（PyTorch 入口）", 403, [
-        (31, 42, "进程级单例 g_ctx", MUTED),
-        (45, 83, "initControlPlane()：下面三步", GREEN),
+        (31, 43, "进程级单例 g_ctx", MUTED),
+        (45, 82, "initControlPlane()：下面三步", GREEN),
         (84, 110, "createMooncakeBackend()、注册后端", GREEN),
     ], sc)
     yl = filemap(f, y, "src/mooncake_communicator.cpp", 2045, [
@@ -206,8 +215,8 @@ def fig_create():
         (289, 341, "launchCoordinator、connectCoordinator", GREEN),
         (343, 447, "各种设置项、Communicator 计数", MUTED),
         (449, 483, "Context::shutdown()", RED),
-        (488, 518, "Communicator::create()", BLUE),
-        (520, 816, "Communicator::initialize()", BLUE),
+        (488, 518, "Communicator::create()、构造函数", BLUE),
+        (520, 817, "Communicator::initialize()", BLUE),
         (1510, 1609, "Communicator::shutdown()", RED),
     ], sc)
 
@@ -259,11 +268,11 @@ def fig_communicator():
     y = filemap(f, 160, "include/mooncake_communicator.h", 355, [
         (48, 109, "MooncakePGContext", MUTED),
         (111, 131, "建组配置", MUTED),
-        (133, 350, "MooncakeCommunicator", BLUE),
+        (133, 351, "MooncakeCommunicator", BLUE),
     ], 0.42)
     yl = filemap(f, y, "src/mooncake_communicator.cpp", 2045, [
         (211, 483, "Context 的实现（见上一张图）", MUTED),
-        (488, 816, "create()、initialize()", BLUE),
+        (488, 817, "create()、initialize()", BLUE),
         (831, 874, "getSize、checkOpState、失败提示初始化", ORANGE),
         (876, 956, "send、recv 入口", GREEN),
         (958, 1509, "各种集合通信入口", GREEN),
@@ -320,9 +329,9 @@ def fig_communicator():
 
     y = head(f, x, y + 26, 3, "每次操作前的检查（checkOpState，:839–864）")
     for a, b, c in [
-        ("正在销毁", "拒绝", RED), ("自己是 Offline", "拒绝", RED), ("Quiescing", "拒绝，集合通信和点对点都不行", RED),
+        ("正在销毁", "拒绝", RED), ("自己是 Offline", "拒绝（组注册成功时才查）", RED), ("Quiescing", "拒绝，集合通信和点对点都不行", RED),
         ("集合通信", "要求 Isolated，或成员表里自己是 1", INK),
-        ("点对点", "只要求组注册成功；被摘除的 rank 仍可点对点", INK),
+        ("点对点", "只要求组注册成功；被摘除的 rank 仍可点对点。对端座位是否已分配，由 checkP2PPeer（:105–115）另查", INK),
     ]:
         f.text(x, y, a, size=14, bold=True)
         f.text(x + 130, y, b, size=14, fill=c)
@@ -474,7 +483,7 @@ def fig_group_meta():
     f.text(x0 + 8 * (cw + gap) + 16, y + 20, "同样按 global rank：rankStates[]", size=13)
     y += 60
     y = note(f, x, y, "查“组内 rank 1 的进程换过没有”：先查 rank_order[1] = 5，再查 rankEpochs[5] = 2（换过一次）。")
-    y = note(f, x, y, "成员是组的事，所以按组内 rank 存；健康状态和进程代数是进程的事，和它在哪个组、坐第几个座位无关，所以按 global rank 存。")
+    y = note(f, x, y, "成员是组的事，按组内 rank 存；健康状态和进程代数是进程的事，和它在哪个组、坐哪个座位无关，按 global rank 存。")
     finish(f, yl, y)
 
 
@@ -892,7 +901,7 @@ def fig_coordinator_host():
     y += 12
     for title, marks, res, rc in [
         ("都回了", (True, True, True), "回复提案者 Applied", GREEN),
-        ("rank 1 没回", (True, False, True), "rank 1 判 Offline，照样提交、不回滚，回复 AppliedWithDroppedRanks", RED),
+        ("rank 1 没回", (True, False, True), "rank 1 判 Offline，不回滚 → AppliedWithDroppedRanks", RED),
     ]:
         for k, ok in enumerate(marks):
             c = GREEN if ok else RED
@@ -913,8 +922,8 @@ def fig_healthy_set():
     f = start("pgc_healthy_set", "裁决算法：对账窗口到期时，到底摘谁",
               "extendHealthySet() 算出一组两两互通的 rank。不在里面的降为 Synced，并从开了自动摘除的组里移出。")
     yl = filemap(f, 160, "src/control_plane/coordinator.cpp", 2175, [
-        (601, 608, "打开对账窗口", MUTED),
-        (610, 625, "窗口到期：依次调下面几步", RED),
+        (602, 609, "打开对账窗口", MUTED),
+        (611, 625, "窗口到期：依次调下面几步", RED),
         (627, 688, "收链路报告：只改报告者那一行", GREEN),
         (1100, 1113, "isMutuallyConnected()：什么叫互通", BLUE),
         (1115, 1124, "① 从现在的 Healthy 集合出发", PURPLE),
@@ -991,7 +1000,7 @@ def fig_world_vs_group():
         (188, 188, "group 层：group_views_", BLUE),
     ], 1.0)
     yl = filemap(f, y, "src/control_plane/coordinator.cpp", 2175, [
-        (610, 625, "窗口到期：先改 rank，再扫所有组", RED),
+        (611, 625, "窗口到期：先改 rank，再扫所有组", RED),
         (1115, 1192, "extendHealthySet()：只看 world", PURPLE),
         (1194, 1215, "updateRankStates()：改 world 层", ORANGE),
         (1217, 1249, "applyAutoDeactivate()：遍历每个组", GREEN),
@@ -1034,7 +1043,7 @@ def fig_world_vs_group():
             f.box(cx, yy, 220, 62, t, color=cc, fill=SOFT[cc], head_size=14)
     y += 2 * 78 + 16
     y = note(f, x, y, "链路在进程之间，不在组之间：故障报告只带 rank 号，记在 world 层；提案只改它所在的组。")
-    y = warn(f, x, y, "组 B 被波及的条件：已经 Ready 且开了 auto_deactivate。它自己一次通信都没失败。")
+    y = warn(f, x, y, "组 B 被波及的条件：开了 auto_deactivate，且已经 Ready（心跳超时那条路径不查 Ready）。它自己一次通信都没失败。")
     y = warn(f, x, y, "健康恢复不等于自动入组：rank 2 回到 Healthy 后，每个组都要各自 join + activate。")
     y = para(f, x, y, "这个例子没有跑过，是按 applyAutoDeactivate 遍历所有组的代码推的。", fill=MUTED)
     finish(f, yl, y)
@@ -1053,7 +1062,7 @@ def fig_epochs():
     ])
     y = where(f, y, "组 epoch", [
         ("agent.cpp:234", "比已有的旧就丢", BLUE),
-        ("mooncake_communicator.cpp:1780", "再挡一次", BLUE),
+        ("mooncake_communicator.cpp:1781", "再挡一次", BLUE),
         ("p2p_proxy.cpp:300、771", "重置前发的 credit 丢掉", BLUE),
     ])
     y = where(f, y, "endpoint_epoch", [
@@ -1062,7 +1071,7 @@ def fig_epochs():
     ])
     yl = where(f, y, "通信轮次", [
         ("mooncake_worker.cuh:60–75", "标志里的 tag", PURPLE),
-        ("mooncake_worker_thread.cpp:258", "取号", PURPLE),
+        ("mooncake_worker_thread.cpp:259", "取号", PURPLE),
         ("mooncake_worker_thread.cpp:720", "等标志时核对轮次", PURPLE),
     ])
 
@@ -1076,7 +1085,7 @@ def fig_epochs():
         ("rank_epoch", ORANGE, "这个 rank 还是原来那个进程吗？", "每个 global rank 一个；新进程注册时加 1",
          ("rank 3 是第 2 代", ["新进程已经注册"]),
          ("链路报告：到 rank 3 不通", ["报告里写的是第 1 代"]),
-         ("1 < 2：丢弃", ["说的是旧进程，", "不能拿来摘新进程"])),
+         ("1 ≠ 2：丢弃", ["说的是旧进程，", "不能拿来摘新进程"])),
         ("组 epoch", BLUE, "这份组视图是不是旧的？", "每个组一个；每推一版视图加 1",
          ("组视图 epoch 7", ["rank 3 已经接回"]),
          ("组视图 epoch 3", ["内容：摘除 rank 3"]),

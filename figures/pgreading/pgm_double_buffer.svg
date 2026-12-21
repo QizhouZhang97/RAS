@@ -53,12 +53,12 @@
 <text x="304.5" y="534" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 0 写</text>
 <polygon points="304.5,560.0 299.5,549.0 309.5,549.0" fill="#dc2626"/>
 <path d="M304.5 540.0 L304.5 552.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="385.5" y="562" width="150" height="52" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<polygon points="304.5,638.0 299.5,627.0 309.5,627.0" fill="#059669"/>
+<path d="M304.5 616.0 L304.5 630.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="304.5" y="656" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1 正在读</text>
+<rect x="385.5" y="562" width="150" height="52" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="460.5" y="579" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="460.5" y="602" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">片 1</text>
-<polygon points="460.5,638.0 455.5,627.0 465.5,627.0" fill="#059669"/>
-<path d="M460.5 616.0 L460.5 630.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="460.5" y="656" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">rank 1 正在读</text>
+<text x="460.5" y="602" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">片 1</text>
 <polygon points="382.5,716.0 377.5,705.0 387.5,705.0" fill="#dc2626"/>
 <path d="M382.5 676.0 L382.5 708.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="177.5" y="718" width="410" height="84" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>

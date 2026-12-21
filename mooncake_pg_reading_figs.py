@@ -127,7 +127,7 @@ def fig_seats():
 
 
 def fig_roles():
-    f = Fig("pgr_roles", 1280, 800, "每个进程里有什么，谁和谁说话",
+    f = Fig("pgr_roles", 1280, 828, "每个进程里有什么，谁和谁说话",
             "画了 3 个 rank。每个进程的内部结构相同，只有 rank 0 多一个 Coordinator。")
     px = [40, 450, 860]
     pw = 380
@@ -181,7 +181,9 @@ def fig_roles():
     f.text(422, 751, "数据面：把数据送到，不做成员决定", size=15)
     f.rect(740, 738, 14, 14, stroke=None, fill=RED, rx=3)
     f.text(762, 751, "失败观察：Worker 和 P2P Proxy 只上报，不改成员", size=15)
-    f.text(40, 782, "Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每进程一个；Worker 每设备一个。",
+    f.text(40, 782, "Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每个 Context 一个；Worker 每设备一个。",
+           size=15, fill=MUTED)
+    f.text(40, 810, "图里是角色名。对应的类：Coordinator = CoordinatorHost，Agent = AgentHost，Communicator = MooncakeCommunicator，Worker = MooncakeWorker，P2P Proxy = P2PProxy。",
            size=15, fill=MUTED)
     f.save()
 

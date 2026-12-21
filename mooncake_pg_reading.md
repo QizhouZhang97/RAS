@@ -18,15 +18,17 @@ Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同�
 
 ![每个进程里有什么，谁和谁说话](figures/pgreading/pgr_roles.svg)
 
-| 角色 | 一句话 | 代码 |
-|---|---|---|
-| Coordinator | 唯一的裁决者，只在 rank 0 | `src/control_plane/coordinator.cpp` |
-| Agent | 进程在控制面的代表 | `src/control_plane/agent.cpp`、`agent_host.cpp` |
-| LinkManager | 探测到其他 rank 的链路 | `src/control_plane/link_manager.cpp` |
-| Communicator | 一个组在本进程里的对象 | `src/mooncake_communicator.cpp` |
-| Worker | 执行集合通信的后台线程 | `src/mooncake_worker_thread.cpp` |
-| P2P Proxy | 执行点对点收发 | `src/p2p_proxy.cpp` |
-| Transfer Engine | 底层 RDMA 传输，不属于 PG | `mooncake-transfer-engine/` |
+| 角色（本文和上游设计文档的叫法） | 源码里的类 | 一句话 | 代码 |
+|---|---|---|---|
+| Coordinator | `CoordinatorHost`（宿主）+ `CentralizedCoordinatorStateMachine`（状态机） | 唯一的裁决者，只在 rank 0 | `src/control_plane/coordinator_host.cpp`、`coordinator.cpp` |
+| Agent | `AgentHost`（宿主）+ `AgentStateMachine`（状态机） | 进程在控制面的代表 | `src/control_plane/agent_host.cpp`、`agent.cpp` |
+| LinkManager | `LinkManager` | 探测到其他 rank 的链路 | `src/control_plane/link_manager.cpp` |
+| Communicator | `MooncakeCommunicator` | 一个组在本进程里的对象 | `src/mooncake_communicator.cpp` |
+| Worker | `MooncakeWorker` | 执行集合通信的后台线程 | `src/mooncake_worker_thread.cpp` |
+| P2P Proxy | `P2PProxy` + `P2PDeviceWorker` | 执行点对点收发 | `src/p2p_proxy.cpp` |
+| Transfer Engine | `TransferEngine` | 底层 RDMA 传输，不属于 PG | `mooncake-transfer-engine/` |
+
+名字的用法全文统一：讲“谁做什么”时用角色名（Coordinator、Agent），这也是上游设计文档的叫法；第 5 章讲到具体代码时用类名。Coordinator 和 Agent 各拆成两个类：状态机只做判断，收到输入后返回一串要做的事；宿主（`*Host`）负责线程、RPC、定时器，把这些事做掉。所以“Agent”指的是 `AgentHost` 和它里面的状态机这一整个角色，不是两个角色。
 
 记住一条就够：**数据面只报告，控制面才裁决。** Worker 看到失败只上报，成员只由 Coordinator 改。
 

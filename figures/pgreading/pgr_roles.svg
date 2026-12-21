@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="828" viewBox="0 0 1280 828" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">每个进程里有什么，谁和谁说话</title>
 <desc id="desc">画了 3 个 rank。每个进程的内部结构相同，只有 rank 0 多一个 Coordinator。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1280" height="800" fill="#ffffff"/>
+<rect width="1280" height="828" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">每个进程里有什么，谁和谁说话</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">画了 3 个 rank。每个进程的内部结构相同，只有 rank 0 多一个 Coordinator。</text>
 <rect x="40" y="108" width="380" height="560" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
@@ -142,5 +142,6 @@
 <text x="422" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">数据面：把数据送到，不做成员决定</text>
 <rect x="740" y="738" width="14" height="14" rx="3" fill="#dc2626"/>
 <text x="762" y="751" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">失败观察：Worker 和 P2P Proxy 只上报，不改成员</text>
-<text x="40" y="782" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每进程一个；Worker 每设备一个。</text>
+<text x="40" y="782" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator 每个组一个；Agent、LinkManager、Transfer Engine 每个 Context 一个；Worker 每设备一个。</text>
+<text x="40" y="810" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">图里是角色名。对应的类：Coordinator = CoordinatorHost，Agent = AgentHost，Communicator = MooncakeCommunicator，Worker = MooncakeWorker，P2P Proxy = P2PProxy。</text>
 </svg>

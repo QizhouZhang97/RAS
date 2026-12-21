@@ -519,14 +519,40 @@ def fig_group_meta():
     y = note(f, x, y, "不发消息、不拷贝：控制面改的就是数据面正在读的内存。例：rank 3 被摘，成员表里它那位一清零，卡住的 all_reduce 就只算剩下的 rank。")
     y = warn(f, x, y + 2, "部分字段非原子；发布顺序不等于线程同步（见 5.13）。")
 
-    y = head(f, x, y + 26, 2, "两套下标")
-    cells(f, x + 150, y, [1, 1, 1, 0, 0], GREEN, label="按组内座位")
-    f.text(x + 380, y + 21, "activeRanks、segmentIDs、失败提示数组", size=13)
-    y += 40
-    cells(f, x + 150, y, [2, 2, 2, 1, 0, 0, 0, 0], BLUE, w=20, label="按 global rank")
-    f.text(x + 380, y + 21, "rankStates、rankEpochs（示意值）", size=13)
-    y += 54
-    y = note(f, x, y, "成员是组的事，按座位存；健康状态和进程代数是进程的事，各组的值相同（每组各存一份），按 global rank 存。rank_order 负责翻译。")
+    y = head(f, x, y + 26, 2, "数组有两种下标：组内 rank 和 global rank")
+    f.text(x, y, "例：world 里有 global rank 0–7；这个组容量 4，成员是 global rank 2、5、7，它们在组里是 rank 0、1、2。", size=14)
+    y += 30
+    cw, gap, x0 = 46, 4, x + 200
+
+    def row(yy, label, sub_label, vals, color, hot=()):
+        f.text(x, yy + 20, label, size=14, fill=color, bold=True)
+        f.text(x, yy + 38, sub_label, size=12, fill=MUTED)
+        for i, v in enumerate(vals):
+            on = i in hot
+            f.rect(x0 + i * (cw + gap), yy, cw, 30, stroke=color if on else LINE,
+                   fill=SOFT[color] if on else "#f3f4f6", rx=5)
+            f.text(x0 + i * (cw + gap) + cw / 2, yy + 21, str(v), size=14, fill=color if on else MUTED,
+                   anchor="middle", bold=on)
+
+    def index(yy, n, name):
+        f.text(x0 - 10, yy, name, size=12, fill=MUTED, anchor="end")
+        for i in range(n):
+            f.text(x0 + i * (cw + gap) + cw / 2, yy, str(i), size=12, fill=MUTED, anchor="middle")
+
+    index(y, 4, "下标 = 组内 rank")
+    y += 8
+    row(y, "rank_order[]", "组内 rank → global rank", [2, 5, 7, "空"], PURPLE, hot=(0, 1, 2))
+    y += 48
+    row(y, "activeRanks[]", "这个座位在不在组里", [1, 1, 1, 0], GREEN, hot=(0, 1, 2))
+    f.text(x0 + 4 * (cw + gap) + 16, y + 20, "同样按组内 rank：segmentIDs[]、segmentInfos[]、失败提示数组", size=13)
+    y += 62
+    index(y, 8, "下标 = global rank")
+    y += 8
+    row(y, "rankEpochs[]", "这个进程是第几代", [1, 1, 1, 1, 1, 2, 1, 1], BLUE, hot=(2, 5, 7))
+    f.text(x0 + 8 * (cw + gap) + 16, y + 20, "同样按 global rank：rankStates[]", size=13)
+    y += 60
+    y = note(f, x, y, "查“组内 rank 1 的进程换过没有”：先查 rank_order[1] = 5，再查 rankEpochs[5] = 2（换过一次）。")
+    y = note(f, x, y, "成员是组的事，所以按组内 rank 存；健康状态和进程代数是进程的事，和它在哪个组、坐第几个座位无关，所以按 global rank 存。")
     finish(f, yl, y)
 
 

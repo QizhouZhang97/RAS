@@ -1190,31 +1190,34 @@ def flow(f, y, lanes, rows, box_w=400, row_h=74):
                 if red:
                     f.text(cx + box_w / 2 - 12, yy + 46, red[0], size=13, fill=RED, anchor="end", bold=True)
                 for t in to:
+                    t, lab = t if isinstance(t, tuple) else (t, None)
                     tx = centers[t]
                     edge = cx + box_w / 2 if tx > cx else cx - box_w / 2
                     f.arrow([(edge, yy + 30), (tx, yy + 30)], c)
+                    if lab:
+                        f.text((edge + tx) / 2, yy + 22, lab, size=12, fill=c, anchor="middle", bold=True)
         yy += row_h
     return bottom + 10
 
 
 def fig_flow_join():
     f = Fig("pgc_flow_join", W, 100, "一次加入，从头到尾",
-            "rank 0 一个人建的组（就绪时 epoch = 2），rank 1 是新人。成员表按座位写：[rank 0, rank 1]。")
+            "rank 0 一个人建的组（就绪时组 epoch = 2），rank 1 是新人。箭头上的字是发出去的东西。")
     lanes = [("rank 1：新人", BLUE), ("Coordinator", ORANGE), ("rank 0：老成员", GREEN)]
     y = flow(f, 110, lanes, [
-        [(0, "CommCreate（扩展方式）", "登记入组：registerGroup", [1])],
-        [(1, "processGroupRegistration（epoch 3）", "rank 1：None → Inactive", [0, 2])],
-        [(0, "applyGroupState", "模式 Isolated，成员表 [0,1]", []),
-         (2, "applyGroupState", "成员表 [1,0]", [])],
-        [(0, "publishLocalEndpoint（epoch 4）", "公布缓冲区地址；CommCreate 返回", [1])],
+        [(0, "CommCreate（扩展方式）", "登记入组：registerGroup", [(1, "注册")])],
+        [(1, "processGroupRegistration（组 epoch 3）", "rank 1：None → Inactive", [(0, "视图 3"), (2, "视图 3")])],
+        [(0, "applyGroupState", "模式 Isolated；成员表里只有自己", []),
+         (2, "applyGroupState", "成员表不变：只有 rank 0", [])],
+        [(0, "publishLocalEndpoint（组 epoch 4）", "公布缓冲区地址；CommCreate 返回", [(1, "缓冲区地址")])],
         "这时两边的 all_reduce 都只算自己",
-        [(0, "CommJoin", "声明就绪；Isolated → Quiescing", [1], "阻塞，最多 300 s")],
-        [(1, "handleConfirmReadyForActivation（epoch 5）", "rank 1：Inactive → AwaitingActivation", [])],
-        [(2, "CommActivateRanks([1])", "提案激活；可与 CommJoin 并发，先到就排队", [1], "准入最多等 20 s")],
-        [(1, "tryAdmitPendingProposals（epoch 6）", "批准激活；rank 1：AwaitingActivation → Active", [0, 2], "回执最多等 20 s")],
-        [(0, "applyGroupState", "Quiescing → Normal，[1,1]；CommJoin 返回", [1]),
-         (2, "applyGroupState", "成员表 [1,0] → [1,1]", [1])],
-        [(1, "commitBarrier", "收齐回执；回复 rank 0：Applied", [2])],
+        [(0, "CommJoin", "声明就绪；Isolated → Quiescing", [(1, "我准备好了")], "阻塞，最多 300 s")],
+        [(1, "handleConfirmReadyForActivation（组 epoch 5）", "rank 1：Inactive → AwaitingActivation", [])],
+        [(2, "CommActivateRanks([1])", "提案激活；可与 CommJoin 并发，先到就排队", [(1, "提案：激活 rank 1")], "准入最多等 20 s")],
+        [(1, "tryAdmitPendingProposals（组 epoch 6）", "批准激活；rank 1：AwaitingActivation → Active", [(0, "视图 6"), (2, "视图 6")], "回执最多等 20 s")],
+        [(0, "applyGroupState", "Quiescing → Normal；成员表：rank 0、1；CommJoin 返回", [(1, "回执")]),
+         (2, "applyGroupState", "成员表：rank 0 → rank 0、1", [(1, "回执")])],
+        [(1, "commitBarrier", "两份回执都到了；回复提案者", [(2, "Applied")])],
         "此后两边的 all_reduce 都算 rank 0 + rank 1",
     ])
     finish(f, y)
@@ -1226,16 +1229,16 @@ def fig_flow_fault():
     lanes = [("幸存 rank 的 Worker 线程", GREEN), ("同一进程的 Agent", BLUE), ("Coordinator", ORANGE)]
     y = flow(f, 110, lanes, [
         [(0, "到 rank 3 的传输失败", "标记、跳过，其余照常", [])],
-        [(0, "pushLinkEvent", "记下链路失败；失败提示数组[3] = 1", [1])],
-        [(1, "reportLinkEvent", "上报给 Coordinator", [2])],
+        [(0, "pushLinkEvent", "失败提示数组 = [0,0,0,1]（应用事后可读）", [(1, "到 rank 3 失败")])],
+        [(1, "reportLinkEvent", "上报给 Coordinator", [(2, "链路报告")])],
         [(2, "processLinkEventReport", "矩阵一格变 0，开对账窗口", [])],
-        [(0, "syncAfterFailure", "请求裁决，经 Agent 发出；可捎带未确认的链路报告", [1])],
-        [(1, "AgentHost::syncAfterFailure", "同步 RPC，在执行线程之外发；Worker 线程阻塞到返回", [2])],
+        [(0, "syncAfterFailure", "请求裁决，经 Agent 发出；可捎带未确认的链路报告", [(1, "sync 请求")])],
+        [(1, "AgentHost::syncAfterFailure", "同步 RPC，在执行线程之外发；Worker 线程阻塞到返回", [(2, "sync 请求")])],
         [(2, "窗口期内", "其他幸存者的报告陆续到；sync 先存着", [], "默认 30 s")],
-        [(2, "tick：rank 3 心跳超时（epoch 加 1）", "rank 3 → Offline，组里 → Inactive；推新视图", [1], "30 s 无心跳")],
-        [(1, "applyGroupState", "应用新视图；[1,1,1,1] → [1,1,1,0]", [])],
-        [(2, "tryCloseReconciliationWindow", "窗口到期：已无可摘；回复存着的 sync", [1])],
-        [(1, "sync 回复到达", "再应用一次视图（幂等）", [0])],
+        [(2, "tick：rank 3 心跳超时（组 epoch 加 1）", "rank 3 → Offline，组里 → Inactive", [(1, "新视图")], "30 s 无心跳")],
+        [(1, "applyGroupState", "应用新视图；成员表去掉 rank 3", [])],
+        [(2, "tryCloseReconciliationWindow", "窗口到期：已无可摘；回复存着的 sync", [(1, "sync 回复 + 视图")])],
+        [(1, "sync 回复到达", "再应用一次视图（幂等）", [(0, "返回")])],
         [(0, "syncAfterFailure 返回，放开任务槽", "归约按新成员表：1+2+3 = 6", [])],
         "第一次返回：等了约一个对账窗口，结果 6，local_success = False，失败提示指向 rank 3",
         [(0, "第二次 all_reduce", "新成员表下全部传输成功：6", [])],
@@ -1246,10 +1249,30 @@ def fig_flow_fault():
     f.text(40, y + 28, "第二次 6", size=15, fill=GREEN, bold=True)
     f.text(130, y + 28, "新成员表下通信成功，结果有效。", size=15)
     f.text(40, y + 56, "注意", size=15, fill=RED, bold=True)
-    f.text(130, y + 56, "syncAfterFailure 成功只保证本 rank 已应用裁决后的视图，不是所有幸存者都过了同一个 barrier。", size=15, fill=RED)
-    f.text(40, y + 84, "谁摘的", size=15, bold=True)
-    f.text(130, y + 84, "进程直接退出：心跳超时比窗口到期先到，由它摘。进程活着只是链路断：关窗时由健康集合摘（5.10）。", size=15)
-    f.text(130, y + 110, "先后顺序是按两个 30 s 常量和 tick() 里的代码顺序推出的，没有实测。", size=14, fill=MUTED)
+    f.text(130, y + 56, "syncAfterFailure 成功只保证本 rank 已应用裁决后的视图，不保证其他幸存者此刻也已经换好。", size=15, fill=RED)
+    y += 96
+    f.text(40, y, "两个 30 s 计时器，谁先到", size=17, bold=True)
+    y += 20
+    x0, L = 330, 760
+    marks = [(x0, "rank 3 最后一次心跳"), (x0 + 150, "第一份失败报告到 Coordinator")]
+    for mx, t in marks:
+        f.line([(mx, y), (mx, y + 150)], LINE, dash=True)
+        f.text(mx + 6, y + 12, t, size=12, fill=MUTED)
+    bars = [
+        ("心跳超时（步骤 8）", ORANGE, x0, L, "到点：rank 3 判 Offline，摘除，推新视图"),
+        ("对账窗口（步骤 4–10）", PURPLE, x0 + 150, L, "到点：回复 sync"),
+        ("Worker 阻塞（步骤 5–12）", GREEN, x0 + 170, L - 20, "返回"),
+    ]
+    for i, (lab, c, bx, bl, end) in enumerate(bars):
+        yy = y + 30 + i * 40
+        f.text(40, yy + 19, lab, size=14, fill=c, bold=True)
+        f.rect(bx, yy, bl, 26, stroke=c, fill=SOFT[c], rx=5)
+        f.text(bx + bl / 2, yy + 18, "30 s" if i < 2 else "约 30 s", size=13, fill=c, anchor="middle", bold=True)
+        f.text(bx + bl + 10, yy + 18, end, size=13, fill=c)
+    y += 166
+    f.text(40, y, "心跳那根条起点更早，所以先到，由它摘人。如果 rank 3 进程还活着、只是链路断，就没有第一根条：窗口到期时由健康集合摘（5.10）。", size=14)
+    f.text(40, y + 24, "先后顺序是按两个 30 s 常量和 tick() 里的代码顺序推出的，没有实测。", size=14, fill=MUTED)
+    y += 24 - 118
     finish(f, y + 118)
 
 

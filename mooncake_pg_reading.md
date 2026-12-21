@@ -151,7 +151,7 @@ Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，�
 
 ### 5.6 成员变化如何影响正在运行的数据面
 
-B 和 X 在加入之前各自执行过不同次数的 all_reduce。现在 Coordinator 批准 X 加入，Communicator 只把成员表从“只有 B”改成“B 和 X”够吗？
+rank 0（老成员）和 rank 1（新人）在加入之前各自执行过不同次数的 all_reduce。现在 Coordinator 批准 rank 1 加入，Communicator 只把成员表从“只有 rank 0”改成“rank 0 和 rank 1”够吗？
 
 不够。双方下一次用的半块缓冲区、等的同步标志编号都对不上。所以 `applyGroupState()` 除了更新成员表，还要处理 5.5 的计数器。它是成员变化进入数据面的唯一入口：
 

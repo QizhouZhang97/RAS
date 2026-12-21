@@ -1,297 +1,345 @@
 # Mooncake PG 代码阅读笔记
 
-代码版本：Mooncake 上游 `main`（`3c1cfbf6`），NCCL v2.32.7（`351f33fd`）。路径相对 `mooncake-pg/`。
+rank 3 退出后，剩下三个进程连续做了两次 `all_reduce(SUM)`。[日志里两次都是 6](mooncake_pg_demo/sample_output.txt#L21-L31)，**为什么第一次要丢，第二次才能用？**
 
-图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（第 1–4 章）、`mooncake_pg_components_figs.py`（第 5 章的组件图和时序图）、`mooncake_pg_mechanism_figs.py`（讲单个机制的整幅图）生成；`figures/survey/` 里的 `ep_pg_*.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
+先跟着这次故障读到第 4 章。查实现可以直接看 [故障时序](#故障时序)、[扩容时序](#扩容时序)、[接回时为什么要清计数器](#56-接回时为什么要重置轮次) 或 [源码索引](#5-源码索引)。
 
-## 1. PG 是什么
+## 1. 一个组的六个阶段
 
-Mooncake PG 是一个 `torch.distributed` 后端，位置和 NCCL 后端相同。它比 NCCL 后端多一样东西：**组在运行中可以换人，不用重建**。
+Mooncake PG 是 `torch.distributed` 的进程组（Process Group）后端。它允许在预留容量内增减成员，幸存者可以继续用原来的组，组内编号也不变。
 
-做法是把“有几个座位”和“谁在座位上”分开：
+假设有 5 个座位，先坐 4 人，每人贡献 `rank + 1`。比较图中 ② 和 ③ 的 **rank 3 那一格**：求和开始时，大家还要不要等它？
 
-![贯穿全文的例子：一个组的六个阶段](figures/pgreading/pgr_seats.svg)
+![② 按四人名单发起，缺 rank 3；③ 按三人名单重新发起。接回、扩容、缩容后分别得到 10、15、10](figures/pgreading/pgr_seats.svg)
 
-摘人、接回、扩容、缩容，都只是改 `active_ranks` 这张掩码。全文的图都用这一个例子：讲到哪一步，就是这六行里的哪一行。`size` 是最高活跃 rank 加一，不是人数；要知道有几个人参与，得数 `active_ranks` 里的 1。
+② 是**失败的四人求和**。中途换名单补不回缺失的输入，得到 6 只是这个例子的巧合。③ 是三人拿原始输入 `1、2、3` 发起的**新操作**。Mooncake PG 负责换名单，调用方负责丢弃失败结果、安排重算。
 
-## 2. 有哪些角色
+[如果摘掉中间的 rank 1](figures/pgreading/pgr_fault_vs.svg)，名单 `active_ranks = [1,0,1,1,0]`，容量是 **5**，参与者有 **3** 人，正常模式下 `getSize()` 却是 **4**（最高活跃组内编号 3 加一）。按 rank 分配数组要留出空位，统计人数才数 1。
 
-![每个进程里有什么，谁和谁说话](figures/pgreading/pgr_roles.svg)
+## 2. 谁能改名单
 
-| 角色（本文和上游设计文档的叫法） | 源码里的类 | 一句话 | 代码 |
-|---|---|---|---|
-| Coordinator | `CoordinatorHost`（宿主）+ `CentralizedCoordinatorStateMachine`（状态机） | 唯一的裁决者，只在 rank 0 | `src/control_plane/coordinator_host.cpp`、`coordinator.cpp` |
-| Agent | `AgentHost`（宿主）+ `AgentStateMachine`（状态机） | 进程在控制面的代表 | `src/control_plane/agent_host.cpp`、`agent.cpp` |
-| LinkManager | `LinkManager` | 探测到其他 rank 的链路 | `src/control_plane/link_manager.cpp` |
-| Communicator | `MooncakeCommunicator` | 一个组在本进程里的对象 | `src/mooncake_communicator.cpp` |
-| Worker | `MooncakeWorker` | 执行集合通信的后台线程 | `src/mooncake_worker_thread.cpp` |
-| P2P Proxy | `P2PProxy` + `P2PDeviceWorker` | 执行点对点收发 | `src/p2p_proxy.cpp` |
-| Transfer Engine | `TransferEngine` | 底层 RDMA 传输，不属于 PG | `mooncake-transfer-engine/` |
+rank 1 写不到 rank 3，可能是 rank 3 退出了，也可能只是两者之间的链路断了。如果 rank 1 自己把 3 删掉，rank 2 还在等 3，同一次求和就有了两份名单。
 
-名字的用法全文统一：讲“谁做什么”时用角色名（Coordinator、Agent），这也是上游设计文档的叫法；第 5 章讲到具体代码时用类名。Coordinator 和 Agent 各拆成两个类：状态机只做判断，收到输入后返回一串要做的事；宿主（`*Host`）负责线程、RPC、定时器，把这些事做掉。所以“Agent”指的是 `AgentHost` 和它里面的状态机这一整个角色，不是两个角色。
+![Worker 发现传输失败，Agent 上报，Coordinator 裁决，各进程的 Communicator 应用新视图](figures/pgreading/pgr_roles.svg)
 
-记住一条就够：**数据面只报告，控制面才裁决。** Worker 看到失败只上报，成员只由 Coordinator 改。
+Worker 报告的是“**我到谁不通**”。Coordinator 发回的是“**这个组下一步和谁通信**”。它把成员、缓冲区地址和版本号 `epoch` 放进一份组视图 `GroupView`。各进程收到后分别更新本地的 Communicator，更新时间可能不同。
 
-## 3. Coordinator 管的两套状态
+## 3. rank 3 已经健康，为什么只算出 4
 
-![Coordinator 手里的两套状态](figures/pgreading/pgr_states.svg)
+在 ④ 接回前，假设替换进程刚连通，先自己做一次预热。此时老成员仍算 `1 + 2 + 3 = 6`，新进程只得到自己的 `4`，两边都没算错。
 
-后面所有流程，都是在这两套状态上走箭头。每个 rank 本地还有第三套：Communicator 的执行模式（Isolated、Quiescing、Normal，5.3 细讲）。三套放在一起，跟着 rank 3 从故障到接回走一遍：
+先竖着读橙色一列，再向右看到接回：
 
-![跟着 rank 3 走一遍](figures/pgreading/pgm_rank3_life.svg)
+![rank 3 的链路已通、组内尚未激活、本地只能预热。join 等到本地应用激活视图才返回](figures/pgreading/pgm_rank3_life.svg)
 
-## 4. 角色怎么配合
+同一个 Coordinator 管的进程组成一个 **world**，里面可以有多个组。`Healthy` 表示进程已进入 world 的互通集合，`Active` 表示某个组选中了它，`Isolated` 表示它本地只能和自己算。前两项由 Coordinator 维护，最后一项是本地 Communicator 的执行模式。
 
-### 4.1 建组
+[状态图：进程健康与组内资格怎样独立变化](figures/pgreading/pgr_states.svg)
 
-![建组：NCCL 和 Mooncake PG 各做了什么](figures/pgreading/pgr_build.svg)
+## 4. 从建组到缩容
 
-看下面那一行即可，上面一行是 NCCL 的做法，放在一起是为了对比最后一格。
+### 4.1 建组要等谁
 
-### 4.2 正常通信
+只等创始成员 0–3，不等预留的 rank 4。四人都健康、两两互通、都发布了接收数据的端点，且都确认已应用初始视图后，组才进入 `Ready`。
 
-只走数据面，不经过 Coordinator。
+[与 NCCL 对照](figures/pgreading/pgr_build.svg)：NCCL 2.32.7 默认也有常驻的 RAS 保活和诊断。区别在成员怎么变：`ncclCommShrink` / `ncclCommGrow` 返回新 comm，Mooncake 给原组下发新视图。
 
-![一次 all_reduce：数据面怎么走](figures/pgreading/pgr_allreduce.svg)
+### 4.2 正常求和时数据走哪条路
 
-点对点（`send` / `recv`）是另一套协议，由接收方驱动：
+① 只看 rank 1 的接收区：四个发送方通过 Transfer Engine 各写一个格子，自己也写。**数据和求和结果都不经过 Coordinator。** 这里和后面的缓冲区分析用 CPU 或默认的 `legacy` GPU 路径。
 
-1. 接收方留出一块空间，给发送方写一个 credit：“往这里写、写多长”。
-2. 发送方把数据写过去，回一个 ack。
-3. 接收方看到 ack，把数据拷进用户缓冲区。
+![四人分别写数据和同步标志，rank 1 在本地求和得到 10](figures/pgreading/pgr_allreduce.svg)
 
-### 4.3 故障摘除
+标志表示“**数据写到了**”，不表示“**对方读完了**”。这个差别决定了[下一次能不能覆盖同一块内存](#55-worker-如何复用双缓冲)。
 
-![摘除 rank 3：8 个进程里，PG 的各个角色做了什么](figures/survey/ep_pg_remove.svg)
+### 4.3 故障后怎么判断能否重算
 
-上图是默认模式。失败的操作要不要等对账、由谁决定摘人，有三种配置：
+② rank 3 退出，幸存者按旧名单发起求和。默认配置下，发现传输失败的 Worker 上报并等待 `sync_after_failure`。同步成功只保证**本地**已经应用裁决返回的视图或更新版本，不保证其他人也换好了，更不会自动重做这次求和。
 
-![三个模式：谁决定摘除，谁等待成员同步](figures/survey/ep_pg_modes.svg)
+[演示脚本](mooncake_pg_demo/mooncake_pg_demo.py#L162-L184) 用 `mooncake.pg`（下称 `pg`）分开回答两个问题：
 
-### 4.4 加入
+1. **这次能用吗？** 等任务完成后查 `pg.get_local_success(work)`。样例返回 `False`，`pg.get_failed_ranks_hint(work)` 下标 3 的值为 1。丢弃这次结果，哪怕值恰好是 6。反过来，`True` 也只代表本端没观察到失败。
+2. **下次和谁算？** 查 `pg.get_active_ranks(group)`。③ 三个幸存者按 `[1,1,1,0,0]` 重新求和。`all_reduce` 会改写输入，重算前要恢复原值；不能把上次的三个 6 再加一遍。
 
-扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 侧是 `recover_ranks`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
+[为什么样例等了约 31 秒](#故障时序) · [三种配置：自动摘除、延后同步、框架指定摘谁](figures/survey/ep_pg_modes.svg)
 
-![接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么](figures/survey/ep_pg_rejoin.svg)
+### 4.4 接回和扩容时谁等谁
 
-三种情形只在开头不同：
+④ 替换进程用原来的 rank 3 登记，⑤ 新进程占预留的 rank 4。登记以后，两者都要过同一关：**加入方说“我准备好了”，组里有人提议“让它进来”。**
 
-| 情形 | 加入方是谁 |
-|---|---|
-| 扩容 | 新进程，占一个没用过的预留座位 |
-| 替换 | 新进程，用原来的 rank 重新注册；旧进程留下的链路记录和端点作废 |
-| 原位接回 | 原进程没死，链路恢复后直接调 `join_group`，不用重启 |
+- 加入方调 `join_group`，停止接新操作、排空本地任务，声明就绪，然后**留在调用里等激活**。
+- 老成员可等 `get_peer_state` 提示就绪，再调 `recover_ranks`（和 `activate_ranks` 都调用 `activateRanks`）。目标已登记时，提案先到也可以排队。**别等 `join_group` 返回才提案**，否则双方都在等。
+- Coordinator 检查未来整组的健康、端点和双向连通性。新人应用激活视图后 `join_group` 就能返回；提案者要等所需回执收齐才能收到 `Applied`。[看两个返回点](#扩容时序)
 
-### 4.5 计划缩容
+另一种情况是**原位接回**：原进程还在，只因链路故障被摘。它保留原 Communicator，恢复后在 `join_group` 里重新发布端点。④ 则是**新进程替换**。
 
-任意在线 rank 调 `deactivate_ranks`，Coordinator 把目标从 `Active` 改成 `Inactive` 并下发新视图。被缩掉的进程没有被标成不健康，想回来就再走一遍 4.4。
+### 4.5 缩容为什么还要等被停用的人
 
-## 5. 源码分析
+⑥ 五人先做完最后一次求和，再由 rank 4 调 `deactivate_ranks([4])`。它也要确认已停用自己，否则其他人开始四人求和时，它还可能按五人名单发数据。停用只改变这个组的成员资格，不把进程判坏。示例等停用完成后才销毁进程组。
 
-按组件读。每个组件一张图：左半边是“代码在哪”（行号范围，条形长度是行数），右半边是它怎么工作（状态、数据流、内存布局、具体数字），每块最多一句解释，红字只标异常和关键限制。
-行号对应上游 `main`（`3c1cfbf6`），路径相对 `mooncake-pg/`。
+## 5. 源码索引
 
-阅读顺序是从应用往下：先看对象怎么建起来（5.1–5.2）；再看一个组内部：Communicator 的职责（5.3）、控制面和数据面共享的状态（5.4）、正常通信怎么完成（5.5）、成员变化为什么会破坏正常通信以及怎么解决（5.6）、点对点（5.7）；然后是进程级和全局的控制面（5.8–5.10）；5.11 集中讲四种编号，5.12 把它们串成加入和故障摘除两条完整流程，5.13 是复刻指南。
+- **建组或接回失败**：[对象归属](#51-哪些资源按组分配) → [建组入口](#52-建组卡在哪一步) → [操作准入](#53-communicator-允许谁发起操作) → [激活时序](#扩容时序)。
+- **求和卡住或数据被覆盖**：[共享状态](#54-如何从组内编号找到进程) → [双缓冲与计数器](#55-worker-如何复用双缓冲) → [换成员](#56-接回时为什么要重置轮次)。`send` / `recv` 另看 [P2P](#57-p2p-为什么由接收方先发消息)。
+- **定位摘除决策**：[链路探测](#58-linkmanager-如何确认链路恢复) → [Agent 应用视图](#59-agent-何时回执) → [Coordinator 裁决](#510-coordinator-如何决定摘谁) → [排除旧消息](#511-四种编号各挡什么)。复用设计前看 [5.13](#513-复刻时的边界)。
 
-图里的例子都是自带的：一个组，rank 0 是老成员，rank 1 是新人；讲故障时是 rank 0–3 的组里 rank 3 挂掉。不需要先看任何实验。
+行号对应 Mooncake 上游 `3c1cfbf6`，路径相对 `mooncake-pg/`。双栏图按需展开，左边是源码行号，右边是运行过程，点图可看原图。[HIP 样例与上游有一处影响接回的区别](#样例与上游的区别)。
 
-### 5.1 组件总览和对象生命周期
+### 5.1 哪些资源按组分配
 
-![include/ 里的类：谁拥有谁](figures/pgreading/pgr_ownership.svg)
+在 rank 1 上再建一个同设备的组，新增的是成员表和缓冲区，执行通信的线程仍可共用。代价是一个组在 Worker 里阻塞时，同设备其他组的任务也可能停下来。
 
-| 组件 | 数量 | 线程 | 活到什么时候 | 实现 | 行数 |
-|---|---|---|---|---|---|
-| MooncakePGContext | 本进程参加的每个 world 1 个；PyTorch 入口把它做成进程单例，所以只能 1 个 | 无 | 手动销毁；必须先销毁它的所有 Communicator | `src/mooncake_communicator.cpp:211-483` | 约 270 |
-| MooncakeCommunicator | 每组 1 个 | 无 | 手动销毁；最后一步才退组 | `src/mooncake_communicator.cpp:488-2043` | 约 1560 |
-| TransferGroupMeta | 每组 1 个 | 无（纯数据） | `shared_ptr`，可能比 Communicator 活得久 | `include/mooncake_worker.cuh:181-261` | 81 |
-| MooncakeWorker | 每设备 1 个 | 1 个 | Manager 强引用，活到 Context 销毁 | `src/mooncake_worker_host.cpp`、`mooncake_worker_thread.cpp`、`mooncake_worker.cu` | 353 + 934 + 246 |
-| P2PProxy | 每组 1 个 | 无（借 Worker 的线程） | `shared_ptr`，排空后释放 | `src/p2p_proxy.cpp:38-1323` | 约 1300 |
-| P2PDeviceWorker | 每设备 1 个 | 2 个 | Manager 弱引用，随该设备最后一个 Communicator 销毁 | `src/p2p_proxy.cpp:1325-1650` | 约 330 |
-| LinkManager | 每个 Context 1 个 | 1 个轮询线程 | 同 Context | `src/control_plane/link_manager.cpp` | 555 |
-| AgentHost + 状态机 | 每个 Context 1 个 | 2 个执行线程，2 个 RPC 线程 | 同 Context | `src/control_plane/agent_host.cpp`、`agent.cpp` | 844 + 499 |
-| CoordinatorHost + 状态机 | 每个 world 1 个 | 1 个执行线程，2 个 RPC 线程 | 同 global rank 0 的 Context | `src/control_plane/coordinator_host.cpp`、`coordinator.cpp` | 372 + 2175 |
+![一个进程内，Context 持有控制面，Worker 按设备共享，Communicator 和缓冲区按组分配](figures/pgreading/pgr_ownership.svg)
 
-### 5.2 Context 和 Communicator 如何创建
+<details>
+<summary>查线程和销毁顺序</summary>
 
-![Context 和 Communicator 是怎么建起来的](figures/pgreading/pgc_create.svg)
+- **每组**：`MooncakeCommunicator` 持有 `TransferGroupMeta` 和 `P2PProxy`。后两者有共享引用。销毁时先处理在途任务、释放数据面资源，最后 `unregisterGroup`。
+- **同一 Context 的每个设备**：`MooncakeWorker` 一个集合通信线程，Manager 持强引用；`P2PDeviceWorker` 收、发各一个线程，Manager 只持弱引用。
+- **每个本地 Context**：`LinkManager` 一个轮询线程；`AgentHost` 一个状态机执行线程、一个设备端点安装线程、两个 RPC 服务线程。仍有 Communicator 时销毁 Context 会报 `ResourceBusy`。
+- **每个 world**：global rank 0 的 Context 另有 `CoordinatorHost`，一个状态机执行线程、两个 RPC 服务线程。
 
-PyTorch 的入口在 `torch/src/pg_py.cpp`，第一次建组时触发，整个进程只跑一次：
+</details>
 
-```text
-dist.init_process_group(backend="mooncake")
-  └─ createMooncakeBackend()                          pg_py.cpp:84
-       └─ initControlPlane(store, rank, MAX_RANKS)    pg_py.cpp:45
-            ├─ getContext()                           创建空的 Context 单例
-            └─ call_once 里依次：
-                 ① MooncakePGContext::initialize      mooncake_communicator.cpp:211
-                 ② launchCoordinator                  :289  仅 rank 0，把地址写进 TCPStore
-                 ③ connectCoordinator                 :316  从 TCPStore 读地址，起 AgentHost 并注册
-```
+### 5.2 建组卡在哪一步
 
-- 这里的 `rank` 被当作 global rank，只有第一次调用的值生效，所以第一个建的组里的 rank 决定了谁是 rank 0。
-- Coordinator 的地址靠 PyTorch 的 TCPStore 传递。TCPStore 是 PyTorch 自带的键值服务，服务端在 rank 0，NCCL 后端用它传 `ncclUniqueId`，模式相同。这句关于 PyTorch 内部的描述没有对着源码核实。
+先分清在建**进程的控制面**，还是在建**一个组**。
 
-### 5.3 Communicator：控制面和数据面的桥梁
+1. `torch/src/pg_py.cpp:31–106`：`createMooncakeBackend` 调 `initControlPlane`。第一次传入的 `group_rank` 成为进程的 global rank。rank 0 把 Coordinator 地址写进 PyTorch Store，各进程读出地址并注册 Agent。`call_once` 限制的是这层封装；C API 可以建多个 Context。
+2. `src/mooncake_communicator.cpp:770–816`：每个组等 Agent 注册（30 s），再 `registerGroup`、发布本地端点、等组 `Ready`（300 s）。这两个超时分别计时。**组已 Ready 不代表后来登记的成员已 Active**，后者还要走 `join_group`。
 
-![Communicator：控制面和数据面之间的桥](figures/pgreading/pgc_communicator.svg)
+<details>
+<summary>双栏源码图 · 从 PyTorch 入口到创始成员回执</summary>
 
-成员变化进入数据面的入口是 `applyGroupState()`。它除了改成员表还要处理通信计数器，这要先知道一次集合通信怎么完成，所以放到 5.6 讲。
+[![Context 初始化、Communicator 注册和 Ready 的条件](figures/pgreading/pgc_create.svg)](figures/pgreading/pgc_create.svg)
 
-### 5.4 TransferGroupMeta：双方共享什么状态
+</details>
 
-![TransferGroupMeta](figures/pgreading/pgc_group_meta.svg)
+### 5.3 Communicator 允许谁发起操作
 
-### 5.5 Worker：一次集合通信怎么完成
+同样是 `Inactive`，新来的 rank 3 能预热，被停用但没退出的 rank 4 却不能。区别在 `checkOpState()` 看到的**本地模式**（`mooncake_communicator.cpp:831–864`）：
 
-![MooncakeWorker](figures/pgreading/pgc_worker.svg)
+- `Isolated`：新人的有效名单只有自己，允许本地集合通信。此时 `getSize()` 仍返回创建时声明的大小。
+- `Quiescing`：`joinGroup()` 已经开始，拒绝新集合通信和点对点操作。
+- `Normal`：按组视图通信。被停用的进程仍在这个模式，自己的位是 0，发起集合通信会被拒绝。点对点不要求双方都是 Active，但要有有效组和已分配的对端编号。
 
-Worker 不属于任何组：任务槽里带着 `TransferGroupMeta` 的指针，线程按这个指针找到组。归约在 CPU 路径上由 Worker 线程的收尾回调做；GPU 路径上由排在同一个 stream 上的 kernel 做，Worker 线程只负责传输和放开任务槽。这一节讲的是 CPU 和默认的 legacy GPU 后端；GPU 选了 new 后端时，`all_reduce` 不经过 MooncakeWorker 和这三个计数器（`mooncake_communicator.cpp:1052`）。
+<details>
+<summary>双栏源码图 · 三种模式、操作检查与控制面回调</summary>
 
-接收缓冲区分前后两半，轮流用。只有两半，第三片就得复用第一片用过的那一半，这时对端可能还没读完：
+[![Communicator 将应用操作交给 Worker，将组视图写入本地状态](figures/pgreading/pgc_communicator.svg)](figures/pgreading/pgc_communicator.svg)
 
-![双缓冲](figures/pgreading/pgm_double_buffer.svg)
+</details>
 
-还有一种要等的情况图里没画：片的大小会变，格子起点 = 组内 rank × 这一片的大小，所以上一片没参加的 rank，它这一片的格子也可能压在别人上一片的数据上，同样要等对端读完。
+### 5.4 如何从组内编号找到进程
 
-收发双方没有握手。“这一片用哪半块”“等几号标志”“对端读完没有”，各由一个计数器回答，每个 rank 自己数：
+Worker 服务多个组。每个任务槽带一个指向本组 `TransferGroupMeta` 的指针，里面有两套下标。假设从原来的 world 另建子组 `[1,2,3]`，要找**组内 rank 2**：
 
-![三个计数器](figures/pgreading/pgm_counters.svg)
+- 给谁写数据？查 `activeRanks[2]` 和 `segmentInfos[2]`，都按**组内编号**。
+- 还是原来那个进程吗？先查 `rank_order[2] = 3`，再按 **global rank** 查 `rankEpochs[3]` 和 `rankStates[3]`。
 
-### 5.6 成员变化如何影响正在运行的数据面
+`activeRanks` 属于组，`failed_ranks_hint` 随本次操作传入。前者回答“和谁通信”，后者回答“这次和谁通信失败”。
 
-rank 3 重启后要接回来。它不在的这段时间，rank 0–2 又做了几次 all_reduce；它自己重启后计数器从头数。现在 Coordinator 批准 rank 3 回来，Communicator 只把成员表里 rank 3 那一位改回 1 够吗？
+<details>
+<summary>双栏源码图 · TransferGroupMeta 字段、读写线程与下标</summary>
 
-不够。双方下一次写的半块、等的标志编号都对不上：
+[![组内编号经 rank_order 映射到全局编号](figures/pgreading/pgc_group_meta.svg)](figures/pgreading/pgc_group_meta.svg)
 
-![rank 3 接回时两边互相等不到](figures/pgreading/pgm_apply_mismatch.svg)
+</details>
 
-所以 `applyGroupState()` 除了更新成员表，还要处理 5.5 的计数器。它是成员变化进入数据面的唯一入口：
+### 5.5 Worker 如何复用双缓冲
 
-![applyGroupState()](figures/pgreading/pgc_apply_group_state.svg)
+**先看一次覆盖会出什么错。** 一次大求和可以拆成多片，每片占一个任务槽。下面把三次小求和都设成一片，依次用前半、后半、前半。rank 0 算完第一片时，rank 1 可能还在读它。
 
-### 5.7 P2P：一次点对点通信怎么完成
+![rank 0 想用片 2 覆盖片 0，必须先确认 rank 1 已经读完前半块](figures/pgreading/pgm_double_buffer.svg)
 
-![P2PProxy 和 P2PDeviceWorker](figures/pgreading/pgc_p2p.svg)
+这个交错来自 `tests/test_pg_half_reuse.py:616–645`，图中把预热后的已读数记作 0。rank 1 发标志时已读数是 0，rank 0 就得等它**至少读完 1 轮**才能再写前半块。后续标志捎来的数字不够新，就直接 READ 对端的计数。
 
-### 5.8 LinkManager：链路如何建立和恢复
+**再看三个计数为什么不能合并。** 从零开始，固定四人，连续做四次单片求和。只看橙框里的第 3 次：前半块第 2 轮已经开始，但读完的仍只有 1 轮。
 
-![LinkManager](figures/pgreading/pgc_link_manager.svg)
+![第 3 次处理中已提交 3 片，前半块已开始 2 轮，只读完 1 轮；拷出后才记为读完 2 轮](figures/pgreading/pgm_counters.svg)
 
-### 5.9 Agent：本地状态如何更新
+`taskCount` 的旧值选半块，`bufferHalfRuns` 的旧值给这半块的标志编号，结果拷出后才加 `halfReads`。所以第 3 次用的是**前半块、1 号标志**，不是 2 号。各端进度可以不同，但对同一片的选择要相同。
 
-![AgentHost](figures/pgreading/pgc_agent_host.svg)
+[选读：16 B 标志怎样同时传轮次和已读数](figures/pgreading/pgm_flag.svg)
 
-有几个阻塞调用把同步 RPC 放在执行线程上跑（`registerGroup`、`publishLocalEndpoint`、`unregisterGroup`），期间这个 Agent 处理不了别的消息，最长 30 s。
+<details>
+<summary>双栏源码图 · 任务槽、传输状态与 CPU / GPU 分工</summary>
 
-### 5.10 Coordinator：成员如何裁决
+[![Worker 从等待读者、传输数据到同步标志和释放任务槽](figures/pgreading/pgc_worker.svg)](figures/pgreading/pgc_worker.svg)
 
-![CoordinatorHost](figures/pgreading/pgc_coordinator_host.svg)
+看 CPU 路径可按这三处走：`mooncake_worker_host.cpp:221` 选半块，`mooncake_worker_thread.cpp:259–262` 取轮次号，回到 `mooncake_worker_host.cpp:236–242` 的归约回调累加已读数。
 
-对账窗口到期时具体摘谁，由 `extendHealthySet()` 决定：
+`legacy` GPU 在同一条 stream 上依次执行归约和已读计数 kernel。GPU 选 `new` 时，`allReduceGpu` 转到 `device_collective_->enqueueAllReduce`，不走这套 Worker 计数（`mooncake_communicator.cpp:1052–1064`）。
 
-![裁决算法](figures/pgreading/pgc_healthy_set.svg)
+</details>
 
-健康集合是整个 world 一份，所以一个组里发现的故障会影响所有组：
+### 5.6 接回时为什么要重置轮次
 
-![一个组出故障，会不会影响另一个组](figures/pgreading/pgc_world_vs_group.svg)
+现在让 rank 3 缺席几轮。为了看清计数，下面只算单片求和：老成员做一次正常、一次故障，摘除后再算两次；新 rank 3 在接回前自己预热一次。这是按源码推演的操作序列，不是演示脚本的逐次记录。
 
-### 5.11 四种编号：怎么认出“这是旧的”
+![不清计数会选错半块；只清 taskCount 则同一半块仍差一轮；两项都清才会互相等到前半块 0 号](figures/pgreading/pgm_apply_mismatch.svg)
 
-![四种编号](figures/pgreading/pgc_epochs.svg)
+`applyGroupState()` 区分两种变化（`mooncake_communicator.cpp:1855–1928`）：
 
-### 5.12 两条完整流程：扩容和故障摘除
+- **只摘人**：有效名单变了，`taskCount` 归零。幸存者收到视图时可能正好差一片，保留各半块的轮次，避免各自在不同片之间重启编号。
+- **有人加入**：只清 `taskCount`，rank 0 仍在等前半块的 2 号，rank 3 却在发 1 号。还要清 `bufferHalfRuns`，两边才能从前半块、0 号标志重新开始。
 
-**扩容（例子的第 ⑤ 步）。** 看两件事：新人从哪一步起能参加全组通信，老成员从哪一步知道新人已加入。接回 rank 3（第 ④ 步）走的是同一条流程。
+仅发布端点或声明就绪也能推进 `epoch`，但只要有效名单和执行模式没变，`taskCount` 就不重置。
 
-![一次扩容，从头到尾](figures/pgreading/pgc_flow_join.svg)
+**为什么不清 `halfReads`？** 新人没参加上一轮，照样可能覆盖旧数据。比如每格从 8 B 变成 4 B，rank 3 的新格从偏移 `3 × 4 = 12 B` 开始，正好压在 rank 1 的旧格 `[8,16)` 上。
 
-**故障摘除（例子的第 ②③ 步）。** 看 rank 0 的第一次 all_reduce 卡了多久、卡在哪。
+各端把清零前已开始的轮次累加到 `admissionHalfRuns`，附上接纳视图的版本。上图中，rank 0 的前半块已开始 2 轮，新人要看到它交接的 2，并确认它的 `halfReads[前]` 已达到 2，才能写入。
 
-![一次故障摘除，从头到尾](figures/pgreading/pgc_flow_fault.svg)
+<details>
+<summary>双栏源码图 · applyGroupState 的计数交接、成员表和发布顺序</summary>
 
-**实跑对照（可以跳过）**
+[![相同组视图在 Normal 和 Isolated 下会产生不同的本地名单](figures/pgreading/pgc_apply_group_state.svg)](figures/pgreading/pgc_apply_group_state.svg)
 
-上面两条流程各有一个可以跑的实验：加入对应 [mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 相当于上图的老成员，X 相当于新人），故障摘除对应 [mooncake_pg_demo/](mooncake_pg_demo/) 的第 3 步（实测第一次 all_reduce 约 30.7 s 返回）。
+</details>
 
-![两个可以实跑的实验](figures/pgreading/pgc_demos.svg)
+### 5.7 P2P 为什么由接收方先发消息
 
-组 epoch 的每一次加 1 都能在源码里找到出处，两个 world 实验实跑的数字和下表一致。
+接收方先从池里取一块内存，把“写到哪、能写多长”作为 `credit` 写给发送方。发送方写数据，再写 `ack`。**发送方写完 ack 就能还发送块，接收方把数据拷给用户后才能还接收块。** 收发池分开，避免两边都把块占来接收，却拿不到块发送。
 
-**group_D**（实验输出：激活后是 6，停用后是 7）
+<details>
+<summary>双栏源码图 · credit / ack、收发池以及超时后的异步重置</summary>
 
-| epoch | 事件 | 出处（`coordinator.cpp`） |
-|---|---|---|
-| 0 | B 建组，B 是 Active，组状态 Bootstrapping | `processGroupRegistration` |
-| 1 | B 发布端点后条件满足，进入 BootstrapSyncing | `checkGroupTransitions` |
-| 2 | B 回执，进入 Ready。B 的 `CommCreate` 在这里返回 | `commitBarrier` |
-| 3 | X 以扩展方式注册，`rank_order` 变长，X 是 Inactive | `processGroupRegistration` |
-| 4 | X 发布端点 | `handlePublishEndpoint` |
-| 5 | X 调 `CommJoin`：Inactive → AwaitingActivation | `handleConfirmReadyForActivation` |
-| 6 | B 调 `CommActivateRanks`：X 变 Active | `tryAdmitPendingProposals` |
-| 7 | B 调 `CommDeactivateRanks` | 同上 |
+[![P2PProxy 维护每组队列，P2PDeviceWorker 管理同设备共享的收发池](figures/pgreading/pgc_p2p.svg)](figures/pgreading/pgc_p2p.svg)
 
-**group_P**（实验输出：停用后是 3，重新激活后是 8）
+</details>
 
-| epoch | 事件 |
-|---|---|
-| 0 → 2 | A、X 建组到 Ready |
-| 3 | A 停用 X |
-| 4 | X 销毁 Communicator：`unregisterGroup`，X 变 Left。这一版不推给 A |
-| 5 | X 重新注册：Left → Inactive，座位号不变 |
-| 6 | X 发布端点 |
-| 7 | X 调 `CommJoin` |
-| 8 | A 激活 X |
+### 5.8 LinkManager 如何确认链路恢复
 
-### 5.13 复刻指南
+首次握手时，编号大的一端往小的一端写签到标记，写失败就拆掉这次连接再试。已经 `Connected` 后，数据传输失败触发的是**对现有链路的健康检查**：探测失败先退避重试，成功则通知 Agent。链路恢复只更新连通性，不会自动激活已被摘掉的成员。
 
-分三类：不管怎么设计都必须保证的；Mooncake 选的实现方式，可以换；Mooncake 自己没做好、可以改进的。分类是我的判断。
+<details>
+<summary>双栏源码图 · 首次握手、探测重试和拆链条件</summary>
 
-**一、必须保证的正确性条件**
+[![LinkManager 区分握手失败与已连接后的健康检查失败](figures/pgreading/pgc_link_manager.svg)](figures/pgreading/pgc_link_manager.svg)
 
-| 条件 | 不满足会怎样 | Mooncake 怎么做到的 |
-|---|---|---|
-| 一次集合通信里，所有参与者用同一张成员表 | 有的 rank 算三个数、有的算四个，或者有人等一个别人已放弃的对端 | 成员只由 Coordinator 改；带 epoch 的视图。计划内变更（激活、停用）：新旧视图 Active 成员都回执后才回复提案者。故障自动摘除：不等回执，直接推新视图，每个幸存者靠自己的 `syncAfterFailure` 拿到并应用裁决后的视图，它返回成功不代表其他幸存者也已换好（5.9、5.10、5.12） |
-| 新成员表生效前，本地数据面已经换好 | 提案者收到“完成”就通信，对端还在用旧表 | Agent 先调 `applyGroupState` 再回执；epoch 最后发布（5.6） |
-| 所有参与者对“用哪半块、等几号标志”数得一样 | 互相等不到，卡死 | 加入时全组一起把 `taskCount`、`bufferHalfRuns` 归零（5.6） |
-| 对端没读完的数据不能被覆盖，新人也不例外 | 结果算错且没有报错 | 已读计数；写之前读对端的计数；加入时交接旧轮次（5.5、5.6） |
-| 换掉的进程、旧视图、旧地址、上一轮的标志都要能认出来 | 新进程被旧证据摘掉，或数据写进已释放的内存 | 四种编号各挡一类（5.11） |
-| 留下的成员两两互通 | 集合通信里每个 rank 都要直接写每个成员 | 健康集合算法（5.10） |
-| 故障观察只是证据，不能本地改成员 | 各 rank 看法不同，成员表分叉 | Worker 和 P2PProxy 只上报，Coordinator 等一个窗口后统一决定（5.10） |
+</details>
 
-**二、Mooncake 的实现选择（可以换）**
+### 5.9 Agent 何时回执
 
-| 选择 | 换来了什么 | 代价 |
-|---|---|---|
-| 集中式 Coordinator，跑在 rank 0 | 成员一致变得简单：一个人说了算 | 单点；rank 0 挂了整个 world 不能再变更 |
-| 控制面是“纯状态机 + 单线程宿主” | 没有锁，状态机可以脱离网络测试 | 阻塞调用占住执行线程时，这个 Agent 处理不了别的消息 |
-| 健康状态 world 级，成员状态 group 级 | 一处发现故障，所有组受益 | 一个组的链路故障会让所有开了自动摘除的组各少一个 rank |
-| 健康集合用贪心，平局摘编号大的 | 确定、简单 | 不区分节点坏还是链路坏；不保证留下的人最多 |
-| 座位固定，`rank_order` 只增不减 | rank 编号永远稳定，缓冲区按座位预留 | 座位不回收；只有同一个 global rank 能坐回来 |
-| Worker 和点对点内存池按设备共享 | 组再多，线程和内存也不涨 | 一个组卡住会拖住同设备上其他组 |
-| 数据面以单向 WRITE + 轮询为主；集合通信在标志带回的已读计数不够新时，再 READ 对端的计数 | 不需要对端 CPU 参与收数据 | 需要标志、计数、credit、ack 这一整套来补“被写方不知情” |
-| `TransferGroupMeta` 不加锁 | 数据面读成员表没有开销 | 正确性靠约定，不是线程同步（见第三类第 12 条） |
-| 加入是两段式：新人 join，老成员 activate | 新人排空、老成员同意，两边都准备好才切换 | 任何一方不动，另一方只能等到超时 |
+`AgentStateMachine` 决定要做的事，`AgentHost` 执行。收到激活视图后，先调 `applyGroupState`，再唤醒本地 `join` 等待者，处理完这批动作才回 ACK。顺序不能反：`joinGroup` 醒来就会检查模式是否为 `Normal`、自己是否已在名单上。
 
-**三、可以改进的地方**
+同一份视图可能从主动推送和 `sync_after_failure` 的响应各来一次。`agent.cpp:216–245` 丢弃旧版，跳过同版同内容；同版却不同内容会报错。
 
-1. **Coordinator 是单点。** 没有备份，也没有选主。
-2. **Agent 不处理心跳失败**（`agent_host.cpp:711`）。Coordinator 挂掉后 Agent 没有任何反应。
-3. **只是慢的对端不会被判失败。** 活着但卡住的对端会让集合通信无限等待。
-4. **集合通信和点对点都不因对端故障报错。** 只能看失败提示数组和 `local_success`，漏看就会用到不可信的结果。
-5. **建组被拒不报错。** Communicator 静默退化成只有自己的本地模式（`mooncake_communicator.cpp:791-805`）。
-6. **`joinGroup` 失败后这个 Communicator 就废了**，模式停在 Quiescing，只能销毁重建。
-7. **回执超时不回滚。** 视图已经推出去，20 秒内没回执的 rank 被判 Offline，变更照样提交。注意这和提案准入超时是两回事：提案在队列里等了 20 秒仍不满足条件（比如目标还没 join），结果是拒绝，什么都不改。
-8. **创始成员缺一个，其他人等满 300 秒。** 建组时所有创始成员在注册之前就算 Active。
-9. **`unregisterGroup` 不通知其他成员**（`coordinator.cpp:469-472`）；Agent 正常退出也不改任何组的成员状态（`:332-334`）。
-10. **Agent 回调里不能调会阻塞的 Agent 接口**，它们用 `postAndWait`，会死锁。
-11. **同步标志不核对发送进程。** 等标志时只看轮次号，靠“加入前排空”排除巧合（5.11）。
-12. **`TransferGroupMeta` 的并发安全没有保证。** `activeSize`、`epoch`、模式、`bufferHalfRuns`、`admissionTag` 是原子量；`activeRanks[]`、`taskCount`、`rank_order`、`segmentInfos`、`rankStates` 是普通变量，Agent 线程写的同时 Worker 线程和应用线程在读，按 C++ 标准是数据竞争。“epoch 最后发布”只是发布顺序，不是线程同步。加入时代码只排空新人自己，老成员一侧我没有找到强制排空的代码。复刻时至少给成员表加版本号或读写锁。这是读代码的判断，没有用 TSan 验证。
+<details>
+<summary>双栏源码图 · Agent 的串行执行线程与回调顺序</summary>
 
-**这一章哪些核实过，哪些没有**
+[![Agent 的消息来源、视图应用顺序和 RPC 分工](figures/pgreading/pgc_agent_host.svg)](figures/pgreading/pgc_agent_host.svg)
 
-- 行号：控制面三个组件和 Communicator 的函数起止行是用 grep 从源码取的；`applyGroupState` 的分段、`TransferGroupMeta` 的字段分段、`checkOpState` 是逐行读过的。Worker 和 P2P 的范围来自并行阅读，我抽查了 12 处，其余没有逐条复核。
-- 机制描述：对着源码或源码注释写的。设计意图有三种来源：源码注释写明的（握手方向、收发池分开、计数归零的不对称、epoch 最后发布）；设计文档 `docs/source/design/mooncake-backend-pg.md` 写明的（对账窗口、失败提示只是证据）；我从代码行为推的，其中“双缓冲是为了读写错开”在图里标了是推断。
-- 三个计数器那张图里 rank 0、rank 1 的数值，是按上游源码推算的，没有在运行时打印核对。
-- 裁决算法的例子是按 `extendHealthySet()` 手算的；“一个组出故障影响另一个组”的例子没有跑过。
-- 两张流程图：加入流程的 epoch 和两个 world 实验的输出一致。故障流程的步骤顺序来自源码。“进程直接退出时心跳超时先于关窗”是按两个 30 秒常量和 `tick()` 的代码顺序（`coordinator.cpp:807` 在 `:867` 之前）推出的，“30 秒主要花在对账窗口”是从耗时推断的，都没有逐段计时。
-- 实验用的是 Mooncake-hip 分支，它和上游有差异（例如 `coordinator.cpp` 多 14 行），所以图里的行号在 hip 分支上会有偏移。
+`registerGroup`、`publishLocalEndpoint`、`unregisterGroup` 在执行线程里等同步 RPC，期间其他消息会排队。`syncAfterFailure` 则在调用方线程等 RPC，执行线程仍能处理推送。执行线程上的回调不能对同一队列调用 `postAndWait`。
+
+</details>
+
+### 5.10 Coordinator 如何决定摘谁
+
+主例里 rank 3 进程退出，心跳超时可以直接判 `Offline`。换一种故障：**四个进程都活着，只有 rank 1 报告它连不上 rank 3**。等对账窗口结束，看 `CentralizedCoordinatorStateMachine::extendHealthySet()`（`src/control_plane/coordinator.cpp:1115–1192`）。
+
+必须双向都通才算一条边。rank 0、2 各有 3 个邻居，rank 1、3 各有 2 个。算法先去掉邻居最少的，平局去掉编号大的，所以去掉 3。留下的 0、1、2 已两两互通。这个选择不能证明是 rank 3 坏了；它从 `Healthy` 退到 `Synced`，不是 `Offline`。
+
+<details>
+<summary>双栏源码图 · 从四人的链路矩阵算出健康集合</summary>
+
+[![找出连接最少的 rank，打破平局并尝试补入互通成员](figures/pgreading/pgc_healthy_set.svg)](figures/pgreading/pgc_healthy_set.svg)
+
+</details>
+
+**影响哪些组？** 健康集合是 world 级的。关窗时，`applyAutoDeactivate()` 会从每个已 Ready、开启自动摘除且仍把 3 列为 Active 的组里摘掉它。计划停用只改提案指定的组。
+
+<details>
+<summary>双栏源码图 · 同一个 rank 在两个组里，故障和停用有何不同</summary>
+
+[![组 A 里发现的链路故障可以影响组 B，主动停用则不会](figures/pgreading/pgc_world_vs_group.svg)](figures/pgreading/pgc_world_vs_group.svg)
+
+</details>
+
+**推给谁，等谁回？** 视图推给在线、已登记且未退组的成员，包括 `Inactive`。计划变更只等新旧两份名单中至少一次为 `Active` 的在线成员。故障自动摘除不等这组回执。
+
+<details>
+<summary>双栏源码图 · 对账窗口、停用提案与回执超时</summary>
+
+[![Coordinator 怎样处理链路报告、成员提案和未回执的 rank](figures/pgreading/pgc_coordinator_host.svg)](figures/pgreading/pgc_coordinator_host.svg)
+
+</details>
+
+### 5.11 四种编号各挡什么
+
+rank 3 的编号可以复用，但**进程、组视图、内存地址、通信轮次**各有自己的新旧：
+
+- `rank_epoch`：新 Agent 会话接管 rank 3 后，旧会话的链路报告不能用来摘新进程。
+- 组 `epoch`：接回后不能再装上“摘除 rank 3”的旧视图。它是版本号，不是推送次数或求和次数。
+- `endpoint_epoch`：同一进程重新发布端点，即使地址没变，也可能需要刷新访问凭证。
+- 半块轮次：同一个标志格被反复使用，上一轮迟到的标志不能当成本轮到达。等待时只比有效位和轮次低 23 位；使用捎带的已读数才比完整 tag，含会话低 8 位。
+
+<details>
+<summary>双栏源码图 · 四个具体的比较与处理分支</summary>
+
+[![旧会话丢弃、旧视图跳过、端点变化刷新、轮次不符继续等](figures/pgreading/pgc_epochs.svg)](figures/pgreading/pgc_epochs.svg)
+
+</details>
+
+### 5.12 两条完整时序
+
+#### 故障时序
+
+② → ③，看 rank 0 的两件事：**本地什么时候换成三人表，失败任务什么时候结束**。图中视图推送先到，Worker 还在等同步请求的回复。
+
+![心跳先超时，Coordinator 摘掉 rank 3；等对账窗口结束才回复 sync。首次结果作废，三人重新求和](figures/pgreading/pgc_flow_fault.svg)
+
+两个 30 s 可以重叠。心跳从**最后一次收到心跳**算起；对账窗口从**首次收到链路由通变断的有效报告**算起，后来的报告不重开窗口。先后顺序取决于事件到达时间。没有待处理的窗口时，`sync_after_failure` 可以直接拿到当前视图，返回 `NoPending`。
+
+[GPU 样例](mooncake_pg_demo/sample_output.txt#L24-L28) 的 30.7–30.8 s 包括提交、`work.wait()` 和设备同步，不是异步 API 返回耗时，也不是故障处理上限。日志没有分段计时；第二次只校验了和为 6，图中 `local_success=True` 描述的是无本地失败的重算路径。
+
+#### 扩容时序
+
+⑤，沿左右两条竖线看：rank 4 等自己被激活，提案者等这次变更提交。图只画 rank 0 提案；[演示脚本](mooncake_pg_demo/mooncake_pg_demo.py#L188-L218) 里老成员都提了同一请求，已生效的重复请求不再改成员。
+
+![新人先独算 5，老组算 10。各自应用激活视图后，新人可从 join 返回，提案者等回执收齐后收到 Applied，五人求和为 15](figures/pgreading/pgc_flow_join.svg)
+
+卡住时先区分在哪一段（`include/control_plane/rpc.h:19–20`、`mooncake_communicator.cpp:1721–1762`）：
+
+- **等准入**：提案入队后有 20 s 的准入期限。例如目标已登记但一直没声明就绪，提案会被拒绝，成员没变。
+- **等回执**：准入后另计 20 s。视图已经发出，超时未回执的 rank 被判 `Offline`；不回滚，提案者收到 `AppliedWithDroppedRanks`，要检查 `dropped_ranks`。
+- **新人等激活**：`joinGroup` 排空任务、声明就绪之后，`waitUntilRankActive` 最多等 300 s。提案被拒不等于新人也立刻返回。
+
+#### 样例与上游的区别
+
+[单机 GPU 演示](mooncake_pg_demo/README.md) 用的是 `pg-hip-rdma` 分支 `11756277`。它把**替换 rank 3** 和**新增 rank 4** 都按 `world_size=5`、`is_extension=True` 注册。对初始 `rank_order=[0,1,2,3]`、容量 5 的组，两版 `resolveGroupId()` 的判断不同：
+
+- **上游 `3c1cfbf6`**（`coordinator.cpp:1791–1889`）：先找完全匹配。若要追加编号，请求者必须在新增部分。替换 rank 3 应沿用四人顺序、容量仍为 5；到 rank 4 加入才声明五人顺序。直接让 rank 3 申报五人顺序，新增部分只有 4，匹配会失败。
+- **HIP `11756277`**（`coordinator.cpp:1842–1896`）：允许已分配但未激活的旧座位按兼容顺序接回。样例中 rank 3 登记时就能扩展编号表，rank 4 仍未激活。
+
+所以[日志中的组版本](mooncake_pg_demo/sample_output.txt) `2 → 3 → 7 → 11 → 12` 是这次 HIP 运行的结果。接回时从 3 到 7，依次是扩展编号表、发布端点、声明就绪、批准激活。只有最后一步让求和从 6 变回 10。
+
+<details>
+<summary>另一个实跑对照 · 一个进程同时加入两个 world，为什么两次激活的 epoch 不同</summary>
+
+[C API 实验](mooncake_pg_two_worlds/README.md) 使用同一 HIP 分支的 CPU 通信路径。进程 X 先在 world P，再接入 world D；D 中的 X 激活前只算出自己的 10，激活后和 B 一起算出 110。[完整输出](mooncake_pg_two_worlds/sample_output.txt)
+
+[![左边是两个 world 的加入实验，右边是单 world 的故障实验](figures/pgreading/pgc_demos.svg)](figures/pgreading/pgc_demos.svg)
+
+- `group_D`：建组到 Ready（0 → 2），X 扩展注册（3）、发端点（4）、声明就绪（5）、B 激活 X（6），以后停用 X（7）。
+- `group_P`：建组到 Ready（0 → 2），A 停用 X（3）。X 销毁 Communicator，成员变 `Left`（4，这一版没推给 A），再注册（5）、发端点（6）、声明就绪（7）、A 激活 X（8）。
+
+括号中的中间版本由 `processGroupRegistration`、`handlePublishEndpoint`、`handleConfirmReadyForActivation` 和 `tryAdmitPendingProposals` 推算，输出只打印了提案结果的版本。
+
+</details>
+
+### 5.13 复刻时的边界
+
+**先规定上层何时能发下一次通信。** 自动摘除后的 `sync` 是本地同步，不是全组屏障。计划变更前要让老成员停止按旧名单发新任务。`joinGroup()` 排空的是加入方自己的队列，不能替其他成员排空。直接销毁 Communicator 也不等于计划停用：`unregisterGroup` 可以只改 Coordinator 的记录，不向幸存者推送（`coordinator.cpp:460–475`）。
+
+**排查三种容易误判的现象。**
+
+- 建组成功返回却只算到自己：部分注册拒绝会记录警告并回退到本地执行；明确禁止回退的拒绝才直接报错（`agent_host.cpp:308–322`）。
+- `joinGroup()` 进入 `Quiescing` 后报错：错误路径没有自动恢复原模式。不能假定已回到可预热状态，也不能直接把它当成一次新的 join。
+- 集合通信等了 10 s 仍没结束：默认 10 s 是触发存活探测的阈值。对端一直被判存活但不发正确标志时，Worker 可能继续等（`mooncake_worker_thread.cpp:720–773`）。
+
+**再检查两个实现风险。** 这个版本的 Coordinator 在 global rank 0，没有自动接管；Agent 遇到心跳 RPC 错误会跳过这次响应，不会选主。另一个是本地并发：发布 `epoch` 可以让读到新版本的线程看见先前的写入，却不能保护已在读旧表的任务。`activeRanks[]`、`taskCount` 等仍是普通字段，复刻时需要明确读写互斥或快照的生命周期。这是源码审查结论，未用 TSan 验证。
+
+---
+
+源码基准：Mooncake `3c1cfbf6`，设计说明 `docs/source/design/mooncake-backend-pg.md`；NCCL v2.32.7 `351f33fd`。计数器、单链路故障和跨组影响均为源码推演。配图生成器：[概览](mooncake_pg_reading_figs.py) · [组件与时序](mooncake_pg_components_figs.py) · [机制](mooncake_pg_mechanism_figs.py)。

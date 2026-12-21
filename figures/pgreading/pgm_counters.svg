@@ -1,261 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1524" viewBox="0 0 1480 1524" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">三个计数器：从四次 all_reduce 看它们各管什么</title>
-<desc id="desc">同一个组连续做四次 all_reduce（每次一片）。每个 rank 都这样数，谁也不告诉谁。</desc>
-<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="1524" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">三个计数器：从四次 all_reduce 看它们各管什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">同一个组连续做四次 all_reduce（每次一片）。每个 rank 都这样数，谁也不告诉谁。</text>
-<circle cx="53" cy="134" r="13" fill="#1f2937"/>
-<text x="53" y="139" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="76" y="140" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每一次：写哪半块、用哪组标志，做完后计数器变成多少</text>
-<rect x="40" y="172" width="340" height="378" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="54" y="200" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">第 1 次 all_reduce</text>
-<text x="54" y="228" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">taskCount = 0（偶数）→ 前半块</text>
-<text x="54" y="248" font-size="13" fill="#d97706" text-anchor="start" font-weight="normal">前半块的轮次 = 0（偶数）→ 标志组 0，编号 0</text>
-<rect x="54" y="264" width="152" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="130.0" y="281" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="130.0" y="302" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">写第 0 轮</text>
-<rect x="54.0" y="320" width="74.0" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="91.0" y="340" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 0</text>
-<rect x="132.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="169.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 1</text>
-<rect x="214" y="264" width="152" height="50" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="290.0" y="281" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="290.0" y="302" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">不动</text>
-<rect x="214.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="251.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
-<rect x="292.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="329.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 1</text>
-<text x="54" y="384" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">做完之后</text>
-<text x="54" y="422" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
-<rect x="220" y="398" width="66" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2.6"/>
-<text x="253" y="422" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
-<text x="54" y="468" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns</text>
-<rect x="220" y="444" width="66" height="34" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.6"/>
-<text x="253" y="468" font-size="17" fill="#d97706" text-anchor="middle" font-weight="bold">1</text>
-<rect x="294" y="444" width="66" height="34" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="327" y="468" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
-<text x="253" y="-99556" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="327" y="-99556" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="54" y="514" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">halfReads</text>
-<rect x="220" y="490" width="66" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.6"/>
-<text x="253" y="514" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<rect x="294" y="490" width="66" height="34" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="327" y="514" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
-<text x="253" y="540" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="327" y="540" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<rect x="393" y="172" width="340" height="378" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="407" y="200" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">第 2 次 all_reduce</text>
-<text x="407" y="228" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">taskCount = 1（奇数）→ 后半块</text>
-<text x="407" y="248" font-size="13" fill="#d97706" text-anchor="start" font-weight="normal">后半块的轮次 = 0（偶数）→ 标志组 0，编号 0</text>
-<rect x="407" y="264" width="152" height="50" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="483.0" y="281" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="483.0" y="302" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">不动</text>
-<rect x="407.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="444.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
-<rect x="485.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="522.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 1</text>
-<rect x="567" y="264" width="152" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="643.0" y="281" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="643.0" y="302" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">写第 0 轮</text>
-<rect x="567.0" y="320" width="74.0" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="604.0" y="340" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 0</text>
-<rect x="645.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="682.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 1</text>
-<text x="407" y="384" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">做完之后</text>
-<text x="407" y="422" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
-<rect x="573" y="398" width="66" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2.6"/>
-<text x="606" y="422" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">2</text>
-<text x="407" y="468" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns</text>
-<rect x="573" y="444" width="66" height="34" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="606" y="468" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
-<rect x="647" y="444" width="66" height="34" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.6"/>
-<text x="680" y="468" font-size="17" fill="#d97706" text-anchor="middle" font-weight="bold">1</text>
-<text x="606" y="-99556" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="680" y="-99556" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="407" y="514" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">halfReads</text>
-<rect x="573" y="490" width="66" height="34" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="606" y="514" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
-<rect x="647" y="490" width="66" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.6"/>
-<text x="680" y="514" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
-<text x="606" y="540" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="680" y="540" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<polygon points="393.0,361.0 382.0,366.0 382.0,356.0" fill="#6b7280"/>
-<path d="M380.0 361.0 L385.0 361.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="746" y="172" width="340" height="378" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="760" y="200" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">第 3 次 all_reduce</text>
-<text x="760" y="228" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">taskCount = 2（偶数）→ 前半块</text>
-<text x="760" y="248" font-size="13" fill="#d97706" text-anchor="start" font-weight="normal">前半块的轮次 = 1（奇数）→ 标志组 1，编号 1</text>
-<rect x="760" y="264" width="152" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="836.0" y="281" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="836.0" y="302" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">写第 1 轮</text>
-<rect x="760.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="797.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
-<rect x="838.0" y="320" width="74.0" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="875.0" y="340" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 1</text>
-<rect x="920" y="264" width="152" height="50" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="996.0" y="281" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="996.0" y="302" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">不动</text>
-<rect x="920.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="957.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
-<rect x="998.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1035.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 1</text>
-<text x="760" y="384" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">做完之后</text>
-<text x="760" y="422" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
-<rect x="926" y="398" width="66" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2.6"/>
-<text x="959" y="422" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">3</text>
-<text x="760" y="468" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns</text>
-<rect x="926" y="444" width="66" height="34" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.6"/>
-<text x="959" y="468" font-size="17" fill="#d97706" text-anchor="middle" font-weight="bold">2</text>
-<rect x="1000" y="444" width="66" height="34" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1033" y="468" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
-<text x="959" y="-99556" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="1033" y="-99556" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="760" y="514" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">halfReads</text>
-<rect x="926" y="490" width="66" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.6"/>
-<text x="959" y="514" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">2</text>
-<rect x="1000" y="490" width="66" height="34" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1033" y="514" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
-<text x="959" y="540" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="1033" y="540" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<polygon points="746.0,361.0 735.0,366.0 735.0,356.0" fill="#6b7280"/>
-<path d="M733.0 361.0 L738.0 361.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1099" y="172" width="340" height="378" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1113" y="200" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">第 4 次 all_reduce</text>
-<text x="1113" y="228" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">taskCount = 3（奇数）→ 后半块</text>
-<text x="1113" y="248" font-size="13" fill="#d97706" text-anchor="start" font-weight="normal">后半块的轮次 = 1（奇数）→ 标志组 1，编号 1</text>
-<rect x="1113" y="264" width="152" height="50" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1189.0" y="281" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="1189.0" y="302" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">不动</text>
-<rect x="1113.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1150.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
-<rect x="1191.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1228.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 1</text>
-<rect x="1273" y="264" width="152" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1349.0" y="281" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="1349.0" y="302" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">写第 1 轮</text>
-<rect x="1273.0" y="320" width="74.0" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1310.0" y="340" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">标志组 0</text>
-<rect x="1351.0" y="320" width="74.0" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1388.0" y="340" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">标志组 1</text>
-<text x="1113" y="384" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">做完之后</text>
-<text x="1113" y="422" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
-<rect x="1279" y="398" width="66" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2.6"/>
-<text x="1312" y="422" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">4</text>
-<text x="1113" y="468" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns</text>
-<rect x="1279" y="444" width="66" height="34" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1312" y="468" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">2</text>
-<rect x="1353" y="444" width="66" height="34" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2.6"/>
-<text x="1386" y="468" font-size="17" fill="#d97706" text-anchor="middle" font-weight="bold">2</text>
-<text x="1312" y="-99556" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="1386" y="-99556" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<text x="1113" y="514" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">halfReads</text>
-<rect x="1279" y="490" width="66" height="34" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1312" y="514" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="normal">2</text>
-<rect x="1353" y="490" width="66" height="34" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="2.6"/>
-<text x="1386" y="514" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">2</text>
-<text x="1312" y="540" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">前半块</text>
-<text x="1386" y="540" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">后半块</text>
-<polygon points="1099.0,361.0 1088.0,366.0 1088.0,356.0" fill="#6b7280"/>
-<path d="M1086.0 361.0 L1091.0 361.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="40" y="574" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">taskCount</text>
-<text x="230" y="574" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">提交了几片。奇偶决定这一片写哪半块。</text>
-<text x="40" y="602" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">bufferHalfRuns[2]</text>
-<text x="230" y="602" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">每半块各用了几轮。它就是标志的编号，奇偶决定用哪组标志。</text>
-<text x="40" y="630" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">halfReads[2]</text>
-<text x="230" y="630" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">每半块我读完了几轮。给写的人看：能不能盖（见上一张图）。</text>
-<circle cx="53" cy="682" r="13" fill="#1f2937"/>
-<text x="53" y="687" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="76" y="688" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">一片数据从 rank 0 到 rank 1：谁读谁的计数器</text>
-<rect x="40" y="720" width="330" height="250" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="205.0" y="750" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 0（写的一方）</text>
-<rect x="1110" y="720" width="330" height="250" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1275.0" y="750" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">rank 1（被写的一方）</text>
-<rect x="60" y="782" width="290" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="205.0" y="810" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">taskCount</text>
-<rect x="60" y="842" width="290" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="205.0" y="870" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">bufferHalfRuns</text>
-<rect x="60" y="902" width="290" height="44" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="205.0" y="930" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">halfReads</text>
-<rect x="1130" y="782" width="290" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1275.0" y="810" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">taskCount</text>
-<rect x="1130" y="842" width="290" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="1275.0" y="870" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">bufferHalfRuns</text>
-<rect x="1130" y="902" width="290" height="44" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="1275.0" y="930" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">halfReads</text>
-<polygon points="370.0,754.0 381.0,749.0 381.0,759.0" fill="#059669"/>
-<path d="M1110.0 754.0 L378.0 754.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="740.0" y="744" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">① 写之前先问：这半块的上一轮你读完了吗？ ← rank 1 的 halfReads</text>
-<polygon points="1110.0,804.0 1099.0,809.0 1099.0,799.0" fill="#2563eb"/>
-<path d="M370.0 804.0 L1102.0 804.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="740.0" y="794" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">② 写数据 → 进 rank 1 的哪半块，由 rank 0 的 taskCount 决定</text>
-<polygon points="1110.0,864.0 1099.0,869.0 1099.0,859.0" fill="#d97706"/>
-<path d="M370.0 864.0 L1102.0 864.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="740.0" y="854" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">③ 写标志 → 编号 = rank 0 的 bufferHalfRuns（顺带带上 rank 0 的 halfReads）</text>
-<text x="740.0" y="902" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">④ rank 1 在等：它按自己的 taskCount 找半块，</text>
-<text x="740.0" y="924" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">按自己的 bufferHalfRuns 认编号。位置和编号都对上才算等到。</text>
-<text x="740.0" y="958" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">⑤ rank 1 归约拷出后：自己的 halfReads 加 1</text>
-<rect x="40" y="1000" width="1400" height="62" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="60" y="1026" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">两边没有握手，各数各的。所以 taskCount 和 bufferHalfRuns 必须全组数得一模一样，差一个就永远等不到。</text>
-<text x="60" y="1050" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">平时大家一起做同样的操作，自然一样；有人中途加入就不一样了（见 5.6）。halfReads 是各人自己的进度，不要求一样。</text>
-<circle cx="53" cy="1106" r="13" fill="#1f2937"/>
-<text x="53" y="1111" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="76" y="1112" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">放大看：一半缓冲区里有什么，一个标志长什么样</text>
-<rect x="40" y="1138" width="1400" height="150" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="52" y="1160" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">前半块（容量 5 的组，4 个成员）</text>
-<text x="52" y="1194" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold">数据区</text>
-<rect x="160.0" y="1174" width="248.8" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="284.4" y="1194" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 0 的数据</text>
-<rect x="414.8" y="1174" width="248.8" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="539.2" y="1194" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 1 的数据</text>
-<rect x="669.6" y="1174" width="248.8" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="794.0" y="1194" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 2 的数据</text>
-<rect x="924.4000000000001" y="1174" width="248.8" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1048.8000000000002" y="1194" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 3 的数据</text>
-<rect x="1179.2" y="1174" width="248.8" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1303.6000000000001" y="1194" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">空座位</text>
-<text x="52" y="1230" font-size="13" fill="#d97706" text-anchor="start" font-weight="bold">标志组 0</text>
-<rect x="160.0" y="1210" width="248.8" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="284.4" y="1230" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 0 的标志</text>
-<rect x="414.8" y="1210" width="248.8" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="539.2" y="1230" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 1 的标志</text>
-<rect x="669.6" y="1210" width="248.8" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="794.0" y="1230" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 2 的标志</text>
-<rect x="924.4000000000001" y="1210" width="248.8" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1048.8000000000002" y="1230" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 3 的标志</text>
-<rect x="1179.2" y="1210" width="248.8" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1303.6000000000001" y="1230" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">空座位</text>
-<text x="52" y="1266" font-size="13" fill="#d97706" text-anchor="start" font-weight="bold">标志组 1</text>
-<rect x="160.0" y="1246" width="248.8" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="284.4" y="1266" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 0 的标志</text>
-<rect x="414.8" y="1246" width="248.8" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="539.2" y="1266" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 1 的标志</text>
-<rect x="669.6" y="1246" width="248.8" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="794.0" y="1266" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 2 的标志</text>
-<rect x="924.4000000000001" y="1246" width="248.8" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1048.8000000000002" y="1266" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">rank 3 的标志</text>
-<rect x="1179.2" y="1246" width="248.8" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1303.6000000000001" y="1266" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">空座位</text>
-<text x="40" y="1308" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">后半块结构相同。每个座位在每组里有一个标志，只由那个座位的 rank 来写。</text>
-<text x="40" y="1358" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">一个标志</text>
-<text x="40" y="1376" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">16 字节，两个字</text>
-<rect x="160" y="1338" width="260" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="290" y="1358" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">tag（32 位）</text>
-<rect x="424" y="1338" width="340" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="594" y="1358" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">写的人自己的 halfReads[前半块]（32 位）</text>
-<text x="160" y="1386" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">字 0</text>
-<rect x="800" y="1338" width="260" height="30" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="930" y="1358" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">tag（32 位）</text>
-<rect x="1064" y="1338" width="340" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1234" y="1358" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">写的人自己的 halfReads[后半块]（32 位）</text>
-<text x="800" y="1386" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">字 1</text>
-<text x="40" y="1430" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">tag</text>
-<rect x="160" y="1410" width="330" height="30" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="325.0" y="1430" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">写的人是第几代进程（低 8 位）</text>
-<rect x="496" y="1410" width="420" height="30" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="706.0" y="1430" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">轮次号 = bufferHalfRuns（23 位）</text>
-<rect x="922" y="1410" width="180" height="30" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="1012.0" y="1430" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">有效位 = 1</text>
-<text x="40" y="1468" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：include/mooncake_worker.cuh:29–125（布局）、190–215（三个计数器）；src/mooncake_worker_host.cpp:221、251（taskCount）；src/mooncake_worker_thread.cpp:258–262（轮次加 1、选标志组）、304–579</text>
-<text x="40" y="1488" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（写之前读 halfReads）、652–662（填标志）。数值按源码推算，没有在运行时打印核对。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="598" viewBox="0 0 1080 598" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">三个计数器：已经开始，不等于已经读完</title>
+<desc id="desc">看 rank 1 连续做四次单片 all_reduce，每次四人求和都是 10。数组顺序是 [前半, 后半]。</desc>
+<rect width="1080" height="598" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">三个计数器：已经开始，不等于已经读完</text>
+<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">看 rank 1 连续做四次单片 all_reduce，每次四人求和都是 10。数组顺序是 [前半, 后半]。</text>
+<rect x="584" y="106" width="304" height="404" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+<text x="40" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">递增前的选择</text>
+<text x="40" y="174" font-size="18" fill="#2563eb" text-anchor="start" font-weight="normal">选块：偶数前，奇数后</text>
+<text x="40" y="211" font-size="18" fill="#92400e" text-anchor="start" font-weight="normal">标志编号：本半块旧轮次</text>
+<path d="M40 232 L1040 232" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="40" y="267" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">本地计数</text>
+<text x="40" y="309" font-size="19" fill="#2563eb" text-anchor="start" font-weight="bold">已提交几片</text>
+<text x="40" y="335" font-size="18" fill="#2563eb" text-anchor="start" font-weight="normal">taskCount</text>
+<text x="40" y="381" font-size="19" fill="#92400e" text-anchor="start" font-weight="bold">已开始几轮</text>
+<text x="40" y="407" font-size="18" fill="#92400e" text-anchor="start" font-weight="normal">bufferHalfRuns</text>
+<text x="40" y="453" font-size="19" fill="#047857" text-anchor="start" font-weight="bold">已读完几轮</text>
+<text x="40" y="479" font-size="18" fill="#047857" text-anchor="start" font-weight="normal">halfReads</text>
+<text x="356.0" y="138" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">第 1 次</text>
+<text x="356.0" y="174" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">前半块</text>
+<text x="356.0" y="211" font-size="22" fill="#92400e" text-anchor="middle" font-weight="bold">0</text>
+<text x="356.0" y="267" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">读完后</text>
+<text x="356.0" y="323" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">1</text>
+<text x="356.0" y="395" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">[1, 0]</text>
+<text x="356.0" y="467" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">[1, 0]</text>
+<text x="508.0" y="138" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">第 2 次</text>
+<text x="508.0" y="174" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">后半块</text>
+<text x="508.0" y="211" font-size="22" fill="#92400e" text-anchor="middle" font-weight="bold">0</text>
+<text x="508.0" y="267" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">读完后</text>
+<text x="508.0" y="323" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">2</text>
+<text x="508.0" y="395" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">[1, 1]</text>
+<text x="508.0" y="467" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">[1, 1]</text>
+<text x="736.0" y="138" font-size="20" fill="#92400e" text-anchor="middle" font-weight="bold">第 3 次</text>
+<text x="736.0" y="174" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">前半块</text>
+<text x="736.0" y="211" font-size="22" fill="#92400e" text-anchor="middle" font-weight="bold">1</text>
+<text x="660.0" y="267" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="bold">处理中</text>
+<rect x="607.0" y="289" width="106" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="660.0" y="323.0" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="bold">3</text>
+<rect x="607.0" y="361" width="106" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="660.0" y="395.0" font-size="24" fill="#92400e" text-anchor="middle" font-weight="bold">[2, 1]</text>
+<rect x="607.0" y="433" width="106" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="660.0" y="467.0" font-size="24" fill="#047857" text-anchor="middle" font-weight="bold">[1, 1]</text>
+<polygon points="762.0,260.0 751.0,265.0 751.0,255.0" fill="#6b7280"/>
+<path d="M710.0 260.0 L754.0 260.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="755.0,459.0 744.0,464.0 744.0,454.0" fill="#059669"/>
+<path d="M717.0 459.0 L747.0 459.0" fill="none" stroke="#059669" stroke-width="2.8" stroke-linejoin="round"/>
+<text x="812.0" y="267" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="bold">读完后</text>
+<rect x="759.0" y="289" width="106" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="812.0" y="323.0" font-size="24" fill="#2563eb" text-anchor="middle" font-weight="bold">3</text>
+<rect x="759.0" y="361" width="106" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="812.0" y="395.0" font-size="24" fill="#92400e" text-anchor="middle" font-weight="bold">[2, 1]</text>
+<rect x="759.0" y="433" width="106" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="812.0" y="467.0" font-size="24" fill="#047857" text-anchor="middle" font-weight="bold">[2, 1]</text>
+<text x="964.0" y="138" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">第 4 次</text>
+<text x="964.0" y="174" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">后半块</text>
+<text x="964.0" y="211" font-size="22" fill="#92400e" text-anchor="middle" font-weight="bold">1</text>
+<text x="964.0" y="267" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">读完后</text>
+<text x="964.0" y="323" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">4</text>
+<text x="964.0" y="395" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">[2, 2]</text>
+<text x="964.0" y="467" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="normal">[2, 2]</text>
+<text x="40" y="543" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">第 3 次：按 taskCount 的旧值 2 选前半，取旧轮次 1 作编号。拷出完成，前半的已读数才从 1 到 2。</text>
+<text x="40" y="574" font-size="18" fill="#1f2937" text-anchor="start" font-weight="normal">编号偶数用标志组 0，奇数用组 1。同一片的半块和编号要对上，各 rank 的进度可以不同。</text>
 </svg>

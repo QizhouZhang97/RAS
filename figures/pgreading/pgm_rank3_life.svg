@@ -1,82 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="766" viewBox="0 0 1480 766" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">跟着 rank 3 走一遍：为什么要三套状态</title>
-<desc id="desc">rank 3 从正常、故障、被摘，到替换进程启动、接回。三套状态由不同的人、在不同的时刻改。</desc>
-<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1480" height="766" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">跟着 rank 3 走一遍：为什么要三套状态</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 从正常、故障、被摘，到替换进程启动、接回。三套状态由不同的人、在不同的时刻改。</text>
-<text x="409.2857142857143" y="140" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">正常运行</text>
-<text x="567.8571428571429" y="140" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">进程退出</text>
-<text x="567.8571428571429" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Coordinator 还不知道</text>
-<text x="726.4285714285714" y="140" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">心跳超时</text>
-<text x="726.4285714285714" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">30 s 没心跳</text>
-<text x="885.0000000000001" y="140" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">替换进程启动</text>
-<text x="885.0000000000001" y="160" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">Agent 重新注册</text>
-<text x="1043.5714285714287" y="140" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">链路互通</text>
-<text x="1202.142857142857" y="140" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">调 join_group</text>
-<text x="1360.7142857142858" y="140" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">activate_ranks 获批</text>
-<polygon points="1440.0,174.0 1429.0,179.0 1429.0,169.0" fill="#6b7280"/>
-<path d="M330.0 174.0 L1432.0 174.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="316" y="179" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">时间</text>
-<rect x="966.2857142857143" y="186" width="154.57142857142858" height="384" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2.6"/>
-<text x="40" y="218" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">进程状态</text>
-<text x="40" y="242" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这个进程还健康吗？</text>
-<text x="40" y="262" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Coordinator 记，全 world 一份</text>
-<rect x="336.0" y="204" width="146.57142857142858" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="409.2857142857143" y="235" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Healthy</text>
-<rect x="494.57142857142856" y="204" width="146.57142857142858" height="50" rx="8" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="567.8571428571429" y="235" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">Healthy（过时）</text>
-<rect x="653.1428571428571" y="204" width="146.57142857142858" height="50" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="726.4285714285714" y="235" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">Offline</text>
-<rect x="811.7142857142858" y="204" width="146.57142857142858" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="885.0000000000001" y="235" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">Synced</text>
-<rect x="970.2857142857143" y="204" width="463.7142857142858" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1202.1428571428573" y="235" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Healthy</text>
-<text x="40" y="314" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">组成员状态</text>
-<text x="40" y="338" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这个组允许它参加吗？</text>
-<text x="40" y="358" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Coordinator 记，每个组一份</text>
-<rect x="336.0" y="300" width="146.57142857142858" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="409.2857142857143" y="331" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
-<rect x="494.57142857142856" y="300" width="146.57142857142858" height="50" rx="8" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="567.8571428571429" y="331" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">Active（过时）</text>
-<rect x="653.1428571428571" y="300" width="463.7142857142858" height="50" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
-<text x="885.0" y="331" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">Inactive</text>
-<rect x="1128.857142857143" y="300" width="146.57142857142858" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1202.142857142857" y="331" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">AwaitingActivation</text>
-<rect x="1287.4285714285716" y="300" width="146.57142857142858" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1360.7142857142858" y="331" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
-<text x="40" y="410" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">本地执行模式</text>
-<text x="40" y="434" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">它现在能发起什么通信？</text>
-<text x="40" y="454" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 自己的 Communicator 记</text>
-<rect x="336.0" y="396" width="146.57142857142858" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="409.2857142857143" y="427" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Normal</text>
-<rect x="494.57142857142856" y="396" width="305.14285714285717" height="50" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="647.1428571428571" y="427" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">进程没了</text>
-<rect x="811.7142857142858" y="396" width="305.14285714285717" height="50" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="964.2857142857143" y="427" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">Isolated</text>
-<rect x="1128.857142857143" y="396" width="146.57142857142858" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1202.142857142857" y="427" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">Quiescing</text>
-<rect x="1287.4285714285716" y="396" width="146.57142857142858" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1360.7142857142858" y="427" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Normal</text>
-<text x="40" y="506" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">这时的 all_reduce</text>
-<text x="409.2857142857143" y="504" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">参加 all_reduce</text>
-<text x="409.2857142857143" y="526" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">结果 10</text>
-<text x="567.8571428571429" y="504" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">其他人卡住最多约 30 s</text>
-<text x="567.8571428571429" y="526" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">第一次得到 6，作废</text>
-<text x="726.4285714285714" y="504" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 0–2 继续</text>
-<text x="726.4285714285714" y="526" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">结果 6</text>
-<text x="885.0000000000001" y="504" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">链路还在建</text>
-<text x="885.0000000000001" y="526" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal"></text>
-<text x="1043.5714285714287" y="504" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">只能本地预热：</text>
-<text x="1043.5714285714287" y="526" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">all_reduce 只算自己 = 4</text>
-<text x="1202.142857142857" y="504" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">拒绝新操作</text>
-<text x="1202.142857142857" y="526" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">阻塞，等激活</text>
-<text x="1360.7142857142858" y="504" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">参加 all_reduce</text>
-<text x="1360.7142857142858" y="526" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">结果恢复 10</text>
-<rect x="40" y="586" width="1400" height="92" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="60" y="616" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">最反直觉的一格：进程已经 Healthy，组里还是 Inactive，本地是 Isolated。</text>
-<text x="60" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Healthy 只说明“连得上”。要参加集合通信，还差两步：rank 3 自己排空并声明就绪（join_group），全组在同一版视图上一起换成员表、清计数器（activate_ranks）。</text>
-<text x="60" y="664" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">在这之前它可以用 Isolated 模式在本地预热，all_reduce 只算自己，不打扰别人。</text>
-<text x="40" y="706" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">如果只有一套状态，就分不清“连得上但还没对齐”和“已经在组里”；也分不清“Coordinator 认为它在”和“它自己认为能发”。三条带子上任何一条不是绿色，rank 3 就不参加全组的 all_reduce。</text>
-<text x="40" y="730" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">依据：上游设计文档 Recovery 一节（替换进程从 Synced 开始，可在 Isolated 下预热，再走正常的 join 和激活）；模式的三条规则见 mooncake_communicator.cpp:1791–1807。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="556" viewBox="0 0 1080 556" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">rank 3 的三套状态：链路已通，为什么预热只算出 4？</title>
+<desc id="desc">默认配置下的一种时序。rank 0–3 分别贡献 1–4，rank 4 预留。虚线表示 Coordinator 还记着旧状态。</desc>
+<rect width="1080" height="556" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">rank 3 的三套状态：链路已通，为什么预热只算出 4？</text>
+<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">默认配置下的一种时序。rank 0–3 分别贡献 1–4，rank 4 预留。虚线表示 Coordinator 还记着旧状态。</text>
+<rect x="550" y="103" width="110" height="341" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+<text x="40" y="130" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">时间</text>
+<polygon points="1040.0,146.0 1029.0,151.0 1029.0,141.0" fill="#6b7280"/>
+<path d="M172.0 146.0 L1032.0 146.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="40" y="409" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">此时在做什么</text>
+<text x="218.0" y="130" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">正常</text>
+<text x="218.0" y="397" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">四人求和</text>
+<text x="218.0" y="426" font-size="20" fill="#047857" text-anchor="middle" font-weight="bold">10</text>
+<text x="311.5" y="130" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">进程退出</text>
+<text x="311.5" y="397" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">旧表发起</text>
+<text x="311.5" y="426" font-size="20" fill="#b91c1c" text-anchor="middle" font-weight="bold">等裁决</text>
+<text x="406.5" y="130" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">摘除后</text>
+<text x="406.5" y="397" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">三人重算</text>
+<text x="406.5" y="426" font-size="20" fill="#047857" text-anchor="middle" font-weight="bold">6 有效</text>
+<text x="502.0" y="130" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">替换进程</text>
+<text x="502.0" y="397" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">重新注册</text>
+<text x="502.0" y="426" font-size="20" fill="#4b5563" text-anchor="middle" font-weight="bold">建链中</text>
+<text x="605.0" y="130" font-size="17" fill="#92400e" text-anchor="middle" font-weight="bold">链路互通</text>
+<text x="605.0" y="397" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">本地预热</text>
+<text x="605.0" y="426" font-size="20" fill="#92400e" text-anchor="middle" font-weight="bold">只算 4</text>
+<text x="754.0" y="130" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">join_group</text>
+<text x="754.0" y="397" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">排空旧操作</text>
+<text x="754.0" y="426" font-size="20" fill="#92400e" text-anchor="middle" font-weight="bold">等激活</text>
+<text x="897.0" y="130" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">批准激活</text>
+<text x="897.0" y="397" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">本地仍在</text>
+<text x="897.0" y="426" font-size="20" fill="#92400e" text-anchor="middle" font-weight="bold">等视图</text>
+<text x="993.0" y="130" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="bold">接回后</text>
+<text x="993.0" y="397" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">四人求和</text>
+<text x="993.0" y="426" font-size="20" fill="#047857" text-anchor="middle" font-weight="bold">10</text>
+<text x="40" y="184" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">进程状态</text>
+<text x="40" y="210" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">Coordinator</text>
+<rect x="177" y="164" width="82" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="218.0" y="196.0" font-size="17" fill="#047857" text-anchor="middle" font-weight="normal">Healthy</text>
+<rect x="269" y="164" width="85" height="52" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="311.5" y="196.0" font-size="17" fill="#4b5563" text-anchor="middle" font-weight="normal">Healthy</text>
+<rect x="364" y="164" width="85" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="406.5" y="196.0" font-size="17" fill="#b91c1c" text-anchor="middle" font-weight="normal">Offline</text>
+<rect x="459" y="164" width="86" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="502.0" y="196.0" font-size="17" fill="#92400e" text-anchor="middle" font-weight="normal">Synced</text>
+<rect x="555" y="164" width="100" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="605.0" y="196.0" font-size="17" fill="#047857" text-anchor="middle" font-weight="bold">Healthy</text>
+<rect x="665" y="164" width="370" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="850.0" y="196.0" font-size="17" fill="#047857" text-anchor="middle" font-weight="normal">Healthy</text>
+<text x="40" y="258" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">组内身份</text>
+<text x="40" y="284" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">Coordinator</text>
+<rect x="177" y="238" width="82" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="218.0" y="270.0" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="269" y="238" width="85" height="52" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="311.5" y="270.0" font-size="17" fill="#4b5563" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="364" y="238" width="181" height="52" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="454.5" y="270.0" font-size="17" fill="#4b5563" text-anchor="middle" font-weight="normal">Inactive</text>
+<rect x="555" y="238" width="100" height="52" rx="8" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="605.0" y="270.0" font-size="17" fill="#4b5563" text-anchor="middle" font-weight="bold">Inactive</text>
+<rect x="665" y="238" width="178" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="754.0" y="270.0" font-size="17" fill="#92400e" text-anchor="middle" font-weight="normal">AwaitingActivation</text>
+<rect x="853" y="238" width="182" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="944.0" y="270.0" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="normal">Active</text>
+<text x="40" y="332" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">执行模式</text>
+<text x="40" y="358" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">rank 3 本地</text>
+<rect x="177" y="312" width="82" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="218.0" y="344.0" font-size="17" fill="#047857" text-anchor="middle" font-weight="normal">Normal</text>
+<rect x="269" y="312" width="180" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="359.0" y="344.0" font-size="17" fill="#b91c1c" text-anchor="middle" font-weight="normal">进程已退出</text>
+<rect x="459" y="312" width="86" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="502.0" y="344.0" font-size="17" fill="#7c3aed" text-anchor="middle" font-weight="normal">Isolated</text>
+<rect x="555" y="312" width="100" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="605.0" y="344.0" font-size="17" fill="#7c3aed" text-anchor="middle" font-weight="bold">Isolated</text>
+<rect x="665" y="312" width="276" height="52" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="803.0" y="344.0" font-size="17" fill="#92400e" text-anchor="middle" font-weight="normal">Quiescing</text>
+<rect x="951" y="312" width="84" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="993.0" y="344.0" font-size="17" fill="#047857" text-anchor="middle" font-weight="normal">Normal</text>
+<rect x="40" y="461" width="1000" height="44" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="540.0" y="489.0" font-size="18" fill="#92400e" text-anchor="middle" font-weight="bold">Healthy + Inactive + Isolated：链路已通，组内还没激活。预热只算 rank 3 自己的 4。</text>
+<text x="40" y="532" font-size="18" fill="#1f2937" text-anchor="start" font-weight="normal">再看右侧：Coordinator 已将 rank 3 记为 Active，它本地还在等视图。应用视图后才能参加四人求和。</text>
 </svg>

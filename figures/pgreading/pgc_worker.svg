@@ -1,136 +1,136 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="828" viewBox="0 0 1480 828" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">MooncakeWorker：一次集合通信怎么完成</title>
-<desc id="desc">每设备 1 个 Worker（4 个任务槽 + 1 个线程），同一设备上所有组共用。数据直接写进对端的缓冲区。</desc>
-<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<desc id="desc">同一 Context、同一设备的组共用一个 Worker。它有 1 个线程、4 个任务槽（CPU 和 GPU 各 2 个）。</desc>
 <rect width="1480" height="828" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">MooncakeWorker：一次集合通信怎么完成</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每设备 1 个 Worker（4 个任务槽 + 1 个线程），同一设备上所有组共用。数据直接写进对端的缓冲区。</text>
+<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">同一 Context、同一设备的组共用一个 Worker。它有 1 个线程、4 个任务槽（CPU 和 GPU 各 2 个）。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/mooncake_worker.cuh</text>
-<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">365 行</text>
-<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">29–125</text>
+<text x="560" y="160" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">365 行</text>
+<text x="128" y="189" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">29–125</text>
 <rect x="138" y="177" width="40.74" height="14" rx="2" fill="#d97706"/>
 <text x="186.74" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">同步标志、已读计数的内存布局</text>
-<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">129–179</text>
+<text x="128" y="214" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">129–179</text>
 <rect x="138" y="202" width="21.419999999999998" height="14" rx="2" fill="#6b7280"/>
 <text x="167.42" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">WorkCompletion、三种模式</text>
-<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">181–261</text>
+<text x="128" y="239" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">181–261</text>
 <rect x="138" y="227" width="34.019999999999996" height="14" rx="2" fill="#7c3aed"/>
 <text x="180.01999999999998" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">TransferGroupMeta</text>
-<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">271–345</text>
+<text x="128" y="264" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">271–345</text>
 <rect x="138" y="252" width="31.5" height="14" rx="2" fill="#059669"/>
 <text x="177.5" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeWorker</text>
-<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">347–361</text>
+<text x="128" y="289" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">347–361</text>
 <rect x="138" y="277" width="6.3" height="14" rx="2" fill="#2563eb"/>
 <text x="152.3" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeWorkerManager</text>
 <text x="40" y="321" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_worker_host.cpp</text>
-<text x="560" y="321" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">353 行</text>
-<text x="128" y="350" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">17–143</text>
+<text x="560" y="321" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">353 行</text>
+<text x="128" y="350" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">17–143</text>
 <rect x="138" y="338" width="53.339999999999996" height="14" rx="2" fill="#6b7280"/>
 <text x="199.34" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约：GPU 分发、CPU 实现</text>
-<text x="128" y="375" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">145–183</text>
+<text x="128" y="375" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">145–183</text>
 <rect x="138" y="363" width="16.38" height="14" rx="2" fill="#059669"/>
 <text x="162.38" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">构造、析构：分配 4 个槽</text>
-<text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">185–257</text>
+<text x="128" y="400" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">185–257</text>
 <rect x="138" y="388" width="30.66" height="14" rx="2" fill="#059669"/>
 <text x="176.66" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">putTaskCpu()</text>
-<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">259–351</text>
+<text x="128" y="425" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">259–351</text>
 <rect x="138" y="413" width="39.059999999999995" height="14" rx="2" fill="#059669"/>
 <text x="185.06" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">putTaskCuda()</text>
 <text x="40" y="457" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_worker_thread.cpp</text>
-<text x="560" y="457" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">934 行</text>
-<text x="128" y="486" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">14–101</text>
+<text x="560" y="457" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">934 行</text>
+<text x="128" y="486" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">14–101</text>
 <rect x="138" y="474" width="36.96" height="14" rx="2" fill="#6b7280"/>
 <text x="182.96" y="486" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">状态枚举、已读计数的辅助</text>
-<text x="128" y="511" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">103–169</text>
+<text x="128" y="511" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">103–169</text>
 <rect x="138" y="499" width="28.14" height="14" rx="2" fill="#059669"/>
 <text x="174.14" y="511" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Start、drainTasks</text>
-<text x="128" y="536" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">171–244</text>
+<text x="128" y="536" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">171–244</text>
 <rect x="138" y="524" width="31.08" height="14" rx="2" fill="#dc2626"/>
 <text x="177.07999999999998" y="536" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">线程入口、扫描 4 个槽</text>
-<text x="128" y="561" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">246–302</text>
+<text x="128" y="561" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">246–302</text>
 <rect x="138" y="549" width="23.939999999999998" height="14" rx="2" fill="#dc2626"/>
 <text x="169.94" y="561" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">IDLE：准备</text>
-<text x="128" y="586" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">304–579</text>
+<text x="128" y="586" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">304–579</text>
 <rect x="138" y="574" width="115.92" height="14" rx="2" fill="#dc2626"/>
-<text x="261.92" y="586" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">AWAITING_READERS：等读完，写数据</text>
-<text x="128" y="611" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">580–692</text>
+<text x="261.92" y="586" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">AWAITING_READERS：等同一半块读完</text>
+<text x="128" y="611" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">580–692</text>
 <rect x="138" y="599" width="47.46" height="14" rx="2" fill="#dc2626"/>
 <text x="193.46" y="611" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">TRANSFERRED_1：等数据写完，写标志</text>
-<text x="128" y="636" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">693–773</text>
+<text x="128" y="636" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">693–773</text>
 <rect x="138" y="624" width="34.019999999999996" height="14" rx="2" fill="#dc2626"/>
-<text x="180.01999999999998" y="636" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">SIGNALED_1：等齐标志</text>
-<text x="128" y="661" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">774–911</text>
+<text x="180.01999999999998" y="636" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">SIGNALED_1：等标志收齐且写完</text>
+<text x="128" y="661" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">774–911</text>
 <rect x="138" y="649" width="57.96" height="14" rx="2" fill="#dc2626"/>
-<text x="203.96" y="661" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收尾：上报、归约</text>
-<text x="128" y="686" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">913–932</text>
+<text x="203.96" y="661" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收尾：上报、放开任务槽</text>
+<text x="128" y="686" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">913–932</text>
 <rect x="138" y="674" width="8.4" height="14" rx="2" fill="#2563eb"/>
 <text x="154.4" y="686" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Manager：设备号 → Worker</text>
 <text x="40" y="718" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_worker.cu</text>
-<text x="560" y="718" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">246 行</text>
-<text x="128" y="747" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">19–65</text>
+<text x="560" y="718" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">246 行</text>
+<text x="128" y="747" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">19–65</text>
 <rect x="138" y="735" width="19.74" height="14" rx="2" fill="#059669"/>
 <text x="165.74" y="747" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">填槽 kernel、已读计数 kernel</text>
-<text x="128" y="772" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">67–145</text>
+<text x="128" y="772" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">67–145</text>
 <rect x="138" y="760" width="33.18" height="14" rx="2" fill="#6b7280"/>
 <text x="179.18" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">归约 kernel</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">数据怎么传（2 个 rank 的 all_reduce；大张量切成片，这里看一片）</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">① 正常求和：看一片数据，只画 rank 0、1 的接收格</text>
 <text x="610" y="210" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 0 的接收缓冲区（一半）</text>
 <rect x="610" y="220" width="190" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="705" y="245" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 0 的数据</text>
 <rect x="806" y="220" width="190" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="901" y="245" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">rank 1 的数据</text>
+<text x="901" y="245" font-size="13" fill="#047857" text-anchor="middle" font-weight="normal">rank 1 的数据</text>
 <text x="1040" y="210" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 的接收缓冲区（一半）</text>
 <rect x="1040" y="220" width="190" height="40" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1135" y="245" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">rank 0 的数据</text>
 <rect x="1236" y="220" width="190" height="40" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1331" y="245" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">rank 1 的数据</text>
+<text x="1331" y="245" font-size="13" fill="#047857" text-anchor="middle" font-weight="normal">rank 1 的数据</text>
 <rect x="610" y="282" width="264" height="78" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="742.0" y="305.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">① 写数据</text>
-<text x="742.0" y="326.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">写进每个成员（含自己）</text>
-<text x="742.0" y="347.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">缓冲区里自己那格</text>
+<text x="742.0" y="305.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">写数据</text>
+<text x="742.0" y="326.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">等对端读完同一半块的上轮数据</text>
+<text x="742.0" y="347.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">再写各端缓冲区中自己的格子</text>
 <rect x="893" y="282" width="264" height="78" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1025.0" y="305.5" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">② 写标志 = 写入完成通知</text>
-<text x="1025.0" y="326.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">16 字节，带轮次号</text>
-<text x="1025.0" y="347.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">发给每个成员</text>
+<text x="1025.0" y="305.5" font-size="15" fill="#92400e" text-anchor="middle" font-weight="bold">写同步标志</text>
+<text x="1025.0" y="326.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">数据写完后，给各端写 16 字节</text>
+<text x="1025.0" y="347.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">带轮次号和已读计数</text>
 <polygon points="893.0,321.0 882.0,326.0 882.0,316.0" fill="#6b7280"/>
 <path d="M874.0 321.0 L885.0 321.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1176" y="282" width="264" height="78" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1308.0" y="305.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">③ 归约</text>
-<text x="1308.0" y="326.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">收齐标志后算进用户缓冲区</text>
+<text x="1308.0" y="305.5" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">归约</text>
+<text x="1308.0" y="326.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">结果写回用户缓冲区</text>
 <text x="1308.0" y="347.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">已读计数加 1</text>
 <polygon points="1176.0,321.0 1165.0,326.0 1165.0,316.0" fill="#6b7280"/>
 <path d="M1157.0 321.0 L1168.0 321.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="388" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">单向 WRITE，被写的一方收不到任何通知，所以数据之后要再写一个标志。</text>
-<text x="610" y="420" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一个任务槽装一片；Worker 线程轮流推进 4 个槽，每个槽走这几个状态：</text>
+<text x="610" y="388" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">正常进入归约要同时满足两点：收齐各端本轮标志，本端发出的 flag WRITE 也全部完成。</text>
+<text x="610" y="420" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一个任务槽一次处理一片。Worker 扫描这 4 个槽，推进其中的任务：</text>
 <rect x="610" y="434" width="152" height="50" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="686.0" y="453.5" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="bold">IDLE</text>
-<text x="686.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">空闲，取任务</text>
+<text x="686.0" y="453.5" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="bold">IDLE</text>
+<text x="686.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">取任务，取轮次号</text>
 <rect x="779" y="434" width="152" height="50" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="855.0" y="453.5" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">AWAITING_READERS</text>
-<text x="855.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">等对端读完上一片，然后 ①</text>
+<text x="855.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">等同一半块读完，再写</text>
 <polygon points="779.0,459.0 768.0,464.0 768.0,454.0" fill="#6b7280"/>
 <path d="M762.0 459.0 L771.0 459.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="948" y="434" width="152" height="50" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="1024.0" y="453.5" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">TRANSFERRED_1</text>
-<text x="1024.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">数据写完，做 ②</text>
+<text x="1024.0" y="453.5" font-size="12" fill="#92400e" text-anchor="middle" font-weight="bold">TRANSFERRED_1</text>
+<text x="1024.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">数据写完，写标志</text>
 <polygon points="948.0,459.0 937.0,464.0 937.0,454.0" fill="#6b7280"/>
 <path d="M931.0 459.0 L940.0 459.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1117" y="434" width="152" height="50" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="1193.0" y="453.5" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">SIGNALED_1</text>
-<text x="1193.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">等齐所有人的标志</text>
+<text x="1193.0" y="453.5" font-size="12" fill="#92400e" text-anchor="middle" font-weight="bold">SIGNALED_1</text>
+<text x="1193.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">等标志收齐且写完</text>
 <polygon points="1117.0,459.0 1106.0,464.0 1106.0,454.0" fill="#6b7280"/>
 <path d="M1100.0 459.0 L1109.0 459.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1286" y="434" width="152" height="50" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="1362.0" y="453.5" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">收尾</text>
-<text x="1362.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">做 ③，上报失败</text>
+<text x="1362.0" y="453.5" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">收尾</text>
+<text x="1362.0" y="472.5" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">上报，放行归约</text>
 <polygon points="1286.0,459.0 1275.0,464.0 1275.0,454.0" fill="#6b7280"/>
 <path d="M1269.0 459.0 L1278.0 459.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="516" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">传输失败处理</text>
-<text x="610" y="542" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">标记该 rank、跳过、其余照常；失败的 rank 写进失败提示数组并上报 Agent，由 Coordinator 决定摘谁。</text>
-<text x="610" y="564" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">传输失败不会让集合通信返回错误；对端活着但卡住不算失败，会一直等。</text>
+<text x="610" y="508" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">CPU 每片轮换任务槽；GPU 每次集合通信换槽，内部各片沿用同一个槽。选槽和选缓冲区半块是两件事。</text>
+<text x="610" y="538" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">② 传给 rank 3 失败</text>
+<text x="610" y="564" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">跳过 rank 3，写失败提示，经 Agent 上报。默认等本地同步完视图再放行归约。</text>
+<text x="610" y="586" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="normal">任务完成不等于传输成功：本例算出的 6 作废。对端卡住但探测仍显示存活时，任务可能一直等。</text>
 </svg>

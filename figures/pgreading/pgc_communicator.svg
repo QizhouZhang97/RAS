@@ -1,67 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="854" viewBox="0 0 1480 854" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">Communicator：控制面和数据面之间的桥</title>
-<desc id="desc">每组 1 个。往上接应用的调用，往旁边听 Agent 的成员决定，往下把任务交给 Worker 和 P2PProxy。</desc>
-<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<desc id="desc">每组 1 个。接收 Agent 转交的成员视图，把应用的通信任务交给 Worker 和 P2PProxy。</desc>
 <rect width="1480" height="854" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Communicator：控制面和数据面之间的桥</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个。往上接应用的调用，往旁边听 Agent 的成员决定，往下把任务交给 Worker 和 P2PProxy。</text>
+<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">每组 1 个。接收 Agent 转交的成员视图，把应用的通信任务交给 Worker 和 P2PProxy。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/mooncake_communicator.h</text>
-<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">355 行</text>
-<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">48–109</text>
+<text x="560" y="160" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">355 行</text>
+<text x="128" y="189" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">48–109</text>
 <rect x="138" y="177" width="26.04" height="14" rx="2" fill="#6b7280"/>
 <text x="172.04" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakePGContext</text>
-<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">111–131</text>
+<text x="128" y="214" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">111–131</text>
 <rect x="138" y="202" width="8.82" height="14" rx="2" fill="#6b7280"/>
 <text x="154.82" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">建组配置</text>
-<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">133–350</text>
+<text x="128" y="239" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">133–350</text>
 <rect x="138" y="227" width="91.56" height="14" rx="2" fill="#2563eb"/>
 <text x="237.56" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeCommunicator</text>
 <text x="40" y="271" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/mooncake_communicator.cpp</text>
-<text x="560" y="271" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2045 行</text>
-<text x="128" y="300" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">211–483</text>
+<text x="560" y="271" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">2045 行</text>
+<text x="128" y="300" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">211–483</text>
 <rect x="138" y="288" width="76.44000000000001" height="14" rx="2" fill="#6b7280"/>
 <text x="222.44" y="300" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Context 的实现（见上一张图）</text>
-<text x="128" y="325" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">488–816</text>
+<text x="128" y="325" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">488–816</text>
 <rect x="138" y="313" width="92.12" height="14" rx="2" fill="#2563eb"/>
 <text x="238.12" y="325" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">create()、initialize()</text>
-<text x="128" y="350" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">831–874</text>
+<text x="128" y="350" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">831–874</text>
 <rect x="138" y="338" width="12.32" height="14" rx="2" fill="#d97706"/>
 <text x="158.32" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">getSize、checkOpState、失败提示初始化</text>
-<text x="128" y="375" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">876–956</text>
+<text x="128" y="375" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">876–956</text>
 <rect x="138" y="363" width="22.680000000000003" height="14" rx="2" fill="#059669"/>
 <text x="168.68" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">send、recv 入口</text>
-<text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">958–1509</text>
+<text x="128" y="400" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">958–1509</text>
 <rect x="138" y="388" width="154.56" height="14" rx="2" fill="#059669"/>
 <text x="300.56" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">各种集合通信入口</text>
-<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1510–1609</text>
+<text x="128" y="425" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1510–1609</text>
 <rect x="138" y="413" width="28.000000000000004" height="14" rx="2" fill="#dc2626"/>
 <text x="174.0" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">shutdown()</text>
-<text x="128" y="450" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1611–1681</text>
+<text x="128" y="450" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1611–1681</text>
 <rect x="138" y="438" width="19.880000000000003" height="14" rx="2" fill="#6b7280"/>
 <text x="165.88" y="450" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">查询：成员表、对端状态</text>
-<text x="128" y="475" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1683–1719</text>
+<text x="128" y="475" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1683–1719</text>
 <rect x="138" y="463" width="10.360000000000001" height="14" rx="2" fill="#d97706"/>
 <text x="156.36" y="475" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">activateRanks、deactivateRanks</text>
-<text x="128" y="500" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1721–1762</text>
+<text x="128" y="500" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1721–1762</text>
 <rect x="138" y="488" width="11.760000000000002" height="14" rx="2" fill="#d97706"/>
 <text x="157.76" y="500" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">joinGroup()</text>
-<text x="128" y="525" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1764–1772</text>
+<text x="128" y="525" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1764–1772</text>
 <rect x="138" y="513" width="3" height="14" rx="2" fill="#d97706"/>
 <text x="149" y="525" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">getCurrentEpoch、syncAfterFailure</text>
-<text x="128" y="550" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1774–2006</text>
+<text x="128" y="550" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1774–2006</text>
 <rect x="138" y="538" width="65.24000000000001" height="14" rx="2" fill="#7c3aed"/>
 <text x="211.24" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState()</text>
-<text x="128" y="575" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2008–2043</text>
+<text x="128" y="575" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">2008–2043</text>
 <rect x="138" y="563" width="10.080000000000002" height="14" rx="2" fill="#7c3aed"/>
 <text x="156.08" y="575" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 状态、对端地址的回调</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">位置：数据面只认 TransferGroupMeta</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">数据面从 TransferGroupMeta 读成员和地址</text>
 <rect x="880" y="198" width="290" height="50" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1025.0" y="228.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">应用（PyTorch 或 C API）</text>
+<text x="1025.0" y="228.5" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="bold">应用（PyTorch 或 C API）</text>
 <rect x="610" y="294" width="200" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="710.0" y="316.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">AgentHost</text>
 <text x="710.0" y="337.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">控制面</text>
@@ -72,61 +71,61 @@
 <text x="1025.0" y="340.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">TransferGroupMeta</text>
 <text x="1025.0" y="360.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">座位表、对端地址、epoch</text>
 <rect x="1240" y="294" width="200" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1340.0" y="316.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Worker、P2PProxy</text>
+<text x="1340.0" y="316.5" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">Worker、P2PProxy</text>
 <text x="1340.0" y="337.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">数据面</text>
 <text x="1340.0" y="358.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">真正发起传输</text>
 <polygon points="1025.0,284.0 1020.0,273.0 1030.0,273.0" fill="#6b7280"/>
 <path d="M1025.0 248.0 L1025.0 276.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1035" y="271" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">all_reduce、send…：先过 checkOpState</text>
+<text x="1035" y="271" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">all_reduce、send…：先过 checkOpState</text>
 <polygon points="880.0,316.0 869.0,321.0 869.0,311.0" fill="#2563eb"/>
 <path d="M810.0 316.0 L872.0 316.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="810.0,348.0 821.0,343.0 821.0,353.0" fill="#d97706"/>
 <path d="M880.0 348.0 L818.0 348.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="845" y="306" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">视图</text>
-<text x="845" y="366" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">请求</text>
+<text x="845" y="366" font-size="12" fill="#92400e" text-anchor="middle" font-weight="normal">请求</text>
 <polygon points="1240.0,316.0 1229.0,321.0 1229.0,311.0" fill="#059669"/>
 <path d="M1170.0 316.0 L1232.0 316.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1170.0,348.0 1181.0,343.0 1181.0,353.0" fill="#059669"/>
 <path d="M1240.0 348.0 L1178.0 348.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="1205" y="306" font-size="12" fill="#059669" text-anchor="middle" font-weight="normal">任务</text>
-<text x="1205" y="366" font-size="12" fill="#059669" text-anchor="middle" font-weight="normal">读</text>
+<text x="1205" y="306" font-size="12" fill="#047857" text-anchor="middle" font-weight="normal">任务</text>
+<text x="1205" y="366" font-size="12" fill="#047857" text-anchor="middle" font-weight="normal">读</text>
 <circle cx="623" cy="420" r="13" fill="#1f2937"/>
 <text x="623" y="425" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="426" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">三个模式（第三行：此时 all_reduce 的范围）</text>
+<text x="646" y="426" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">⑤ 新人 rank 4：三个模式下，能和谁求和？</text>
 <polygon points="1093.0,484.0 1088.0,473.0 1098.0,473.0" fill="#d97706"/>
 <path d="M1236.0 484.0 L1236.0 466.0 L1093.0 466.0 L1093.0 476.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1193" y="460" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">被摘后原位接回：再调 joinGroup</text>
+<text x="1193" y="460" font-size="12" fill="#92400e" text-anchor="middle" font-weight="normal">被摘后原位接回：再调 joinGroup</text>
 <rect x="610" y="484" width="264" height="84" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="742.0" y="511.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">Isolated</text>
-<text x="742.0" y="532.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">刚建好，成员表 = 只有自己</text>
-<text x="742.0" y="553.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">all_reduce 只算自己</text>
+<text x="742.0" y="511.0" font-size="16" fill="#4b5563" text-anchor="middle" font-weight="bold">Isolated</text>
+<text x="742.0" y="532.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">已登记，成员表只有自己</text>
+<text x="742.0" y="553.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">本地预热，和为 5</text>
 <rect x="893" y="484" width="264" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1025.0" y="511.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Quiescing</text>
-<text x="1025.0" y="532.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">调了 joinGroup：拒绝新操作，排空</text>
-<text x="1025.0" y="553.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">调用方阻塞在 join</text>
+<text x="1025.0" y="511.0" font-size="16" fill="#92400e" text-anchor="middle" font-weight="bold">Quiescing</text>
+<text x="1025.0" y="532.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">joinGroup：拒绝新操作，排空</text>
+<text x="1025.0" y="553.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">等待激活，不能发起求和</text>
 <polygon points="893.0,526.0 882.0,531.0 882.0,521.0" fill="#6b7280"/>
 <path d="M874.0 526.0 L885.0 526.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1176" y="484" width="264" height="84" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1308.0" y="511.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">Normal</text>
-<text x="1308.0" y="532.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">视图里自己是 Active，成员表照抄</text>
-<text x="1308.0" y="553.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">all_reduce 算全组</text>
+<text x="1308.0" y="511.0" font-size="16" fill="#047857" text-anchor="middle" font-weight="bold">Normal</text>
+<text x="1308.0" y="532.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">收到自己为 Active 的视图</text>
+<text x="1308.0" y="553.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">五人求和，得到 15</text>
 <polygon points="1176.0,526.0 1165.0,531.0 1165.0,521.0" fill="#6b7280"/>
 <path d="M1157.0 526.0 L1168.0 526.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1256.0,568.0 1261.0,579.0 1251.0,579.0" fill="#059669"/>
 <path d="M690.0 568.0 L690.0 590.0 L1256.0 590.0 L1256.0 576.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1025" y="608" font-size="12" fill="#059669" text-anchor="middle" font-weight="normal">创始成员：建组完成就直接进 Normal，不经过 Quiescing</text>
+<text x="1025" y="608" font-size="12" fill="#047857" text-anchor="middle" font-weight="normal">创始成员：建组完成就直接进 Normal，不经过 Quiescing</text>
 <text x="610" y="630" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被摘除的 rank 不退回 Isolated：留在 Normal，成员表里自己那位是 0，下一次集合通信直接报错。</text>
 <circle cx="623" cy="672" r="13" fill="#1f2937"/>
 <text x="623" y="677" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
 <text x="646" y="678" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">每次操作前的检查（checkOpState，:839–864）</text>
 <text x="610" y="710" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">正在销毁</text>
-<text x="740" y="710" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
+<text x="740" y="710" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="normal">拒绝</text>
 <text x="610" y="734" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">自己是 Offline</text>
-<text x="740" y="734" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝</text>
+<text x="740" y="734" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="normal">拒绝</text>
 <text x="610" y="758" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Quiescing</text>
-<text x="740" y="758" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拒绝，集合通信和点对点都不行</text>
+<text x="740" y="758" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="normal">拒绝，集合通信和点对点都不行</text>
 <text x="610" y="782" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">集合通信</text>
 <text x="740" y="782" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">要求 Isolated，或成员表里自己是 1</text>
 <text x="610" y="806" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">点对点</text>
-<text x="740" y="806" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只要求组注册成功；被摘除的 rank 仍可点对点</text>
+<text x="740" y="806" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组有效、对端编号已分配；不要求双方都是 Active</text>
 </svg>

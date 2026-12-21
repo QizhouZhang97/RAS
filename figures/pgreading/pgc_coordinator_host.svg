@@ -1,196 +1,175 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="944" viewBox="0 0 1480 944" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="952" viewBox="0 0 1480 952" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">CoordinatorHost：成员由谁说了算</title>
 <desc id="desc">每个 world 1 个，跑在 global rank 0 的进程里。宿主只管收发，判断全在状态机里。</desc>
-<rect width="1480" height="944" fill="#ffffff"/>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="952" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">CoordinatorHost：成员由谁说了算</text>
-<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">每个 world 1 个，跑在 global rank 0 的进程里。宿主只管收发，判断全在状态机里。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个 world 1 个，跑在 global rank 0 的进程里。宿主只管收发，判断全在状态机里。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/coordinator_host.cpp</text>
-<text x="560" y="160" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">372 行</text>
-<text x="128" y="189" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">12–65</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">372 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">12–65</text>
 <rect x="138" y="177" width="16.2" height="14" rx="2" fill="#2563eb"/>
 <text x="162.2" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">RPC 入口：10 个 handler，只转发</text>
-<text x="128" y="214" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">67–151</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">67–151</text>
 <rect x="138" y="202" width="25.5" height="14" rx="2" fill="#6b7280"/>
 <text x="171.5" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">构造、start()、shutdown()</text>
-<text x="128" y="239" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">153–276</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">153–276</text>
 <rect x="138" y="227" width="37.199999999999996" height="14" rx="2" fill="#2563eb"/>
 <text x="183.2" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">post*()：请求和回执进执行线程</text>
-<text x="128" y="264" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">278–325</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">278–325</text>
 <rect x="138" y="252" width="14.399999999999999" height="14" rx="2" fill="#d97706"/>
 <text x="160.4" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">runEffects()：执行 7 种 effect</text>
-<text x="128" y="289" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">327–372</text>
+<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">327–372</text>
 <rect x="138" y="277" width="13.799999999999999" height="14" rx="2" fill="#d97706"/>
 <text x="159.8" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">带回执的两种推送</text>
 <text x="40" y="321" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/coordinator.cpp（状态机）</text>
-<text x="560" y="321" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">2175 行</text>
-<text x="128" y="350" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">137–343</text>
+<text x="560" y="321" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2175 行</text>
+<text x="128" y="350" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">137–343</text>
 <rect x="138" y="338" width="19.251" height="14" rx="2" fill="#059669"/>
 <text x="165.251" y="350" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Agent 注册、心跳、注销</text>
-<text x="128" y="375" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">345–478</text>
+<text x="128" y="375" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">345–478</text>
 <rect x="138" y="363" width="12.462" height="14" rx="2" fill="#059669"/>
 <text x="158.462" y="375" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组注册、确认可激活、退组</text>
-<text x="128" y="400" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">480–574</text>
+<text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">480–574</text>
 <rect x="138" y="388" width="8.834999999999999" height="14" rx="2" fill="#059669"/>
 <text x="154.835" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发布端点</text>
-<text x="128" y="425" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">576–737</text>
+<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">576–737</text>
 <rect x="138" y="413" width="15.066" height="14" rx="2" fill="#059669"/>
 <text x="161.066" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">提案入队、链路报告、对账窗口</text>
-<text x="128" y="450" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">740–795</text>
+<text x="128" y="450" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">740–795</text>
 <rect x="138" y="438" width="5.208" height="14" rx="2" fill="#059669"/>
 <text x="151.208" y="450" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">两种回执</text>
-<text x="128" y="475" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">797–887</text>
+<text x="128" y="475" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">797–887</text>
 <rect x="138" y="463" width="8.463" height="14" rx="2" fill="#dc2626"/>
 <text x="154.463" y="475" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">tick()：全部超时检查</text>
-<text x="128" y="500" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">889–1088</text>
+<text x="128" y="500" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">889–1088</text>
 <rect x="138" y="488" width="18.6" height="14" rx="2" fill="#dc2626"/>
 <text x="164.6" y="500" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">判 Offline、关停、设备端点</text>
-<text x="128" y="525" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1090–1249</text>
+<text x="128" y="525" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1090–1249</text>
 <rect x="138" y="513" width="14.879999999999999" height="14" rx="2" fill="#7c3aed"/>
 <text x="160.88" y="525" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">健康集合、自动摘除</text>
-<text x="128" y="550" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1251–1483</text>
+<text x="128" y="550" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1251–1483</text>
 <rect x="138" y="538" width="21.669" height="14" rx="2" fill="#7c3aed"/>
 <text x="167.669" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">提案准入、等回执</text>
-<text x="128" y="575" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1485–1661</text>
+<text x="128" y="575" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1485–1661</text>
 <rect x="138" y="563" width="16.461" height="14" rx="2" fill="#7c3aed"/>
 <text x="162.461" y="575" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">能否激活、选 GPU 后端</text>
-<text x="128" y="600" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1663–1710</text>
+<text x="128" y="600" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1663–1710</text>
 <rect x="138" y="588" width="4.464" height="14" rx="2" fill="#7c3aed"/>
 <text x="150.464" y="600" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组 Bootstrapping → Ready</text>
-<text x="128" y="625" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1712–2031</text>
+<text x="128" y="625" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1712–2031</text>
 <rect x="138" y="613" width="29.759999999999998" height="14" rx="2" fill="#7c3aed"/>
 <text x="175.76" y="625" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">建组：校验、两种策略、删组</text>
-<text x="128" y="650" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">2033–2175</text>
+<text x="128" y="650" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2033–2175</text>
 <rect x="138" y="638" width="13.299" height="14" rx="2" fill="#7c3aed"/>
 <text x="159.299" y="650" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">回执到齐后提交、回复 sync</text>
-<text x="40" y="682" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">两个文件的条形比例尺不同。</text>
+<text x="40" y="682" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">两个文件的条形比例尺不同。</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
 <text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">集中裁决：各 rank 自己判断会分叉</text>
 <text x="610" y="202" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 挂了，三个幸存者在不同时刻发现。如果各自改成员表：</text>
 <text x="670" y="237" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 0</text>
 <rect x="680" y="216" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="699.0" y="237" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="699.0" y="237" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="722" y="216" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="741.0" y="237" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="741.0" y="237" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="764" y="216" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="783.0" y="237" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="783.0" y="237" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="806" y="216" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="825.0" y="237" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="bold">0</text>
-<rect x="848" y="216" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="867.0" y="237" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="bold">0</text>
-<text x="910" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">已发现</text>
+<text x="825.0" y="237" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="870" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">已发现</text>
 <text x="670" y="273" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 1</text>
 <rect x="680" y="252" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="699.0" y="273" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="699.0" y="273" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="722" y="252" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="741.0" y="273" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="741.0" y="273" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="764" y="252" width="38" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="783.0" y="273" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="783.0" y="273" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="806" y="252" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="825.0" y="273" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="bold">0</text>
-<rect x="848" y="252" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="867.0" y="273" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="bold">0</text>
-<text x="910" y="273" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">已发现</text>
+<text x="825.0" y="273" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="870" y="273" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">已发现</text>
 <text x="670" y="309" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 2</text>
 <rect x="680" y="288" width="38" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="699.0" y="309" font-size="15" fill="#b91c1c" text-anchor="middle" font-weight="bold">1</text>
+<text x="699.0" y="309" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
 <rect x="722" y="288" width="38" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="741.0" y="309" font-size="15" fill="#b91c1c" text-anchor="middle" font-weight="bold">1</text>
+<text x="741.0" y="309" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
 <rect x="764" y="288" width="38" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="783.0" y="309" font-size="15" fill="#b91c1c" text-anchor="middle" font-weight="bold">1</text>
+<text x="783.0" y="309" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
 <rect x="806" y="288" width="38" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="825.0" y="309" font-size="15" fill="#b91c1c" text-anchor="middle" font-weight="bold">1</text>
-<rect x="848" y="288" width="38" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="867.0" y="309" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="bold">0</text>
-<text x="910" y="309" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="normal">还没发现，仍在等 rank 3</text>
-<text x="610" y="344" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">各 rank 只上报链路情况。Coordinator 统一决定成员，按组视图版本（epoch）下发。</text>
+<text x="825.0" y="309" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">1</text>
+<text x="870" y="309" font-size="13" fill="#dc2626" text-anchor="start" font-weight="normal">还没发现，仍在等 rank 3</text>
+<text x="610" y="344" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以各 rank 只上报链路情况，成员表由 Coordinator 一个人算，带递增的 epoch 发给所有人。</text>
 <circle cx="623" cy="386" r="13" fill="#1f2937"/>
 <text x="623" y="391" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
 <text x="646" y="392" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">对账窗口：第一份失败报告不摘人</text>
 <path d="M630 458 L1410 458" fill="none" stroke="#6b7280" stroke-width="3"/>
 <circle cx="630" cy="458" r="7" fill="#dc2626"/>
-<text x="630" y="442" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="bold">第一份失败报告</text>
+<text x="630" y="442" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">第一份失败报告</text>
 <text x="630" y="484" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">开窗口</text>
 <circle cx="840" cy="458" r="7" fill="#6b7280"/>
-<text x="840" y="442" font-size="13" fill="#4b5563" text-anchor="start" font-weight="bold">rank 1 的报告</text>
+<text x="840" y="442" font-size="13" fill="#6b7280" text-anchor="start" font-weight="bold">rank 1 的报告</text>
 <text x="840" y="484" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只记下</text>
 <circle cx="1050" cy="458" r="7" fill="#6b7280"/>
-<text x="1050" y="442" font-size="13" fill="#4b5563" text-anchor="start" font-weight="bold">rank 2 的报告</text>
+<text x="1050" y="442" font-size="13" fill="#6b7280" text-anchor="start" font-weight="bold">rank 2 的报告</text>
 <text x="1050" y="484" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只记下</text>
 <circle cx="1410" cy="458" r="7" fill="#059669"/>
-<text x="1410" y="442" font-size="13" fill="#047857" text-anchor="end" font-weight="bold">窗口到期（默认 30 s）</text>
-<text x="1410" y="484" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">重新裁决，回复 sync</text>
-<text x="610" y="516" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一份“0 到 3 不通”分不清谁坏。对账窗口应长于集合通信的探活阈值，让其他人也来得及报告。</text>
+<text x="1410" y="442" font-size="13" fill="#059669" text-anchor="end" font-weight="bold">窗口到期（默认 30 s）</text>
+<text x="1410" y="484" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">算一次，发一次</text>
+<text x="610" y="516" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一份“0 到 3 不通”分不清谁坏，报告又是陆续到的；窗口必须比集合通信的超时长。</text>
 <text x="610" y="538" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">心跳 30 s 超时不走窗口，直接判 Offline（能确定的只是 Agent 会话失联）。</text>
 <circle cx="623" cy="580" r="13" fill="#1f2937"/>
 <text x="623" y="585" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="586" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">⑥ 停用 rank 4：准入和等回执分开计时</text>
+<text x="646" y="586" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">提案：要等的回执到齐才算完成（例：组里有 rank 0、1、2，rank 0 提议停用 rank 2）</text>
 <rect x="610" y="618" width="250" height="84" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="735.0" y="644.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">提案</text>
-<text x="735.0" y="665.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 4 提议停用自己</text>
-<text x="735.0" y="686.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">deactivateRanks([4])</text>
-<text x="610" y="722" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">排队等准入，一组一次处理一个</text>
-<text x="610" y="740" font-size="12" fill="#b91c1c" text-anchor="start" font-weight="bold">超过 20 s 还不能准入：拒绝，什么都不改</text>
+<text x="735.0" y="644.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">① 提案</text>
+<text x="735.0" y="665.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">动作：停用    目标：rank 2</text>
+<text x="735.0" y="686.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">提案者：rank 0</text>
+<text x="610" y="722" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">排队等准入，一组一次处理一个</text>
+<text x="610" y="740" font-size="12" fill="#dc2626" text-anchor="start" font-weight="bold">超过 20 s 还不能准入：拒绝，什么都不改</text>
 <polygon points="900.0,660.0 889.0,665.0 889.0,655.0" fill="#6b7280"/>
 <path d="M860.0 660.0 L892.0 660.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="900" y="618" width="250" height="84" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-<text x="912" y="638" font-size="14" fill="#92400e" text-anchor="start" font-weight="bold">新视图，组 epoch 加 1</text>
-<text x="912" y="664" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">旧</text>
-<rect x="934" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="947.0" y="666" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="964" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="977.0" y="666" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="994" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1007.0" y="666" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="1024" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1037.0" y="666" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="1054" y="645" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1067.0" y="666" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<text x="912" y="690" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">新</text>
-<rect x="934" y="673" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="947.0" y="694" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="964" y="673" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="977.0" y="694" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="994" y="673" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1007.0" y="694" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="1024" y="673" width="26" height="25" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1037.0" y="694" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="1054" y="673" width="26" height="25" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="1067.0" y="694" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="bold">0</text>
-<text x="900" y="722" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">推给在线且未退组的成员，含 Inactive</text>
-<text x="1190" y="646" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">需回执：新旧 Active 并集中的在线成员</text>
-<text x="1190" y="668" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">= rank 0–4，五个都要</text>
-<text x="1190" y="690" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">被停用的 rank 4 也在内</text>
-<text x="610" y="782" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">等回执（每个 rank 改完数据面才回）</text>
-<rect x="610" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="656" y="813" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 0：已回</text>
-<rect x="708" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="754" y="813" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 1：已回</text>
-<rect x="806" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="852" y="813" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 2：已回</text>
-<rect x="904" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="950" y="813" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 3：已回</text>
-<rect x="1002" y="794" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1048" y="813" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 4：已回</text>
-<polygon points="1132.0,808.0 1121.0,813.0 1121.0,803.0" fill="#059669"/>
-<path d="M1102.0 808.0 L1124.0 808.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1140" y="813" font-size="13" fill="#047857" text-anchor="start" font-weight="bold">回复提案者 Applied</text>
-<rect x="610" y="832" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="656" y="851" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 0：已回</text>
-<rect x="708" y="832" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="754" y="851" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 1：已回</text>
-<rect x="806" y="832" width="92" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="852" y="851" font-size="12" fill="#b91c1c" text-anchor="middle" font-weight="bold">rank 2：没回</text>
-<rect x="904" y="832" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="950" y="851" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 3：已回</text>
-<rect x="1002" y="832" width="92" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1048" y="851" font-size="12" fill="#047857" text-anchor="middle" font-weight="bold">rank 4：已回</text>
-<polygon points="1132.0,846.0 1121.0,851.0 1121.0,841.0" fill="#dc2626"/>
-<path d="M1102.0 846.0 L1124.0 846.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1140" y="851" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="bold">rank 2 判 Offline，照样提交、不回滚</text>
-<text x="1140" y="872" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="bold">回复 AppliedWithDroppedRanks（20 s 没回）</text>
-<text x="610" y="898" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被停用的 rank 4 也要确认已换表。正常完成后，求和从五人的 15 回到四人的 10。</text>
+<text x="912" y="638" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">② 新视图，组 epoch 加 1</text>
+<text x="912" y="664" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">旧</text>
+<rect x="934" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="947.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="964" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="977.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="994" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1007.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="1038" y="664" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">新</text>
+<rect x="1060" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1073.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1090" y="648" width="26" height="24" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1103.0" y="669" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1120" y="648" width="26" height="24" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1133.0" y="669" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="912" y="694" font-size="12" fill="#1f2937" text-anchor="start" font-weight="normal">推给所有在线的组内成员</text>
+<text x="1190" y="646" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">要等回执的 = 新旧视图里 Active 的并集</text>
+<text x="1190" y="668" font-size="13" fill="#1f2937" text-anchor="start" font-weight="bold">= rank 0、1、2</text>
+<text x="1190" y="690" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">被停用的 rank 2 也在内</text>
+<text x="610" y="782" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">③ 等回执（每个 rank 改完数据面才回）</text>
+<rect x="610" y="794" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="670" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 0：已回</text>
+<rect x="738" y="794" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="798" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 1：已回</text>
+<rect x="866" y="794" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="926" y="813" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 2：已回</text>
+<polygon points="1020.0,808.0 1009.0,813.0 1009.0,803.0" fill="#059669"/>
+<path d="M990.0 808.0 L1012.0 808.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1030" y="813" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">回复提案者 Applied</text>
+<rect x="610" y="832" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="670" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 0：已回</text>
+<rect x="738" y="832" width="120" height="28" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="798" y="851" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 1：20 s 没回</text>
+<rect x="866" y="832" width="120" height="28" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="926" y="851" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">rank 2：已回</text>
+<polygon points="1020.0,846.0 1009.0,851.0 1009.0,841.0" fill="#dc2626"/>
+<path d="M990.0 846.0 L1012.0 846.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1030" y="851" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">rank 1 判 Offline，照样提交、不回滚，回复 AppliedWithDroppedRanks</text>
+<text x="610" y="884" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">被停用的 rank 也要回执：它知道自己出局，才不会继续往别人的缓冲区里写。激活要求目标已声明就绪；join 和 activate 可</text>
+<text x="610" y="906" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">以并发发起，activate 先到就排队。</text>
 </svg>

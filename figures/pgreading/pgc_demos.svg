@@ -1,15 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="464" viewBox="0 0 1480 464" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">两个可以实跑的实验</title>
-<desc id="desc">左边用两个 world 演示加入；右边对照主例的两次 6。耗时来自样例输出。</desc>
+<desc id="desc">前面的图都不依赖它们；这里是实跑结果，用来对照。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1480" height="464" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">两个可以实跑的实验</text>
-<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">左边用两个 world 演示加入；右边对照主例的两次 6。耗时来自样例输出。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">前面的图都不依赖它们；这里是实跑结果，用来对照。</text>
 <rect x="40.0" y="110" width="690.0" height="330" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="60.0" y="142" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">实验一：两个 world（mooncake_pg_two_worlds）</text>
-<text x="60.0" y="168" font-size="14" fill="#4b5563" text-anchor="start" font-weight="normal">C API，CPU 张量。进程 A、B、X 每次 all_reduce 各贡献 1、100、10。</text>
+<text x="60.0" y="168" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">C API，CPU 张量。进程 A、B、X 每次 all_reduce 各贡献 1、100、10。</text>
 <rect x="750.0" y="110" width="690.0" height="330" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="770.0" y="142" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">实验二：故障摘除（mooncake_pg_demo）</text>
-<text x="770.0" y="168" font-size="14" fill="#4b5563" text-anchor="start" font-weight="normal">Python，GPU 张量。1 个 world，每个 rank 贡献 rank + 1。</text>
+<text x="770.0" y="168" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">Python，GPU 张量。1 个 world，每个 rank 贡献 rank + 1。</text>
 <rect x="60" y="190" width="310" height="104" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="74" y="214" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">world P：group_P</text>
 <rect x="74" y="228" width="130" height="52" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
@@ -18,46 +19,46 @@
 <rect x="224" y="228" width="130" height="52" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="289.0" y="259.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">座位 1：X</text>
 <rect x="400" y="190" width="310" height="104" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="414" y="214" font-size="14" fill="#047857" text-anchor="start" font-weight="bold">world D：group_D</text>
+<text x="414" y="214" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">world D：group_D</text>
 <rect x="414" y="228" width="130" height="52" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="479.0" y="249.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">座位 0：B</text>
+<text x="479.0" y="249.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">座位 0：B</text>
 <text x="479.0" y="269.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Coordinator_D</text>
 <rect x="564" y="228" width="130" height="52" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="629.0" y="249.0" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="bold">座位 1：空</text>
+<text x="629.0" y="249.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">座位 1：空</text>
 <text x="629.0" y="269.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">后来给 X</text>
 <text x="60" y="326" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">X 在两个 world 里各有一个 Context，先后加入 group_D、退出 group_P。</text>
 <rect x="60" y="346" width="310" height="70" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="215.0" y="374.5" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="bold">X 在 group_D 登记、未激活</text>
+<text x="215.0" y="374.5" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">X 在 group_D 登记、未激活</text>
 <text x="215.0" y="397.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">B = 100，X = 10</text>
 <polygon points="400.0,381.0 389.0,386.0 389.0,376.0" fill="#6b7280"/>
 <path d="M370.0 381.0 L392.0 381.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="400" y="346" width="310" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="555.0" y="374.5" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">X join，B activate 之后</text>
+<text x="555.0" y="374.5" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">X join，B activate 之后</text>
 <text x="555.0" y="397.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">100 + 10 = 110</text>
 <rect x="770.0" y="200" width="86" height="52" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="813.0" y="221.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">rank 0</text>
+<text x="813.0" y="221.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 0</text>
 <text x="813.0" y="241.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">贡献 1</text>
 <rect x="866.0" y="200" width="86" height="52" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="909.0" y="221.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">rank 1</text>
+<text x="909.0" y="221.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 1</text>
 <text x="909.0" y="241.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">贡献 2</text>
 <rect x="962.0" y="200" width="86" height="52" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1005.0" y="221.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="1005.0" y="221.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 2</text>
 <text x="1005.0" y="241.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">贡献 3</text>
 <rect x="1058.0" y="200" width="86" height="52" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1101.0" y="221.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="1101.0" y="221.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 3</text>
 <text x="1101.0" y="241.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">贡献 4</text>
 <rect x="1154.0" y="200" width="86" height="52" rx="12" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="1197.0" y="221.0" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="bold">rank 4</text>
+<text x="1197.0" y="221.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 4</text>
 <text x="1197.0" y="241.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">空位</text>
-<text x="1270.0" y="222" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">Coordinator 在 rank 0</text>
-<text x="1270.0" y="244" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">正常：1+2+3+4 = 10</text>
+<text x="1270.0" y="222" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">Coordinator 在 rank 0</text>
+<text x="1270.0" y="244" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">正常：1+2+3+4 = 10</text>
 <text x="770.0" y="326" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3 的进程直接退出，其余三个各做两次 all_reduce：</text>
 <rect x="770.0" y="346" width="310" height="70" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="925.0" y="375.5" font-size="14" fill="#b91c1c" text-anchor="middle" font-weight="bold">② 故障任务：6 作废</text>
-<text x="925.0" y="396.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">30.7–30.8 s，local_success = False</text>
+<text x="925.0" y="375.5" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">第一次：6</text>
+<text x="925.0" y="396.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">约 30.7 s，local_success = False</text>
 <polygon points="1110.0,381.0 1099.0,386.0 1099.0,376.0" fill="#6b7280"/>
 <path d="M1080.0 381.0 L1102.0 381.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1110.0" y="346" width="310" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1265.0" y="375.5" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">③ 三人重算：6 有效</text>
+<text x="1265.0" y="375.5" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">第二次：6</text>
 <text x="1265.0" y="396.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">成员表 [1,1,1,0,0]，epoch 3</text>
 </svg>

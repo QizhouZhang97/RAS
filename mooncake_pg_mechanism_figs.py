@@ -1,301 +1,313 @@
-"""Generate the mechanism figures for mooncake_pg_reading.md.
+"""Generate the full-canvas mechanism figures (pgm_*.svg) of mooncake_pg_reading.md.
 
-Run: python3 -B mooncake_pg_mechanism_figs.py
-Source references are relative to mooncake-pg/ at upstream main 3c1cfbf6.
+Usage: python3 mooncake_pg_mechanism_figs.py   (no dependencies)
+
+These figures explain one mechanism each, as "how the problem arises, how Mooncake solves it".
+They use the whole canvas (no source map on the left) and the one running case of the notes:
+ranks 0-3 in a group of capacity 5, every rank contributes rank + 1.
+Line numbers refer to Mooncake upstream main 3c1cfbf6, paths relative to mooncake-pg/.
 """
 
-from mooncake_pg_reading_figs import BLUE, GREEN, INK, LINE, MUTED, ORANGE, OUT, PURPLE, RED, SOFT, Fig
+from mooncake_pg_components_figs import W, head, para
+from mooncake_pg_reading_figs import (BLUE, GREEN, INK, LINE, MUTED, ORANGE, OUT, PURPLE, RED, SOFT, Fig)
 
-# At 960 px in Markdown, an 18 px label is still 16 px.
-W, X = 1080, 40
-FW = W - 2 * X
-HALVES = ("前半块", "后半块")
-
-
-def center(f, x, y, text, color=INK, size=18, bold=False):
-    f.text(x, y, text, size=size, fill=color, anchor="middle", bold=bold)
+X0 = 40
+FW = W - 80
+GREY = "#f3f4f6"
 
 
-def cell(f, x, y, w, h, text, color, *, size=18, bold=True, dash=False, sw=1.8):
-    border = LINE if color == MUTED and not dash else color
-    f.rect(x, y, w, h, stroke=border, fill=SOFT[color], rx=8, dash=dash, sw=sw)
-    center(f, x + w / 2, y + h / 2 + round(size * 0.35), text, color, size, bold)
-
-
-def fig_rank3_life():
-    # coordinator.cpp:1376–1409 changes membership before pushing the view.
-    # mooncake_communicator.cpp:1721–1760,1791–1807 changes local mode separately.
-    f = Fig("pgm_rank3_life", W, 556, "rank 3 的三套状态：链路已通，为什么预热只算出 4？",
-            "默认配置下的一种时序。rank 0–3 分别贡献 1–4，rank 4 预留。虚线表示 Coordinator 还记着旧状态。")
-    # Width, event, effect on all_reduce, result, accent. Allow space for AwaitingActivation.
-    events = [
-        (92, "正常", "四人求和", "10", GREEN),
-        (95, "进程退出", "旧表发起", "等裁决", RED),
-        (95, "摘除后", "三人重算", "6 有效", GREEN),
-        (96, "替换进程", "重新注册", "建链中", MUTED),
-        (110, "链路互通", "本地预热", "只算 4", ORANGE),
-        (188, "join_group", "排空旧操作", "等激活", ORANGE),
-        (98, "批准激活", "本地仍在", "等视图", ORANGE),
-        (94, "接回后", "四人求和", "10", GREEN),
-    ]
-    edges = [X + 132]
-    for width, *_ in events:
-        edges.append(edges[-1] + width)
-    focus = 4
-    f.rect(edges[focus], 103, events[focus][0], 341, stroke=ORANGE, fill=SOFT[ORANGE], sw=2.5)
-    f.text(X, 130, "时间", size=18, bold=True)
-    f.arrow([(edges[0], 146), (edges[-1], 146)])
-    f.text(X, 409, "此时在做什么", size=18, bold=True)
-    for i, (width, event, action, result, color) in enumerate(events):
-        cx = edges[i] + width / 2
-        center(f, cx, 130, event, ORANGE if i == focus else INK, 17, True)
-        center(f, cx, 397, action, size=17)
-        center(f, cx, 426, result, color, 20, True)
-
-    # Each span ends at the given column boundary. Split at the highlighted column
-    # even when the state is unchanged, to keep all three values aligned there.
-    tracks = [
-        ("进程状态", "Coordinator", [
-            (1, "Healthy", GREEN), (2, "Healthy", MUTED), (3, "Offline", RED),
-            (4, "Synced", ORANGE), (5, "Healthy", GREEN), (8, "Healthy", GREEN)]),
-        ("组内身份", "Coordinator", [
-            (1, "Active", BLUE), (2, "Active", MUTED), (4, "Inactive", MUTED),
-            (5, "Inactive", MUTED), (6, "AwaitingActivation", ORANGE), (8, "Active", BLUE)]),
-        ("执行模式", "rank 3 本地", [
-            (1, "Normal", GREEN), (3, "进程已退出", RED), (4, "Isolated", PURPLE),
-            (5, "Isolated", PURPLE), (7, "Quiescing", ORANGE), (8, "Normal", GREEN)]),
-    ]
-    for row, (label, owner, spans) in enumerate(tracks):
-        y = 164 + row * 74
-        f.text(X, y + 20, label, size=19, bold=True)
-        f.text(X, y + 46, owner, size=17, fill=MUTED)
-        start = 0
-        for end, state, color in spans:
-            cell(f, edges[start] + 5, y, edges[end] - edges[start] - 10, 52, state, color,
-                 size=17, bold=(start == focus), dash=(start == 1 and color == MUTED))
-            start = end
-
-    cell(f, X, 461, FW, 44, "Healthy + Inactive + Isolated：链路已通，组内还没激活。预热只算 rank 3 自己的 4。", ORANGE)
-    f.text(X, 532, "再看右侧：Coordinator 已将 rank 3 记为 Active，它本地还在等视图。应用视图后才能参加四人求和。",
-           size=18)
+def finish(f, y):
+    f.h = int(y) + 24
     f.save()
 
+
+def half_cell(f, x, y, w, h, name, body, c, dash=False, sw=1.8):
+    """One half of a receive buffer: small name on top, content below."""
+    plain = c == MUTED
+    f.rect(x, y, w, h, stroke=LINE if plain else c, fill=GREY if plain else SOFT[c], rx=6, dash=dash, sw=sw)
+    f.text(x + w / 2, y + 17, name, size=12, fill=MUTED, anchor="middle")
+    f.text(x + w / 2, y + h - 12, body, size=14, fill=c, anchor="middle", bold=not plain)
+
+
+# ---------------------------------------------------------------- double buffer
 
 def fig_double_buffer():
-    # tests/test_pg_half_reuse.py:616–645, overlap=True. Count relative to the
-    # end of the two connection warm-ups. See mooncake_worker_thread.cpp:304–409.
-    f = Fig("pgm_double_buffer", W, 634, "双缓冲：rank 0 做完了片 0，就能覆盖它吗？",
-            "CPU 上的三次异步 all_reduce 各一片。片 0（A）和片 1（B）可同时在途，片 2（C）要复用前半块。")
-    # The fork has a single starting snapshot, including the outstanding read.
-    f.rect(X, 108, FW, 184)
-    f.text(64, 167, "rank 1 的接收区", size=21, bold=True)
-    f.text(64, 199, "只画 rank 0 写入的数据", size=18)
-    f.text(64, 231, "片 0 前的已读数记作 0", size=17, fill=MUTED)
-    center(f, 490, 138, "rank 0 已完成片 0，准备写片 2", BLUE, bold=True)
-    f.arrow([(490, 146), (490, 170)], BLUE, dash=True)
-    cell(f, 322, 172, 336, 52, "前半块 · 片 0", BLUE, size=20)
-    cell(f, 678, 172, 336, 52, "后半块 · 片 1", BLUE, size=20)
-    f.arrow([(490, 226), (490, 248)], GREEN)
-    center(f, 490, 272, "rank 1 正在读片 0，halfReads[前] = 0", GREEN, bold=True)
+    f = Fig("pgm_double_buffer", W, 100, "双缓冲：缓冲区反复用，怎么不盖掉对端还没读的数据",
+            "看 rank 1 的接收缓冲区（分前后两半）。rank 0 连发三片，前两片可以同时在途；rank 1 一片一片往外读。")
+    fw, fh, cw = 330, 190, 150
 
-    f.line([(W / 2, 292), (W / 2, 308)])
-    branches = [
-        (RED, RED, "假如直接覆盖", "rank 1 仍在读片 0，halfReads[前] = 0",
-         "rank 0 写片 2", "片 0 被中途覆盖，求和可能出错"),
-        (GREEN, BLUE, "Mooncake 等到对端读完", "rank 1 读完片 0，halfReads[前]：0 → 1",
-         "rank 0 看到 1 再写片 2", "前半块可以安全复用"),
-    ]
-    for i, (color, write_color, title, progress, write, verdict) in enumerate(branches):
-        x = X + i * 512
-        cx, front = x + 244, x + 128
-        f.arrow([(W / 2, 308), (cx, 308), (cx, 328)], color)
-        f.rect(x, 330, 488, 244, stroke=color)
-        center(f, cx, 364, title, color, 21, True)
-        center(f, cx, 398, progress, bold=True)
-        center(f, front, 437, write, write_color, bold=True)
-        f.arrow([(front, 444), (front, 466)], write_color)
-        cell(f, x + 20, 468, 216, 48, "前半块 · 片 2", write_color)
-        cell(f, x + 252, 468, 216, 48, "后半块 · 片 1", MUTED, bold=False)
-        center(f, cx, 552, verdict, color, 19, True)
-    f.text(X, 610, "rank 1 通常在同步标志里捎带已读计数。计数不够新，rank 0 再发 READ 查询。", size=18)
-    f.save()
+    def frame(fx, y, title, tc, front, back, write=None, read=None, wait=False, wtext=None):
+        f.rect(fx, y, fw, fh, stroke=LINE if tc == INK else tc, fill="#ffffff", rx=10)
+        f.text(fx + 12, y + 24, title, size=15, fill=tc, bold=True)
+        for k, (name, (t, c)) in enumerate((("前半块", front), ("后半块", back))):
+            hx = fx + 12 + k * (cw + 6)
+            mid = hx + cw / 2
+            half_cell(f, hx, y + 76, cw, 52, name, t, c)
+            if write == k:
+                wc = RED if tc == RED else BLUE
+                f.text(mid, y + 48, wtext or "rank 0 写", size=13, fill=wc, anchor="middle", bold=True)
+                f.arrow([(mid, y + 54), (mid, y + 74)], wc, dash=wait)
+            if read == k:
+                f.arrow([(mid, y + 130), (mid, y + 152)], GREEN)
+                f.text(mid, y + 170, "rank 1 正在读", size=13, fill=GREEN, anchor="middle", bold=True)
+
+    y = 116
+    frame(X0 + 150, y, "① rank 0 写第 0 片", INK, ("片 0", BLUE), ("空", MUTED), write=0)
+    f.arrow([(X0 + 150 + fw, y + fh / 2), (X0 + 150 + fw + 80, y + fh / 2)], MUTED)
+    frame(X0 + 150 + fw + 80, y, "② rank 0 写第 1 片", INK, ("片 0", GREEN), ("片 1", BLUE), write=1, read=0)
+    f.text(X0 + 150 + 2 * fw + 110, y + 70, "前半块还在读，", size=15)
+    f.text(X0 + 150 + 2 * fw + 110, y + 94, "新数据写后半块：", size=15)
+    f.text(X0 + 150 + 2 * fw + 110, y + 118, "读和写不冲突。", size=15)
+    y += fh + 40
+
+    f.arrow([(W / 2, y - 40), (W / 2, y)], MUTED)
+    f.rect(X0, y, FW, 50, stroke=ORANGE, fill=SOFT[ORANGE])
+    f.text(W / 2, y + 32, "③ 第 2 片来了：只能复用前半块，但 rank 1 还没读完片 0", size=18, fill=ORANGE, anchor="middle",
+           bold=True)
+    y += 50
+    bw = (FW - 30) / 2
+    lx, rx = X0, X0 + bw + 30
+    f.arrow([(lx + bw / 2, y), (lx + bw / 2, y + 34)], RED)
+    f.arrow([(rx + bw / 2, y), (rx + bw / 2, y + 34)], GREEN)
+    y += 36
+    bh = 2 * fh + 190
+
+    # wrong
+    f.rect(lx, y, bw, bh, stroke=None, fill=SOFT[RED])
+    f.text(lx + 20, y + 34, "错误做法：直接写", size=19, fill=RED, bold=True)
+    fx = lx + (bw - fw) / 2
+    frame(fx, y + 54, "直接写入片 2", RED, ("片 2 盖住片 0", RED), ("片 1", GREEN), write=0, read=1)
+    f.arrow([(lx + bw / 2, y + 54 + fh), (lx + bw / 2, y + 54 + fh + 40)], RED)
+    f.box(fx - 40, y + 54 + fh + 42, fw + 80, 84, "片 0 丢了", ["rank 1 读到的是片 2，归约结果错", "而且没有任何报错"], color=RED,
+          head_size=17, line_size=14)
+
+    # right
+    f.rect(rx, y, bw, bh, stroke=None, fill=SOFT[GREEN])
+    f.text(rx + 20, y + 34, "Mooncake 的做法：先等 rank 1 读完，再写", size=19, fill=GREEN, bold=True)
+    fx = rx + (bw - fw) / 2
+    frame(fx, y + 54, "等：rank 1 读完片 0", GREEN, ("片 0", GREEN), ("片 1", MUTED), write=0, read=0, wait=True,
+          wtext="rank 0 先不写，等")
+    cy = y + 54 + fh + 10
+    f.rect(fx - 40, cy, fw + 80, 44, stroke=GREEN, fill="#ffffff", rx=8)
+    f.text(rx + bw / 2, cy + 28, "rank 1 的 halfReads[前半块]：0 → 1", size=15, fill=GREEN, anchor="middle", bold=True)
+    f.arrow([(rx + bw / 2, cy + 44), (rx + bw / 2, cy + 74)], GREEN)
+    f.text(rx + bw / 2 + 14, cy + 64, "rank 0 看到计数涨了", size=13, fill=GREEN)
+    frame(fx, cy + 76, "写入片 2：安全复用", GREEN, ("片 2", BLUE), ("片 1", GREEN), write=0, read=1)
+    y += bh + 34
+
+    y = para(f, X0, y, "halfReads = 每个 rank 自己数的“这半块我读完了几轮”，放在对端读得到的内存里。它只为这件事存在：告诉写的人“可以盖了”。",
+             width=FW, size=16, gap=26)
+    y = para(f, X0, y, "rank 0 怎么拿到这个数：rank 1 发来的同步标志里顺带带着；不够新才专门发一次 READ。"
+             "等的时候任务槽停在 AWAITING_READERS（worker_thread.cpp:304–579）。", width=FW, size=14, fill=MUTED)
+    finish(f, y - 10)
 
 
-def target(task_count, runs):
-    """Both decisions use the value *before* the corresponding increment."""
-    half = task_count % 2
-    return half, runs[half]
-
+# ---------------------------------------------------------------- the three counters
 
 def fig_counters():
-    # mooncake_worker_host.cpp:221,241–242,251; mooncake_worker_thread.cpp:258–262.
-    f = Fig("pgm_counters", W, 598, "三个计数器：已经开始，不等于已经读完",
-            "看 rank 1 连续做四次单片 all_reduce，每次四人求和都是 10。数组顺序是 [前半, 后半]。")
-    left, cw = 280, 152
-    focus_x = left + 2 * cw
-    f.rect(focus_x, 106, 2 * cw, 404, stroke=ORANGE, fill=SOFT[ORANGE], sw=2.5)
-    f.text(X, 138, "递增前的选择", size=19, bold=True)
-    f.text(X, 174, "选块：偶数前，奇数后", size=18, fill=BLUE)
-    f.text(X, 211, "标志编号：本半块旧轮次", size=18, fill=ORANGE)
-    f.line([(X, 232), (W - X, 232)])
-    f.text(X, 267, "本地计数", size=19, bold=True)
-    rows = [
-        ("已提交几片", "taskCount", BLUE),
-        ("已开始几轮", "bufferHalfRuns", ORANGE),
-        ("已读完几轮", "halfReads", GREEN),
-    ]
-    for j, (label, field, color) in enumerate(rows):
-        y = 289 + j * 72
-        f.text(X, y + 20, label, size=19, fill=color, bold=True)
-        f.text(X, y + 46, field, size=18, fill=color)
-
-    def snapshot(cx, phase, focus):
-        center(f, cx, 267, phase, bold=focus)
-        for j, val in enumerate((task, runs, reads)):
-            y = 289 + j * 72
-            if focus:
-                cell(f, cx - 53, y, 106, 52, str(val), rows[j][2], size=24)
-            else:
-                center(f, cx, y + 34, str(val), size=23)
-
+    f = Fig("pgm_counters", W, 100, "三个计数器：从四次 all_reduce 看它们各管什么",
+            "同一个组连续做四次 all_reduce（每次一片）。每个 rank 都这样数，谁也不告诉谁。")
+    y = head(f, X0, 140, 1, "每一次：写哪半块、用哪组标志，做完后计数器变成多少")
+    cw, cg = 340, 13
+    steps = []
     task, runs, reads = 0, [0, 0], [0, 0]
-    x = left
-    for step in range(1, 5):
-        half, number = target(task, runs)
-        focus = step == 3
-        width = cw * (2 if focus else 1)
-        cx = x + width / 2
-        center(f, cx, 138, f"第 {step} 次", ORANGE if focus else INK, 20, True)
-        center(f, cx, 174, HALVES[half], BLUE, bold=True)
-        center(f, cx, 211, str(number), ORANGE, 22, True)
+    for _ in range(4):
+        h = task % 2
+        r = runs[h]
+        steps.append((task, h, r, r % 2))
         task += 1
-        runs[half] += 1
-        if focus:
-            snapshot(x + cw / 2, "处理中", True)
-            f.arrow([(cx - 26, 260), (cx + 26, 260)])
-            f.arrow([(cx - 19, 459), (cx + 19, 459)], GREEN, sw=2.8)
-        reads[half] += 1
-        snapshot(x + width - cw / 2, "读完后", focus)
-        x += width
+        runs[h] += 1
+        reads[h] += 1
+        steps[-1] += (task, tuple(runs), tuple(reads))
+    names = ("前半块", "后半块")
+    for i, (t0, h, r, fs, t1, runs1, reads1) in enumerate(steps):
+        cx = X0 + i * (cw + cg)
+        f.rect(cx, y, cw, 378, stroke=LINE, fill="#ffffff", rx=10)
+        f.text(cx + 14, y + 28, f"第 {i + 1} 次 all_reduce", size=17, bold=True)
+        f.text(cx + 14, y + 56, f"taskCount = {t0}（{'偶' if t0 % 2 == 0 else '奇'}数）→ {names[h]}", size=13, fill=BLUE)
+        f.text(cx + 14, y + 76, f"{names[h]}的轮次 = {r}（{'偶' if r % 2 == 0 else '奇'}数）→ 标志组 {fs}，编号 {r}",
+               size=13, fill=ORANGE)
+        hw = 152
+        for k in range(2):
+            hx = cx + 14 + k * (hw + 8)
+            used = k == h
+            half_cell(f, hx, y + 92, hw, 50, names[k], f"写第 {r} 轮" if used else "不动", BLUE if used else MUTED)
+            for s in range(2):
+                on = used and s == fs
+                sx = hx + s * (hw / 2 + 2)
+                f.rect(sx, y + 148, hw / 2 - 2, 30, stroke=ORANGE if on else LINE, fill=SOFT[ORANGE] if on else GREY,
+                       rx=5)
+                f.text(sx + hw / 4 - 1, y + 168, f"标志组 {s}", size=12, fill=ORANGE if on else MUTED, anchor="middle",
+                       bold=on)
+        f.text(cx + 14, y + 212, "做完之后", size=13, fill=MUTED)
+        rows = [("taskCount", BLUE, [t1], [True]),
+                ("bufferHalfRuns", ORANGE, list(runs1), [k == h for k in range(2)]),
+                ("halfReads", GREEN, list(reads1), [k == h for k in range(2)])]
+        for j, (nm, c, vals, changed) in enumerate(rows):
+            yy = y + 226 + j * 46
+            f.text(cx + 14, yy + 24, nm, size=14, fill=c, bold=True)
+            for k, v in enumerate(vals):
+                vx = cx + 180 + k * 74
+                ch = changed[k]
+                f.rect(vx, yy, 66, 34, stroke=c if ch else LINE, fill=SOFT[c] if ch else "#ffffff", rx=6,
+                       sw=2.6 if ch else 1.8)
+                f.text(vx + 33, yy + 24, str(v), size=17, fill=c if ch else MUTED, anchor="middle", bold=ch)
+            if len(vals) == 2:
+                f.text(cx + 180 + 33, yy + 50 if j == 2 else yy - 100000, "前半块", size=11, fill=MUTED, anchor="middle")
+                f.text(cx + 254 + 33, yy + 50 if j == 2 else yy - 100000, "后半块", size=11, fill=MUTED, anchor="middle")
+        if i:
+            f.arrow([(cx - cg, y + 189), (cx, y + 189)], MUTED)
+    y += 402
+    for nm, c, t in [
+        ("taskCount", BLUE, "提交了几片。奇偶决定这一片写哪半块。"),
+        ("bufferHalfRuns[2]", ORANGE, "每半块各用了几轮。它就是标志的编号，奇偶决定用哪组标志。"),
+        ("halfReads[2]", GREEN, "每半块我读完了几轮。给写的人看：能不能盖（见上一张图）。"),
+    ]:
+        f.text(X0, y, nm, size=15, fill=c, bold=True)
+        f.text(X0 + 190, y, t, size=15)
+        y += 28
 
-    f.text(X, 543, "第 3 次：按 taskCount 的旧值 2 选前半，取旧轮次 1 作编号。拷出完成，前半的已读数才从 1 到 2。",
-           size=18, bold=True)
-    f.text(X, 574, "编号偶数用标志组 0，奇数用组 1。同一片的半块和编号要对上，各 rank 的进度可以不同。", size=18)
-    f.save()
+    y = head(f, X0, y + 30, 2, "一片数据从 rank 0 到 rank 1：谁读谁的计数器")
+    bw, bh = 330, 250
+    lx, rx = X0, W - 40 - bw
+    for bx, name, c in ((lx, "rank 0（写的一方）", BLUE), (rx, "rank 1（被写的一方）", GREEN)):
+        f.rect(bx, y, bw, bh, stroke=c, fill=SOFT[c])
+        f.text(bx + bw / 2, y + 30, name, size=17, fill=c, anchor="middle", bold=True)
+    rows = [("taskCount", BLUE, 62), ("bufferHalfRuns", ORANGE, 122), ("halfReads", GREEN, 182)]
+    for bx in (lx, rx):
+        for nm, c, dy in rows:
+            f.rect(bx + 20, y + dy, bw - 40, 44, stroke=c, fill="#ffffff", rx=8)
+            f.text(bx + bw / 2, y + dy + 28, nm, size=15, fill=c, anchor="middle", bold=True)
+    mx1, mx2 = lx + bw, rx
+    mid = (mx1 + mx2) / 2
+    f.arrow([(mx2, y + 34), (mx1, y + 34)], GREEN)
+    f.text(mid, y + 24, "① 写之前先问：这半块的上一轮你读完了吗？ ← rank 1 的 halfReads", size=14, fill=GREEN,
+           anchor="middle", bold=True)
+    f.arrow([(mx1, y + 84), (mx2, y + 84)], BLUE)
+    f.text(mid, y + 74, "② 写数据 → 进 rank 1 的哪半块，由 rank 0 的 taskCount 决定", size=14, fill=BLUE, anchor="middle",
+           bold=True)
+    f.arrow([(mx1, y + 144), (mx2, y + 144)], ORANGE)
+    f.text(mid, y + 134, "③ 写标志 → 编号 = rank 0 的 bufferHalfRuns（顺带带上 rank 0 的 halfReads）", size=14, fill=ORANGE,
+           anchor="middle", bold=True)
+    f.text(mid, y + 182, "④ rank 1 在等：它按自己的 taskCount 找半块，", size=14, anchor="middle")
+    f.text(mid, y + 204, "按自己的 bufferHalfRuns 认编号。位置和编号都对上才算等到。", size=14, anchor="middle")
+    f.text(mid, y + 238, "⑤ rank 1 归约拷出后：自己的 halfReads 加 1", size=14, fill=GREEN, anchor="middle", bold=True)
+    y += bh + 30
+    f.rect(X0, y, FW, 62, stroke=RED, fill=SOFT[RED])
+    f.text(X0 + 20, y + 26, "两边没有握手，各数各的。所以 taskCount 和 bufferHalfRuns 必须全组数得一模一样，差一个就永远等不到。",
+           size=15, fill=RED, bold=True)
+    f.text(X0 + 20, y + 50, "平时大家一起做同样的操作，自然一样；有人中途加入就不一样了（见 5.6）。halfReads 是各人自己的进度，不要求一样。", size=14)
+    y += 62
+
+    y = head(f, X0, y + 50, 3, "放大看：一半缓冲区里有什么，一个标志长什么样")
+    f.rect(X0, y - 6, FW, 150, stroke=LINE, fill="#f9fafb", rx=8)
+    f.text(X0 + 12, y + 16, "前半块（容量 5 的组，4 个成员）", size=14, bold=True)
+    lab_w, cg2 = 120, 6
+    cw2 = (FW - lab_w - 12 - 4 * cg2) / 5
+    for r, (name, c) in enumerate((("数据区", BLUE), ("标志组 0", ORANGE), ("标志组 1", ORANGE))):
+        yy = y + 30 + r * 36
+        f.text(X0 + 12, yy + 20, name, size=13, fill=c, bold=True)
+        for k in range(5):
+            empty = k == 4
+            t = "空座位" if empty else (f"rank {k} 的数据" if r == 0 else f"rank {k} 的标志")
+            f.rect(X0 + lab_w + k * (cw2 + cg2), yy, cw2, 30, stroke=LINE if empty else c,
+                   fill=GREY if empty else SOFT[c], rx=5)
+            f.text(X0 + lab_w + k * (cw2 + cg2) + cw2 / 2, yy + 20, t, size=13, fill=MUTED if empty else c,
+                   anchor="middle")
+    y += 164
+    f.text(X0, y, "后半块结构相同。每个座位在每组里有一个标志，只由那个座位的 rank 来写。", size=14)
+    y += 30
+    f.text(X0, y + 20, "一个标志", size=14, fill=ORANGE, bold=True)
+    f.text(X0, y + 38, "16 字节，两个字", size=12, fill=MUTED)
+    for k, half in enumerate(("前半块", "后半块")):
+        wx = X0 + lab_w + k * 640
+        f.rect(wx, y, 260, 30, stroke=ORANGE, fill=SOFT[ORANGE], rx=5)
+        f.text(wx + 130, y + 20, "tag（32 位）", size=13, fill=ORANGE, anchor="middle", bold=True)
+        f.rect(wx + 264, y, 340, 30, stroke=GREEN, fill=SOFT[GREEN], rx=5)
+        f.text(wx + 434, y + 20, f"写的人自己的 halfReads[{half}]（32 位）", size=13, fill=GREEN, anchor="middle")
+        f.text(wx, y + 48, f"字 {k}", size=12, fill=MUTED)
+    y += 72
+    f.text(X0, y + 20, "tag", size=14, fill=ORANGE, bold=True)
+    tx = X0 + lab_w
+    for t, wd in (("写的人是第几代进程（低 8 位）", 330), ("轮次号 = bufferHalfRuns（23 位）", 420), ("有效位 = 1", 180)):
+        f.rect(tx, y, wd, 30, stroke=ORANGE, fill="#ffffff", rx=5)
+        f.text(tx + wd / 2, y + 20, t, size=13, fill=ORANGE, anchor="middle")
+        tx += wd + 6
+    y += 58
+    y = para(f, X0, y, "代码：include/mooncake_worker.cuh:29–125（布局）、190–215（三个计数器）；src/mooncake_worker_host.cpp:221、251（taskCount）；"
+             "src/mooncake_worker_thread.cpp:258–262（轮次加 1、选标志组）、304–579（写之前读 halfReads）、652–662（填标志）。数值按源码推算，没有在运行时打印核对。",
+             width=FW, size=13, fill=MUTED, gap=20)
+    finish(f, y - 8)
 
 
-def fig_flag():
-    # include/mooncake_worker.cuh:31–124; src/mooncake_worker_thread.cpp:643–812.
-    # The two flag sets are indexed by sending rank. Only the five slots of
-    # this example are shown; the data and sync regions are separately addressed.
-    f = Fig("pgm_flag", W, 669, "16 B 同步标志：确认数据到达，顺带报告已读进度",
-            "rank 1 前半块的逻辑布局，不表示连续物理内存。第 3 次求和用标志组 1，放大 rank 0 写的那一格。")
-    f.text(X, 124, "发送方", size=18, bold=True)
-    for rank in range(5):
-        center(f, 257 + rank * 174, 124, f"rank {rank}" if rank < 4 else "rank 4（预留）",
-               MUTED if rank == 4 else INK, bold=True)
-    regions = [("数据区", 140, BLUE), ("标志组 0", 192, MUTED), ("标志组 1", 238, ORANGE)]
-    for row, (label, y, color) in enumerate(regions):
-        f.text(X, y + 25, label, size=18, fill=color, bold=True)
-        for rank in range(5):
-            selected = row == 2 and rank == 0
-            text = "数据" if row == 0 else "16 B"
-            if selected:
-                text = "本轮 · 16 B"
-            cell(f, 174 + rank * 174, y, 166, 38, "—" if rank == 4 else text,
-                 MUTED if rank == 4 else color, bold=selected, sw=3 if selected else 1.5)
-
-    f.arrow([(257, 278), (257, 315)], ORANGE)
-    f.text(280, 311, "rank 0 发出的两个 8 B 字可以先后到达。", size=19, bold=True)
-    center(f, 447, 356, "高 32 位 · tag", ORANGE, 19, True)
-    center(f, 888, 356, "低 32 位 · rank 0 已读轮数", GREEN, 19, True)
-    for i, half in enumerate(("前", "后")):
-        y = 370 + i * 56
-        f.text(X, y + 29, f"字 {i}（{half}）", size=18, bold=True)
-        cell(f, 736, y, 304, 46, f"halfReads[{half}] = 1", GREEN)
-    cell(f, 174, 370, 204, 46, "发送方代次低 8 位", ORANGE)
-    cell(f, 386, 370, 202, 46, "轮次低 23 位 = 1", ORANGE)
-    cell(f, 596, 370, 124, 46, "有效位 = 1", ORANGE)
-    cell(f, 174, 426, 546, 46, "同一个 tag（仍用前半块的轮次）", ORANGE, bold=False)
-
-    checks = [
-        (ORANGE, "rank 1 何时算等到了 rank 0？", "本半块的字 0 有效位为 1，23 位轮次匹配；",
-         "且 rank 1 发给 rank 0 的 flag WRITE 已完成。"),
-        (GREEN, "能用捎带的计数吗？", "字 0 的完整 tag（含代次）不符，两个数都不用。",
-         "匹配就取前半计数；字 1 也匹配才取后半。"),
-    ]
-    for i, (color, label, first, second) in enumerate(checks):
-        x = X + i * 512
-        f.rect(x, 496, 488, 118, stroke=color, fill=SOFT[color])
-        f.text(x + 18, 529, label, size=20, fill=color, bold=True)
-        f.text(x + 18, 563, first, size=18)
-        f.text(x + 18, 592, second, size=18)
-    f.text(X, 645, "发送方 rank 0 置位。收尾时，接收方 rank 1 只清当前半块的字（本例清字 0）。", size=18)
-    f.save()
-
+# ---------------------------------------------------------------- membership change: why both sides wait forever
 
 def fig_apply_mismatch():
-    # mooncake_communicator.cpp:1855–1893,1920–1928. Removing a member resets
-    # taskCount but keeps both run counts. Admission restarts both, not halfReads.
-    f = Fig("pgm_apply_mismatch", W, 713, "接回 rank 3：为什么只清 taskCount 还不够？",
-            "每次求和只有一片。激活前的数值写作 taskCount / bufferHalfRuns，即选块计数 / [前半轮次, 后半轮次]。")
-    old = (2, [2, 2])
-    new = (1, [1, 0])
-    f.text(X, 123, "rank 0 · 老成员", size=19, fill=BLUE, bold=True)
-    f.text(788, 123, "rank 3 · 替换进程", size=19, fill=PURPLE, bold=True)
-    history = [
-        (X, 220, "正常 10，故障 6 作废", (2, [1, 1])),
-        (296, 196, "摘除 rank 3", (0, [1, 1])),
-        (528, 224, "三人再算两次，各得 6", old),
-        (788, 252, "独自预热一次，只算 4", new),
-    ]
-    for i, (x, width, label, (count, runs)) in enumerate(history):
-        color = BLUE if i < 3 else PURPLE
-        f.rect(x, 139, width, 80, stroke=color, fill=SOFT[color])
-        center(f, x + width / 2, 168, label)
-        center(f, x + width / 2, 202, f"{count} / {runs}", color, 22, True)
-        if i < 2:
-            f.arrow([(x + width + 4, 179), (history[i + 1][0] - 4, 179)], BLUE)
+    f = Fig("pgm_apply_mismatch", W, 100, "rank 3 接回时：只改成员表，两边会互相等不到",
+            "rank 0 是老成员（rank 1、2 和它一样，省略），rank 3 重启后接回。实线箭头 = 实际写到哪；虚线框 = 这个 rank 自己在等哪。")
+    y = 120
+    f.text(X0, y + 22, "激活 rank 3 的视图到达之前，两边的计数器（数字是示意）：", size=15)
+    cards = [("rank 0：已做 4 次 all_reduce", GREEN, "taskCount 4", "轮次：前半 2 · 后半 2"),
+             ("rank 3：重启后本地预热过 1 次", PURPLE, "taskCount 1", "轮次：前半 1 · 后半 0")]
+    for i, (nm, c, a, b) in enumerate(cards):
+        cx = X0 + i * (FW / 2 + 10)
+        f.rect(cx, y + 36, FW / 2 - 10, 40, stroke=c, fill=SOFT[c], rx=8)
+        f.text(cx + 14, y + 62, nm, size=15, fill=c, bold=True)
+        f.text(cx + 330, y + 62, a + "，" + b, size=15)
+    y += 100
 
-    f.text(X, 257, "下一片：上排是 rank 3 的接收区，下排是 rank 0 的。箭头是写到哪，虚线框是接收方在等哪，数字是标志编号。", size=18)
-    reset = (0, [0, 0])
+    pw, pg = (FW - 40) / 3, 20
+    hw, hh = 190, 56
     cases = [
-        ("都不清", old, new, "半块不同"),
-        ("只清 taskCount", (0, old[1]), (0, new[1]), "编号和标志组不同"),
-        ("选块计数和轮次都清零", reset, reset, "半块和编号都对上"),
+        ("什么都不清", RED, (0, 2), (1, 0), "写的位置不是对方等的位置"),
+        ("只清 taskCount", RED, (0, 2), (0, 1), "位置对了，编号 2 ≠ 1"),
+        ("taskCount 和轮次都清零（源码的做法）", GREEN, (0, 0), (0, 0), "位置、编号都对上"),
     ]
-    for i, (title, rank0, rank3, reason) in enumerate(cases):
-        a, b = target(*rank0), target(*rank3)
-        color = GREEN if a == b else RED
-        x = X + i * 340
-        f.rect(x, 277, 320, 378, stroke=color, sw=2.2)
-        center(f, x + 160, 310, title, color, 20, True)
-        f.line([(x + 16, 460), (x + 304, 460)])
-        for y, writer, wc, sent, reader, rc, expected in (
-            (376, 0, BLUE, a, 3, PURPLE, b),
-            (512, 3, PURPLE, b, 0, BLUE, a),
-        ):
-            for half, name in enumerate(HALVES):
-                hx = x + 16 + half * 152
-                cx = hx + 68
-                cell(f, hx, y, 136, 40, name, wc if sent[0] == half else MUTED, bold=False)
-                if sent[0] == half:
-                    center(f, cx, y - 33, f"rank {writer} 写 {sent[1]} 号", wc, 17, True)
-                    f.arrow([(cx, y - 26), (cx, y - 7)], wc)
-                if expected[0] == half:
-                    f.rect(hx - 5, y - 5, 146, 50, stroke=color, fill="none", dash=True, rx=10, sw=2.2)
-                    center(f, cx, y + 68, f"rank {reader} 等 {expected[1]} 号", rc, 17, True)
-        choices = " 对 ".join(f"{'前后'[half]} {number}" for half, number in (a, b))
-        cell(f, x + 12, 599, 296, 42, f"{choices}：{reason}", color, size=17)
+    names = ("前半块", "后半块")
+    ph = 548
+    for i, (title, tc, a, b, verdict) in enumerate(cases):
+        px = X0 + i * (pw + pg)
+        ok = a == b
+        f.rect(px, y, pw, ph, stroke=tc, fill="#ffffff", rx=12, sw=2.4)
+        f.text(px + 16, y + 30, title, size=17, fill=tc, bold=True)
+        f.text(px + 16, y + 56, f"rank 0 算出：{names[a[0]]}，编号 {a[1]}", size=13, fill=GREEN, bold=True)
+        f.text(px + 236, y + 56, f"rank 3 算出：{names[b[0]]}，编号 {b[1]}", size=13, fill=PURPLE, bold=True)
+        bx = px + (pw - 2 * hw - 8) / 2
+        # (owner, owner colour, writer, writer colour, where the writer writes, where the owner waits)
+        for r, (owner, oc, writer, wc, wr, wt) in enumerate((("rank 3", PURPLE, "rank 0", GREEN, a, b),
+                                                              ("rank 0", GREEN, "rank 3", PURPLE, b, a))):
+            yy = y + 84 + r * 210
+            f.text(px + 16, yy + 14, f"{owner} 的接收缓冲区", size=14, fill=oc, bold=True)
+            cy = yy + 74
+            lc = GREEN if ok else RED
+            for k in range(2):
+                hx = bx + k * (hw + 8)
+                half_cell(f, hx, cy, hw, hh, names[k], "", MUTED)
+                if wt[0] == k:
+                    f.rect(hx - 5, cy - 5, hw + 10, hh + 10, stroke=lc, fill="none", rx=9, dash=True, sw=2.6)
+                    f.text(hx + hw / 2, cy + hh + 28, f"{owner} 在等编号 {wt[1]}", size=13, fill=lc, anchor="middle",
+                           bold=True)
+                if wr[0] == k:
+                    f.text(hx + hw / 2, cy - 36, f"{writer} 写，编号 {wr[1]}", size=13, fill=wc, anchor="middle", bold=True)
+                    f.arrow([(hx + hw / 2, cy - 30), (hx + hw / 2, cy + 6)], wc, sw=2.6)
+                    f.text(hx + hw / 2, cy + 42, f"编号 {wr[1]}", size=14, fill=wc, anchor="middle", bold=True)
+        f.rect(px + 16, y + ph - 58, pw - 32, 42, stroke=None, fill=SOFT[tc], rx=8)
+        f.text(px + pw / 2, y + ph - 31, ("对上了：" if ok else "对不上：") + verdict, size=15, fill=tc, anchor="middle", bold=True)
+    y += ph + 34
+    y = para(f, X0, y, "前两种：双方写的东西都落在对方不看的地方。对端进程活着，不算失败，所以不会超时退出，而是一直等下去。", width=FW, size=16,
+             fill=RED, gap=26, bold=True)
+    y = para(f, X0, y, "源码的做法（applyGroupState，mooncake_communicator.cpp:1855–1893、1920–1928）：有人加入的那一版视图里，全组每个 rank 都把 "
+             "taskCount 和 bufferHalfRuns 清零，从同一个起点重新数。", width=FW, size=15, gap=24)
+    y = para(f, X0, y, "halfReads 不清零：它记的是“我读到哪了”，旧的写入还可能在途。rank 0 清零前把旧的轮次交接给 rank 3，rank 3 读到 rank 0 的已读计数不小于它才开始写。",
+             width=FW, size=14, fill=MUTED)
+    finish(f, y - 8)
 
-    f.text(X, 689, "各 rank 应用激活视图时分别重置 taskCount 和 bufferHalfRuns。halfReads 记录已读进度，不清零。",
-           size=18)
-    f.save()
 
-
-FIGS = [fig_rank3_life, fig_double_buffer, fig_counters, fig_flag, fig_apply_mismatch]
+FIGS = [fig_double_buffer, fig_counters, fig_apply_mismatch]
 
 if __name__ == "__main__":
+    for old in OUT.glob("pgm_*.svg"):
+        old.unlink()
     for fn in FIGS:
         fn()
     print("wrote", ", ".join(sorted(p.name for p in OUT.glob("pgm_*.svg"))))

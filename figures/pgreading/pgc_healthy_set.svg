@@ -1,88 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="832" viewBox="0 0 1480 832" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="876" viewBox="0 0 1480 876" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">裁决算法：对账窗口到期时，到底摘谁</title>
-<desc id="desc">这里看 rank 3 仍在线、只有一条链路不通的变体。extendHealthySet() 挑出两两互通的成员。</desc>
-<rect width="1480" height="832" fill="#ffffff"/>
+<desc id="desc">extendHealthySet() 算出一组两两互通的 rank。不在里面的降为 Synced，并从开了自动摘除的组里移出。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="876" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">裁决算法：对账窗口到期时，到底摘谁</text>
-<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">这里看 rank 3 仍在线、只有一条链路不通的变体。extendHealthySet() 挑出两两互通的成员。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">extendHealthySet() 算出一组两两互通的 rank。不在里面的降为 Synced，并从开了自动摘除的组里移出。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/coordinator.cpp</text>
-<text x="560" y="160" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">2175 行</text>
-<text x="128" y="189" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">601–608</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2175 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">601–608</text>
 <rect x="138" y="177" width="17.6" height="14" rx="2" fill="#6b7280"/>
 <text x="163.6" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">打开对账窗口</text>
-<text x="128" y="214" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">610–625</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">610–625</text>
 <rect x="138" y="202" width="35.2" height="14" rx="2" fill="#dc2626"/>
 <text x="181.2" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">窗口到期：依次调下面几步</text>
-<text x="128" y="239" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">627–688</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">627–688</text>
 <rect x="138" y="227" width="136.4" height="14" rx="2" fill="#059669"/>
 <text x="282.4" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">收链路报告：只改报告者那一行</text>
-<text x="128" y="264" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1100–1113</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1100–1113</text>
 <rect x="138" y="252" width="30.800000000000004" height="14" rx="2" fill="#2563eb"/>
 <text x="176.8" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">isMutuallyConnected()：什么叫互通</text>
-<text x="128" y="289" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1115–1124</text>
+<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1115–1124</text>
 <rect x="138" y="277" width="22.0" height="14" rx="2" fill="#7c3aed"/>
 <text x="168.0" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">① 从现在的 Healthy 集合出发</text>
-<text x="128" y="314" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1126–1152</text>
+<text x="128" y="314" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1126–1152</text>
 <rect x="138" y="302" width="59.400000000000006" height="14" rx="2" fill="#7c3aed"/>
 <text x="205.4" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">② 反复摘掉连接数最少的</text>
-<text x="128" y="339" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1154–1169</text>
+<text x="128" y="339" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1154–1169</text>
 <rect x="138" y="327" width="35.2" height="14" rx="2" fill="#7c3aed"/>
 <text x="181.2" y="339" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">③ 只剩一个且谁也连不上：清空</text>
-<text x="128" y="364" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1171–1192</text>
+<text x="128" y="364" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1171–1192</text>
 <rect x="138" y="352" width="48.400000000000006" height="14" rx="2" fill="#7c3aed"/>
 <text x="194.4" y="364" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">④ 把和所有人都互通的补进来</text>
-<text x="128" y="389" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1194–1215</text>
+<text x="128" y="389" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1194–1215</text>
 <rect x="138" y="377" width="48.400000000000006" height="14" rx="2" fill="#d97706"/>
 <text x="194.4" y="389" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">updateRankStates()：改 rank 状态</text>
-<text x="128" y="414" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1217–1249</text>
+<text x="128" y="414" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1217–1249</text>
 <rect x="138" y="402" width="72.60000000000001" height="14" rx="2" fill="#d97706"/>
 <text x="218.60000000000002" y="414" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyAutoDeactivate()：改组成员</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">输入：只有 rank 1 报告到 rank 3 不通</text>
-<text x="786" y="208" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">到谁</text>
-<text x="726.0" y="228" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">0</text>
-<text x="766.0" y="228" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">1</text>
-<text x="806.0" y="228" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">2</text>
-<text x="846.0" y="228" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">3</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">输入：链路矩阵（例：只有 1–3 不通，rank 1 报了上来）</text>
+<text x="786" y="208" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">到谁</text>
+<text x="726.0" y="228" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="766.0" y="228" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<text x="806.0" y="228" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">2</text>
+<text x="846.0" y="228" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">3</text>
 <text x="696" y="256" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 0 报告</text>
 <rect x="706" y="236" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="724.0" y="256" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="724.0" y="256" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="746" y="236" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="764.0" y="256" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="764.0" y="256" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="786" y="236" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="804.0" y="256" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="804.0" y="256" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="826" y="236" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="844.0" y="256" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="844.0" y="256" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <text x="696" y="290" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 1 报告</text>
 <rect x="706" y="270" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="724.0" y="290" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="724.0" y="290" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="746" y="270" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="764.0" y="290" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="764.0" y="290" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="786" y="270" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="804.0" y="290" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="804.0" y="290" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="826" y="270" width="36" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="844.0" y="290" font-size="14" fill="#b91c1c" text-anchor="middle" font-weight="bold">0</text>
+<text x="844.0" y="290" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">0</text>
 <text x="696" y="324" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 2 报告</text>
 <rect x="706" y="304" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="724.0" y="324" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="724.0" y="324" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="746" y="304" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="764.0" y="324" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="764.0" y="324" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="786" y="304" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="804.0" y="324" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="804.0" y="324" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="826" y="304" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="844.0" y="324" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="844.0" y="324" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <text x="696" y="358" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">rank 3 报告</text>
 <rect x="706" y="338" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="724.0" y="358" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="724.0" y="358" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="746" y="338" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="764.0" y="358" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="764.0" y="358" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="786" y="338" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="804.0" y="358" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="804.0" y="358" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="826" y="338" width="36" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="844.0" y="358" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
+<text x="844.0" y="358" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <path d="M1010 242 L1160 242" fill="none" stroke="#059669" stroke-width="2.4"/>
 <path d="M1010 242 L1010 352" fill="none" stroke="#059669" stroke-width="2.4"/>
 <path d="M1010 242 L1160 352" fill="none" stroke="#059669" stroke-width="2.4"/>
@@ -91,65 +92,67 @@
 <path d="M1010 352 L1160 352" fill="none" stroke="#059669" stroke-width="2.4"/>
 <circle cx="1010" cy="242" r="19" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
 <text x="1010" y="247" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">0</text>
-<text x="982" y="247" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">连接数 3</text>
+<text x="982" y="247" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">连接数 3</text>
 <circle cx="1160" cy="242" r="19" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
 <text x="1160" y="247" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">1</text>
-<text x="1188" y="247" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="normal">连接数 2</text>
+<text x="1188" y="247" font-size="13" fill="#dc2626" text-anchor="start" font-weight="normal">连接数 2</text>
 <circle cx="1010" cy="352" r="19" fill="#ffffff" stroke="#1f2937" stroke-width="2"/>
 <text x="1010" y="357" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">2</text>
-<text x="982" y="357" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">连接数 3</text>
+<text x="982" y="357" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">连接数 3</text>
 <circle cx="1160" cy="352" r="19" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1160" y="357" font-size="15" fill="#b91c1c" text-anchor="middle" font-weight="bold">3</text>
-<text x="1188" y="357" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="normal">连接数 2</text>
-<text x="1188" y="375" font-size="13" fill="#b91c1c" text-anchor="start" font-weight="bold">平局，编号大的被摘</text>
-<text x="610" y="394" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 只更新自己那一行。握手、健康检查或传输成功可报 1；本例 1 → 3 传输失败，报 0。</text>
-<text x="610" y="416" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">互通要求双方在线且双向两格都是 1。有设备传输端点时，还要安装好当前会话的端点。</text>
-<circle cx="623" cy="458" r="13" fill="#1f2937"/>
-<text x="623" y="463" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="464" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">五步裁决</text>
-<rect x="610" y="496" width="154" height="78" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="687.0" y="520.0" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="bold">① 起点</text>
-<text x="687.0" y="540.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">现在的 Healthy 集合</text>
-<text x="687.0" y="560.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">{0, 1, 2, 3}</text>
-<rect x="779" y="496" width="154" height="78" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="856.0" y="520.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">② 数连接数</text>
-<text x="856.0" y="540.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">0:3  1:2  2:3  3:2</text>
-<text x="856.0" y="560.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">都该是 3</text>
-<polygon points="779.0,535.0 768.0,540.0 768.0,530.0" fill="#6b7280"/>
-<path d="M764.0 535.0 L771.0 535.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="948" y="496" width="154" height="78" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="1025.0" y="520.0" font-size="14" fill="#b91c1c" text-anchor="middle" font-weight="bold">③ 摘最少的</text>
-<text x="1025.0" y="540.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">1 和 3 并列</text>
-<text x="1025.0" y="560.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">摘编号大的 3</text>
-<polygon points="948.0,535.0 937.0,540.0 937.0,530.0" fill="#6b7280"/>
-<path d="M933.0 535.0 L940.0 535.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1117" y="496" width="154" height="78" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1194.0" y="520.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">④ 再数</text>
-<text x="1194.0" y="540.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">{0, 1, 2} 每人 2</text>
-<text x="1194.0" y="560.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">两两互通，停</text>
-<polygon points="1117.0,535.0 1106.0,540.0 1106.0,530.0" fill="#6b7280"/>
-<path d="M1102.0 535.0 L1109.0 535.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1286" y="496" width="154" height="78" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1363.0" y="520.0" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="bold">⑤ 补人</text>
-<text x="1363.0" y="540.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">3 和 1 不通</text>
-<text x="1363.0" y="560.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">补不进来</text>
-<polygon points="1286.0,535.0 1275.0,540.0 1275.0,530.0" fill="#6b7280"/>
-<path d="M1271.0 535.0 L1278.0 535.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="602" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">集合通信里每个 rank 都要直接写每个成员，所以留下的人必须两两互通。</text>
-<circle cx="623" cy="644" r="13" fill="#1f2937"/>
-<text x="623" y="649" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
-<text x="646" y="650" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">结果</text>
-<rect x="610" y="682" width="264" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="742.0" y="704.0" font-size="14" fill="#92400e" text-anchor="middle" font-weight="bold">world 层</text>
-<text x="742.0" y="725.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：Healthy → Synced</text>
-<text x="742.0" y="746.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">不是 Offline，Agent 还连着</text>
-<rect x="893" y="682" width="264" height="76" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1025.0" y="704.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">已 Ready 且 auto_deactivate 的组</text>
-<text x="1025.0" y="725.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：Active → Inactive</text>
-<text x="1025.0" y="746.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">端点清掉，组 epoch 加 1</text>
-<rect x="1176" y="682" width="264" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1308.0" y="704.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">链路恢复后</text>
-<text x="1308.0" y="725.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3 可重回 Healthy</text>
-<text x="1308.0" y="746.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">各组仍需 join + activate</text>
-<text x="610" y="786" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="normal">算法不区分节点坏还是链路坏：rank 3 没坏、只是 1–3 这条链路坏了，也照样被摘。</text>
+<text x="1160" y="357" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">3</text>
+<text x="1188" y="357" font-size="13" fill="#dc2626" text-anchor="start" font-weight="normal">连接数 2</text>
+<text x="1188" y="375" font-size="13" fill="#dc2626" text-anchor="start" font-weight="bold">平局，编号大的被摘</text>
+<text x="610" y="394" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">矩阵谁来填：1 是 LinkManager 握手成功后经 Agent 报上来的“通了”；0 是 Worker 或 P2P 传输失败后经 Agent 报上来的。</text>
+<text x="610" y="416" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个 rank 只填自己那一行。</text>
+<text x="610" y="438" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">互通 = 两个都不是 Offline，且矩阵里双向两格都是 1（有设备端点的 rank 还要设备链路已通）。一方报告不通，这条边就断</text>
+<text x="610" y="460" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">了。</text>
+<circle cx="623" cy="502" r="13" fill="#1f2937"/>
+<text x="623" y="507" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="508" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">五步裁决</text>
+<rect x="610" y="540" width="154" height="78" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="687.0" y="564.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">① 起点</text>
+<text x="687.0" y="584.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">现在的 Healthy 集合</text>
+<text x="687.0" y="604.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">{0, 1, 2, 3}</text>
+<rect x="779" y="540" width="154" height="78" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="856.0" y="564.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">② 数连接数</text>
+<text x="856.0" y="584.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">0:3  1:2  2:3  3:2</text>
+<text x="856.0" y="604.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">都该是 3</text>
+<polygon points="779.0,579.0 768.0,584.0 768.0,574.0" fill="#6b7280"/>
+<path d="M764.0 579.0 L771.0 579.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="948" y="540" width="154" height="78" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1025.0" y="564.0" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">③ 摘最少的</text>
+<text x="1025.0" y="584.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">1 和 3 并列</text>
+<text x="1025.0" y="604.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">摘编号大的 3</text>
+<polygon points="948.0,579.0 937.0,584.0 937.0,574.0" fill="#6b7280"/>
+<path d="M933.0 579.0 L940.0 579.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1117" y="540" width="154" height="78" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1194.0" y="564.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">④ 再数</text>
+<text x="1194.0" y="584.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">{0, 1, 2} 每人 2</text>
+<text x="1194.0" y="604.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">两两互通，停</text>
+<polygon points="1117.0,579.0 1106.0,584.0 1106.0,574.0" fill="#6b7280"/>
+<path d="M1102.0 579.0 L1109.0 579.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1286" y="540" width="154" height="78" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1363.0" y="564.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">⑤ 补人</text>
+<text x="1363.0" y="584.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">3 和 1 不通</text>
+<text x="1363.0" y="604.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">补不进来</text>
+<polygon points="1286.0,579.0 1275.0,584.0 1275.0,574.0" fill="#6b7280"/>
+<path d="M1271.0 579.0 L1278.0 579.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="646" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">集合通信里每个 rank 都要直接写每个成员，所以留下的人必须两两互通。</text>
+<circle cx="623" cy="688" r="13" fill="#1f2937"/>
+<text x="623" y="693" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="646" y="694" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">结果</text>
+<rect x="610" y="726" width="264" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="742.0" y="748.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">world 层</text>
+<text x="742.0" y="769.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：Healthy → Synced</text>
+<text x="742.0" y="790.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">不是 Offline，Agent 还连着</text>
+<rect x="893" y="726" width="264" height="76" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1025.0" y="748.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">已 Ready 且 auto_deactivate 的组</text>
+<text x="1025.0" y="769.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：Active → Inactive</text>
+<text x="1025.0" y="790.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">端点清掉，组 epoch 加 1</text>
+<rect x="1176" y="726" width="264" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1308.0" y="748.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">链路恢复后</text>
+<text x="1308.0" y="769.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3 自动回到 Healthy</text>
+<text x="1308.0" y="790.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">组成员要重新 join + activate</text>
+<text x="610" y="830" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">算法不区分节点坏还是链路坏：rank 3 没坏、只是 1–3 这条链路坏了，也照样被摘。</text>
 </svg>

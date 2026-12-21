@@ -1,47 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="834" viewBox="0 0 1480 834" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="840" viewBox="0 0 1480 840" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">TransferGroupMeta：控制面和数据面共享的那块状态</title>
-<desc id="desc">每组在本进程有一份。控制面改成员，数据面据此通信。失败提示数组由每次操作另传，不是这里的字段。</desc>
-<rect width="1480" height="834" fill="#ffffff"/>
+<desc id="desc">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、给计数加 1；计数归零由控制面做。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="840" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">TransferGroupMeta：控制面和数据面共享的那块状态</text>
-<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">每组在本进程有一份。控制面改成员，数据面据此通信。失败提示数组由每次操作另传，不是这里的字段。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每组 1 个，没有方法，只是一块内存。控制面写成员，数据面读成员、给计数加 1；计数归零由控制面做。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/mooncake_worker.cuh:181–261</text>
-<text x="560" y="160" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">81 行</text>
-<text x="128" y="189" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">182–189</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">81 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">182–189</text>
 <rect x="138" y="177" width="24.0" height="14" rx="2" fill="#6b7280"/>
 <text x="170.0" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">我是谁、座位表多大、rank_order</text>
-<text x="128" y="214" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">190–222</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">190–222</text>
 <rect x="138" y="202" width="99.0" height="14" rx="2" fill="#dc2626"/>
-<text x="245.0" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">任务数、半块轮次、已读计数和交接标记</text>
-<text x="128" y="239" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">227–242</text>
+<text x="245.0" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">三个计数器：数据面加 1，控制面归零</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">227–242</text>
 <rect x="138" y="227" width="48.0" height="14" rx="2" fill="#dc2626"/>
 <text x="194.0" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">peerReads[]：对端读到哪了</text>
-<text x="128" y="264" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">244–247</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">244–247</text>
 <rect x="138" y="252" width="12.0" height="14" rx="2" fill="#7c3aed"/>
 <text x="158.0" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组 ID、epoch、模式</text>
-<text x="128" y="289" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">249–254</text>
+<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">249–254</text>
 <rect x="138" y="277" width="18.0" height="14" rx="2" fill="#059669"/>
 <text x="164.0" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员表、rank 状态</text>
-<text x="128" y="314" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">255–257</text>
+<text x="128" y="314" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">255–257</text>
 <rect x="138" y="302" width="9.0" height="14" rx="2" fill="#2563eb"/>
 <text x="155.0" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">引擎、对端的地址</text>
-<text x="128" y="339" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">258–260</text>
+<text x="128" y="339" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">258–260</text>
 <rect x="138" y="327" width="9.0" height="14" rx="2" fill="#6b7280"/>
 <text x="155.0" y="339" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">超时配置、回指 Communicator</text>
 <text x="40" y="371" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">写它的代码：src/mooncake_communicator.cpp</text>
-<text x="560" y="371" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">2045 行</text>
-<text x="128" y="400" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">661–729</text>
+<text x="560" y="371" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">2045 行</text>
+<text x="128" y="400" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">661–729</text>
 <rect x="138" y="388" width="28.98" height="14" rx="2" fill="#6b7280"/>
 <text x="174.98" y="400" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">建组时填初值</text>
-<text x="128" y="425" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">1774–2006</text>
+<text x="128" y="425" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">1774–2006</text>
 <rect x="138" y="413" width="97.86" height="14" rx="2" fill="#059669"/>
 <text x="243.86" y="425" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyGroupState()</text>
-<text x="128" y="450" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">2008–2021</text>
+<text x="128" y="450" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2008–2021</text>
 <rect x="138" y="438" width="5.88" height="14" rx="2" fill="#059669"/>
 <text x="151.88" y="450" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">applyRankStateUpdate()</text>
-<text x="128" y="475" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">2023–2043</text>
+<text x="128" y="475" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">2023–2043</text>
 <rect x="138" y="463" width="8.82" height="14" rx="2" fill="#2563eb"/>
 <text x="154.82" y="475" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">onPeerLinkReset()、refreshSegmentID()</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
@@ -54,80 +55,93 @@
 <rect x="900" y="198" width="250" height="198" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="1025" y="224" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">TransferGroupMeta</text>
 <text x="916" y="252" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">activeRanks[]   成员表</text>
-<text x="916" y="276" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">segmentInfos[]   对端地址</text>
-<text x="916" y="300" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rankEpochs[]   对端会话版本</text>
+<text x="916" y="276" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">segmentIDs[]   对端地址</text>
+<text x="916" y="300" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rankEpochs[]   对端是第几代进程</text>
 <text x="916" y="324" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">epoch、模式</text>
 <text x="916" y="348" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">taskCount、bufferHalfRuns[2]</text>
-<text x="916" y="372" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">halfReads   指向已读计数</text>
+<text x="916" y="372" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">halfReads[2]、失败提示数组</text>
 <polygon points="900.0,245.0 889.0,250.0 889.0,240.0" fill="#2563eb"/>
 <path d="M820.0 245.0 L892.0 245.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1230" y="198" width="210" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1335.0" y="220.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">Worker 线程</text>
-<text x="1335.0" y="240.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">读成员表，记录半块轮次</text>
+<text x="1335.0" y="220.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Worker 线程</text>
+<text x="1335.0" y="240.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">读成员表，写轮次和已读计数</text>
 <polygon points="1150.0,225.0 1161.0,220.0 1161.0,230.0" fill="#059669"/>
 <path d="M1230.0 225.0 L1158.0 225.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <rect x="1230" y="260" width="210" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1335.0" y="282.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">应用线程</text>
+<text x="1335.0" y="282.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">应用线程</text>
 <text x="1335.0" y="302.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">checkOpState：发操作前查</text>
 <polygon points="1150.0,287.0 1161.0,282.0 1161.0,292.0" fill="#059669"/>
 <path d="M1230.0 287.0 L1158.0 287.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <rect x="1230" y="322" width="210" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1335.0" y="344.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">P2P 收发线程</text>
+<text x="1335.0" y="344.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">P2P 收发线程</text>
 <text x="1335.0" y="364.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">读地址和 epoch</text>
 <polygon points="1150.0,349.0 1161.0,344.0 1161.0,354.0" fill="#059669"/>
 <path d="M1230.0 349.0 L1158.0 349.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="610" y="316" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">Communicator、P2PProxy：</text>
-<text x="610" y="338" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">shared_ptr</text>
-<text x="610" y="360" font-size="13" fill="#4b5563" text-anchor="start" font-weight="normal">Worker 任务槽：裸指针</text>
-<text x="610" y="426" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">三个计数中，摘除 rank 3 只清 taskCount；接回时还清 bufferHalfRuns。两次都保留 halfReads。</text>
-<text x="610" y="450" font-size="14" fill="#b91c1c" text-anchor="start" font-weight="normal">部分字段非原子；发布顺序不等于线程同步。</text>
-<circle cx="623" cy="492" r="13" fill="#1f2937"/>
-<text x="623" y="497" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="498" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">数组有两种下标：组内 rank 和 global rank</text>
-<text x="610" y="526" font-size="14" fill="#4b5563" text-anchor="start" font-weight="normal">④ 接回后，global rank 3 换了进程，会话版本从 1 变成 2。</text>
-<text x="610" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">在同一 world 另建子组 [1,2,3]，容量 4。这里的组内 rank 2 是哪个进程？</text>
-<text x="800" y="580" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">下标 = 组内 rank</text>
-<text x="833.0" y="580" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">0</text>
-<text x="883.0" y="580" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">1</text>
-<text x="933.0" y="580" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">2</text>
-<text x="983.0" y="580" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">3</text>
-<text x="610" y="608" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">rank_order[]</text>
-<text x="610" y="626" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">组内 rank → global rank</text>
-<rect x="810" y="588" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="833.0" y="609" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="normal">1</text>
-<rect x="860" y="588" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="883.0" y="609" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="normal">2</text>
-<rect x="910" y="588" width="46" height="30" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="933.0" y="609" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">3</text>
-<rect x="960" y="588" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="983.0" y="609" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="normal">空</text>
-<text x="610" y="656" font-size="14" fill="#047857" text-anchor="start" font-weight="bold">activeRanks[]</text>
-<text x="610" y="674" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">这个座位在不在组里</text>
-<rect x="810" y="636" width="46" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="833.0" y="657" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="860" y="636" width="46" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="883.0" y="657" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="910" y="636" width="46" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="933.0" y="657" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<rect x="960" y="636" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="983.0" y="657" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="normal">0</text>
-<text x="1026" y="656" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">同样按组内 rank：segmentIDs[]、segmentInfos[]</text>
-<text x="800" y="698" font-size="12" fill="#4b5563" text-anchor="end" font-weight="normal">下标 = global rank</text>
-<text x="833.0" y="698" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">0</text>
-<text x="883.0" y="698" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">1</text>
-<text x="933.0" y="698" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">2</text>
-<text x="983.0" y="698" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">3</text>
-<text x="610" y="726" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">rankEpochs[]</text>
-<text x="610" y="744" font-size="12" fill="#4b5563" text-anchor="start" font-weight="normal">当前是第几次会话</text>
-<rect x="810" y="706" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="833.0" y="727" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="normal">1</text>
-<rect x="860" y="706" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="883.0" y="727" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="normal">1</text>
-<rect x="910" y="706" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="933.0" y="727" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="normal">1</text>
-<rect x="960" y="706" width="46" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="983.0" y="727" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">2</text>
-<text x="1026" y="726" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">同样按 global rank：rankStates[]</text>
-<text x="610" y="766" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">查组内 rank 2 的会话：先看 rank_order[2] = 3，再查 rankEpochs[3] = 2。</text>
-<text x="610" y="788" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">组内座位只在本组有效；同一 global rank 的健康状态和会话版本由各组共用。</text>
+<text x="610" y="316" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">Communicator、P2PProxy：</text>
+<text x="610" y="338" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">shared_ptr</text>
+<text x="610" y="360" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">Worker 任务槽：裸指针</text>
+<text x="610" y="408" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">不发消息、不拷贝：控制面改的就是数据面正在读的内存。例：rank 3 被摘，成员表里它那位一清零，卡住的 all_reduce 就只</text>
+<text x="610" y="430" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">算剩下的 rank。</text>
+<text x="610" y="454" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">部分字段非原子；发布顺序不等于线程同步（见 5.13）。</text>
+<circle cx="623" cy="496" r="13" fill="#1f2937"/>
+<text x="623" y="501" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="502" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">数组有两种下标：组内 rank 和 global rank</text>
+<text x="610" y="534" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">例：world 里有 global rank 0–7；这个组容量 4，成员是 global rank 2、5、7，它们在组里是 rank 0、1、2。</text>
+<text x="800" y="564" font-size="12" fill="#6b7280" text-anchor="end" font-weight="normal">下标 = 组内 rank</text>
+<text x="833.0" y="564" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="883.0" y="564" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<text x="933.0" y="564" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">2</text>
+<text x="983.0" y="564" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">3</text>
+<text x="610" y="592" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="bold">rank_order[]</text>
+<text x="610" y="610" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">组内 rank → global rank</text>
+<rect x="810" y="572" width="46" height="30" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="833.0" y="593" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">2</text>
+<rect x="860" y="572" width="46" height="30" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="883.0" y="593" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">5</text>
+<rect x="910" y="572" width="46" height="30" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="933.0" y="593" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">7</text>
+<rect x="960" y="572" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="983.0" y="593" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">空</text>
+<text x="610" y="640" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">activeRanks[]</text>
+<text x="610" y="658" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">这个座位在不在组里</text>
+<rect x="810" y="620" width="46" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="833.0" y="641" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="860" y="620" width="46" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="883.0" y="641" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="910" y="620" width="46" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="933.0" y="641" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="960" y="620" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="983.0" y="641" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="1026" y="640" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">同样按组内 rank：segmentIDs[]、segmentInfos[]、失败提示数组</text>
+<text x="800" y="682" font-size="12" fill="#6b7280" text-anchor="end" font-weight="normal">下标 = global rank</text>
+<text x="833.0" y="682" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="883.0" y="682" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<text x="933.0" y="682" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">2</text>
+<text x="983.0" y="682" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">3</text>
+<text x="1033.0" y="682" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">4</text>
+<text x="1083.0" y="682" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">5</text>
+<text x="1133.0" y="682" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">6</text>
+<text x="1183.0" y="682" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">7</text>
+<text x="610" y="710" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">rankEpochs[]</text>
+<text x="610" y="728" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">这个进程是第几代</text>
+<rect x="810" y="690" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="833.0" y="711" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<rect x="860" y="690" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="883.0" y="711" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<rect x="910" y="690" width="46" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="933.0" y="711" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<rect x="960" y="690" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="983.0" y="711" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<rect x="1010" y="690" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1033.0" y="711" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<rect x="1060" y="690" width="46" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1083.0" y="711" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">2</text>
+<rect x="1110" y="690" width="46" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1133.0" y="711" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">1</text>
+<rect x="1160" y="690" width="46" height="30" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1183.0" y="711" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<text x="1226" y="710" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">同样按 global rank：rankStates[]</text>
+<text x="610" y="750" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">查“组内 rank 1 的进程换过没有”：先查 rank_order[1] = 5，再查 rankEpochs[5] = 2（换过一次）。</text>
+<text x="610" y="772" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">成员是组的事，所以按组内 rank 存；健康状态和进程代数是进程的事，和它在哪个组、坐第几个座位无关，所以按 global rank</text>
+<text x="610" y="794" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">存。</text>
 </svg>

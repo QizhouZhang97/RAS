@@ -1,130 +1,130 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="846" viewBox="0 0 1480 846" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="844" viewBox="0 0 1480 844" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">LinkManager：链路怎么建立，断了谁来恢复</title>
 <desc id="desc">每个 Context 1 个，1 个轮询线程。它管“这个进程到每个 global rank 的链路”，所有组共用。</desc>
-<rect width="1480" height="846" fill="#ffffff"/>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="844" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">LinkManager：链路怎么建立，断了谁来恢复</text>
-<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">每个 Context 1 个，1 个轮询线程。它管“这个进程到每个 global rank 的链路”，所有组共用。</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个 Context 1 个，1 个轮询线程。它管“这个进程到每个 global rank 的链路”，所有组共用。</text>
 <text x="40" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">代码在哪（条形长度 = 行数）</text>
 <text x="610" y="126" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">怎么工作</text>
 <path d="M580 108 L580 100000" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">src/control_plane/link_manager.cpp</text>
-<text x="560" y="160" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">555 行</text>
-<text x="128" y="189" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">19–43</text>
+<text x="560" y="160" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">555 行</text>
+<text x="128" y="189" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">19–43</text>
 <rect x="138" y="177" width="22.5" height="14" rx="2" fill="#6b7280"/>
 <text x="168.5" y="189" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">能否跳过握手（fabric 显存）</text>
-<text x="128" y="214" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">45–82</text>
+<text x="128" y="214" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">45–82</text>
 <rect x="138" y="202" width="34.2" height="14" rx="2" fill="#059669"/>
 <text x="180.2" y="214" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">init()：分配并注册签到表</text>
-<text x="128" y="239" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">84–107</text>
+<text x="128" y="239" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">84–107</text>
 <rect x="138" y="227" width="21.6" height="14" rx="2" fill="#059669"/>
 <text x="167.6" y="239" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">start()：自己连自己，起线程</text>
-<text x="128" y="264" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">109–157</text>
+<text x="128" y="264" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">109–157</text>
 <rect x="138" y="252" width="44.1" height="14" rx="2" fill="#6b7280"/>
 <text x="190.1" y="264" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">stop()、shutdown()</text>
-<text x="128" y="289" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">159–164</text>
+<text x="128" y="289" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">159–164</text>
 <rect x="138" y="277" width="5.4" height="14" rx="2" fill="#6b7280"/>
 <text x="151.4" y="289" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">本机引擎地址、签到表地址</text>
-<text x="128" y="314" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">166–233</text>
+<text x="128" y="314" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">166–233</text>
 <rect x="138" y="302" width="61.2" height="14" rx="2" fill="#2563eb"/>
 <text x="207.2" y="314" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Agent 下的 4 个命令</text>
-<text x="128" y="339" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">235–261</text>
+<text x="128" y="339" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">235–261</text>
 <rect x="138" y="327" width="24.3" height="14" rx="2" fill="#d97706"/>
 <text x="170.3" y="339" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">isConnected、resolvePeer：无锁读</text>
-<text x="128" y="364" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">263–281</text>
+<text x="128" y="364" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">263–281</text>
 <rect x="138" y="352" width="17.1" height="14" rx="2" fill="#2563eb"/>
 <text x="163.1" y="364" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">refreshPeerSegment</text>
-<text x="128" y="389" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">283–330</text>
+<text x="128" y="389" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">283–330</text>
 <rect x="138" y="377" width="43.2" height="14" rx="2" fill="#7c3aed"/>
 <text x="189.2" y="389" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">发布通 / 断、拆链路、发事件</text>
-<text x="128" y="414" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">332–381</text>
+<text x="128" y="414" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">332–381</text>
 <rect x="138" y="402" width="45.0" height="14" rx="2" fill="#dc2626"/>
 <text x="191.0" y="414" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">pollerLoop()</text>
-<text x="128" y="439" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">383–436</text>
+<text x="128" y="439" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">383–436</text>
 <rect x="138" y="427" width="48.6" height="14" rx="2" fill="#dc2626"/>
 <text x="194.6" y="439" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">advanceHealthCheck()</text>
-<text x="128" y="464" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">438–553</text>
+<text x="128" y="464" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">438–553</text>
 <rect x="138" y="452" width="104.4" height="14" rx="2" fill="#dc2626"/>
 <text x="250.4" y="464" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">advanceConnection()：状态机</text>
 <text x="40" y="496" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">include/control_plane/link_manager.h</text>
-<text x="560" y="496" font-size="14" fill="#4b5563" text-anchor="end" font-weight="normal">161 行</text>
-<text x="128" y="525" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">82–110</text>
+<text x="560" y="496" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">161 行</text>
+<text x="128" y="525" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">82–110</text>
 <rect x="138" y="513" width="26.1" height="14" rx="2" fill="#7c3aed"/>
 <text x="172.1" y="525" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个对端的链路状态</text>
-<text x="128" y="550" font-size="13" fill="#4b5563" text-anchor="end" font-weight="normal">115–121</text>
+<text x="128" y="550" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">115–121</text>
 <rect x="138" y="538" width="6.3" height="14" rx="2" fill="#d97706"/>
 <text x="152.3" y="550" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">给数据面读的原子量</text>
 <circle cx="623" cy="160" r="13" fill="#1f2937"/>
 <text x="623" y="165" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
-<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">首次握手：global rank 大的一方写，小的一方等</text>
+<text x="646" y="166" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">握手：rank 号大的一方写，小的一方等</text>
 <rect x="610" y="198" width="380" height="150" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="624" y="224" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">rank 1（号小）</text>
-<text x="624" y="250" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">签到表：每人一格 int32，只画 rank 0–3</text>
+<text x="624" y="250" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">签到表：每个 global rank 一格 int32</text>
 <rect x="624" y="262" width="46" height="36" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="647" y="286" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="normal">0</text>
-<text x="647" y="314" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">[0]</text>
+<text x="647" y="286" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="647" y="314" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[0]</text>
 <rect x="676" y="262" width="46" height="36" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="699" y="286" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="normal">0</text>
-<text x="699" y="314" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">[1]</text>
+<text x="699" y="286" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="699" y="314" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[1]</text>
 <rect x="728" y="262" width="46" height="36" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="751" y="286" font-size="15" fill="#4b5563" text-anchor="middle" font-weight="normal">0</text>
-<text x="751" y="314" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">[2]</text>
+<text x="751" y="286" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">0</text>
+<text x="751" y="314" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[2]</text>
 <rect x="780" y="262" width="46" height="36" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="803" y="286" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">1</text>
-<text x="803" y="314" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">[3]</text>
+<text x="803" y="286" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="803" y="314" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">[3]</text>
 <text x="624" y="336" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只等 [3] 变非 0，无超时 → 通</text>
 <rect x="1170" y="198" width="270" height="150" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1184" y="224" font-size="15" fill="#92400e" text-anchor="start" font-weight="bold">rank 3（号大）</text>
+<text x="1184" y="224" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">rank 3（号大）</text>
 <text x="1184" y="250" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">用引擎往对方的签到表</text>
 <text x="1184" y="272" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">自己那格写 4 字节</text>
 <text x="1184" y="336" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">引擎报写入完成 → 通</text>
 <polygon points="838.0,280.0 849.0,275.0 849.0,285.0" fill="#d97706"/>
 <path d="M1170.0 280.0 L846.0 280.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1080" y="272" font-size="13" fill="#92400e" text-anchor="middle" font-weight="normal">WRITE</text>
-<text x="610" y="374" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">这里画的是需要握手的路径。支持 Fabric 内存时，LinkManager 可跳过这次预热写入。</text>
-<rect x="610" y="478" width="150" height="56" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="685.0" y="501.0" font-size="14" fill="#4b5563" text-anchor="middle" font-weight="bold">Idle</text>
-<text x="685.0" y="521.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">还没连 / 等重试</text>
-<rect x="860" y="442" width="330" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1025.0" y="465.0" font-size="14" fill="#92400e" text-anchor="middle" font-weight="bold">WaitingWarmupTransfer</text>
-<text x="1025.0" y="485.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我号大：WRITE 已发出，等写完</text>
-<rect x="860" y="514" width="330" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1025.0" y="537.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">WaitingPeerWarmup</text>
-<text x="1025.0" y="557.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我号小：等签到表里对方那格变 1</text>
-<rect x="1290" y="478" width="150" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1365.0" y="501.0" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">Connected</text>
-<text x="1365.0" y="521.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">通知 Agent：通了</text>
-<polygon points="860.0,470.0 850.6,477.6 848.1,467.9" fill="#6b7280"/>
-<path d="M760.0 496.0 L852.3 472.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="860.0,542.0 848.1,544.1 850.6,534.4" fill="#6b7280"/>
-<path d="M760.0 516.0 L852.3 540.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1290.0,496.0 1278.1,498.1 1280.6,488.4" fill="#059669"/>
-<path d="M1190.0 470.0 L1282.3 494.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1290.0,516.0 1280.6,523.6 1278.1,513.9" fill="#059669"/>
-<path d="M1190.0 542.0 L1282.3 518.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="685.0,478.0 680.0,467.0 690.0,467.0" fill="#dc2626"/>
-<path d="M1025.0 442.0 L1025.0 422.0 L685.0 422.0 L685.0 470.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="855" y="412" font-size="13" fill="#b91c1c" text-anchor="middle" font-weight="normal">首次握手 WRITE 失败：回 Idle，退避重试</text>
-<polygon points="685.0,534.0 690.0,545.0 680.0,545.0" fill="#dc2626"/>
-<path d="M1365.0 534.0 L1365.0 592.0 L685.0 592.0 L685.0 542.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="1025" y="612" font-size="13" fill="#b91c1c" text-anchor="middle" font-weight="normal">Agent 下令拆链路，或对端换了会话 → 回 Idle</text>
-<circle cx="623" cy="658" r="13" fill="#1f2937"/>
-<text x="623" y="663" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
-<text x="646" y="664" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">已是 Connected：传输失败后，先检查现有链路</text>
-<rect x="610" y="696" width="264" height="76" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="742.0" y="718.5" font-size="15" fill="#b91c1c" text-anchor="middle" font-weight="bold">数据面发现</text>
-<text x="742.0" y="739.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">Worker 或 P2PProxy</text>
-<text x="742.0" y="760.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">传输失败 → 报给 Agent</text>
-<rect x="893" y="696" width="264" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1025.0" y="718.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent 分两路处理</text>
-<text x="1025.0" y="739.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">向 Coordinator 报告</text>
-<text x="1025.0" y="760.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">请求 LinkManager 检查链路</text>
-<polygon points="893.0,734.0 882.0,739.0 882.0,729.0" fill="#6b7280"/>
-<path d="M874.0 734.0 L885.0 734.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1176" y="696" width="264" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1308.0" y="718.5" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">LinkManager 健康检查</text>
-<text x="1308.0" y="739.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">成功：通知 Agent 已连通</text>
-<text x="1308.0" y="760.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">失败：退避重试，不拆链路</text>
-<polygon points="1176.0,734.0 1165.0,739.0 1165.0,729.0" fill="#6b7280"/>
-<path d="M1157.0 734.0 L1168.0 734.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="800" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">重试间隔从 1 s 起，逐次翻倍，最多 10 s。对端被判 Offline 时，Agent 会要求拆链并停止重连。</text>
+<text x="1080" y="272" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">WRITE</text>
+<text x="610" y="374" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">一次真实写入证明链路可用，两边都能确认；方向按 rank 号固定，避免双方同时发起（源码注释）。</text>
+<text x="610" y="402" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个对端一条链路，各有一个状态（轮询线程推进）：</text>
+<rect x="610" y="454" width="150" height="56" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="685.0" y="477.0" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">Idle</text>
+<text x="685.0" y="497.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">还没连 / 等重试</text>
+<rect x="860" y="418" width="330" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1025.0" y="441.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">WaitingWarmupTransfer</text>
+<text x="1025.0" y="461.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我号大：WRITE 已发出，等写完</text>
+<rect x="860" y="490" width="330" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1025.0" y="513.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">WaitingPeerWarmup</text>
+<text x="1025.0" y="533.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我号小：等签到表里对方那格变 1</text>
+<rect x="1290" y="454" width="150" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1365.0" y="477.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Connected</text>
+<text x="1365.0" y="497.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">通知 Agent：通了</text>
+<polygon points="860.0,446.0 850.6,453.6 848.1,443.9" fill="#6b7280"/>
+<path d="M760.0 472.0 L852.3 448.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="860.0,518.0 848.1,520.1 850.6,510.4" fill="#6b7280"/>
+<path d="M760.0 492.0 L852.3 516.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1290.0,472.0 1278.1,474.1 1280.6,464.4" fill="#059669"/>
+<path d="M1190.0 446.0 L1282.3 470.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1290.0,492.0 1280.6,499.6 1278.1,489.9" fill="#059669"/>
+<path d="M1190.0 518.0 L1282.3 494.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="685.0,510.0 690.0,521.0 680.0,521.0" fill="#dc2626"/>
+<path d="M1365.0 510.0 L1365.0 568.0 L685.0 568.0 L685.0 518.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="1025" y="586" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="normal">写失败、超时、或 Agent 下令拆链路 → 回 Idle，等 1 s 再试，每次翻倍，最多 10 s</text>
+<circle cx="623" cy="634" r="13" fill="#1f2937"/>
+<text x="623" y="639" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="646" y="640" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">断链之后：发现、决定、重连分属三方</text>
+<rect x="610" y="672" width="264" height="76" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="742.0" y="694.5" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">数据面发现</text>
+<text x="742.0" y="715.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">Worker、P2PProxy</text>
+<text x="742.0" y="736.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">传输失败 → 报给 Agent</text>
+<rect x="893" y="672" width="264" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1025.0" y="694.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent 决定</text>
+<text x="1025.0" y="715.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">对端 Offline：停止重连</text>
+<text x="1025.0" y="736.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">对端换了进程：按新地址重连</text>
+<polygon points="893.0,710.0 882.0,715.0 882.0,705.0" fill="#6b7280"/>
+<path d="M874.0 710.0 L885.0 710.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1176" y="672" width="264" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1308.0" y="694.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">LinkManager 重连</text>
+<text x="1308.0" y="715.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">轮询线程退避重试</text>
+<text x="1308.0" y="736.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">1 s 起，最多 10 s</text>
+<polygon points="1176.0,710.0 1165.0,715.0 1165.0,705.0" fill="#6b7280"/>
+<path d="M1157.0 710.0 L1168.0 710.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="610" y="776" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">LinkManager 只报“通了”，从不报“断了”：摘不摘由 Coordinator 裁决，它也不判断死因。</text>
+<text x="610" y="798" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">拆链路之后仍会自动重连，要彻底不连得另下“停止重连”。</text>
 </svg>

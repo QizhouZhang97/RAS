@@ -1,64 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="778" height="438" viewBox="0 0 1080 608" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">Coordinator 看两件事：进程健康，组内资格</title>
-<desc id="desc">Normal 模式按本组的 Active 名单做集合通信。Isolated 模式下，新人可以只用自己预热。</desc>
-<rect width="1080" height="608" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Coordinator 看两件事：进程健康，组内资格</text>
-<text x="40" y="82" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">Normal 模式按本组的 Active 名单做集合通信。Isolated 模式下，新人可以只用自己预热。</text>
-<text x="40" y="126" font-size="20" fill="#2563eb" text-anchor="start" font-weight="bold">进程健康 · RankState</text>
-<text x="1040" y="126" font-size="17" fill="#4b5563" text-anchor="end" font-weight="normal">各组共用。失去互通可退回 Synced；心跳超时可转为 Offline。</text>
-<rect x="40" y="143" width="248" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="164.0" y="176.0" font-size="19" fill="#2563eb" text-anchor="middle" font-weight="bold">Offline</text>
-<text x="164.0" y="201.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">没有有效的 Agent 会话</text>
-<rect x="416" y="143" width="248" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="540.0" y="176.0" font-size="19" fill="#2563eb" text-anchor="middle" font-weight="bold">Synced</text>
-<text x="540.0" y="201.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">已注册，不在健康集合中</text>
-<text x="352" y="171" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="normal">Agent 注册</text>
-<polygon points="410.0,186.0 399.0,191.0 399.0,181.0" fill="#2563eb"/>
-<path d="M294.0 186.0 L402.0 186.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="792" y="143" width="248" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="916.0" y="176.0" font-size="19" fill="#2563eb" text-anchor="middle" font-weight="bold">Healthy</text>
-<text x="916.0" y="201.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">满足连通性要求</text>
-<text x="728" y="171" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="normal">检查通过</text>
-<polygon points="786.0,186.0 775.0,191.0 775.0,181.0" fill="#2563eb"/>
-<path d="M670.0 186.0 L778.0 186.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="40" y="258" font-size="20" fill="#047857" text-anchor="start" font-weight="bold">组内资格 · GroupMemberState</text>
-<text x="1040" y="258" font-size="17" fill="#4b5563" text-anchor="end" font-weight="normal">每组单独记录。创始成员直接是 Active，新人激活需 Healthy。</text>
-<rect x="40" y="275" width="248" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="164.0" y="308.0" font-size="19" fill="#047857" text-anchor="middle" font-weight="bold">Inactive</text>
-<text x="164.0" y="333.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">已登记，未激活</text>
-<rect x="416" y="275" width="248" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="540.0" y="308.0" font-size="19" fill="#047857" text-anchor="middle" font-weight="bold">AwaitingActivation</text>
-<text x="540.0" y="333.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">已就绪，等待激活</text>
-<text x="352" y="303" font-size="17" fill="#047857" text-anchor="middle" font-weight="normal">join_group</text>
-<polygon points="410.0,318.0 399.0,323.0 399.0,313.0" fill="#059669"/>
-<path d="M294.0 318.0 L402.0 318.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="792" y="275" width="248" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="916.0" y="308.0" font-size="19" fill="#047857" text-anchor="middle" font-weight="bold">Active</text>
-<text x="916.0" y="333.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">在本组通信名单上</text>
-<text x="728" y="303" font-size="17" fill="#047857" text-anchor="middle" font-weight="normal">激活获批</text>
-<polygon points="786.0,318.0 775.0,323.0 775.0,313.0" fill="#059669"/>
-<path d="M670.0 318.0 L778.0 318.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="164.0,355.0 169.0,366.0 159.0,366.0" fill="#6b7280"/>
-<path d="M916.0 352.0 L916.0 390.0 L164.0 390.0 L164.0 363.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="540" y="380" font-size="17" fill="#4b5563" text-anchor="middle" font-weight="normal">故障摘除或计划停用</text>
-<rect x="40" y="416" width="1000" height="126" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="64" y="450" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">③ 摘除 rank 3 后</text>
-<text x="64" y="482" font-size="18" fill="#1f2937" text-anchor="start" font-weight="normal">GroupView · epoch = 3</text>
-<text x="64" y="514" font-size="18" fill="#1f2937" text-anchor="start" font-weight="normal">active_ranks = [1, 1, 1, 0, 0]</text>
-<rect x="420" y="441" width="108" height="76" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="474.0" y="473.5" font-size="18" fill="#047857" text-anchor="middle" font-weight="bold">rank 0</text>
-<text x="474.0" y="498.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
-<rect x="542" y="441" width="108" height="76" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="596.0" y="473.5" font-size="18" fill="#047857" text-anchor="middle" font-weight="bold">rank 1</text>
-<text x="596.0" y="498.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
-<rect x="664" y="441" width="108" height="76" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="718.0" y="473.5" font-size="18" fill="#047857" text-anchor="middle" font-weight="bold">rank 2</text>
-<text x="718.0" y="498.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
-<rect x="786" y="441" width="108" height="76" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="840.0" y="473.5" font-size="18" fill="#4b5563" text-anchor="middle" font-weight="bold">rank 3</text>
-<text x="840.0" y="498.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">Inactive</text>
-<rect x="908" y="441" width="108" height="76" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
-<text x="962.0" y="473.5" font-size="18" fill="#4b5563" text-anchor="middle" font-weight="bold">rank 4</text>
-<text x="962.0" y="498.5" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="normal">未入组</text>
-<text x="40" y="581" font-size="17" fill="#4b5563" text-anchor="start" font-weight="normal">epoch 是视图版本，不是推送次数。显式退组变为 Left 时可不推送，重复注册可推送同一版。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="750" viewBox="0 0 1280 750" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Coordinator 手里的两套状态</title>
+<desc id="desc">两套状态互相独立。被激活时必须是 Healthy；集合通信要求自己是 Active；默认配置下不 Healthy 的 Active 成员会被自动摘除。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1280" height="750" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">Coordinator 手里的两套状态</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">两套状态互相独立。被激活时必须是 Healthy；集合通信要求自己是 Active；默认配置下不 Healthy 的 Active 成员会被自动摘除。</text>
+<rect x="40" y="110" width="1200" height="220" rx="12" fill="#eff6ff"/>
+<text x="64" y="146" font-size="20" fill="#2563eb" text-anchor="start" font-weight="bold">进程状态 RankState</text>
+<text x="404" y="146" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">和组无关：这个进程能不能通信</text>
+<rect x="150" y="172" width="240" height="78" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="270.0" y="207.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Offline</text>
+<text x="270.0" y="229.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">没有可用的 Agent 会话</text>
+<rect x="520" y="172" width="240" height="78" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="640.0" y="207.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Synced</text>
+<text x="640.0" y="229.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">Agent 已连上，链路还不够</text>
+<rect x="890" y="172" width="240" height="78" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1010.0" y="207.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Healthy</text>
+<text x="1010.0" y="229.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">和其他健康 rank 双向连通</text>
+<polygon points="516.0,200.0 505.0,205.0 505.0,195.0" fill="#2563eb"/>
+<path d="M394.0 200.0 L508.0 200.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="455.0" y="190" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="normal">Agent 注册</text>
+<polygon points="886.0,200.0 875.0,205.0 875.0,195.0" fill="#2563eb"/>
+<path d="M764.0 200.0 L878.0 200.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="825.0" y="190" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="normal">链路互通</text>
+<polygon points="764.0,228.0 775.0,223.0 775.0,233.0" fill="#6b7280"/>
+<path d="M886.0 228.0 L772.0 228.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="825.0" y="246" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">链路变差</text>
+<polygon points="270.0,254.0 275.0,265.0 265.0,265.0" fill="#dc2626"/>
+<path d="M1010.0 250.0 L1010.0 284.0 L270.0 284.0 L270.0 262.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M640.0 250 L640.0 284" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<text x="455.0" y="306" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="normal">心跳 30 秒没到，或 Agent 会话断开</text>
+<rect x="40" y="350" width="1200" height="220" rx="12" fill="#ecfdf5"/>
+<text x="64" y="386" font-size="20" fill="#059669" text-anchor="start" font-weight="bold">组成员状态 GroupMemberState</text>
+<text x="564" y="386" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">每个组各一份：这个 rank 在这个组里的身份</text>
+<rect x="150" y="412" width="240" height="78" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="270.0" y="447.0" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">Inactive</text>
+<text x="270.0" y="469.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">已登记，还没准备好</text>
+<rect x="520" y="412" width="240" height="78" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="640.0" y="447.0" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">AwaitingActivation</text>
+<text x="640.0" y="469.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">已调 join_group，等检查通过</text>
+<rect x="890" y="412" width="240" height="78" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1010.0" y="447.0" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<text x="1010.0" y="469.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">参与集合通信</text>
+<polygon points="516.0,440.0 505.0,445.0 505.0,435.0" fill="#059669"/>
+<path d="M394.0 440.0 L508.0 440.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="455.0" y="430" font-size="14" fill="#059669" text-anchor="middle" font-weight="normal">join_group</text>
+<polygon points="886.0,440.0 875.0,445.0 875.0,435.0" fill="#059669"/>
+<path d="M764.0 440.0 L878.0 440.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="825.0" y="430" font-size="14" fill="#059669" text-anchor="middle" font-weight="normal">activate_ranks</text>
+<polygon points="270.0,494.0 275.0,505.0 265.0,505.0" fill="#dc2626"/>
+<path d="M1010.0 490.0 L1010.0 524.0 L270.0 524.0 L270.0 502.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="640.0" y="546" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="normal">故障被摘除，或 deactivate_ranks 计划缩容</text>
+<text x="1216" y="386" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">创始成员建组时直接是 Active</text>
+<text x="40" y="612" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">GroupView：Coordinator 每改一次成员状态就发一份，Agent 照着它改本地的 active_ranks，然后回确认</text>
+<rect x="40" y="628" width="640" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="56" y="652" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">GroupView</text>
+<text x="160" y="652" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">epoch = 7（每发一份加一，旧的会被丢弃）</text>
+<rect x="56" y="666" width="114" height="32" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="113" y="687" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">rank 0：Active</text>
+<rect x="178" y="666" width="114" height="32" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="235" y="687" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">rank 1：Active</text>
+<rect x="300" y="666" width="114" height="32" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="357" y="687" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">rank 2：Active</text>
+<rect x="422" y="666" width="114" height="32" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="479" y="687" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3：Inactive</text>
+<rect x="544" y="666" width="114" height="32" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="601" y="687" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">rank 4：Active</text>
+<polygon points="800.0,670.0 789.0,675.0 789.0,665.0" fill="#2563eb"/>
+<path d="M680.0 670.0 L792.0 670.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="740" y="660" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">Agent 应用</text>
+<text x="820" y="652" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">本地的 active_ranks</text>
+<rect x="820" y="666" width="54" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="847" y="688" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="882" y="666" width="54" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="909" y="688" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="944" y="666" width="54" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="971" y="688" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1006" y="666" width="54" height="32" rx="6" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1033" y="688" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="1068" y="666" width="54" height="32" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1095" y="688" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 </svg>

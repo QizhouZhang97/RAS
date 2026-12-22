@@ -86,7 +86,7 @@ kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时�
 
 ### 4.4 加入
 
-扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 还导出 `recover_ranks`，两者都调 C++ 的 `activateRanks`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
+扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 还导出 `recover_ranks`，两者都调 C++ 的 `activateRanks`）。图里由 rank 0 提议只是举例：Coordinator 对提议者只检查会话有效，任何 rank 都可以提（`src/control_plane/coordinator.cpp:1277-1285`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
 
 ![接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么](figures/survey/ep_pg_rejoin.svg)
 

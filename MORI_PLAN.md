@@ -157,11 +157,13 @@ vLLM manager 对应的四个钩子是 `query_fault()`、`query_active_mask()`、
 
 ![顺序：PG 和 CCO 并行验证，再联调扩缩容、故障和框架](figures/moriplan/mp_roadmap.svg)
 
-- **1a · PG**：不创建 IOEngine，复用[两个 world 的场景](mooncake_pg_two_worlds/README.md)，验证 `all_reduce`、`broadcast`、`barrier`。注入迟到消息、丢回执和断链，不能串轮或交付部分和。再启用 MORI-IO，让两个 rank 单独传权重，验证其他 rank 不必参与且下一轮集合通信序号一致。
-- **1b · CCO**：反复挂接、断开、同座位换进程，逐次校验 `put`、`signal` 和旧写隔离。回收期后检查 QP 数、映射数和显存占用不随轮数增长。
-- **2 · 计划变更**：先跑 100 步再做单机 2 → 4 → 2，跨机按整节点做。延迟一个 `APPLIED`，检查没有提前发起新步。保留方不重建 EP 对象，每步核对 token 去向和 combine 结果。
-- **3 · 故障**：分别注入进程退出、暂停后恢复、CQ 错误、中继缺失以及 dispatch 和 combine 之间的故障。要求等待有上界，失败步不交付；恢复后的首步对照参考结果，不能隔离时明确失败。
-- **4 · 框架**：SGLang 验证 WORLD 集合通信、dispatcher 和 expert 重排；vLLM 验证 manager 的准备、提交与故障处理。检查失败请求重算或中止，不交付残缺结果。
+| 步骤 | 做什么 | 通过标准 |
+|---|---|---|
+| 1a · PG | 不建 IOEngine，在[两个 world 的场景](mooncake_pg_two_worlds/README.md)跑 `all_reduce`、`broadcast`、`barrier`，注入迟到消息、丢回执、断链；再启用 MORI-IO，两个 rank 单独传权重 | 不串轮、不交付部分和；其他 rank 不参与，下一轮序号一致 |
+| 1b · CCO | 反复挂接、断开、同座位换进程 | `put`、`signal` 正确，旧写被隔离；QP 数、映射数、显存不随轮数增长 |
+| 2 · 计划变更 | 跑 100 步后单机 2 → 4 → 2，跨机按整节点；延迟一个 `APPLIED` | 不提前发起新步；保留方不重建 EP；token 去向和 combine 结果正确 |
+| 3 · 故障 | 注入进程退出、暂停后恢复、CQ 错误、中继缺失、dispatch 和 combine 之间的故障 | 等待有上界，失败步不交付；恢复后首步对上参考结果；不能隔离时明确失败 |
+| 4 · 框架 | SGLang：WORLD 集合通信、dispatcher、expert 重排；vLLM：manager 的准备、提交、故障处理 | 失败请求重算或中止，不交付残缺结果 |
 
 ## 8. 待核实
 

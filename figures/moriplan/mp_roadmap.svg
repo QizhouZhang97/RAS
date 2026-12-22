@@ -1,38 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">顺序</title>
-<desc id="desc">1a 和 1b 互不依赖，可以并行。每一步都有单独的验收。</desc>
+<title id="title">实施顺序和验收</title>
+<desc id="desc">1a 和 1b 可以并行。先分别验证 PG 和 CCO，再让 EP 在运行中换人。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1280" height="420" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">顺序</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">1a 和 1b 互不依赖，可以并行。每一步都有单独的验收。</text>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">实施顺序和验收</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">1a 和 1b 可以并行。先分别验证 PG 和 CCO，再让 EP 在运行中换人。</text>
 <rect x="40" y="124" width="270" height="110" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="175.0" y="151.5" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">1a  PG 核心</text>
-<text x="175.0" y="174.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">Coordinator / Agent / 视图</text>
-<text x="175.0" y="197.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">集合通信走 MORI-IO</text>
-<text x="175.0" y="220.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：两个 world 的 epoch 表</text>
+<text x="175.0" y="174.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">不建 IOEngine 跑集合通信</text>
+<text x="175.0" y="197.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">再单独验证点对点收发</text>
+<text x="175.0" y="220.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：不串轮、不交付部分和</text>
 <text x="175" y="260" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">并行</text>
 <rect x="40" y="274" width="270" height="110" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="175.0" y="313.0" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">1b  CCO 按 peer 挂接</text>
-<text x="175.0" y="336.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">座位化；attach / connect</text>
-<text x="175.0" y="359.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：挂接后 put 和 signal 通</text>
+<text x="175.0" y="301.5" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">1b  CCO 按 peer 挂接</text>
+<text x="175.0" y="324.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">反复挂接、断开、换进程</text>
+<text x="175.0" y="347.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">逐次检查 put 和 signal</text>
+<text x="175.0" y="370.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：旧写隔离，资源可回收</text>
 <polygon points="356.0,236.0 345.0,241.0 345.0,231.0" fill="#6b7280"/>
 <path d="M310.0 179.0 L336.0 179.0 L336.0 236.0 L348.0 236.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="356.0,272.0 345.0,277.0 345.0,267.0" fill="#6b7280"/>
 <path d="M310.0 329.0 L336.0 329.0 L336.0 272.0 L348.0 272.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="360" y="199" width="270" height="110" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="495.0" y="238.0" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">2  计划内加入和缩容</text>
-<text x="495.0" y="261.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">PG 视图驱动 CCO 和 EP</text>
-<text x="495.0" y="284.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：EP 2 → 4 → 2 不重建</text>
+<text x="495.0" y="226.5" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">2  计划内加入和缩容</text>
+<text x="495.0" y="249.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">先跑 100 步，再做 2 → 4 → 2</text>
+<text x="495.0" y="272.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">延迟一个 APPLIED</text>
+<text x="495.0" y="295.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：不重建 EP，每步结果正确</text>
 <polygon points="676.0,254.0 665.0,259.0 665.0,249.0" fill="#6b7280"/>
 <path d="M630.0 254.0 L668.0 254.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="680" y="199" width="270" height="110" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="815.0" y="238.0" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">3  故障摘除</text>
-<text x="815.0" y="261.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">四路证据、围栏、裁决</text>
-<text x="815.0" y="284.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：杀进程后幸存者继续</text>
+<text x="815.0" y="226.5" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">3  故障摘除</text>
+<text x="815.0" y="249.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">暂停后恢复、进程退出</text>
+<text x="815.0" y="272.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">CQ 错误、中继缺失</text>
+<text x="815.0" y="295.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：安全恢复或限时失败</text>
 <polygon points="996.0,254.0 985.0,259.0 985.0,249.0" fill="#6b7280"/>
 <path d="M950.0 254.0 L988.0 254.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="1000" y="199" width="240" height="110" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="1120.0" y="239.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="bold">4  接框架</text>
-<text x="1120.0" y="261.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">SGLang 后端和 dispatcher</text>
-<text x="1120.0" y="283.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">vLLM manager 钩子</text>
+<text x="1120.0" y="228.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="bold">4  接框架</text>
+<text x="1120.0" y="250.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">SGLang 后端和 dispatcher</text>
+<text x="1120.0" y="272.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">vLLM manager 钩子</text>
+<text x="1120.0" y="294.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">验收：失败步不交付</text>
 </svg>

@@ -250,6 +250,78 @@ def fig_memory():
     finish(f, y - 14)
 
 
+# ---------------------------------------------------------------- allocation sequence
+
+def fig_alloc():
+    f = Fig("pgi_alloc", W, 100, "内存是什么时候、由谁分配的",
+            "从进程启动到第一次 all_reduce 之前。例子：world 容量 5，组的容量 5。每个进程都各做一遍。")
+    lanes = [("MooncakePGContext", "每个进程一次", BLUE, 40, 300),
+             ("DeviceTransferService + RdmaRoute", "两大块显存和 QP 都归它", GREEN, 370, 380),
+             ("MooncakeCommunicator", "每建一个组一次", PURPLE, 780, 280),
+             ("DeviceCollectiveRuntime", "含 SimpleResources、Ring 算法", PURPLE, 1090, 350)]
+    top = 110
+    rows = [
+        "阶段一：进程启动，Context 初始化。每个进程一次",
+        [(0, "1  建 DeviceTransferService", ["对端可写 96 MiB，本机暂存 32 MiB", "暂存只记下大小，先不分配"], 1),
+         (1, "2  分配对端可写区域", ["一整块 96 MiB 显存"], None)],
+        [(1, "3  加载 RDMA 路由（RdmaRoute::create）", ["IBGDA：控制缓冲区 + 40 个 QP", "（world 容量 5 × 每个 rank 8 个）"], None)],
+        [(1, "4  把 96 MiB 注册给网卡", ["得到 rkey；对端凭它写这块显存"], None)],
+        [(1, "5  几块小内存", ["路由表和句柄（显存）、路由表的主机副本", "暂停信箱（主机内存，映射给 GPU）"], None)],
+        [(0, "6  建 DeviceCollectiveWorkspace", ["要 32 MiB 的工作区"], 1),
+         (1, "7  从 96 MiB 里切 32 MiB", ["= 工作区，所有组共用"], None)],
+        [(0, "8  连 Coordinator：registerAgent", ["带上区域的地址和大小、rkey、QP 号", "和工作区在区域里的偏移、大小"], None)],
+        "阶段二：建组，MooncakeCommunicator::initialize()。每个组一次",
+        [(2, "9  建 DeviceCollectiveRuntime", ["把 Context 的传输服务、工作区", "和 StrongStream 传进去"], 3),
+         (3, "运行时开始建自己的东西", ["下面 10–16 都在它的 create() 里"], None)],
+        [(3, "10  要视图号信号", ["组容量 5 × 8 字节 = 40 字节"], 1),
+         (1, "11  从 96 MiB 里切 40 字节", ["初值写成“无效 epoch”"], None)],
+        [(3, "12  自己分配两小块", ["本次调用的状态（显存）", "控制信箱（主机内存，映射给 GPU）"], None)],
+        [(3, "13  SimpleResources：要传输信号", ["32 通道 × 5 × (1 + 2 + 2) = 800 个", "× 8 字节 = 6400 字节"], 1),
+         (1, "14  从 96 MiB 里切 6400 字节", ["清零"], None)],
+        [(3, "15  SimpleResources：自己分配", ["进度：32 × 5 × 24 字节 = 3840 字节（显存）", "对端信号位置的表（显存）"], None)],
+        [(3, "16  Ring 算法：自己分配", ["Ring 状态（显存），计划就放在里面"], None)],
+        [(2, "17  发布本组的端点", ["两段信号在区域里的偏移", "→ publishLocalEndpoint → GroupView"], None)],
+        "阶段三：第一次算出带邻居的 Ring 计划（applyGroupView）。整个进程只做一次",
+        [(3, "18  算计划时发现要暂存区", ["后继走 RDMA，它的显存不能直接寻址", "发之前要先把数据写进本机暂存区"], 1),
+         (1, "19  分配本机暂存区域 32 MiB", ["注册给网卡；暂停 kernel，重发句柄和路由表，放行"], None)],
+        [(1, "20  从里面切 32 MiB = 暂存区", ["之后所有组复用"], None)],
+    ]
+    rh = 78
+    bottom = top + 62 + sum(46 if isinstance(r, str) else rh for r in rows)
+    L = lanes_header(f, lanes, top, bottom)
+    y = top + 66
+    for row in rows:
+        if isinstance(row, str):
+            f.rect(X0, y, FW, 34, stroke=ORANGE, fill=SOFT[ORANGE], rx=8)
+            f.text(X0 + 16, y + 23, row, size=14, fill=ORANGE, bold=True)
+            y += 46
+            continue
+        for lane, hd, lines, to in row:
+            lx, lw, lc = L[lane]
+            f.box(lx, y, lw, rh - 12, hd, lines, color=lc, head_size=14, line_size=12)
+            if to is not None:
+                tx, tw, _ = L[to]
+                p1, p2 = ((lx + lw, y + 33), (tx, y + 33)) if tx > lx else ((lx, y + 33), (tx + tw, y + 33))
+                f.arrow([p1, p2], lc)
+        y += rh
+    y = bottom + 34
+    y = para(f, X0, y, "结果：对端可写的 96 MiB = 工作区 32 MiB + 每个组两段信号（这个例子是 40 + 6400 字节）+ 还没用的；"
+             "本机暂存的 32 MiB 整块就是暂存区。大块显存都由 DeviceTransferService 分配并注册，其他对象只从里面切。", FW, size=15, gap=24)
+    y = para(f, X0, y, "对端怎么知道往哪写：第 8 步把区域和工作区的位置告诉 Coordinator（进程级）；第 17 步把这个组的两段信号的偏移放进 GroupView（组级）。"
+             "“显存”指普通的 cudaMalloc，不注册给网卡，对端写不到。", FW, size=14, gap=22)
+    y = para(f, X0, y, "没画的：同一个 initialize() 里还会分配 legacy 路径的收发缓冲和 P2PProxy；第 16 步前后还会建 Tree、twoshot 算法的状态；"
+             "RdmaRoute 另有一块 8 字节的显存也注册给了网卡。IBGDA 内部怎么把队列映射给 GPU 在 Transfer Engine 里，只看了接口。",
+             FW, size=14, fill=MUTED, gap=22)
+    y = para(f, X0, y + 2, "代码：大小（src/mooncake_communicator.cpp:45–55）；阶段一（src/mooncake_communicator.cpp:252–280、"
+             "src/device_comm/device_transfer/transfer_service.cpp:89–170、197–237、…/rdma_route/rdma_route.cpp:15–21、84–114、124–132、"
+             "src/device_comm/device_collective/device_collective_workspace.cpp:23–41、src/control_plane/agent_host.cpp:588–597）；"
+             "阶段二（src/mooncake_communicator.cpp:577–596、711–714、807、src/device_comm/device_collective/device_collective.cpp:86–173、"
+             "…/protocols/simple/simple_resources.cpp:27–62、include/…/simple_types.cuh:47–80、…/algorithms/ring/ring_all_reduce.cpp:11–35）；"
+             "阶段三（…/algorithms/ring/ring_all_reduce.cpp:54–84、…/simple_resources.cpp:127–141、device_collective_workspace.cpp:47–55、"
+             "transfer_service.cpp:365–382、660–677）。上游 3c1cfbf6。", FW, size=13, fill=MUTED, gap=20)
+    finish(f, y - 14)
+
+
 # ---------------------------------------------------------------- ring
 
 def fig_ring():
@@ -525,7 +597,7 @@ def fig_failure():
     finish(f, y - 14)
 
 
-FIGS = [fig_task, fig_memory, fig_ring, fig_view, fig_failure]
+FIGS = [fig_task, fig_memory, fig_alloc, fig_ring, fig_view, fig_failure]
 
 if __name__ == "__main__":
     for old in OUT.glob("pgi_*.svg"):

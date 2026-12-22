@@ -160,6 +160,10 @@ dist.init_process_group(backend="mooncake")
 
 ![IBGDA 路径用到的内存](figures/pgreading/pgi_memory.svg)
 
+上图是分配完的样子。下图是分配的先后：哪一步由谁发起，从哪块里切，多大。
+
+![内存是什么时候、由谁分配的](figures/pgreading/pgi_alloc.svg)
+
 工作区是每个 Context 一份、所有组共用的，同一个 Context 里的 `all_reduce` 由 StrongStream 排成一个一个来。源码注释把因果写成：StrongStream 把借用这些缓冲的 kernel 串行化了，所以工作区和暂存区可以让所有 Communicator 共用（`include/device_comm/device_collective/device_collective_workspace.h:24-26`）。
 
 ### 5.5 一次 all_reduce：提交到哪，谁传，谁算

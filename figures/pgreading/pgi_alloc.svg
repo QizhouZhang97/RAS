@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1740" viewBox="0 0 1480 1740" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">内存是什么时候、由谁分配的</title>
+<desc id="desc">从进程启动到第一次 all_reduce 之前。例子：world 容量 5，组的容量 5。每个进程都各做一遍。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1740" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">内存是什么时候、由谁分配的</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">从进程启动到第一次 all_reduce 之前。例子：world 容量 5，组的容量 5。每个进程都各做一遍。</text>
+<rect x="40" y="110" width="300" height="52" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="190.0" y="133" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">MooncakePGContext</text>
+<text x="190.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">每个进程一次</text>
+<path d="M190.0 162 L190.0 1480" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="370" y="110" width="380" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="133" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">DeviceTransferService + RdmaRoute</text>
+<text x="560.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">两大块显存和 QP 都归它</text>
+<path d="M560.0 162 L560.0 1480" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="780" y="110" width="280" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="920.0" y="133" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">MooncakeCommunicator</text>
+<text x="920.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">每建一个组一次</text>
+<path d="M920.0 162 L920.0 1480" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="1090" y="110" width="350" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1265.0" y="133" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">DeviceCollectiveRuntime</text>
+<text x="1265.0" y="153" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">含 SimpleResources、Ring 算法</text>
+<path d="M1265.0 162 L1265.0 1480" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="40" y="176" width="1400" height="34" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="56" y="199" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">阶段一：进程启动，Context 初始化。每个进程一次</text>
+<rect x="40" y="222" width="300" height="66" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="190.0" y="240.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">1  建 DeviceTransferService</text>
+<text x="190.0" y="260.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">对端可写 96 MiB，本机暂存 32 MiB</text>
+<text x="190.0" y="280.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">暂存只记下大小，先不分配</text>
+<polygon points="370.0,255.0 359.0,260.0 359.0,250.0" fill="#2563eb"/>
+<path d="M340.0 255.0 L362.0 255.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="370" y="222" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="250.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">2  分配对端可写区域</text>
+<text x="560.0" y="270.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">一整块 96 MiB 显存</text>
+<rect x="370" y="300" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="318.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">3  加载 RDMA 路由（RdmaRoute::create）</text>
+<text x="560.0" y="338.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">IBGDA：控制缓冲区 + 40 个 QP</text>
+<text x="560.0" y="358.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">（world 容量 5 × 每个 rank 8 个）</text>
+<rect x="370" y="378" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="406.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">4  把 96 MiB 注册给网卡</text>
+<text x="560.0" y="426.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">得到 rkey；对端凭它写这块显存</text>
+<rect x="370" y="456" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="474.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">5  几块小内存</text>
+<text x="560.0" y="494.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">路由表和句柄（显存）、路由表的主机副本</text>
+<text x="560.0" y="514.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">暂停信箱（主机内存，映射给 GPU）</text>
+<rect x="40" y="534" width="300" height="66" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="190.0" y="562.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">6  建 DeviceCollectiveWorkspace</text>
+<text x="190.0" y="582.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">要 32 MiB 的工作区</text>
+<polygon points="370.0,567.0 359.0,572.0 359.0,562.0" fill="#2563eb"/>
+<path d="M340.0 567.0 L362.0 567.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="370" y="534" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="562.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">7  从 96 MiB 里切 32 MiB</text>
+<text x="560.0" y="582.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">= 工作区，所有组共用</text>
+<rect x="40" y="612" width="300" height="66" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="190.0" y="630.0" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">8  连 Coordinator：registerAgent</text>
+<text x="190.0" y="650.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">带上区域的地址和大小、rkey、QP 号</text>
+<text x="190.0" y="670.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">和工作区在区域里的偏移、大小</text>
+<rect x="40" y="690" width="1400" height="34" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="56" y="713" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">阶段二：建组，MooncakeCommunicator::initialize()。每个组一次</text>
+<rect x="780" y="736" width="280" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="920.0" y="754.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">9  建 DeviceCollectiveRuntime</text>
+<text x="920.0" y="774.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">把 Context 的传输服务、工作区</text>
+<text x="920.0" y="794.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">和 StrongStream 传进去</text>
+<polygon points="1090.0,769.0 1079.0,774.0 1079.0,764.0" fill="#7c3aed"/>
+<path d="M1060.0 769.0 L1082.0 769.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1090" y="736" width="350" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1265.0" y="764.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">运行时开始建自己的东西</text>
+<text x="1265.0" y="784.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">下面 10–16 都在它的 create() 里</text>
+<rect x="1090" y="814" width="350" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1265.0" y="842.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">10  要视图号信号</text>
+<text x="1265.0" y="862.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">组容量 5 × 8 字节 = 40 字节</text>
+<polygon points="750.0,847.0 761.0,842.0 761.0,852.0" fill="#7c3aed"/>
+<path d="M1090.0 847.0 L758.0 847.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="370" y="814" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="842.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">11  从 96 MiB 里切 40 字节</text>
+<text x="560.0" y="862.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">初值写成“无效 epoch”</text>
+<rect x="1090" y="892" width="350" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1265.0" y="910.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">12  自己分配两小块</text>
+<text x="1265.0" y="930.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">本次调用的状态（显存）</text>
+<text x="1265.0" y="950.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">控制信箱（主机内存，映射给 GPU）</text>
+<rect x="1090" y="970" width="350" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1265.0" y="988.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">13  SimpleResources：要传输信号</text>
+<text x="1265.0" y="1008.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">32 通道 × 5 × (1 + 2 + 2) = 800 个</text>
+<text x="1265.0" y="1028.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">× 8 字节 = 6400 字节</text>
+<polygon points="750.0,1003.0 761.0,998.0 761.0,1008.0" fill="#7c3aed"/>
+<path d="M1090.0 1003.0 L758.0 1003.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="370" y="970" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="998.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">14  从 96 MiB 里切 6400 字节</text>
+<text x="560.0" y="1018.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">清零</text>
+<rect x="1090" y="1048" width="350" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1265.0" y="1066.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">15  SimpleResources：自己分配</text>
+<text x="1265.0" y="1086.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">进度：32 × 5 × 24 字节 = 3840 字节（显存）</text>
+<text x="1265.0" y="1106.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">对端信号位置的表（显存）</text>
+<rect x="1090" y="1126" width="350" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1265.0" y="1154.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">16  Ring 算法：自己分配</text>
+<text x="1265.0" y="1174.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Ring 状态（显存），计划就放在里面</text>
+<rect x="780" y="1204" width="280" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="920.0" y="1222.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">17  发布本组的端点</text>
+<text x="920.0" y="1242.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">两段信号在区域里的偏移</text>
+<text x="920.0" y="1262.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">→ publishLocalEndpoint → GroupView</text>
+<rect x="40" y="1282" width="1400" height="34" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="56" y="1305" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">阶段三：第一次算出带邻居的 Ring 计划（applyGroupView）。整个进程只做一次</text>
+<rect x="1090" y="1328" width="350" height="66" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1265.0" y="1346.0" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">18  算计划时发现要暂存区</text>
+<text x="1265.0" y="1366.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">后继走 RDMA，它的显存不能直接寻址</text>
+<text x="1265.0" y="1386.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">发之前要先把数据写进本机暂存区</text>
+<polygon points="750.0,1361.0 761.0,1356.0 761.0,1366.0" fill="#7c3aed"/>
+<path d="M1090.0 1361.0 L758.0 1361.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="370" y="1328" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="1356.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">19  分配本机暂存区域 32 MiB</text>
+<text x="560.0" y="1376.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">注册给网卡；暂停 kernel，重发句柄和路由表，放行</text>
+<rect x="370" y="1406" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="560.0" y="1434.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">20  从里面切 32 MiB = 暂存区</text>
+<text x="560.0" y="1454.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">之后所有组复用</text>
+<text x="40" y="1514" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">结果：对端可写的 96 MiB = 工作区 32 MiB + 每个组两段信号（这个例子是 40 + 6400 字节）+ 还没用的；本机暂存的 32 MiB 整块就是暂存区。大块显存都由 DeviceTransferService 分配并注册，</text>
+<text x="40" y="1538" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">其他对象只从里面切。</text>
+<text x="40" y="1562" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">对端怎么知道往哪写：第 8 步把区域和工作区的位置告诉 Coordinator（进程级）；第 17 步把这个组的两段信号的偏移放进 GroupView（组级）。“显存”指普通的 cudaMalloc，不注册给网卡，对端写不到。</text>
+<text x="40" y="1584" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">没画的：同一个 initialize() 里还会分配 legacy 路径的收发缓冲和 P2PProxy；第 16 步前后还会建 Tree、twoshot 算法的状态；RdmaRoute 另有一块 8 字节的显存也注册给了网卡。IBGDA 内部怎么把队列映射</text>
+<text x="40" y="1606" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">给 GPU 在 Transfer Engine 里，只看了接口。</text>
+<text x="40" y="1630" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">代码：大小（src/mooncake_communicator.cpp:45–55）；阶段一（src/mooncake_communicator.cpp:252–280、src/device_comm/device_transfer/transfer_service.cpp:89–170、197–237、</text>
+<text x="40" y="1650" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">…/rdma_route/rdma_route.cpp:15–21、84–114、124–132、src/device_comm/device_collective/device_collective_workspace.cpp:23–41、src/control_plane/agent_host.cpp:588–597）；阶段二</text>
+<text x="40" y="1670" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">（src/mooncake_communicator.cpp:577–596、711–714、807、src/device_comm/device_collective/device_collective.cpp:86–173、…/protocols/simple/simple_resources.cpp:27–62、</text>
+<text x="40" y="1690" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">include/…/simple_types.cuh:47–80、…/algorithms/ring/ring_all_reduce.cpp:11–35）；阶段三（…/algorithms/ring/ring_all_reduce.cpp:54–84、…/simple_resources.cpp:127–141、</text>
+<text x="40" y="1710" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">device_collective_workspace.cpp:47–55、transfer_service.cpp:365–382、660–677）。上游 3c1cfbf6。</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">PG 的集合通信怎么走 MORI-IO</title>
+<desc id="desc">all_reduce 的例子：rank 0–2 在岗，各出 rank + 1；rank 3 是空座位。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1280" height="540" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">PG 的集合通信怎么走 MORI-IO</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">all_reduce 的例子：rank 0–2 在岗，各出 rank + 1；rank 3 是空座位。</text>
+<text x="40" y="160" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">① 把数据写进对方收件区里自己那一格</text>
+<text x="40" y="198" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">② 数据写成功后，再写提交字</text>
+<text x="40" y="236" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">③ 等齐在岗座位的提交字，本地归约</text>
+<text x="40" y="300" font-size="16" fill="#dc2626" text-anchor="start" font-weight="normal">等某一格超时：上报证据，不改成员</text>
+<text x="40" y="344" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">空座位直接跳过</text>
+<text x="40" y="372" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">每个 rank 都有一份收件区，图里只画 rank 0 的</text>
+<rect x="472" y="250" width="748" height="140" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="484" y="380" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">rank 0 的收件区（主机内存，按座位分格）</text>
+<rect x="484" y="130" width="166" height="64" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="567.0" y="157.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 0</text>
+<text x="567.0" y="180.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">出 1</text>
+<polygon points="567.0,258.0 562.0,247.0 572.0,247.0" fill="#6b7280"/>
+<path d="M567.0 194.0 L567.0 250.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="577.0" y="232" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">本地拷贝</text>
+<rect x="484" y="262" width="166" height="84" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="567.0" y="288.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">座位 0</text>
+<text x="567.0" y="310.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">数据 1</text>
+<text x="567.0" y="332.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">提交字 e7 #12</text>
+<rect x="670" y="130" width="166" height="64" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="753.0" y="157.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 1</text>
+<text x="753.0" y="180.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">出 2</text>
+<polygon points="753.0,258.0 748.0,247.0 758.0,247.0" fill="#059669"/>
+<path d="M753.0 194.0 L753.0 250.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="763.0" y="232" font-size="14" fill="#059669" text-anchor="start" font-weight="normal">IO 写</text>
+<rect x="670" y="262" width="166" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="753.0" y="288.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">座位 1</text>
+<text x="753.0" y="310.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">数据 2</text>
+<text x="753.0" y="332.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">提交字 e7 #12</text>
+<rect x="856" y="130" width="166" height="64" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="939.0" y="157.5" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="939.0" y="180.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">出 3</text>
+<polygon points="939.0,258.0 934.0,247.0 944.0,247.0" fill="#059669"/>
+<path d="M939.0 194.0 L939.0 250.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="949.0" y="232" font-size="14" fill="#059669" text-anchor="start" font-weight="normal">IO 写</text>
+<rect x="856" y="262" width="166" height="84" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="939.0" y="288.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">座位 2</text>
+<text x="939.0" y="310.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">数据 3</text>
+<text x="939.0" y="332.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">提交字 e7 #12</text>
+<rect x="1042" y="130" width="166" height="64" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="1125.0" y="157.5" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="1125.0" y="180.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">不在岗</text>
+<rect x="1042" y="262" width="166" height="84" rx="12" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="1125.0" y="299.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">座位 3</text>
+<text x="1125.0" y="321.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">空</text>
+<polygon points="846.0,436.0 841.0,425.0 851.0,425.0" fill="#7c3aed"/>
+<path d="M846.0 390.0 L846.0 428.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="646.0" y="440" width="400" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="846.0" y="475.0" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">本地归约：1 + 2 + 3 = 6</text>
+</svg>

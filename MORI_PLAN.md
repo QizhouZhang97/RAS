@@ -18,16 +18,12 @@
 
 ![每个进程里的 Coordinator、Agent、LinkManager、Backend，以及由 MORI RAS、MORI-IO、CCO、EP 承担的部分](figures/moriplan/mp_components.svg)
 
-- 只有 Coordinator 能发起和提交成员变更。Agent 每进程一个，负责上报和下发视图。
-- **Coordinator 也在每一步的路径上。** 集合通信的 `RELEASE`（B.1）和整步的 `STEP_RELEASE`（C.1）都由它发，每个 forward 至少一次到 rank 0 的往返。
-- 框架负责停发和排空、搬 expert，决定失败请求是否重算；没准备好就不调 `join_group`、不回停发回执。
-- **Communicator 就是 CCO 的 `ccoComm`，不另写一个。** 它是组级对象，已经有 rank、窗口和拓扑（`include/mori/cco/cco.hpp:931`）。要补的是 `active_ranks`、epoch 和换视图。
-- **QP 不在 `ccoComm` 上，在 `ccoDevComm` 上**（`cco.hpp:423`）。一个 comm 可以建多个 DevComm，但 comm 不记录它们，所以现在换视图够不到 QP。要先给 comm 加一张 DevComm 登记表（见 3.1）。
-- **mori-pg 只留一层薄的 Backend。** 它接 PyTorch 调用；CPU 组、不跑 EP 的组没有 `ccoComm`，主机 TCP 集合通信用的名单也放在这里。所以一份视图有两处要换：Backend 和它名下的 `ccoComm`，都换完才回 ACK。
-- **两个 LinkManager 不是一回事。** MORI RAS 里也有一个同名的类（`src/ras/link.hpp:84`），它只知道对方进程的 TCP 心跳还在不在。图里 mori-pg 的 LinkManager 读它的快照（`RasRuntime::Snapshot()`），再加上 PG、CCO 的试通结果，才报“这条链路通”。
-- **RAS 要改，不只是换个启动点。** 它目前由 IOEngine 启动（`src/io/engine.cpp:223`），而且只在 IOEngine 登记对端时才建链（`PeerAdded`，以 EngineKey 为键，`engine.cpp:509`）。没有 IOEngine 的组，启动了也没有链路。要补两样：Agent 注册时交换 RAS 端点；RAS 接受不依赖引擎的 peer 登记。
-- RAS 是进程级单例，快照里可能有别的子系统的链路；LinkManager 要按 `RuntimeUuid` 对到 `(组, 座位, rank_epoch)`。
-- RAS 需要编译时 `BUILD_RAS=ON`、运行时 `MORI_RAS_ENABLE=1`，默认都关。没开时 mori-pg 启动就报错，不退回无心跳运行。
+- **Coordinator：** 只有它能改成员；每一步的放行也由它发（B.1、C.1），所以它在 forward 的路径上。
+- **Communicator 就是 `ccoComm`**（`include/mori/cco/cco.hpp:931`），不另写。QP 在它名下的 `ccoDevComm` 里（`cco.hpp:423`），现在 comm 找不到自己的 DevComm，要加登记表（3.1）。
+- **一份视图两处换：** Backend 和 `ccoComm`，都换完才回 ACK。
+- **LinkManager 是新写的，** 和 RAS 里的同名类（`src/ras/link.hpp:84`）不是一个。它读 RAS 快照，按 uuid 对到座位，再加 PG、CCO 的试通结果。
+- **RAS 要改：** 现在只在 IOEngine 登记对端时建链（`src/io/engine.cpp:509`）。默认不编译、不启用；没开时 mori-pg 启动就报错。
+- **框架：** 停发和排空、搬 expert、暂存输出，决定失败请求是否重算；没准备好就不调 `join_group`、不回停发回执。
 
 ## 1. 框架需要的接口
 
@@ -89,24 +85,21 @@
 
 `ccoComm` 对应 Mooncake 的 Communicator：Agent 把 `GroupView` 交给它，它换表、屏蔽、清计数，再回 ACK。EP 建在它上面，成员从它读，不单独收视图。
 
-- **一个组可能有多个 `ccoComm`**（不同的 EP 配置），一个 `ccoComm` 又可能有多个 `ccoDevComm`（每个 op 各建各的）。都要登记，全部换完才回 ACK。
+- **登记是两层：** 一个组可能有多个 `ccoComm`，一个 `ccoComm` 可能有多个 `ccoDevComm`。全部换完才回 ACK。
 - **CCO 不依赖 mori-pg。** CCO 只提供“换视图”的函数，由 Agent 来调；不用 PG 的 vLLM 可以自己调。
 
 ### 3.1 从全员一起做，改成对单个 peer 做
 
-![CCO 和 EP 的六处改造](figures/moriplan/mp_cco.svg)
+![CCO 和 EP 的八处改造：左边是现在的做法，右边是要补的](figures/moriplan/mp_cco.svg)
 
-- **按容量建：** LSA 布局、窗口和设备表的地址都固定，空位跳过。LSA 是本机能直接读写的一组 GPU。
-- **绕开 bootstrap：** `ccoCommCreate` 现在让 rank 0 等齐 `nRanks` 个进程，然后关掉监听（`socket_bootstrap.cpp:845`）；之后的窗口注册、DevComm 创建、`comm.barrier()` 都走这张全员网络。人不齐建不起来，后来的进程也连不进来。要加一种不用它的建法，元数据全部走 Agent 的通道。
-- **DevComm 登记表：** 记下每个 DevComm 的主机端点（现在在全局表 `gDevCommEps` 里）、GPU 上各张表的指针和创建时的需求。换视图时逐个改表、清信号槽、复位 barrier。DevComm 是按值传进 kernel 的，但里面存的是指针，原地改表下次启动就生效。
 - **按编号对齐：** 新进程建窗口的顺序可能不同，要用 `(world, EP 组, op, 窗口, rank_epoch)` 对上。
 - **同机句柄：** dma-buf FD 只能用 Unix 套接字传，要从全员交换改成两两交换。
-- **框架也要改：** SGLang `moriep.py`、vLLM `all2all.py` 建 comm 时还有全员 barrier。
-- **只做 hip 后端。** EP v2 有 hip 和 flydsl 两个后端，跨节点和 AsyncLL 只有 hip 支持。SGLang 固定用 hip（`moriep.py:687`）；vLLM 的 v2 路径没指定，非 gfx125x 上默认是 flydsl，要改成指定 hip。flydsl 下开弹性直接报错。
+- **框架：** SGLang `moriep.py`、vLLM `all2all.py` 建 comm 时还有全员 barrier。
+- **代码位置：** bootstrap 关监听在 `socket_bootstrap.cpp:845`，主机端点表是 `cco_init.cpp:197` 的 `gDevCommEps`，SGLang 固定 hip 在 `moriep.py:687`。
 
 ### 3.2 路由、屏蔽和 graph
 
-- **路由：** `座位 × 每座位槽数 + 槽号`。落到空位要报错。现在只丢弃编号超出 `worldSize × numExpertPerRank` 的 expert（`ep_internode_args.hpp:237`）；按容量建之后，空位上的 expert 编号仍在范围内，kernel 会真的往空位发。检查要按 `active_ranks` 加。
+- **路由：** `座位 × 每座位槽数 + 槽号`。落到空位要报错（现状见 3.1 的图，`ep_internode_args.hpp:237`）。
 - **屏蔽位有三个来源：** 不在岗、预热中、本地故障。清故障位时不能动另外两个。
 - **句柄：** combine 只接受同一视图的 dispatch 句柄。
 - **graph：** 设备从固定地址的表读成员和端点。换表后能否直接重放，要实测。
@@ -128,17 +121,11 @@ v2 / v2_ll 走 RAIL：跨节点的 QP 只连本地编号相同的卡（`cco_init
 
 ### 3.4 讨论：连接归谁管
 
+![IntraNode、v2 / v2_ll、AsyncLL 三种 kernel 各有哪些连接，删掉 rank 3 后断哪些](figures/moriplan/mp_kernels.svg)
+
+单节点最先要跑通，而它没有 QP 可断，旧写隔离见 C.3。
+
 ![rank 3 加入时，四种做法各要新建哪些连接](figures/moriplan/mp_conn.svg)
-
-**三种 kernel 的“连接”不一样，** 图里画的是 v2 / v2_ll：
-
-| kernel | 连接是什么 | 增减一个 rank 要动什么 |
-|---|---|---|
-| IntraNode（单节点） | 没有 QP；同机映射和 SDMA 队列 | 映射、撤销映射；这是 C.3 里最难隔离的两条路径 |
-| v2 / v2_ll（跨节点） | 同机映射，加 RAIL 的 QP | 同上，再加同编号那一组的 QP（3.3） |
-| AsyncLL（跨节点） | 同机映射，加到每个跨节点 rank 的 QP，可选 SDMA | QP 多得多；不需要同编号一起删 |
-
-单节点最先要跑通，而它没有 QP 可断，旧写隔离只能靠确认进程退出或换物理内存（见 C.3）。
 
 **两个问题要分开：** 能否逐个 peer 建连，决定能不能做弹性；连接归谁，只影响开销和管理。B、C、D 都能做弹性。
 
@@ -188,7 +175,7 @@ v2 / v2_ll 走 RAIL：跨节点的 QP 只连本地编号相同的卡（`cco_init
 | `seq` | 每次集合通信 | 上一轮的数据混进本轮 | 自写集合通信要加 |
 | `step_id`、`attempt_id` | 每步、每次重算 | 迟到的成功报告放行重算中的请求 | 没有，见 C.1 |
 
-**清 EP 计数要拆出来做。** 现有 `reset()` 最后会等旧组 barrier，不能直接用，要拆出只管本地的复位。它还会把整个 arena 清零，包括别的 rank 正在写的槽，所以本地复位也只能在全员停发之后做。
+**清 EP 计数要拆出来做。** 现有 `reset()` 最后会等旧组 barrier，不能直接用，要拆出只管本地的复位。它还会清掉别的 rank 正在写的槽，所以本地复位也要等全员停发。
 
 ### 4.2 讨论：切换时停多久
 
@@ -228,7 +215,7 @@ v2 / v2_ll 走 RAIL：跨节点的 QP 只连本地编号相同的卡（`cco_init
 
 和 Mooncake 的主要不同有三处：
 
-- **kernel 不停在 GPU 上等裁决。** Mooncake 的 `all_reduce` 会等新视图装好再退出。EP 这一步反正要作废重算，直接退出更简单。前提是设备上每处等待都有超时，而现在一处都没有：CCO 的 `waitSqSpaceUntil()` 和 `quietUntil()` 是无界循环，EP kernel 里还有约 17 处自旋等待（跨节点 10、IntraNode 4、AsyncLL 3）。这是 EP 侧最大的一块新工作。
+- **kernel 不停在 GPU 上等裁决。** Mooncake 的 `all_reduce` 会等新视图装好再退出。EP 这一步反正要作废重算，直接退出更简单。前提是设备上每处等待都有超时，而现在一处都没有：EP kernel 约 17 处自旋（跨节点 10、IntraNode 4、AsyncLL 3），加上 CCO 的 `waitSqSpaceUntil()` 和 `quietUntil()`。
 - **先隔离旧写，再改视图。** 同机映射最难：对方的映射撤不回来，只能确认它已退出，或换新的物理内存。
 - **失败的一步不交付。** 框架先暂存输出，全员成功才发。rank 0 算出了 token，rank 3 超时，也不能发。
 
@@ -244,24 +231,17 @@ v2 / v2_ll 走 RAIL：跨节点的 QP 只连本地编号相同的卡（`cco_init
 
 ## 7. 工作量
 
-**怎么选都要做。** “现在有什么”按基线代码核对；量级是读代码的估计，没有拆到人天。
+![按模块和阶段排的工作：每格一项，标了现在有什么和量级](figures/moriplan/mp_work.svg)
 
-| 工作 | 现在有什么 | 落点 | 量级 | 怎样算做到 |
-|---|---|---|---|---|
-| Coordinator、Agent、Backend 注册 | 没有 | `src/pg/`、`include/mori/pg/`、`python/mori/pg/`（新增） | 大 | 容量 4 只到场 2 个，真实 `dist.*` 能用 |
-| 集合通信 | 没有 | `src/pg/`（新增） | 大 | A.1 的全部操作和 dtype 正确，失败限时返回 |
-| 点对点：包 MORI-IO | 传输、围栏、故障事件都有；配对和确认没有 | `src/pg/`，必要时改 `src/io/` | 中 | 多组并发正确，无关 rank 不参加 |
-| RAS：不依赖 IOEngine 的 peer 登记 | 只跟着 IOEngine 建链 | `src/ras/`、`include/mori/ras/` | 小 | 不建 IOEngine，两个进程之间有心跳 |
-| CCO：不走 bootstrap 建 comm，按容量、留空位 | 全员 bootstrap，建完关监听 | `src/cco/cco_init.cpp`、`src/application/bootstrap/` | 大 | 容量 4 只启动 2 个，`ccoCommCreate` 和窗口注册能过 |
-| CCO：DevComm 登记表，逐个 peer 建连、断连 | comm 不记录 DevComm；建连是全员一起 | `src/cco/cco_init.cpp`、`include/mori/cco/cco.hpp` | 大 | 新人加入时老成员之间的 QP 不变；断开后不漏资源 |
-| CCO：`active_ranks`、epoch、换视图 | 没有 | 同上 | 中 | 反复加减后表和计数一致 |
-| EP：屏蔽、按 `active_ranks` 路由、句柄带视图 | 只有 `return_routing`；没有屏蔽 | `python/mori/ops/dispatch_combine_v2/`、`src/ops/dispatch_combine_v2/` | 中 | 只启动 2 个能跑；路由到空位报错 |
-| EP：设备等待加超时，协同退出 | 一处都没有，约 17 处自旋加 CCO 两个循环 | `src/ops/dispatch_combine_v2/`、`include/mori/cco/cco_scale_out.hpp` | 大 | 三种 kernel 下杀掉对端，都限时返回 |
-| EP：本地复位，barrier 跳过空位 | `reset()` 清整个 arena 并等全组 | `dispatch_combine_op.py`、`hip_backend.py` | 中 | 不等旧组；老成员和新人的轮次对齐 |
-| 整步裁决、停发、全部重启 | 没有 | PG 控制通道和框架 | 大 | 杀掉或卡住任一 rank，限时有结论 |
-| 框架：停发点、暂存输出、指定 hip | SGLang 已固定 hip；其余没有 | SGLang `moriep.py` 等、vLLM `all2all.py` | 中 | 失败的一步不发 token |
+**先做单节点。** 前三个阶段都不需要 QP；做完之后，跨节点只多出 QP 建连和同编号一起删。
 
-**建议的顺序：** 单节点 IntraNode 先做，它不需要 QP 和 RAIL，但要先解决 bootstrap、空位、屏蔽和超时四件事；这四件做完，跨节点只是多了 QP 的建连和同编号一起删。
+| 模块 | 落点 |
+|---|---|
+| mori-pg | `src/pg/`、`include/mori/pg/`、`python/mori/pg/`（新增） |
+| RAS、MORI-IO | `src/ras/`、`include/mori/ras/`；必要时 `src/io/` |
+| CCO | `src/cco/cco_init.cpp`、`include/mori/cco/`、`src/application/bootstrap/` |
+| EP v2 | `src/ops/dispatch_combine_v2/`（kernel）、`python/mori/ops/dispatch_combine_v2/`（op、DevComm 创建） |
+| 框架 | SGLang `moriep.py` 等、vLLM `all2all.py` |
 
 **看选择：**
 
@@ -401,7 +381,7 @@ vLLM manager 对应的四个钩子是 `query_fault()`、`query_active_mask()`、
 - **配对：** 按组、视图、两端座位和 `rank_epoch`、方向、`tag` 及顺序。整批先投递再等待，不能在第一个 `isend` 里等对端。
 - **传输：** 写进接收方的暂存区。接收方用 `EngineKey + id` 查 `PopInboundTransferStatus()`，确认全部到达后才拷到目标并回执。
 - **失败：** 通知丢失、重复或 `rank_epoch` 不符，都不交付。没确认的暂存区先隔离。
-- **选路：** `SelectBackend()` 对 CPU 缓冲区会跳过 XGMI 和 FABRIC。容错先限定在能按 peer 围栏的 RDMA，不能悄悄回退：RDMA 不可用时它会落到 OFI、TCP，而这些后端的 `FenceRemoteEngine()` 是空实现（`include/mori/io/backend.hpp:227`）。建引擎时只创建 RDMA 后端。
+- **选路：** `SelectBackend()` 对 CPU 缓冲区会跳过 XGMI 和 FABRIC。容错先限定在能按 peer 围栏的 RDMA，建引擎时只创建 RDMA 后端：否则它会落到 OFI、TCP，而它们的 `FenceRemoteEngine()` 是空实现（`include/mori/io/backend.hpp:227`）。
 
 ## 附录 C. 故障细节
 

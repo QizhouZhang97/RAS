@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1482" height="842" viewBox="0 0 1482 842" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">工作量：按模块和阶段</title>
+<desc id="desc">每格一项工作，第二行是现在有什么。前三个阶段在单节点 IntraNode 上做完，第四个阶段才需要 QP。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1482" height="842" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">工作量：按模块和阶段</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每格一项工作，第二行是现在有什么。前三个阶段在单节点 IntraNode 上做完，第四个阶段才需要 QP。</text>
+<rect x="170" y="100" width="944" height="26" rx="6" fill="#ecfdf5"/>
+<text x="642.0" y="119" font-size="14" fill="#059669" text-anchor="middle" font-weight="normal">单节点 IntraNode：没有 QP</text>
+<rect x="1124" y="100" width="308" height="26" rx="6" fill="#f5f3ff"/>
+<text x="1278.0" y="119" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">v2 / v2_ll / AsyncLL</text>
+<text x="174" y="152" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">① 非满员启动</text>
+<text x="174" y="174" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">容量 4 只启动 0、1 就能服务</text>
+<text x="492" y="152" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">② 计划加减</text>
+<text x="492" y="174" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">2 → 4 → 2，保留方不重建 EP</text>
+<text x="810" y="152" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">③ 故障</text>
+<text x="810" y="174" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">限时恢复或报错；失败的一步不交付</text>
+<text x="1128" y="152" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">④ 跨节点</text>
+<text x="1128" y="174" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">同编号的一组卡一起增减</text>
+<path d="M40 187 L1432 187" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="40" y="220" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">mori-pg</text>
+<rect x="170" y="196" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="180" y="217" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Coordinator、Agent、Backend 注册</text>
+<text x="180" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有；照 Mooncake PG 写</text>
+<rect x="448" y="202" width="24" height="20" rx="5" fill="#dc2626"/>
+<text x="460" y="217" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
+<rect x="170" y="254" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="180" y="275" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">集合通信：主机 TCP，根归约</text>
+<text x="180" y="295" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有</text>
+<rect x="448" y="260" width="24" height="20" rx="5" fill="#dc2626"/>
+<text x="460" y="275" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
+<rect x="488" y="196" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="498" y="217" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">点对点：配对、确认</text>
+<text x="498" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">传输和围栏用 MORI-IO 现成的</text>
+<rect x="766" y="202" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="778" y="217" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<rect x="488" y="254" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="498" y="275" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">停发、换视图、收 ACK</text>
+<text x="498" y="295" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有</text>
+<rect x="766" y="260" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="778" y="275" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<rect x="806" y="196" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="816" y="217" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">整步裁决、全部重启</text>
+<text x="816" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有</text>
+<rect x="1084" y="202" width="24" height="20" rx="5" fill="#dc2626"/>
+<text x="1096" y="217" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
+<rect x="1124" y="196" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="1134" y="217" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">按拓扑补齐同编号的一组</text>
+<text x="1134" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有；拓扑在注册时上报</text>
+<rect x="1402" y="202" width="24" height="20" rx="5" fill="#6b7280"/>
+<text x="1414" y="217" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">小</text>
+<path d="M40 313 L1432 313" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="40" y="346" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">RAS / MORI-IO</text>
+<rect x="806" y="322" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="816" y="343" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">RAS：不靠 IOEngine 登记 peer</text>
+<text x="816" y="363" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">现在只跟着 IOEngine 建链</text>
+<rect x="1084" y="328" width="24" height="20" rx="5" fill="#6b7280"/>
+<text x="1096" y="343" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">小</text>
+<rect x="806" y="380" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="816" y="401" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">IO：只建 RDMA 后端</text>
+<text x="816" y="421" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">OFI、TCP 的围栏是空实现</text>
+<rect x="1084" y="386" width="24" height="20" rx="5" fill="#6b7280"/>
+<text x="1096" y="401" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">小</text>
+<path d="M40 439 L1432 439" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="40" y="472" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">CCO</text>
+<rect x="170" y="448" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="180" y="469" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">不走 bootstrap 建 comm；留空位</text>
+<text x="180" y="489" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">现在 rank 0 等齐全员才建，建完关监听</text>
+<rect x="448" y="454" width="24" height="20" rx="5" fill="#dc2626"/>
+<text x="460" y="469" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
+<rect x="488" y="448" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="498" y="469" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">DevComm 登记表；逐个建连、断连</text>
+<text x="498" y="489" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">comm 不记录 DevComm；建连是全员一起</text>
+<rect x="766" y="454" width="24" height="20" rx="5" fill="#dc2626"/>
+<text x="778" y="469" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
+<rect x="488" y="506" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="498" y="527" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">active_ranks、epoch、换视图</text>
+<text x="498" y="547" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有</text>
+<rect x="766" y="512" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="778" y="527" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<rect x="806" y="448" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="816" y="469" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">两个等待循环加超时</text>
+<text x="816" y="489" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">waitSqSpaceUntil、quietUntil 无界</text>
+<rect x="1084" y="454" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="1096" y="469" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<rect x="806" y="506" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="816" y="527" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">旧写隔离：断连、换物理内存</text>
+<text x="816" y="547" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">同机映射撤不回来</text>
+<rect x="1084" y="512" width="24" height="20" rx="5" fill="#dc2626"/>
+<text x="1096" y="527" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
+<rect x="1124" y="448" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1134" y="469" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">跨节点 QP 逐个建</text>
+<text x="1134" y="489" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">现在全员交换句柄</text>
+<rect x="1402" y="454" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="1414" y="469" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<path d="M40 565 L1432 565" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="40" y="598" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">EP v2（hip）</text>
+<rect x="170" y="574" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="180" y="595" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">屏蔽；按 active_ranks 路由</text>
+<text x="180" y="615" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">只有 return_routing；空位上的照发</text>
+<rect x="448" y="580" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="460" y="595" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<rect x="488" y="574" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="498" y="595" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">本地复位；barrier 跳过空位</text>
+<text x="498" y="615" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">reset() 清整个 arena 并等全组</text>
+<rect x="766" y="580" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="778" y="595" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<rect x="488" y="632" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="498" y="653" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">路由句柄带视图</text>
+<text x="498" y="673" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">句柄已有，没有校验</text>
+<rect x="766" y="638" width="24" height="20" rx="5" fill="#6b7280"/>
+<text x="778" y="653" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">小</text>
+<rect x="806" y="574" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="816" y="595" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">约 17 处自旋加超时，协同退出</text>
+<text x="816" y="615" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">一处超时都没有</text>
+<rect x="1084" y="580" width="24" height="20" rx="5" fill="#dc2626"/>
+<text x="1096" y="595" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
+<rect x="1124" y="574" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="1134" y="595" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">v2 / v2_ll 同编号一起删</text>
+<text x="1134" y="615" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">AsyncLL 单独验证</text>
+<rect x="1402" y="580" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="1414" y="595" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<path d="M40 691 L1432 691" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="40" y="724" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">框架</text>
+<rect x="170" y="700" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="180" y="721" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">指定 hip；建 comm 不等全员</text>
+<text x="180" y="741" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">SGLang 已固定 hip，vLLM 没有</text>
+<rect x="448" y="706" width="24" height="20" rx="5" fill="#6b7280"/>
+<text x="460" y="721" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">小</text>
+<rect x="488" y="700" width="308" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="498" y="721" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">停发点、排空、搬 expert</text>
+<text x="498" y="741" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">SGLang 有 mlp_sync 可借</text>
+<rect x="766" y="706" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="778" y="721" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<rect x="806" y="700" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="816" y="721" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">暂存输出，放行才发 token</text>
+<text x="816" y="741" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有；失败后决定是否重算</text>
+<rect x="1084" y="706" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="1096" y="721" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<path d="M40 759 L1432 759" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="40" y="788" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">怎样算做到</text>
+<text x="174" y="788" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">到场 2 个，真实 dist.* 和 EP 能跑</text>
+<text x="492" y="788" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">反复加减结果正确，资源回到基线</text>
+<text x="810" y="788" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">杀掉或卡住任一 rank，限时有结论</text>
+<text x="1128" y="788" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">一次删 3 和 11，剩下 14 张互通</text>
+<rect x="40" y="806" width="14" height="14" rx="3" fill="#2563eb"/>
+<text x="62" y="818" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">现在没有，新写</text>
+<rect x="220" y="806" width="14" height="14" rx="3" fill="#059669"/>
+<text x="242" y="818" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">现有，要改</text>
+<rect x="400" y="803" width="24" height="20" rx="5" fill="#dc2626"/>
+<text x="412" y="818" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
+<rect x="434" y="803" width="24" height="20" rx="5" fill="#d97706"/>
+<text x="446" y="818" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
+<rect x="468" y="803" width="24" height="20" rx="5" fill="#6b7280"/>
+<text x="480" y="818" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">小</text>
+<text x="510" y="818" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">量级是读代码的估计，没有拆到人天。每一格都依赖它左边那一列。</text>
+</svg>

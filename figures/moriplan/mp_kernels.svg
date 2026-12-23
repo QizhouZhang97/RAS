@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="478" viewBox="0 0 1010 478" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">三种 kernel 的“连接”不一样</title>
+<desc id="desc">每节点画 4 张卡。绿框是同机映射，紫线是跨节点 QP。红色虚线是删掉 rank 3 后断开的连接。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1010" height="478" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">三种 kernel 的“连接”不一样</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每节点画 4 张卡。绿框是同机映射，紫线是跨节点 QP。红色虚线是删掉 rank 3 后断开的连接。</text>
+<rect x="40" y="108" width="290" height="350" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="58" y="138" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">IntraNode（单节点）</text>
+<rect x="58" y="152" width="254" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="68" y="170" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">节点 0 · 同机映射</text>
+<rect x="70" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="91.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="126" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="147.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="182" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="203.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">2</text>
+<rect x="238" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="259.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">3</text>
+<text x="185" y="318" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">没有跨节点连接</text>
+<text x="58" y="386" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">没有 QP：同机映射和 SDMA 队列</text>
+<text x="58" y="412" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">加入是映射，退出是撤销映射</text>
+<text x="58" y="438" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">旧写只能靠进程退出或换物理内存</text>
+<rect x="360" y="108" width="290" height="350" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="378" y="138" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">v2 / v2_ll（跨节点）</text>
+<rect x="378" y="152" width="254" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="388" y="170" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">节点 0 · 同机映射</text>
+<rect x="390" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="411.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="446" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="467.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="502" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">2</text>
+<rect x="558" y="178" width="42" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="579.0" y="205.0" font-size="17" fill="#dc2626" text-anchor="middle" font-weight="bold">3</text>
+<rect x="378" y="276" width="254" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="388" y="294" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">节点 1 · 同机映射</text>
+<rect x="390" y="302" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="411.0" y="329.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">4</text>
+<rect x="446" y="302" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="467.0" y="329.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">5</text>
+<rect x="502" y="302" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="329.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">6</text>
+<rect x="558" y="302" width="42" height="42" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="579.0" y="329.0" font-size="17" fill="#d97706" text-anchor="middle" font-weight="bold">7</text>
+<path d="M411.0 226 L411.0 276" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+<path d="M467.0 226 L467.0 276" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+<path d="M523.0 226 L523.0 276" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+<path d="M579.0 226 L579.0 276" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6 5"/>
+<text x="378" y="386" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">QP 只连同编号的卡（RAIL）</text>
+<text x="378" y="412" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">删 rank 3，rank 7 就断路</text>
+<text x="378" y="438" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">所以同编号的一组一起删（3.3）</text>
+<rect x="680" y="108" width="290" height="350" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="698" y="138" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">AsyncLL（跨节点）</text>
+<rect x="698" y="152" width="254" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="708" y="170" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">节点 0 · 同机映射</text>
+<rect x="710" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="731.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">0</text>
+<rect x="766" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="787.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="822" y="178" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="843.0" y="205.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">2</text>
+<rect x="878" y="178" width="42" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="899.0" y="205.0" font-size="17" fill="#dc2626" text-anchor="middle" font-weight="bold">3</text>
+<rect x="698" y="276" width="254" height="74" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="708" y="294" font-size="13" fill="#059669" text-anchor="start" font-weight="normal">节点 1 · 同机映射</text>
+<rect x="710" y="302" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="731.0" y="329.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">4</text>
+<rect x="766" y="302" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="787.0" y="329.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">5</text>
+<rect x="822" y="302" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="843.0" y="329.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">6</text>
+<rect x="878" y="302" width="42" height="42" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="899.0" y="329.0" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">7</text>
+<path d="M731.0 226 L731.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M731.0 226 L787.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M731.0 226 L843.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M731.0 226 L899.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M787.0 226 L731.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M787.0 226 L787.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M787.0 226 L843.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M787.0 226 L899.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M843.0 226 L731.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M843.0 226 L787.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M843.0 226 L843.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M843.0 226 L899.0 276" fill="none" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M899.0 226 L731.0 276" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="6 5"/>
+<path d="M899.0 226 L787.0 276" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="6 5"/>
+<path d="M899.0 226 L843.0 276" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="6 5"/>
+<path d="M899.0 226 L899.0 276" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="698" y="386" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">每对跨节点 rank 都有 QP</text>
+<text x="698" y="412" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">断的只是连到 3 的，不用一起删</text>
+<text x="698" y="438" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">加入一个 rank 要建的 QP 多得多</text>
+</svg>

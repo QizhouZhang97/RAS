@@ -197,7 +197,7 @@ def fig_collective():
 
 
 def fig_cco():
-    f = Fig("mp_cco", 1040, 498, "CCO 和 EP：从“全员一起做”到“对单个 peer 做”",
+    f = Fig("mp_cco", 1040, 614, "CCO 和 EP：从“全员一起做”到“对单个 peer 做”",
             "按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。")
     f.text(40, 126, "现在", size=17, bold=True)
     f.text(560, 126, "要补", size=17, fill=GREEN, bold=True)
@@ -212,14 +212,142 @@ def fig_cco():
          "按实际参与者校验配置、确认清零完成", "只启动 2 人即可运行；晚到者不拉原成员重建"),
         ("ccoDevComm 按值传进 kernel", "里面是指针；没有 epoch，也不知道谁在岗",
          "设备内存里的视图块", "一对 dispatch / combine 共用同一份 epoch 和掩码"),
-        ("EP kernel 的自旋、waitSqSpaceUntil / quietUntil", "都没有超时，部分 CQE 错误触发断言",
+        ("EP kernel 的自旋、waitSqSpaceUntil / quietUntil", "约 17 处加两个循环，都没有超时；部分 CQE 错误触发断言",
          "发送、接收、flush 和 barrier 都有超时", "出错时各线程块协同退出，向上层报告失败"),
+        ("路由：DroppedExpert", "只丢弃编号越界的 expert；空位上的照发",
+         "按 active_ranks 检查", "路由到空位报错，不当 padding 丢掉"),
+        ("hip 和 flydsl 两个后端", "跨节点、AsyncLL 只有 hip；SGLang 已固定 hip",
+         "只做 hip", "vLLM 改成指定 hip；flydsl 下开弹性直接报错"),
     ]
     for i, (lh, ll, rh, rl) in enumerate(rows):
         y = 136 + i * 58
         f.box(40, y, 460, 50, lh, [ll], color=INK, head_size=16, line_size=14)
         f.box(560, y, 440, 50, rh, [rl], color=GREEN, fill=SOFT[GREEN], head_size=16, line_size=14)
         f.arrow([(500, y + 25), (556, y + 25)], GREEN)
+    f.save()
+
+
+def fig_kernels():
+    f = Fig("mp_kernels", 1010, 478, "三种 kernel 的“连接”不一样",
+            "每节点画 4 张卡。绿框是同机映射，紫线是跨节点 QP。红色虚线是删掉 rank 3 后断开的连接。")
+    panels = [
+        (40, "IntraNode（单节点）", None, ["没有 QP：同机映射和 SDMA 队列", "加入是映射，退出是撤销映射",
+                                        "旧写只能靠进程退出或换物理内存"]),
+        (360, "v2 / v2_ll（跨节点）", "rail", ["QP 只连同编号的卡（RAIL）", "删 rank 3，rank 7 就断路",
+                                           "所以同编号的一组一起删（3.3）"]),
+        (680, "AsyncLL（跨节点）", "full", ["每对跨节点 rank 都有 QP", "断的只是连到 3 的，不用一起删",
+                                         "加入一个 rank 要建的 QP 多得多"]),
+    ]
+    S, G = 42, 14
+    for x, title, mode, notes in panels:
+        f.rect(x, 108, 290, 350, fill="#f9fafb")
+        f.text(x + 18, 138, title, size=18, bold=True)
+        mids = {}
+        for n in range(2 if mode else 1):
+            ny = 152 + n * 124
+            f.rect(x + 18, ny, 254, 74, stroke=GREEN, fill=SOFT[GREEN], rx=10)
+            f.text(x + 28, ny + 18, f"节点 {n} · 同机映射", size=13, fill=GREEN)
+            for k in range(4):
+                r, sx = n * 4 + k, x + 30 + k * (S + G)
+                c = RED if (mode and r == 3) else ORANGE if (mode == "rail" and r == 7) else GREEN
+                f.rect(sx, ny + 26, S, S, stroke=c, fill=SOFT[c] if c != GREEN else WHITE, rx=8, dash=c == RED)
+                f.text(sx + S / 2, ny + 26 + S / 2 + 6, str(r), size=17, fill=c, anchor="middle", bold=True)
+                mids[r] = sx + S / 2
+        if mode is None:
+            f.text(x + 145, 318, "没有跨节点连接", size=14, fill=MUTED, anchor="middle")
+        else:
+            pairs = [(k, 4 + k) for k in range(4)] if mode == "rail" else [(a, 4 + b) for a in range(4) for b in range(4)]
+            for a, b in sorted(pairs, key=lambda ab: ab[0] == 3):
+                cut = a == 3
+                f.line([(mids[a], 226), (mids[b], 276)], RED if cut else PURPLE, dash=cut,
+                       sw=2.4 if mode == "rail" else 1.4)
+        for i, t in enumerate(notes):
+            f.text(x + 18, 386 + i * 26, t, size=15, bold=i == 0)
+    f.save()
+
+
+def fig_work():
+    COLS = [("① 非满员启动", "容量 4 只启动 0、1 就能服务"), ("② 计划加减", "2 → 4 → 2，保留方不重建 EP"),
+            ("③ 故障", "限时恢复或报错；失败的一步不交付"), ("④ 跨节点", "同编号的一组卡一起增减")]
+    N, E = BLUE, GREEN  # N: 现在没有，新写；E: 现有，要改
+    ROWS = [
+        ("mori-pg", [
+            [("Coordinator、Agent、Backend 注册", "没有；照 Mooncake PG 写", "大", N),
+             ("集合通信：主机 TCP，根归约", "没有", "大", N)],
+            [("点对点：配对、确认", "传输和围栏用 MORI-IO 现成的", "中", N),
+             ("停发、换视图、收 ACK", "没有", "中", N)],
+            [("整步裁决、全部重启", "没有", "大", N)],
+            [("按拓扑补齐同编号的一组", "没有；拓扑在注册时上报", "小", N)],
+        ]),
+        ("RAS / MORI-IO", [
+            [],
+            [],
+            [("RAS：不靠 IOEngine 登记 peer", "现在只跟着 IOEngine 建链", "小", E),
+             ("IO：只建 RDMA 后端", "OFI、TCP 的围栏是空实现", "小", E)],
+            [],
+        ]),
+        ("CCO", [
+            [("不走 bootstrap 建 comm；留空位", "现在 rank 0 等齐全员才建，建完关监听", "大", E)],
+            [("DevComm 登记表；逐个建连、断连", "comm 不记录 DevComm；建连是全员一起", "大", E),
+             ("active_ranks、epoch、换视图", "没有", "中", N)],
+            [("两个等待循环加超时", "waitSqSpaceUntil、quietUntil 无界", "中", E),
+             ("旧写隔离：断连、换物理内存", "同机映射撤不回来", "大", N)],
+            [("跨节点 QP 逐个建", "现在全员交换句柄", "中", E)],
+        ]),
+        ("EP v2（hip）", [
+            [("屏蔽；按 active_ranks 路由", "只有 return_routing；空位上的照发", "中", N)],
+            [("本地复位；barrier 跳过空位", "reset() 清整个 arena 并等全组", "中", E),
+             ("路由句柄带视图", "句柄已有，没有校验", "小", E)],
+            [("约 17 处自旋加超时，协同退出", "一处超时都没有", "大", N)],
+            [("v2 / v2_ll 同编号一起删", "AsyncLL 单独验证", "中", E)],
+        ]),
+        ("框架", [
+            [("指定 hip；建 comm 不等全员", "SGLang 已固定 hip，vLLM 没有", "小", E)],
+            [("停发点、排空、搬 expert", "SGLang 有 mlp_sync 可借", "中", E)],
+            [("暂存输出，放行才发 token", "没有；失败后决定是否重算", "中", N)],
+            [],
+        ]),
+    ]
+    DONE = ["到场 2 个，真实 dist.* 和 EP 能跑", "反复加减结果正确，资源回到基线", "杀掉或卡住任一 rank，限时有结论",
+            "一次删 3 和 11，剩下 14 张互通"]
+    X0, CW, CH, GAP = 170, 318, 50, 8
+    heights = [max(1, max(len(c) for c in cells)) * (CH + GAP) + 10 for _, cells in ROWS]
+    H = 196 + sum(heights) + 74
+    f = Fig("mp_work", X0 + 4 * CW + 40, H, "工作量：按模块和阶段",
+            "每格一项工作，第二行是现在有什么。前三个阶段在单节点 IntraNode 上做完，第四个阶段才需要 QP。")
+    f.rect(X0, 100, 3 * CW - 10, 26, stroke=None, fill=SOFT[GREEN], rx=6)
+    f.text(X0 + (3 * CW - 10) / 2, 119, "单节点 IntraNode：没有 QP", size=14, fill=GREEN, anchor="middle")
+    f.rect(X0 + 3 * CW, 100, CW - 10, 26, stroke=None, fill=SOFT[PURPLE], rx=6)
+    f.text(X0 + 3 * CW + (CW - 10) / 2, 119, "v2 / v2_ll / AsyncLL", size=14, fill=PURPLE, anchor="middle")
+    for c, (h, sub) in enumerate(COLS):
+        f.text(X0 + c * CW + 4, 152, h, size=18, bold=True)
+        f.text(X0 + c * CW + 4, 174, sub, size=13, fill=MUTED)
+    SIZE = {"大": RED, "中": ORANGE, "小": MUTED}
+    y = 190
+    for (name, cells), rh in zip(ROWS, heights):
+        f.line([(40, y - 3), (X0 + 4 * CW - 10, y - 3)], LINE, sw=1.2)
+        f.text(40, y + 30, name, size=17, bold=True)
+        for c, items in enumerate(cells):
+            for k, (t, sub, size, col) in enumerate(items):
+                bx, by = X0 + c * CW, y + 6 + k * (CH + GAP)
+                f.rect(bx, by, CW - 10, CH, stroke=col, fill=SOFT[col], rx=8, sw=1.6)
+                f.text(bx + 10, by + 21, t, size=15, fill=col, bold=True)
+                f.text(bx + 10, by + 41, sub, size=13)
+                f.rect(bx + CW - 40, by + 6, 24, 20, stroke=None, fill=SIZE[size], rx=5)
+                f.text(bx + CW - 28, by + 21, size, size=13, fill=WHITE, anchor="middle", bold=True)
+        y += rh
+    f.line([(40, y - 3), (X0 + 4 * CW - 10, y - 3)], LINE, sw=1.2)
+    f.text(40, y + 26, "怎样算做到", size=17, bold=True)
+    for c, t in enumerate(DONE):
+        f.text(X0 + c * CW + 4, y + 26, t, size=14, fill=ORANGE, bold=True)
+    ly = y + 56
+    for x, c, t in ((40, N, "现在没有，新写"), (220, E, "现有，要改")):
+        f.rect(x, ly - 12, 14, 14, stroke=None, fill=c, rx=3)
+        f.text(x + 22, ly, t, size=14)
+    for i, (k, c) in enumerate(SIZE.items()):
+        f.rect(400 + i * 34, ly - 15, 24, 20, stroke=None, fill=c, rx=5)
+        f.text(412 + i * 34, ly, k, size=13, fill=WHITE, anchor="middle", bold=True)
+    f.text(510, ly, "量级是读代码的估计，没有拆到人天。每一格都依赖它左边那一列。", size=14, fill=MUTED)
     f.save()
 
 

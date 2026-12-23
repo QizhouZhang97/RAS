@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="498" viewBox="0 0 1040 498" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="614" viewBox="0 0 1040 614" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">CCO 和 EP：从“全员一起做”到“对单个 peer 做”</title>
 <desc id="desc">按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1040" height="498" fill="#ffffff"/>
+<rect width="1040" height="614" fill="#ffffff"/>
 <text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">CCO 和 EP：从“全员一起做”到“对单个 peer 做”</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。</text>
 <text x="40" y="126" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">现在</text>
@@ -49,10 +49,26 @@
 <path d="M500.0 393.0 L548.0 393.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="40" y="426" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
 <text x="270.0" y="446.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">EP kernel 的自旋、waitSqSpaceUntil / quietUntil</text>
-<text x="270.0" y="468.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">都没有超时，部分 CQE 错误触发断言</text>
+<text x="270.0" y="468.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">约 17 处加两个循环，都没有超时；部分 CQE 错误触发断言</text>
 <rect x="560" y="426" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="780.0" y="446.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">发送、接收、flush 和 barrier 都有超时</text>
 <text x="780.0" y="468.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">出错时各线程块协同退出，向上层报告失败</text>
 <polygon points="556.0,451.0 545.0,456.0 545.0,446.0" fill="#059669"/>
 <path d="M500.0 451.0 L548.0 451.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="484" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="270.0" y="504.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">路由：DroppedExpert</text>
+<text x="270.0" y="526.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">只丢弃编号越界的 expert；空位上的照发</text>
+<rect x="560" y="484" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="780.0" y="504.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">按 active_ranks 检查</text>
+<text x="780.0" y="526.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">路由到空位报错，不当 padding 丢掉</text>
+<polygon points="556.0,509.0 545.0,514.0 545.0,504.0" fill="#059669"/>
+<path d="M500.0 509.0 L548.0 509.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="542" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="270.0" y="562.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">hip 和 flydsl 两个后端</text>
+<text x="270.0" y="584.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">跨节点、AsyncLL 只有 hip；SGLang 已固定 hip</text>
+<rect x="560" y="542" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="780.0" y="562.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">只做 hip</text>
+<text x="780.0" y="584.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">vLLM 改成指定 hip；flydsl 下开弹性直接报错</text>
+<polygon points="556.0,567.0 545.0,572.0 545.0,562.0" fill="#059669"/>
+<path d="M500.0 567.0 L548.0 567.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 </svg>

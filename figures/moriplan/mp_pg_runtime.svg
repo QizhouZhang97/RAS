@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="616" viewBox="0 0 1080 616" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">mori-pg 内部：谁传张量，谁做裁决？</title>
+<desc id="desc">以 all_reduce 为例，根 rank 负责计算，Coordinator 只收回执、裁决本轮成败。两者不必在同一进程。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1080" height="616" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">mori-pg 内部：谁传张量，谁做裁决？</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">以 all_reduce 为例，根 rank 负责计算，Coordinator 只收回执、裁决本轮成败。两者不必在同一进程。</text>
+<polygon points="776.0,43.0 765.0,48.0 765.0,38.0" fill="#1f2937"/>
+<path d="M728.0 43.0 L768.0 43.0" fill="none" stroke="#1f2937" stroke-width="2.8" stroke-linejoin="round"/>
+<text x="786" y="50" font-size="19" fill="#1f2937" text-anchor="start" font-weight="normal">数据路径</text>
+<polygon points="944.0,43.0 933.0,48.0 933.0,38.0" fill="#7c3aed"/>
+<path d="M896.0 43.0 L936.0 43.0" fill="none" stroke="#7c3aed" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="954" y="50" font-size="19" fill="#1f2937" text-anchor="start" font-weight="normal">控制消息</text>
+<rect x="32" y="118" width="270" height="108" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="167.0" y="154.0" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">通信器 · 每组一个</text>
+<text x="167.0" y="181.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">mori / mori-cpu</text>
+<text x="167.0" y="208.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">保存 epoch 和在岗名单</text>
+<rect x="424" y="118" width="242" height="108" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="545.0" y="167.5" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">Agent · 每进程一个</text>
+<text x="545.0" y="194.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">维护独立控制通道</text>
+<rect x="794" y="118" width="254" height="108" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="921.0" y="167.5" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">Coordinator</text>
+<text x="921.0" y="194.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">每个 world 的 rank 0</text>
+<polygon points="420.0,154.0 409.0,159.0 409.0,149.0" fill="#7c3aed"/>
+<path d="M302.0 154.0 L412.0 154.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="363.0" y="143" font-size="18" fill="#5b21b6" text-anchor="middle" font-weight="normal">成员提案</text>
+<polygon points="306.0,188.0 317.0,183.0 317.0,193.0" fill="#7c3aed"/>
+<path d="M424.0 188.0 L314.0 188.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="363.0" y="214" font-size="18" fill="#5b21b6" text-anchor="middle" font-weight="normal">已提交视图</text>
+<polygon points="790.0,154.0 779.0,159.0 779.0,149.0" fill="#7c3aed"/>
+<path d="M666.0 154.0 L782.0 154.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="730.0" y="143" font-size="18" fill="#5b21b6" text-anchor="middle" font-weight="normal">提案、回执</text>
+<polygon points="670.0,188.0 681.0,183.0 681.0,193.0" fill="#7c3aed"/>
+<path d="M794.0 188.0 L678.0 188.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="730.0" y="214" font-size="18" fill="#5b21b6" text-anchor="middle" font-weight="normal">视图、裁决</text>
+<rect x="32" y="322" width="208" height="104" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="136.0" y="369.5" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">点对点匹配</text>
+<text x="136.0" y="396.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">匹配后交 MORI-IO</text>
+<rect x="424" y="322" width="242" height="104" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="545.0" y="369.5" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">集合通信线程</text>
+<text x="545.0" y="396.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">暂存结果，放行才写回</text>
+<rect x="794" y="322" width="254" height="104" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="921.0" y="369.5" font-size="22" fill="#6b7280" text-anchor="middle" font-weight="bold">同组其他 rank</text>
+<text x="921.0" y="396.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">对端的集合通信线程</text>
+<polygon points="75.0,318.0 70.0,307.0 80.0,307.0" fill="#1f2937"/>
+<path d="M75.0 226.0 L75.0 310.0" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="90" y="281" font-size="19" fill="#1f2937" text-anchor="start" font-weight="normal">send / recv</text>
+<polygon points="420.0,374.0 409.0,379.0 409.0,369.0" fill="#1f2937"/>
+<path d="M272.0 226.0 L272.0 374.0 L412.0 374.0" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="346" y="361" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">all_reduce</text>
+<polygon points="794.0,374.0 783.0,379.0 783.0,369.0" fill="#1f2937"/>
+<polygon points="666.0,374.0 677.0,369.0 677.0,379.0" fill="#1f2937"/>
+<path d="M674.0 374.0 L786.0 374.0" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="730" y="361" font-size="18" fill="#1f2937" text-anchor="middle" font-weight="normal">PG 专用 TCP</text>
+<polygon points="441.0,230.0 446.0,241.0 436.0,241.0" fill="#7c3aed"/>
+<path d="M441.0 322.0 L441.0 238.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="453" y="280" font-size="18" fill="#5b21b6" text-anchor="start" font-weight="normal">暂存回执</text>
+<polygon points="547.0,318.0 542.0,307.0 552.0,307.0" fill="#7c3aed"/>
+<path d="M547.0 226.0 L547.0 310.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="559" y="280" font-size="18" fill="#5b21b6" text-anchor="start" font-weight="normal">放行或中止</text>
+<path d="M32 458 L1048 458" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="32" y="497" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">示例：world W 的 G 组更换 rank 3 的进程，座位不变，世代从 1 升到 2。</text>
+<rect x="32" y="520" width="320" height="76" rx="12" fill="#ecfdf5" stroke="#046349" stroke-width="1.8"/>
+<text x="192.0" y="553.5" font-size="22" fill="#046349" text-anchor="middle" font-weight="bold">RAS · RuntimeUuid</text>
+<text x="192.0" y="580.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">新进程的 UUID，多个组共享</text>
+<rect x="380" y="520" width="320" height="76" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="540.0" y="553.5" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">PG 会话</text>
+<text x="540.0" y="580.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">G 组 · 座位 3 · 第 2 代</text>
+<rect x="728" y="520" width="320" height="76" rx="12" fill="#ecfdf5" stroke="#046349" stroke-width="1.8"/>
+<text x="888.0" y="553.5" font-size="22" fill="#046349" text-anchor="middle" font-weight="bold">MORI-IO · EngineKey</text>
+<text x="888.0" y="580.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">仅点对点：W / G / 3 / 2</text>
+</svg>

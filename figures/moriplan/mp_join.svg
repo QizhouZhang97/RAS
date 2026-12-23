@@ -18,7 +18,7 @@
 <text x="640.0" y="136.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">Coordinator（在 rank 0 进程里）</text>
 <path d="M640 152 L640 918" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="895.0" y="108" width="330" height="44" rx="12" fill="#f9fafb" stroke="#1f2937" stroke-width="1.8"/>
-<text x="1060.0" y="136.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">现有成员（rank 0–2 的 Agent）</text>
+<text x="1060.0" y="136.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">现有成员（rank 0–2）</text>
 <path d="M1060 152 L1060 918" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="475.0" y="172" width="330" height="62" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="640.0" y="198.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">预留座位 3</text>
@@ -63,11 +63,11 @@
 <text x="1060.0" y="684.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">CCO attach_peer(3)</text>
 <text x="1060.0" y="706.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">试通实际路径，保持屏蔽</text>
 <rect x="55.0" y="736" width="330" height="62" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="220.0" y="762.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">join_group()</text>
-<text x="220.0" y="784.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">声明就绪，等到 Resume 才返回</text>
+<text x="220.0" y="762.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">异步调用 join_group</text>
+<text x="220.0" y="784.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">取得 Change，尚未获得通信权限</text>
 <rect x="895.0" y="736" width="330" height="62" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1060.0" y="762.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">activate_ranks([3])</text>
-<text x="1060.0" y="784.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">每个 Agent 回执，一名成员提议</text>
+<text x="1060.0" y="762.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">异步调用 activate_ranks</text>
+<text x="1060.0" y="784.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">一名成员提议，各方分别推进 Change</text>
 <polygon points="640.0,828.0 629.0,833.0 629.0,823.0" fill="#7c3aed"/>
 <path d="M220.0 828.0 L632.0 828.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="430.0" y="819" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">④ 加入方就绪</text>
@@ -75,6 +75,6 @@
 <path d="M1060.0 828.0 L648.0 828.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="850.0" y="819" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">④ 连接回执和激活提案</text>
 <rect x="475.0" y="846" width="330" height="62" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="640.0" y="872.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">检查双方回执</text>
-<text x="640.0" y="894.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">就绪后按第 4 节排空、提交、放行</text>
+<text x="640.0" y="872.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">检查双方回执，约定切换点</text>
+<text x="640.0" y="894.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">进入第 4 节的 READY 和排空流程</text>
 </svg>

@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="580" viewBox="0 0 1280 580" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">CCO 要补什么：从“全员一起做”到“对单个 peer 做”</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">CCO 和 EP：从“全员一起做”到“对单个 peer 做”</title>
 <desc id="desc">按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1280" height="580" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">CCO 要补什么：从“全员一起做”到“对单个 peer 做”</text>
+<rect width="1280" height="660" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">CCO 和 EP：从“全员一起做”到“对单个 peer 做”</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。</text>
 <text x="40" y="136" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">现在</text>
 <text x="700" y="136" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">要补</text>
@@ -28,23 +28,31 @@
 <text x="310.0" y="365.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">QP 句柄：全员 AllToAll</text>
 <rect x="700" y="316" width="540" height="64" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="970.0" y="343.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">connect_peer(seat)</text>
-<text x="970.0" y="365.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">经 PG 控制通道交换句柄；独立建 QP，排空后才换 endpoints</text>
+<text x="970.0" y="365.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">经元数据通道交换句柄；独立建 QP，排空后才换 endpoints</text>
 <polygon points="696.0,348.0 685.0,353.0 685.0,343.0" fill="#d97706"/>
 <path d="M580.0 348.0 L688.0 348.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="40" y="398" width="540" height="64" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="310.0" y="425.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">ccoDevComm 按值传进 kernel</text>
-<text x="310.0" y="447.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">worldSize 是快照，没有 epoch</text>
+<text x="310.0" y="425.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">EP 构造和 reset</text>
+<text x="310.0" y="447.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">隐含 comm.barrier()，部分配置检查还用默认组</text>
 <rect x="700" y="398" width="540" height="64" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="970.0" y="425.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">设备内存里的视图块</text>
-<text x="970.0" y="447.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">一对 dispatch / combine 共用同一份 epoch 和掩码</text>
+<text x="970.0" y="425.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">按实际参与者校验配置、确认清零完成</text>
+<text x="970.0" y="447.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">只启动 2 人即可运行；晚到者不拉原成员重建</text>
 <polygon points="696.0,430.0 685.0,435.0 685.0,425.0" fill="#d97706"/>
 <path d="M580.0 430.0 L688.0 430.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="40" y="480" width="540" height="64" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="310.0" y="507.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">waitSqSpaceUntil / quietUntil</text>
-<text x="310.0" y="529.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">可能无限等待，部分 CQE 错误触发断言</text>
+<text x="310.0" y="507.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">ccoDevComm 按值传进 kernel</text>
+<text x="310.0" y="529.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">worldSize 是快照，没有 epoch</text>
 <rect x="700" y="480" width="540" height="64" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="970.0" y="507.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">发送、接收、flush 和 barrier 都有超时</text>
-<text x="970.0" y="529.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">出错时各线程块协同退出，向上层报告失败</text>
+<text x="970.0" y="507.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">设备内存里的视图块</text>
+<text x="970.0" y="529.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">一对 dispatch / combine 共用同一份 epoch 和掩码</text>
 <polygon points="696.0,512.0 685.0,517.0 685.0,507.0" fill="#d97706"/>
 <path d="M580.0 512.0 L688.0 512.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="562" width="540" height="64" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="310.0" y="589.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">waitSqSpaceUntil / quietUntil</text>
+<text x="310.0" y="611.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">可能无限等待，部分 CQE 错误触发断言</text>
+<rect x="700" y="562" width="540" height="64" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="970.0" y="589.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">发送、接收、flush 和 barrier 都有超时</text>
+<text x="970.0" y="611.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">出错时各线程块协同退出，向上层报告失败</text>
+<polygon points="696.0,594.0 685.0,599.0 685.0,589.0" fill="#d97706"/>
+<path d="M580.0 594.0 L688.0 594.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
 </svg>

@@ -1,125 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="920" viewBox="0 0 1280 920" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">分层：谁管什么</title>
-<desc id="desc">集合通信由 mori-pg 实现，MORI-IO 只做点对点传输，EP 的 token 走 CCO。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="712" viewBox="0 0 1080 712" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">SGLang 接入 MORI：三条数据路径，一个控制面</title>
+<desc id="desc">SGLang 通过 torch.distributed（dist）和 MORI EP 收发数据。mori.pg 用独立通道管理成员、上报故障。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1280" height="920" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">分层：谁管什么</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">集合通信由 mori-pg 实现，MORI-IO 只做点对点传输，EP 的 token 走 CCO。</text>
-<rect x="760" y="34" width="18" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="786" y="49" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">已有，直接用</text>
-<rect x="930" y="34" width="18" height="18" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="956" y="49" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">要改造</text>
-<rect x="1100" y="34" width="18" height="18" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1126" y="49" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">新写</text>
-<rect x="40" y="112" width="1200" height="52" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
-<text x="640.0" y="145.0" font-size="18" fill="#6b7280" text-anchor="middle" font-weight="bold">框架：SGLang / vLLM 约定停发时机、调整 expert 布局、处理失败请求</text>
-<polygon points="300.0,192.0 295.0,181.0 305.0,181.0" fill="#6b7280"/>
-<path d="M300.0 164.0 L300.0 184.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="1080.0,192.0 1075.0,181.0 1085.0,181.0" fill="#6b7280"/>
-<path d="M1080.0 164.0 L1080.0 184.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="40" y="196" width="520" height="96" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="300.0" y="229.0" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">torch 后端 mori + mori.pg</text>
-<text x="300.0" y="251.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">dist.* 集合通信和点对点</text>
-<text x="300.0" y="273.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">join_group / activate_ranks / deactivate_ranks</text>
-<rect x="620" y="196" width="240" height="96" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="740.0" y="218.0" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">Coordinator</text>
-<text x="740.0" y="240.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">只在 rank 0 进程</text>
-<text x="740.0" y="262.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">座位表、GroupView</text>
-<text x="740.0" y="284.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">变更、放行、故障裁决</text>
-<rect x="920" y="196" width="320" height="96" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1080.0" y="229.0" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">MORI EP（elastic 接口）</text>
-<text x="1080.0" y="251.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">dispatch / combine</text>
-<text x="1080.0" y="273.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">connect_ranks、mask</text>
-<rect x="40" y="340" width="820" height="290" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="56" y="366" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">每个进程里的 mori-pg</text>
-<rect x="60" y="384" width="400" height="80" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="260.0" y="419.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">通信器（每组一个）</text>
-<text x="260.0" y="441.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 dist.* 调用，持有 epoch 和在岗名单</text>
-<rect x="60" y="520" width="190" height="90" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="155.0" y="560.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">点对点匹配</text>
-<text x="155.0" y="582.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">按座位、tag、顺序</text>
-<rect x="270" y="520" width="190" height="90" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="365.0" y="560.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">集合通信线程</text>
-<text x="365.0" y="582.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">归约、广播、barrier</text>
-<rect x="640" y="384" width="200" height="226" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="740.0" y="459.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">Agent</text>
-<text x="740.0" y="481.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">每个进程一个</text>
-<text x="740.0" y="503.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">控制通道</text>
-<text x="740.0" y="525.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">上报证据和回执</text>
-<text x="740.0" y="547.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">落地已提交的视图</text>
-<polygon points="260.0,380.0 255.0,369.0 265.0,369.0" fill="#7c3aed"/>
-<path d="M260.0 292.0 L260.0 372.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="700.0,296.0 705.0,307.0 695.0,307.0" fill="#7c3aed"/>
-<path d="M700.0 380.0 L700.0 304.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="692" y="330" font-size="14" fill="#7c3aed" text-anchor="end" font-weight="normal">提案、回执、证据</text>
-<polygon points="780.0,380.0 775.0,369.0 785.0,369.0" fill="#7c3aed"/>
-<path d="M780.0 296.0 L780.0 372.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="788" y="330" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="normal">视图、放行</text>
-<polygon points="636.0,406.0 625.0,411.0 625.0,401.0" fill="#7c3aed"/>
-<path d="M460.0 406.0 L628.0 406.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="548" y="396" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">成员提案</text>
-<polygon points="464.0,444.0 475.0,439.0 475.0,449.0" fill="#7c3aed"/>
-<path d="M640.0 444.0 L472.0 444.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="552" y="464" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">已提交的视图</text>
-<polygon points="155.0,516.0 150.0,505.0 160.0,505.0" fill="#7c3aed"/>
-<path d="M155.0 464.0 L155.0 508.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="163" y="496" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="normal">send / recv</text>
-<polygon points="365.0,516.0 360.0,505.0 370.0,505.0" fill="#7c3aed"/>
-<path d="M365.0 464.0 L365.0 508.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="373" y="496" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="normal">集合通信</text>
-<polygon points="636.0,546.0 625.0,551.0 625.0,541.0" fill="#7c3aed"/>
-<path d="M460.0 546.0 L628.0 546.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="548" y="536" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">暂存回执、超时</text>
-<polygon points="464.0,584.0 475.0,579.0 475.0,589.0" fill="#7c3aed"/>
-<path d="M640.0 584.0 L472.0 584.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="552" y="604" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">RELEASE / ABORT</text>
-<rect x="60" y="680" width="190" height="90" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="155.0" y="709.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">MORI-IO</text>
-<text x="155.0" y="731.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">send / recv 的数据</text>
-<text x="155.0" y="753.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">点对点连接围栏</text>
-<rect x="270" y="680" width="190" height="90" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="365.0" y="720.0" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">其他 rank</text>
-<text x="365.0" y="742.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">同组的集合通信线程</text>
-<rect x="640" y="680" width="200" height="90" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="740.0" y="709.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">RAS</text>
-<text x="740.0" y="731.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">默认每 1 s 发心跳</text>
-<text x="740.0" y="753.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">20 s 无消息报超时</text>
-<rect x="920" y="680" width="320" height="90" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1080.0" y="710.0" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">CCO</text>
-<text x="1080.0" y="732.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">GPU 发起的单边通信</text>
-<text x="1080.0" y="754.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">要补：按 peer 挂接、隔离，等待加超时</text>
-<polygon points="155.0,676.0 150.0,665.0 160.0,665.0" fill="#059669"/>
-<polygon points="155.0,610.0 160.0,621.0 150.0,621.0" fill="#059669"/>
-<path d="M155.0 618.0 L155.0 668.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="163" y="660" font-size="14" fill="#059669" text-anchor="start" font-weight="normal">传数据</text>
-<polygon points="365.0,676.0 360.0,665.0 370.0,665.0" fill="#7c3aed"/>
-<polygon points="365.0,610.0 370.0,621.0 360.0,621.0" fill="#7c3aed"/>
-<path d="M365.0 618.0 L365.0 668.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="373" y="660" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="normal">PG 专用 TCP</text>
-<polygon points="740.0,614.0 745.0,625.0 735.0,625.0" fill="#059669"/>
-<path d="M740.0 676.0 L740.0 622.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="748" y="660" font-size="14" fill="#059669" text-anchor="start" font-weight="normal">存活证据</text>
-<polygon points="916.0,244.0 905.0,249.0 905.0,239.0" fill="#7c3aed"/>
-<path d="M840.0 420.0 L890.0 420.0 L890.0 244.0 L908.0 244.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="898" y="330" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="normal">统一切换掩码和世代号</text>
-<polygon points="916.0,725.0 905.0,730.0 905.0,720.0" fill="#7c3aed"/>
-<path d="M840.0 580.0 L890.0 580.0 L890.0 725.0 L908.0 725.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="898" y="650" font-size="14" fill="#7c3aed" text-anchor="start" font-weight="normal">挂接 / 断开 peer</text>
-<polygon points="1080.0,676.0 1075.0,665.0 1085.0,665.0" fill="#d97706"/>
-<path d="M1080.0 292.0 L1080.0 668.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1092" y="490" font-size="14" fill="#d97706" text-anchor="start" font-weight="normal">数据面</text>
-<path d="M40 800 L1240 800" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="40" y="830" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">Coordinator 的座位表：换进程时座位不动，世代递增。只有点对点需要 EngineKey。</text>
-<rect x="40" y="846" width="360" height="46" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="220.0" y="874.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">RAS RuntimeUuid：每个进程一个</text>
-<rect x="460" y="846" width="360" height="46" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="640.0" y="874.5" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="bold">PG 会话：组、座位、世代</text>
-<rect x="880" y="846" width="360" height="46" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="1060.0" y="874.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">IO EngineKey：world/组/座位/世代</text>
-<polygon points="453.0,869.0 442.0,874.0 442.0,864.0" fill="#6b7280"/>
-<polygon points="407.0,869.0 418.0,864.0 418.0,874.0" fill="#6b7280"/>
-<path d="M415.0 869.0 L445.0 869.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="873.0,869.0 862.0,874.0 862.0,864.0" fill="#6b7280"/>
-<polygon points="827.0,869.0 838.0,864.0 838.0,874.0" fill="#6b7280"/>
-<path d="M835.0 869.0 L865.0 869.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect width="1080" height="712" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">SGLang 接入 MORI：三条数据路径，一个控制面</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">SGLang 通过 torch.distributed（dist）和 MORI EP 收发数据。mori.pg 用独立通道管理成员、上报故障。</text>
+<polygon points="776.0,43.0 765.0,48.0 765.0,38.0" fill="#1f2937"/>
+<path d="M728.0 43.0 L768.0 43.0" fill="none" stroke="#1f2937" stroke-width="2.8" stroke-linejoin="round"/>
+<text x="786" y="50" font-size="19" fill="#1f2937" text-anchor="start" font-weight="normal">数据路径</text>
+<polygon points="944.0,43.0 933.0,48.0 933.0,38.0" fill="#7c3aed"/>
+<path d="M896.0 43.0 L936.0 43.0" fill="none" stroke="#7c3aed" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="954" y="50" font-size="19" fill="#1f2937" text-anchor="start" font-weight="normal">控制消息</text>
+<rect x="28" y="110" width="720" height="574" rx="16" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<path d="M28 168 L748 168" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<path d="M28 618 L748 618" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="84" y="148" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="bold">数据面</text>
+<text x="438" y="147" font-size="20" fill="#5b21b6" text-anchor="middle" font-weight="normal">PG 和 EP 按已放行的成员视图通信（在岗名单与 epoch）</text>
+<text x="84" y="211" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">框架层</text>
+<text x="84" y="329" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">API 层</text>
+<text x="84" y="444" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">通信逻辑</text>
+<text x="84" y="564" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="bold">传输层</text>
+<text x="84" y="241" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">SGLang</text>
+<text x="84" y="658" font-size="20" fill="#b91c1c" text-anchor="middle" font-weight="bold">故障上报</text>
+<path d="M135 184 L135 602" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<path d="M337 184 L337 602" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<path d="M539 184 L539 602" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
+<text x="236" y="211" font-size="24" fill="#1f2937" text-anchor="middle" font-weight="bold">集合通信</text>
+<text x="236" y="241" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">调度同步、负载统计</text>
+<text x="236" y="311" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="normal">dist.all_reduce</text>
+<text x="236" y="341" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="normal">dist.all_gather</text>
+<rect x="144" y="396" width="184" height="82" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="236.0" y="432.5" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">mori-pg</text>
+<text x="236.0" y="459.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">收集、归约、分发</text>
+<rect x="144" y="516" width="184" height="82" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="236.0" y="552.5" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">PG 专用 TCP</text>
+<text x="236.0" y="579.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">在岗 rank 间传输</text>
+<polygon points="236.0,282.0 231.0,271.0 241.0,271.0" fill="#1f2937"/>
+<path d="M236.0 254.0 L236.0 274.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="236.0,390.0 231.0,379.0 241.0,379.0" fill="#1f2937"/>
+<path d="M236.0 353.0 L236.0 382.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="236.0,510.0 231.0,499.0 241.0,499.0" fill="#1f2937"/>
+<path d="M236.0 482.0 L236.0 502.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="236" y="658" font-size="19" fill="#b91c1c" text-anchor="middle" font-weight="normal">PG 超时</text>
+<text x="438" y="211" font-size="24" fill="#1f2937" text-anchor="middle" font-weight="bold">expert 权重</text>
+<text x="438" y="241" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">EPLB 点对点迁移</text>
+<text x="438" y="311" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="normal">dist.isend</text>
+<text x="438" y="341" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="normal">dist.irecv</text>
+<rect x="346" y="396" width="184" height="82" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="438.0" y="432.5" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">mori-pg</text>
+<text x="438.0" y="459.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">匹配发送和接收</text>
+<rect x="346" y="516" width="184" height="82" rx="12" fill="#ecfdf5" stroke="#046349" stroke-width="1.8"/>
+<text x="438.0" y="552.5" font-size="22" fill="#046349" text-anchor="middle" font-weight="bold">MORI-IO</text>
+<text x="438.0" y="579.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">只在指定两端传输</text>
+<polygon points="438.0,282.0 433.0,271.0 443.0,271.0" fill="#1f2937"/>
+<path d="M438.0 254.0 L438.0 274.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="438.0,390.0 433.0,379.0 443.0,379.0" fill="#1f2937"/>
+<path d="M438.0 353.0 L438.0 382.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="438.0,510.0 433.0,499.0 443.0,499.0" fill="#1f2937"/>
+<path d="M438.0 482.0 L438.0 502.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="438" y="658" font-size="19" fill="#b91c1c" text-anchor="middle" font-weight="normal">IO 传输失败</text>
+<text x="640" y="211" font-size="24" fill="#1f2937" text-anchor="middle" font-weight="bold">EP token</text>
+<text x="640" y="241" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">MoE 层前向计算</text>
+<text x="640" y="311" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="normal">ep.dispatch</text>
+<text x="640" y="341" font-size="20" fill="#1f2937" text-anchor="middle" font-weight="normal">ep.combine</text>
+<rect x="548" y="396" width="184" height="82" rx="12" fill="#fffbeb" stroke="#92400e" stroke-width="1.8"/>
+<text x="640.0" y="432.5" font-size="22" fill="#92400e" text-anchor="middle" font-weight="bold">MORI EP v2</text>
+<text x="640.0" y="459.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">按路由分发、合并</text>
+<rect x="548" y="516" width="184" height="82" rx="12" fill="#fffbeb" stroke="#92400e" stroke-width="1.8"/>
+<text x="640.0" y="552.5" font-size="22" fill="#92400e" text-anchor="middle" font-weight="bold">CCO</text>
+<text x="640.0" y="579.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">GPU 单边通信</text>
+<polygon points="640.0,282.0 635.0,271.0 645.0,271.0" fill="#1f2937"/>
+<path d="M640.0 254.0 L640.0 274.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="640.0,390.0 635.0,379.0 645.0,379.0" fill="#1f2937"/>
+<path d="M640.0 353.0 L640.0 382.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="640.0,510.0 635.0,499.0 645.0,499.0" fill="#1f2937"/>
+<path d="M640.0 482.0 L640.0 502.0" fill="none" stroke="#1f2937" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="640" y="658" font-size="19" fill="#b91c1c" text-anchor="middle" font-weight="normal">EP / CCO 超时</text>
+<rect x="800" y="110" width="252" height="574" rx="16" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="926" y="148" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="bold">控制面 · mori.pg</text>
+<rect x="814" y="184" width="224" height="112" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="926.0" y="222.0" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">Coordinator</text>
+<text x="926.0" y="249.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">每个 world 的 rank 0</text>
+<text x="926.0" y="276.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">决定谁在岗、能否交付</text>
+<rect x="814" y="364" width="224" height="112" rx="12" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+<text x="926.0" y="402.0" font-size="22" fill="#5b21b6" text-anchor="middle" font-weight="bold">Agent</text>
+<text x="926.0" y="429.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">每个进程一个</text>
+<text x="926.0" y="456.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">上报证据、安装视图</text>
+<rect x="814" y="550" width="224" height="112" rx="12" fill="#ecfdf5" stroke="#046349" stroke-width="1.8"/>
+<text x="926.0" y="588.0" font-size="22" fill="#046349" text-anchor="middle" font-weight="bold">RAS</text>
+<text x="926.0" y="615.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">监测心跳与断链</text>
+<text x="926.0" y="642.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">不决定成员去留</text>
+<polygon points="819.0,300.0 824.0,311.0 814.0,311.0" fill="#7c3aed"/>
+<path d="M819.0 361.0 L819.0 308.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="830" y="337" font-size="18" fill="#5b21b6" text-anchor="start" font-weight="normal">提案、证据</text>
+<polygon points="936.0,360.0 931.0,349.0 941.0,349.0" fill="#7c3aed"/>
+<path d="M936.0 299.0 L936.0 352.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="947" y="337" font-size="18" fill="#5b21b6" text-anchor="start" font-weight="normal">视图、裁决</text>
+<polygon points="874.0,480.0 879.0,491.0 869.0,491.0" fill="#059669"/>
+<path d="M874.0 546.0 L874.0 488.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="890" y="520" font-size="19" fill="#1f2937" text-anchor="start" font-weight="normal">链路状态</text>
+<polygon points="752.0,139.0 763.0,134.0 763.0,144.0" fill="#7c3aed"/>
+<path d="M814.0 395.0 L774.0 395.0 L774.0 139.0 L760.0 139.0" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polygon points="810.0,445.0 799.0,450.0 799.0,440.0" fill="#dc2626"/>
+<path d="M748.0 651.0 L774.0 651.0 L774.0 445.0 L802.0 445.0" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="7 5"/>
 </svg>

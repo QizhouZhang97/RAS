@@ -37,18 +37,19 @@
 <path d="M400.0 400.0 L458.0 400.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="470" y="150" width="170" height="278" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="555.0" y="261.5" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">Agent</text>
-<text x="555.0" y="284.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">记录座位世代</text>
+<text x="555.0" y="284.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">记录步号和世代</text>
 <text x="555.0" y="307.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">暂停新任务</text>
 <text x="555.0" y="330.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">上报，不改成员</text>
 <polygon points="716.0,289.0 705.0,294.0 705.0,284.0" fill="#dc2626"/>
 <path d="M640.0 289.0 L708.0 289.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="678" y="279" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="normal">证据</text>
 <rect x="720" y="150" width="210" height="278" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="825.0" y="250.0" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">Coordinator</text>
-<text x="825.0" y="273.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">汇总各方证据</text>
-<text x="825.0" y="296.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">检查中继和容量</text>
-<text x="825.0" y="319.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">提出候选名单</text>
-<text x="825.0" y="342.0" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">暂不提交</text>
+<text x="825.0" y="238.5" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">Coordinator</text>
+<text x="825.0" y="261.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">失败步 STEP_ABORT</text>
+<text x="825.0" y="284.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">汇总各方证据</text>
+<text x="825.0" y="307.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">检查中继和容量</text>
+<text x="825.0" y="330.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">提出候选名单</text>
+<text x="825.0" y="353.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">暂不提交</text>
 <polygon points="986.0,289.0 975.0,294.0 975.0,284.0" fill="#7c3aed"/>
 <path d="M930.0 289.0 L978.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="960" y="279" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">通知</text>
@@ -64,7 +65,7 @@
 <text x="1115.0" y="340.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">失败步作废，排空或中止</text>
 <rect x="1000" y="363" width="230" height="54" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
 <text x="1115.0" y="385.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">CCO</text>
-<text x="1115.0" y="407.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">切断旧 QP，隔离旧映射</text>
+<text x="1115.0" y="407.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">隔离旧 QP、SDMA 队列和映射</text>
 <polygon points="640.0,500.0 635.0,489.0 645.0,489.0" fill="#7c3aed"/>
 <path d="M1115.0 428.0 L1115.0 468.0 L640.0 468.0 L640.0 492.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="882" y="458" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">回报排空和隔离结果</text>

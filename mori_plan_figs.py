@@ -21,94 +21,122 @@ def legend(f, x, y, items, step=170):
         f.text(xx + 26, y + 15, s, size=15, fill=MUTED)
 
 
-STATUS = ((GREEN, "已有，直接用"), (ORANGE, "要改造"), (PURPLE, "新写"))
 OWNER = ((GREEN, "RAS / MORI-IO"), (ORANGE, "CCO / EP"), (PURPLE, "mori-pg"))
+# Keep labels legible on the tinted backgrounds at Markdown preview widths.
+DARK = {PURPLE: "#5b21b6", GREEN: "#046349", ORANGE: "#92400e", RED: "#b91c1c"}
+
+
+def path_legend(f):
+    for x, label, color, dash in ((728, "数据路径", INK, False), (896, "控制消息", PURPLE, True)):
+        f.arrow([(x, 43), (x + 48, 43)], color, dash=dash, sw=2.8)
+        f.text(x + 58, 50, label, size=19)
+
+
+def component(f, x, y, w, h, color, title, *lines):
+    f.box(x, y, w, h, title, lines, color=DARK[color], fill=SOFT[color],
+          head_size=22, line_size=19)
 
 
 def fig_layers():
-    f = Fig("mp_layers", 1280, 920, "分层：谁管什么",
-            "集合通信由 mori-pg 实现，MORI-IO 只做点对点传输，EP 的 token 走 CCO。")
-    legend(f, 760, 34, STATUS)
+    f = Fig("mp_layers", 1080, 712, "SGLang 接入 MORI：三条数据路径，一个控制面",
+            "SGLang 通过 torch.distributed（dist）和 MORI EP 收发数据。mori.pg 用独立通道管理成员、上报故障。")
+    path_legend(f)
 
-    f.box(40, 112, 1200, 52, "框架：SGLang / vLLM 约定停发时机、调整 expert 布局、处理失败请求",
-          color=MUTED, fill=SOFT[MUTED])
-    f.arrow([(300, 164), (300, 192)], MUTED)
-    f.arrow([(1080, 164), (1080, 192)], MUTED)
+    # One column per payload. The shared view and fault reports span all three.
+    f.rect(28, 110, 720, 574, rx=16)
+    f.line([(28, 168), (748, 168)])
+    f.line([(28, 618), (748, 618)])
+    f.text(84, 148, "数据面", size=23, bold=True, anchor="middle")
+    f.text(438, 147, "PG 和 EP 按已放行的成员视图通信（在岗名单与 epoch）", size=20,
+           fill=DARK[PURPLE], anchor="middle")
+    for y, label in ((211, "框架层"), (329, "API 层"), (444, "通信逻辑"), (564, "传输层")):
+        f.text(84, y, label, size=20, bold=True, anchor="middle")
+    f.text(84, 241, "SGLang", size=19, anchor="middle")
+    f.text(84, 658, "故障上报", size=20, fill=DARK[RED], bold=True, anchor="middle")
+    for x in (135, 337, 539):
+        f.line([(x, 184), (x, 602)], sw=1.2)
 
-    f.box(40, 196, 520, 96, "torch 后端 mori + mori.pg",
-          ["dist.* 集合通信和点对点", "join_group / activate_ranks / deactivate_ranks"],
-          color=PURPLE, fill=SOFT[PURPLE], line_size=14)
-    f.box(620, 196, 240, 96, "Coordinator", ["只在 rank 0 进程", "座位表、GroupView", "变更、放行、故障裁决"],
-          color=PURPLE, fill=SOFT[PURPLE], line_size=14)
-    f.box(920, 196, 320, 96, "MORI EP（elastic 接口）", ["dispatch / combine", "connect_ranks、mask"],
-          color=ORANGE, fill=SOFT[ORANGE], line_size=14)
+    paths = [
+        ("集合通信", "调度同步、负载统计", ("dist.all_reduce", "dist.all_gather"),
+         (PURPLE, "mori-pg", "收集、归约、分发"),
+         (PURPLE, "PG 专用 TCP", "在岗 rank 间传输"), "PG 超时"),
+        ("expert 权重", "EPLB 点对点迁移", ("dist.isend", "dist.irecv"),
+         (PURPLE, "mori-pg", "匹配发送和接收"),
+         (GREEN, "MORI-IO", "只在指定两端传输"), "IO 传输失败"),
+        ("EP token", "MoE 层前向计算", ("ep.dispatch", "ep.combine"),
+         (ORANGE, "MORI EP v2", "按路由分发、合并"),
+         (ORANGE, "CCO", "GPU 单边通信"), "EP / CCO 超时"),
+    ]
+    for i, (title, use, api, logic, transport, fault) in enumerate(paths):
+        x = 236 + 202 * i
+        f.text(x, 211, title, size=24, bold=True, anchor="middle")
+        f.text(x, 241, use, size=19, anchor="middle")
+        for y, call in zip((311, 341), api):
+            f.text(x, y, call, size=20, anchor="middle")
+        component(f, x - 92, 396, 184, 82, *logic)
+        component(f, x - 92, 516, 184, 82, *transport)
+        for start, end in ((254, 282), (353, 390), (482, 510)):
+            f.arrow([(x, start), (x, end)], INK, sw=2.6)
+        f.text(x, 658, fault, size=19, fill=DARK[RED], anchor="middle")
 
-    # mori-pg inside one process: four roles and what passes between them.
-    f.rect(40, 340, 820, 290, stroke=PURPLE, fill=SOFT[PURPLE], dash=True)
-    f.text(56, 366, "每个进程里的 mori-pg", size=15, fill=PURPLE, bold=True)
+    # Only the local Agent bridges the two planes. RAS supplies evidence, not decisions.
+    f.rect(800, 110, 252, 574, fill=SOFT[MUTED], rx=16)
+    f.text(926, 148, "控制面 · mori.pg", size=23, bold=True, anchor="middle")
+    component(f, 814, 184, 224, 112, PURPLE, "Coordinator",
+              "每个 world 的 rank 0", "决定谁在岗、能否交付")
+    component(f, 814, 364, 224, 112, PURPLE, "Agent",
+              "每个进程一个", "上报证据、安装视图")
+    component(f, 814, 550, 224, 112, GREEN, "RAS",
+              "监测心跳与断链", "不决定成员去留")
+    f.arrow([(819, 361), (819, 300)], PURPLE, dash=True)
+    f.text(830, 337, "提案、证据", size=18, fill=DARK[PURPLE])
+    f.arrow([(936, 299), (936, 360)], PURPLE, dash=True)
+    f.text(947, 337, "视图、裁决", size=18, fill=DARK[PURPLE])
+    f.arrow([(874, 546), (874, 480)], GREEN, dash=True)
+    f.text(890, 520, "链路状态", size=19)
+    f.arrow([(814, 395), (774, 395), (774, 139), (752, 139)], PURPLE, dash=True, sw=2.6)
+    f.arrow([(748, 651), (774, 651), (774, 445), (810, 445)], RED, dash=True, sw=2.6)
+    f.save()
 
-    def role(x, y, w, h, head, lines):
-        f.box(x, y, w, h, head, lines, color=PURPLE, fill="#ffffff", head_size=16, line_size=14)
 
-    role(60, 384, 400, 80, "通信器（每组一个）", ["接 dist.* 调用，持有 epoch 和在岗名单"])
-    role(60, 520, 190, 90, "点对点匹配", ["按座位、tag、顺序"])
-    role(270, 520, 190, 90, "集合通信线程", ["归约、广播、barrier"])
-    role(640, 384, 200, 226, "Agent", ["每个进程一个", "控制通道", "上报证据和回执", "落地已提交的视图"])
+def fig_pg_runtime():
+    f = Fig("mp_pg_runtime", 1080, 616, "mori-pg 内部：谁传张量，谁做裁决？",
+            "以 all_reduce 为例，根 rank 负责计算，Coordinator 只收回执、裁决本轮成败。两者不必在同一进程。")
+    path_legend(f)
+    component(f, 32, 118, 270, 108, PURPLE, "通信器 · 每组一个",
+              "mori / mori-cpu", "保存 epoch 和在岗名单")
+    component(f, 424, 118, 242, 108, PURPLE, "Agent · 每进程一个", "维护独立控制通道")
+    component(f, 794, 118, 254, 108, PURPLE, "Coordinator", "每个 world 的 rank 0")
+    for left, right, request, response in (
+        (302, 424, "成员提案", "已提交视图"),
+        (666, 794, "提案、回执", "视图、裁决"),
+    ):
+        x = (left + right) / 2
+        f.arrow([(left, 154), (right - 4, 154)], PURPLE, dash=True)
+        f.text(x, 143, request, size=18, fill=DARK[PURPLE], anchor="middle")
+        f.arrow([(right, 188), (left + 4, 188)], PURPLE, dash=True)
+        f.text(x, 214, response, size=18, fill=DARK[PURPLE], anchor="middle")
 
-    f.arrow([(260, 292), (260, 380)], PURPLE)
+    component(f, 32, 322, 208, 104, PURPLE, "点对点匹配", "匹配后交 MORI-IO")
+    component(f, 424, 322, 242, 104, PURPLE, "集合通信线程", "暂存结果，放行才写回")
+    f.box(794, 322, 254, 104, "同组其他 rank", ["对端的集合通信线程"],
+          color=MUTED, fill=SOFT[MUTED], head_size=22, line_size=19)
+    f.arrow([(75, 226), (75, 318)], INK)
+    f.text(90, 281, "send / recv", size=19)
+    f.arrow([(272, 226), (272, 374), (420, 374)], INK)
+    f.text(346, 361, "all_reduce", size=19, anchor="middle")
+    f.arrow([(666, 374), (794, 374)], INK, both=True)
+    f.text(730, 361, "PG 专用 TCP", size=18, anchor="middle")
+    f.arrow([(441, 322), (441, 230)], PURPLE, dash=True)
+    f.text(453, 280, "暂存回执", size=18, fill=DARK[PURPLE])
+    f.arrow([(547, 226), (547, 318)], PURPLE, dash=True)
+    f.text(559, 280, "放行或中止", size=18, fill=DARK[PURPLE])
 
-    f.arrow([(700, 380), (700, 296)], PURPLE)
-    f.text(692, 330, "提案、回执、证据", size=14, fill=PURPLE, anchor="end")
-    f.arrow([(780, 296), (780, 380)], PURPLE)
-    f.text(788, 330, "视图、放行", size=14, fill=PURPLE)
-
-    f.arrow([(460, 406), (636, 406)], PURPLE)
-    f.text(548, 396, "成员提案", size=14, fill=PURPLE, anchor="middle")
-    f.arrow([(640, 444), (464, 444)], PURPLE)
-    f.text(552, 464, "已提交的视图", size=14, fill=PURPLE, anchor="middle")
-
-    f.arrow([(155, 464), (155, 516)], PURPLE)
-    f.text(163, 496, "send / recv", size=14, fill=PURPLE)
-    f.arrow([(365, 464), (365, 516)], PURPLE)
-    f.text(373, 496, "集合通信", size=14, fill=PURPLE)
-
-    f.arrow([(460, 546), (636, 546)], PURPLE)
-    f.text(548, 536, "暂存回执、超时", size=14, fill=PURPLE, anchor="middle")
-    f.arrow([(640, 584), (464, 584)], PURPLE)
-    f.text(552, 604, "RELEASE / ABORT", size=14, fill=PURPLE, anchor="middle")
-
-    # What each role stands on.
-    f.box(60, 680, 190, 90, "MORI-IO", ["send / recv 的数据", "点对点连接围栏"],
-          color=GREEN, fill=SOFT[GREEN], head_size=16, line_size=14)
-    f.box(270, 680, 190, 90, "其他 rank", ["同组的集合通信线程"],
-          color=MUTED, fill=SOFT[MUTED], dash=True, head_size=16, line_size=14)
-    f.box(640, 680, 200, 90, "RAS", ["默认每 1 s 发心跳", "20 s 无消息报超时"],
-          color=GREEN, fill=SOFT[GREEN], head_size=16, line_size=14)
-    f.box(920, 680, 320, 90, "CCO", ["GPU 发起的单边通信", "要补：按 peer 挂接、隔离，等待加超时"],
-          color=ORANGE, fill=SOFT[ORANGE], line_size=14)
-
-    f.arrow([(155, 610), (155, 676)], GREEN, both=True)
-    f.text(163, 660, "传数据", size=14, fill=GREEN)
-    f.arrow([(365, 610), (365, 676)], PURPLE, both=True)
-    f.text(373, 660, "PG 专用 TCP", size=14, fill=PURPLE)
-    f.arrow([(740, 676), (740, 614)], GREEN)
-    f.text(748, 660, "存活证据", size=14, fill=GREEN)
-
-    f.arrow([(840, 420), (890, 420), (890, 244), (916, 244)], PURPLE)
-    f.text(898, 330, "统一切换掩码和世代号", size=14, fill=PURPLE)
-    f.arrow([(840, 580), (890, 580), (890, 725), (916, 725)], PURPLE)
-    f.text(898, 650, "挂接 / 断开 peer", size=14, fill=PURPLE)
-    f.arrow([(1080, 292), (1080, 676)], ORANGE)
-    f.text(1092, 490, "数据面", size=14, fill=ORANGE)
-
-    f.line([(40, 800), (1240, 800)])
-    f.text(40, 830, "Coordinator 的座位表：换进程时座位不动，世代递增。只有点对点需要 EngineKey。", size=16, bold=True)
-    f.box(40, 846, 360, 46, "RAS RuntimeUuid：每个进程一个", color=GREEN, fill=SOFT[GREEN], head_size=15)
-    f.box(460, 846, 360, 46, "PG 会话：组、座位、世代", color=PURPLE, fill=SOFT[PURPLE], head_size=15)
-    f.box(880, 846, 360, 46, "IO EngineKey：world/组/座位/世代", color=GREEN, fill=SOFT[GREEN],
-          head_size=15, dash=True)
-    for x in (430, 850):
-        f.arrow([(x - 23, 869), (x + 23, 869)], MUTED, both=True)
+    f.line([(32, 458), (1048, 458)])
+    f.text(32, 497, "示例：world W 的 G 组更换 rank 3 的进程，座位不变，世代从 1 升到 2。", size=20, bold=True)
+    component(f, 32, 520, 320, 76, GREEN, "RAS · RuntimeUuid", "新进程的 UUID，多个组共享")
+    component(f, 380, 520, 320, 76, PURPLE, "PG 会话", "G 组 · 座位 3 · 第 2 代")
+    component(f, 728, 520, 320, 76, GREEN, "MORI-IO · EngineKey", "仅点对点：W / G / 3 / 2")
     f.save()
 
 
@@ -119,7 +147,7 @@ def fig_collective():
 
     for x, label in ((40, "① 在岗成员提交输入"), (460, "② 根 rank 在主机上归约"), (1000, "③ 各自暂存结果")):
         f.text(x, 136, label, size=17, fill=PURPLE, bold=True)
-    f.box(460, 156, 360, 186, "rank 0 的 PG 工作线程",
+    f.box(460, 156, 360, 186, "rank 0 的集合通信线程",
           ["all_reduce(SUM) · e7 #12", "按来源收齐 3 份输入", "1 + 2 + 3 = 6"],
           color=PURPLE, fill=SOFT[PURPLE])
     for i in range(3):
@@ -138,7 +166,8 @@ def fig_collective():
     f.line([(40, 458), (1240, 458)])
     f.text(40, 497, "点对点：mori-pg 匹配收发请求，只有这两个 rank 参与", size=17, fill=GREEN, bold=True)
     f.box(40, 522, 240, 82, "rank 1", ["dist.isend(…, dst=2)"], color=INK)
-    f.box(460, 522, 360, 82, "MORI-IO", ["写入 rank 2 登记的目标缓冲区"], color=GREEN, fill=SOFT[GREEN])
+    f.box(460, 522, 360, 82, "MORI-IO", ["写入 rank 2 登记的暂存区", "接收方确认全部分片后拷回并回执"],
+          color=GREEN, fill=SOFT[GREEN])
     f.box(1000, 522, 240, 82, "rank 2", ["dist.irecv(…, src=1)"], color=INK)
     for x in (280, 820):
         f.arrow([(x, 563), (x + 176, 563)], GREEN)
@@ -146,7 +175,7 @@ def fig_collective():
 
 
 def fig_cco():
-    f = Fig("mp_cco", 1280, 580, "CCO 要补什么：从“全员一起做”到“对单个 peer 做”",
+    f = Fig("mp_cco", 1280, 660, "CCO 和 EP：从“全员一起做”到“对单个 peer 做”",
             "按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。")
     f.text(40, 136, "现在", size=17, bold=True)
     f.text(700, 136, "要补", size=17, fill=ORANGE, bold=True)
@@ -156,7 +185,9 @@ def fig_cco():
         ("ccoWindowRegister", "句柄和 rkey：全员 Allgather",
          "attach_peer / detach_peer", "按座位和世代维护映射、rkey 和窗口目录"),
         ("ccoDevCommCreate", "QP 句柄：全员 AllToAll",
-         "connect_peer(seat)", "经 PG 控制通道交换句柄；独立建 QP，排空后才换 endpoints"),
+         "connect_peer(seat)", "经元数据通道交换句柄；独立建 QP，排空后才换 endpoints"),
+        ("EP 构造和 reset", "隐含 comm.barrier()，部分配置检查还用默认组",
+         "按实际参与者校验配置、确认清零完成", "只启动 2 人即可运行；晚到者不拉原成员重建"),
         ("ccoDevComm 按值传进 kernel", "worldSize 是快照，没有 epoch",
          "设备内存里的视图块", "一对 dispatch / combine 共用同一份 epoch 和掩码"),
         ("waitSqSpaceUntil / quietUntil", "可能无限等待，部分 CQE 错误触发断言",
@@ -206,7 +237,7 @@ ACT_W = 330
 
 
 def lanes(f):
-    names = ("新进程（rank 3）", "Coordinator（在 rank 0 进程里）", "现有成员（rank 0–2 的 Agent）")
+    names = ("新进程（rank 3）", "Coordinator（在 rank 0 进程里）", "现有成员（rank 0–2）")
     for x, name in zip(LANES, names):
         f.box(x - ACT_W / 2, 108, ACT_W, 44, name, color=INK, fill=SOFT[INK], head_size=16)
         f.line([(x, 152), (x, f.h - 30)], dash=True)
@@ -228,9 +259,9 @@ def fig_switch():
     legend(f, 930, 34, OWNER[1:])
     lanes(f)
 
-    act(f, 0, 172, "连接已试通", ["新座位保持屏蔽"], ORANGE)
+    act(f, 0, 172, "异步 join 已返回 Change", ["连接已试通，新座位仍屏蔽"], PURPLE)
     act(f, 1, 172, "① Prepare：约好切换点", ["第 100 步末和最后一轮集合通信"], PURPLE)
-    act(f, 2, 172, "继续使用 e7", ["确认切换点和新布局"], PURPLE)
+    act(f, 2, 172, "取得同一变更的 Change", ["继续使用 e7，确认切换点和新布局"], PURPLE)
     msg(f, 264, 0, 1, "READY：加入方已就绪")
     msg(f, 264, 2, 1, "READY：同意切换点")
 
@@ -242,18 +273,15 @@ def fig_switch():
     msg(f, 484, 2, 1, "DRAINED：原成员都已排空")
 
     act(f, 1, 502, "③ Commit：提交 e8", ["rank 0–3 在岗，暂不放行"], PURPLE)
-    msg(f, 594, 1, 0, "安装 e8 和新布局")
-    msg(f, 594, 1, 2, "安装 e8 和新布局")
-    act(f, 0, 612, "初始化信号和计数", ["装好端点、掩码和 expert 布局"], ORANGE)
-    act(f, 2, 612, "清旧信号，复位计数", ["切换端点、掩码和 expert 布局"], ORANGE)
-    msg(f, 704, 0, 1, "APPLIED：设备和布局已就绪")
-    msg(f, 704, 2, 1, "APPLIED：设备和布局已就绪")
+    for lane in (0, 2):
+        msg(f, 594, 1, lane, "wait_commit() 返回安装方案")
+        act(f, lane, 612, "安装权重和路由，仍不发业务", ["切换端点和掩码，复位信号和计数"], ORANGE)
+        msg(f, 704, lane, 1, "APPLIED：设备、权重和路由已就绪")
 
     act(f, 1, 722, "④ Resume：统一放行", ["收齐 4 个 rank 的 APPLIED"], PURPLE)
-    msg(f, 814, 1, 0, "RESUME(e8)")
-    msg(f, 814, 1, 2, "RESUME(e8)")
-    act(f, 0, 832, "join_group() 返回", ["第 101 步用 e8，集合通信从 #1 开始"], PURPLE)
-    act(f, 2, 832, "activate_ranks([3]) 返回", ["第 101 步用 e8，集合通信从 #1 开始"], PURPLE)
+    for lane in (0, 2):
+        msg(f, 814, 1, lane, "RESUME(e8)")
+        act(f, lane, 832, "wait_resume() 返回", ["新组可通信，框架就绪后再跑第 101 步"], PURPLE)
     f.save()
 
 
@@ -278,11 +306,11 @@ def fig_join():
     act(f, 2, 580, "点对点（启用时）", ["IO 注册 rank 3，双向试写"], GREEN)
     act(f, 0, 658, "重放窗口，逐个挂接", ["在测试区验证映射和收发"], ORANGE)
     act(f, 2, 658, "CCO attach_peer(3)", ["试通实际路径，保持屏蔽"], ORANGE)
-    act(f, 0, 736, "join_group()", ["声明就绪，等到 Resume 才返回"], PURPLE)
-    act(f, 2, 736, "activate_ranks([3])", ["每个 Agent 回执，一名成员提议"], PURPLE)
+    act(f, 0, 736, "异步调用 join_group", ["取得 Change，尚未获得通信权限"], PURPLE)
+    act(f, 2, 736, "异步调用 activate_ranks", ["一名成员提议，各方分别推进 Change"], PURPLE)
     msg(f, 828, 0, 1, "④ 加入方就绪")
     msg(f, 828, 2, 1, "④ 连接回执和激活提案")
-    act(f, 1, 846, "检查双方回执", ["就绪后按第 4 节排空、提交、放行"], PURPLE)
+    act(f, 1, 846, "检查双方回执，约定切换点", ["进入第 4 节的 READY 和排空流程"], PURPLE)
     f.save()
 
 
@@ -305,12 +333,13 @@ def fig_fault():
         f.box(40, y, 360, 56, hd, [ln], color=c, fill=SOFT[c], head_size=16, line_size=14)
         f.arrow([(400, y + 28), (466, y + 28)], RED)
 
-    f.box(470, y0, 170, 278, "Agent", ["记录座位世代", "暂停新任务", "上报，不改成员"],
+    f.box(470, y0, 170, 278, "Agent", ["记录步号和世代", "暂停新任务", "上报，不改成员"],
           color=PURPLE, fill=SOFT[PURPLE])
     f.arrow([(640, 289), (716, 289)], RED)
     f.text(678, 279, "证据", size=14, fill=RED, anchor="middle")
     f.box(720, y0, 210, 278, "Coordinator",
-          ["汇总各方证据", "检查中继和容量", "提出候选名单", "暂不提交"], color=PURPLE, fill=SOFT[PURPLE])
+          ["失败步 STEP_ABORT", "汇总各方证据", "检查中继和容量", "提出候选名单", "暂不提交"],
+          color=PURPLE, fill=SOFT[PURPLE])
 
     f.arrow([(930, 289), (986, 289)], PURPLE)
     f.text(960, 279, "通知", size=14, fill=PURPLE, anchor="middle")
@@ -319,7 +348,7 @@ def fig_fault():
         ("PG 集合通信", "关闭旧连接，丢弃过期消息", PURPLE),
         ("点对点（启用时）", "旧 IO key 的围栏须返回 Ok()", GREEN),
         ("EP", "失败步作废，排空或中止", ORANGE),
-        ("CCO", "切断旧 QP，隔离旧映射", ORANGE),
+        ("CCO", "隔离旧 QP、SDMA 队列和映射", ORANGE),
     ]
     for i, (hd, ln, c) in enumerate(actions):
         y = y0 + 12 + i * 67
@@ -343,34 +372,49 @@ def fig_fault():
 
 
 def fig_roadmap():
-    f = Fig("mp_roadmap", 1280, 420, "实施顺序和验收",
-            "1a 和 1b 可以并行。先分别验证 PG 和 CCO，再让 EP 在运行中换人。")
-    f.box(40, 124, 270, 110, "1a  PG 核心",
-          ["不建 IOEngine 跑集合通信", "再单独验证点对点收发", "验收：不串轮、不交付部分和"],
-          color=PURPLE, fill=SOFT[PURPLE])
-    f.text(175, 260, "并行", size=14, fill=MUTED, anchor="middle")
-    f.box(40, 274, 270, 110, "1b  CCO 按 peer 挂接",
-          ["反复挂接、断开、换进程", "逐次检查 put 和 signal", "验收：旧写隔离，资源可回收"],
+    f = Fig("mp_roadmap", 1280, 554, "MORI PG + Elastic EP：实施与验收",
+            "1a、1b、1c 并行开发。两套框架可先用模拟接口开发，阶段 4 分别用真实后端验收。")
+    f.box(40, 108, 1200, 60, "0  前置验证：非满员建组、HIP 映射与旧写隔离、RDMA 接收确认、无 IO 的 RAS 心跳",
+          color=INK, fill=SOFT[INK])
+
+    tracks = [
+        ("1a  mori-pg", ["CPU / GPU 进程组", "集合通信与 Work"], PURPLE),
+        ("1b  CCO / EP", ["空位启动、按座位挂接", "设备超时与本地复位"], ORANGE),
+        ("1c  点对点", ["MORI-IO 批量传输", "双端完成、围栏和回收"], GREEN),
+    ]
+    for i, (title, lines, color) in enumerate(tracks):
+        y = 240 + i * 118
+        f.box(40, y - 48, 215, 96, title, lines, color=color, fill=SOFT[color])
+        f.line([(255, y), (282, y)], MUTED)
+    f.line([(282, 240), (282, 476)], MUTED)
+    f.arrow([(282, 358), (310, 358)])
+    f.box(314, 290, 190, 136, "2  计划扩缩容",
+          ["100 步后 2 → 4 → 2", "多组一起切换", "保留方不重建 EP"],
           color=ORANGE, fill=SOFT[ORANGE])
-    f.arrow([(310, 179), (336, 179), (336, 236), (356, 236)], MUTED)
-    f.arrow([(310, 329), (336, 329), (336, 272), (356, 272)], MUTED)
-    f.box(360, 199, 270, 110, "2  计划内加入和缩容",
-          ["先跑 100 步，再做 2 → 4 → 2", "延迟一个 APPLIED", "验收：不重建 EP，每步结果正确"],
-          color=ORANGE, fill=SOFT[ORANGE])
-    f.arrow([(630, 254), (676, 254)], MUTED)
-    f.box(680, 199, 270, 110, "3  故障摘除",
-          ["暂停后恢复、进程退出", "CQ 错误、中继缺失", "验收：安全恢复或限时失败"],
+    f.arrow([(504, 358), (542, 358)])
+    f.box(546, 290, 210, 136, "3  故障与原位接回",
+          ["失败步不交付", "隔离旧写、同座位换人", "不能隔离则限时失败"],
           color=PURPLE, fill=SOFT[PURPLE])
-    f.arrow([(950, 254), (996, 254)], MUTED)
-    f.box(1000, 199, 240, 110, "4  接框架",
-          ["SGLang 后端和 dispatcher", "vLLM manager 钩子", "验收：失败步不交付"],
-          color=MUTED, fill=SOFT[MUTED], line_size=14)
+
+    for y, title, lines in (
+        (283, "4S  SGLang", ["替换 WORLD 和子组", "调度、EPLB、dispatcher"]),
+        (433, "4V  vLLM", ["换组保留窗口和 EP", "manager 与故障编排"]),
+    ):
+        f.arrow([(784, 358), (784, y), (810, y)])
+        f.box(814, y - 55, 215, 110, title, lines, color=MUTED, fill=SOFT[MUTED])
+        f.line([(1029, y), (1056, y)], MUTED)
+    f.line([(756, 358), (784, 358)], MUTED)
+    f.line([(1056, 283), (1056, 433)], MUTED)
+    f.arrow([(1056, 358), (1081, 358)])
+    f.box(1085, 290, 155, 136, "5  发布验收",
+          ["实机回归", "资源上限", "诊断与示例"], color=INK, fill=SOFT[INK])
     f.save()
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     base.OUT = OUT
-    for fig in (fig_layers, fig_collective, fig_cco, fig_rail, fig_switch, fig_join, fig_fault, fig_roadmap):
+    for fig in (fig_layers, fig_pg_runtime, fig_collective, fig_cco, fig_rail,
+                fig_switch, fig_join, fig_fault, fig_roadmap):
         fig()
     print("wrote", ", ".join(sorted(p.name for p in OUT.glob("mp_*.svg"))))

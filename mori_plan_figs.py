@@ -92,26 +92,37 @@ def fig_components():
         f.text(X(298), 463, "主机名单和 epoch；包住 ccoComm", size=14, anchor="middle")
         box(424, 404, 150, 60, "ccoComm", ["Communicator，0 到多个"], color=GREEN, fill=SOFT[GREEN], head_size=16, line_size=12)
         arrow([(200, 344), (200, 392)], BLUE)
-        text(212, 370, "GroupView：MoriBackend 带着 ccoComm 一起换，换完回 ACK", size=14, fill=BLUE)
+        text(212, 370, "GroupView：带着 ccoComm 一起换，换完回 ACK", size=14, fill=BLUE)
         # the recovery thread is control plane: a column of its own beside the data stack, under the Agent
-        box(50, 396, 118, 298, "恢复线程", ["收三处故障", "报给 Agent", "不改成员"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
+        box(50, 396, 118, 298, "恢复线程", ["收两层的故障", "报给 Agent", "不改成员"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
         arrow([(109, 396), (109, 348)], RED)
-        # data plane, one column per payload: op on top, its transport below
-        cols = [(178, 124, "集合通信", "根归约", BLUE, "PG 专用 TCP", "主机收发", BLUE),
-                (312, 124, "点对点", "配对、确认", BLUE, "MORI-IO", "RDMA 写", PURPLE),
-                (446, 134, "EP v2", "dispatch、combine", GREEN, "ccoDevComm", "QP、GDA、SDMA", GREEN)]
-        for ca, w, h1, l1, c1, h2, l2, c2 in cols:
-            box(ca, 510, w, 70, h1, [l1], color=c1, fill=SOFT[c1], head_size=16, line_size=14)
-            box(ca, 628, w, 66, h2, [l2], color=c2, fill=SOFT[c2], head_size=16, line_size=14)
-            arrow([(ca + w / 2, 472), (ca + w / 2, 506)], MUTED)
-            arrow([(ca + w / 2, 580), (ca + w / 2, 624)], c2)
-            f.line([(X(ca + w / 2), 694), (X(ca + w / 2), 722)], RED, sw=2.2)
+        # data plane: one layer of operations, one layer of routes
+        ops = [(178, 124, "Collective", "根归约", BLUE, 16), (312, 124, "p2p", "配对、确认", BLUE, 16),
+               (446, 134, "dispatch/combine", "EP v2", GREEN, 14)]
+        for oa, w, h1, l1, c1, hs in ops:
+            box(oa, 510, w, 66, h1, [l1], color=c1, fill=SOFT[c1], head_size=hs, line_size=14)
+            arrow([(oa + w / 2, 472), (oa + w / 2, 506)], MUTED)
         text(248, 495, "all_reduce", size=14, fill=MUTED)
         text(382, 495, "isend / irecv", size=14, fill=MUTED)
+        # routes: host TCP is always there; XGMI / SDMA / RDMA are the connections a ccoDevComm holds
+        box(178, 624, 122, 76, "主机 TCP", ["PG 自己的连接", "一直都在"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=13)
+        f.rect(X(312, 268), 624, 268, 76, stroke=GREEN, fill=SOFT[GREEN])
+        text(322, 642, "ccoDevComm 持有的连接", size=13, fill=GREEN, bold=True)
+        for ra, h1, l1 in ((320, "XGMI", "同机映射"), (406, "SDMA", "同机拷贝"), (492, "RDMA", "跨节点 QP")):
+            box(ra, 650, 80, 44, h1, [l1], color=GREEN, fill=WHITE, head_size=14, line_size=11)
+        # Collective and p2p share one choice of route: TCP first, a ccoDevComm later for big tensors
+        f.line([(X(240), 576), (X(240), 596), (X(374), 596), (X(374), 576)], BLUE, sw=2.2)
+        arrow([(240, 596), (240, 620)], BLUE)
+        arrow([(374, 596), (374, 620)], BLUE, dash=True)
+        text(248, 614, "先走这条", size=12, fill=BLUE)
+        text(382, 614, "以后：大张量", size=12, fill=BLUE)
+        arrow([(513, 576), (513, 620)], GREEN)
         # ccoComm has to reach the DevComms built on it: that registry does not exist yet
-        arrow([(580, 434), (591, 434), (591, 606), (556, 606), (556, 624)], GREEN, dash=True)
+        arrow([(580, 434), (591, 434), (591, 606), (556, 606), (556, 620)], GREEN, dash=True)
         text(585, 599, "换表", size=14, fill=GREEN, anchor="end")
-        arrow([(513, 722), (109, 722), (109, 698)], RED)
+        for da in (239, 446):
+            f.line([(X(da), 700), (X(da), 722)], RED, sw=2.2)
+        arrow([(446, 722), (109, 722), (109, 698)], RED)
         text(124, 742, "超时、报错", size=14, fill=RED)
 
     # between the processes: Agent <-> Coordinator, RAS <-> RAS, ccoDevComm <-> ccoDevComm
@@ -123,7 +134,7 @@ def fig_components():
         f.arrow([(620, y), (790, y)], c, both=True)
         f.text(705, y - 10, t, size=14, fill=c, anchor="middle")
 
-    for x, c, t in ((40, BLUE, "mori-pg，新写（Coordinator 也是）"), (340, PURPLE, "MORI 现成的；RAS 要补 peer 登记"),
+    for x, c, t in ((40, BLUE, "mori-pg，新写（Coordinator 也是）"), (340, PURPLE, "MORI RAS：现成的，要补 peer 登记"),
                     (660, GREEN, "MORI 现有的，要改"), (870, RED, "故障只上报，不改成员"),
                     (1090, MUTED, "虚线：现在没有，要补")):
         f.rect(x, 770, 14, 14, stroke=None, fill=c, rx=3)
@@ -140,11 +151,11 @@ def fig_components():
         ("MORI RAS", "没有对应模块", "现在只跟着 IOEngine 建链；补不靠引擎的 peer 登记", "现有，要补 peer 登记", PURPLE),
         ("MoriBackend", "MooncakeBackend：包一个 Communicator", "照着写；包住 ccoComm；CPU 组没有它，名单放 MoriBackend", "新写，薄薄一层", BLUE),
         ("Communicator", "MooncakeCommunicator", "ccoComm：窗口、LSA 已有；补 active_ranks、epoch、换视图", "现有，要改", GREEN),
-        ("ccoDevComm", "并在 Communicator 里", "QP 在这里，一个 comm 可有多个；要登记到 comm 上才能换表", "现有，要改", GREEN),
-        ("恢复线程", "只接 all_reduce kernel 的故障", "接 PG、MORI-IO、EP 三处的故障", "新写", BLUE),
-        ("集合通信", "GPU kernel 自己发 RDMA（IBGDA）", "先做主机 TCP，根归约（2.3）", "新写", BLUE),
-        ("点对点", "主机线程经 Transfer Engine", "配对和确认自己写，传输交给 MORI-IO（2.2）", "新写一层，底下用 MORI-IO", PURPLE),
-        ("EP", "Mooncake EP，不在 PG 里", "MORI EP v2，成员从 ccoComm 读；补屏蔽和超时（第 3 章）", "现有，要改", GREEN),
+        ("ccoDevComm", "并在 Communicator 里", "持有 XGMI、SDMA、RDMA 的连接；要登记到 comm 上才能换表", "现有，要改", GREEN),
+        ("恢复线程", "只接 all_reduce kernel 的故障", "接主机 TCP 和 ccoDevComm 两层的故障", "新写", BLUE),
+        ("Collective", "集合通信：GPU kernel 自己发 RDMA", "先走主机 TCP，根归约；大张量以后走 ccoDevComm（2.3）", "新写", BLUE),
+        ("p2p", "点对点：主机线程经 Transfer Engine", "配对和确认自己写；先走主机 TCP，不用 MORI-IO（2.2）", "新写", BLUE),
+        ("dispatch / combine", "Mooncake EP，不在 PG 里", "MORI EP v2，成员从 ccoComm 读；补屏蔽和超时（第 3 章）", "现有，要改", GREEN),
         ("框架", "停发、排空、搬 expert", "同左；再加暂存输出，整步放行才发 token（图里没画）", "SGLang、vLLM 要改", INK),
     ]
     for r, (m, a, b, src, c) in enumerate(rows):
@@ -173,7 +184,7 @@ def fig_pg_runtime():
         f.arrow([(right, 188), (left + 4, 188)], BLUE, dash=True)
         f.text(x, 214, response, size=18, fill=BLUE, anchor="middle")
 
-    component(f, 32, 322, 208, 104, GREEN, "点对点匹配", "匹配后交 MORI-IO")
+    component(f, 32, 322, 208, 104, GREEN, "点对点匹配", "匹配后走主机 TCP")
     component(f, 424, 322, 242, 104, GREEN, "集合通信线程", "暂存结果，放行才写回")
     f.box(794, 322, 254, 104, "同组其他 rank", ["对端的集合通信线程"],
           color=MUTED, fill=SOFT[MUTED], head_size=22, line_size=19)
@@ -192,7 +203,7 @@ def fig_pg_runtime():
     f.text(32, 497, "示例：world W 的 G 组更换 rank 3 的进程，座位不变，rank_epoch 从 1 变成 2。", size=20, bold=True)
     component(f, 32, 520, 320, 76, PURPLE, "RAS · RuntimeUuid", "新进程的 UUID，多个组共享")
     component(f, 380, 520, 320, 76, BLUE, "PG 会话", "G 组 · 座位 3 · 第 2 代")
-    component(f, 728, 520, 320, 76, PURPLE, "MORI-IO · EngineKey", "仅点对点：W / G / 3 / 2")
+    component(f, 728, 520, 320, 76, GREEN, "CCO 端点", "窗口和 QP：座位 3 · 第 2 代")
     f.save()
 
 
@@ -293,16 +304,15 @@ def fig_work():
         ("mori-pg", [
             [("Coordinator、Agent、MoriBackend 注册", "没有；照 Mooncake PG 写", "大", N),
              ("集合通信：主机 TCP，根归约", "没有", "大", N)],
-            [("点对点：配对、确认", "传输和围栏用 MORI-IO 现成的", "中", N),
+            [("点对点：配对、确认、分块传", "先走主机 TCP，不用 MORI-IO", "中", N),
              ("停发、换视图、收 ACK", "没有", "中", N)],
             [("整步裁决、全部重启", "没有", "大", N)],
             [("按拓扑补齐同编号的一组", "没有；拓扑在注册时上报", "小", N)],
         ]),
-        ("RAS / MORI-IO", [
+        ("RAS", [
             [],
             [],
-            [("RAS：不靠 IOEngine 登记 peer", "现在只跟着 IOEngine 建链", "小", E),
-             ("IO：只建 RDMA 后端", "OFI、TCP 的围栏是空实现", "小", E)],
+            [("不靠 IOEngine 登记 peer", "现在只跟着 IOEngine 建链", "小", E)],
             [],
         ]),
         ("CCO", [
@@ -609,10 +619,10 @@ def fig_coordinator():
 
 
 def fig_p2p():
-    f = Fig("mp_p2p", 1077, 552, "点对点：mori-pg 管配对和确认，MORI-IO 管传输",
+    f = Fig("mp_p2p", 1077, 552, "点对点：配对、分块传、两端确认，先走主机 TCP",
             "rank 1 把一块 expert 权重发给 rank 2。只有这两个 rank 参加，不经过 Coordinator。")
-    legend(f, 930, 34, ((BLUE, "mori-pg"), (PURPLE, "MORI-IO")))
-    names = ("rank 1（发送方）", "MORI-IO", "rank 2（接收方）")
+    legend(f, 930, 34, ((BLUE, "配对和确认"), (PURPLE, "传输")))
+    names = ("rank 1（发送方）", "PG 的 TCP 连接", "rank 2（接收方）")
     for x, name, c in zip(LANES, names, (BLUE, PURPLE, BLUE)):
         f.box(x - ACT_W / 2, 108, ACT_W, 34, name, color=c, fill=SOFT[c], head_size=16)
         f.line([(x, 142), (x, Y(576))], LINE, dash=True)
@@ -621,18 +631,18 @@ def fig_p2p():
     f.arrow([(LANES[0], Y(262)), (LANES[2], Y(262))], BLUE, both=True)
     f.text(LANES[1], Y(262) - 7, "① 配对：组、epoch、座位、rank_epoch、tag、顺序；核对长度和类型", size=15, fill=BLUE, anchor="middle")
     f.arrow([(LANES[2], Y(304)), (LANES[0], Y(304))], BLUE)
-    f.text(LANES[1], Y(304) - 7, "② 暂存区的 MemoryDesc", size=15, fill=BLUE, anchor="middle")
-    act(f, 1, 326, "③ RDMA 写入暂存区", ["带 TransferUniqueId 的完成通知"], PURPLE)
+    f.text(LANES[1], Y(304) - 7, "② 暂存区就绪，可以发", size=15, fill=BLUE, anchor="middle")
+    act(f, 1, 326, "③ 分块发到暂存区", ["每块带 seq 和长度"], PURPLE)
     f.arrow([(LANES[0], Y(357)), (LANES[1] - ACT_W / 2 - 4, Y(357))], PURPLE)
     f.arrow([(LANES[1] + ACT_W / 2, Y(357)), (LANES[2], Y(357))], PURPLE)
-    act(f, 0, 410, "本地写完成", ["还不能算发送成功"], PURPLE)
-    act(f, 2, 410, "④ PopInboundTransferStatus", ["全部到达后，才拷到用户缓冲"], PURPLE)
+    act(f, 0, 410, "本地发完", ["还不能算发送成功"], PURPLE)
+    act(f, 2, 410, "④ 收齐并核对", ["全部到达后，才拷到用户缓冲"], PURPLE)
     f.arrow([(LANES[2], Y(502)), (LANES[0], Y(502))], BLUE)
     f.text(LANES[1], Y(502) - 7, "⑤ 回执", size=15, fill=BLUE, anchor="middle")
     act(f, 0, 520, "Work 成功", ["双方都确认过"], BLUE)
     act(f, 2, 520, "Work 成功", ["新权重等整批成功才启用"], BLUE)
-    f.text(40, 512, "失败时：通知丢失、重复或 rank_epoch 不符，都不交付；暂存区先隔离，确认不会再被写才回收。", size=16, fill=RED)
-    f.text(40, 538, "一批里有一个失败，整批权重作废。先只支持能按 peer 围栏的 RDMA，不悄悄换成别的路径。", size=16)
+    f.text(40, 512, "失败时：缺块、重复或 rank_epoch 不符，都不交付；关掉这条连接，暂存区就不会再被写。", size=16, fill=RED)
+    f.text(40, 538, "一批里有一个失败，整批权重作废。同机以后可以改走 ccoDevComm，配对和确认不变。", size=16)
     f.save()
 
 

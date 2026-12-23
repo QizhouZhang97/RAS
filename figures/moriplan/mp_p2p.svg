@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1077" height="552" viewBox="0 0 1077 552" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">点对点：mori-pg 管配对和确认，MORI-IO 管传输</title>
+<title id="title">点对点：配对、分块传、两端确认，先走主机 TCP</title>
 <desc id="desc">rank 1 把一块 expert 权重发给 rank 2。只有这两个 rank 参加，不经过 Coordinator。</desc>
 <defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
 <rect width="1077" height="552" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">点对点：mori-pg 管配对和确认，MORI-IO 管传输</text>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">点对点：配对、分块传、两端确认，先走主机 TCP</text>
 <text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">rank 1 把一块 expert 权重发给 rank 2。只有这两个 rank 参加，不经过 Coordinator。</text>
 <rect x="757" y="50" width="14" height="14" rx="3" fill="#2563eb"/>
-<text x="779" y="63" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">mori-pg</text>
+<text x="779" y="63" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">配对和确认</text>
 <rect x="897" y="50" width="14" height="14" rx="3" fill="#7c3aed"/>
-<text x="919" y="63" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">MORI-IO</text>
+<text x="919" y="63" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">传输</text>
 <rect x="57.0" y="108" width="310" height="34" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="212.0" y="131.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 1（发送方）</text>
 <path d="M212 142 L212 482.40000000000003" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="392.0" y="108" width="310" height="34" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="547.0" y="131.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">MORI-IO</text>
+<text x="547.0" y="131.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">PG 的 TCP 连接</text>
 <path d="M547 142 L547 482.40000000000003" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
 <rect x="727.0" y="108" width="310" height="34" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="882.0" y="131.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 2（接收方）</text>
@@ -30,19 +30,19 @@
 <text x="547" y="224.2" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">① 配对：组、epoch、座位、rank_epoch、tag、顺序；核对长度和类型</text>
 <polygon points="212.0,264.8 223.0,259.8 223.0,269.8" fill="#2563eb"/>
 <path d="M882.0 264.8 L220.0 264.8" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="547" y="257.8" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">② 暂存区的 MemoryDesc</text>
+<text x="547" y="257.8" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">② 暂存区就绪，可以发</text>
 <rect x="392.0" y="282.4" width="310" height="49.6" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="547.0" y="302.2" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">③ RDMA 写入暂存区</text>
-<text x="547.0" y="324.2" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">带 TransferUniqueId 的完成通知</text>
+<text x="547.0" y="302.2" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">③ 分块发到暂存区</text>
+<text x="547.0" y="324.2" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">每块带 seq 和长度</text>
 <polygon points="388.0,307.2 377.0,312.2 377.0,302.2" fill="#7c3aed"/>
 <path d="M212.0 307.2 L380.0 307.2" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="882.0,307.2 871.0,312.2 871.0,302.2" fill="#7c3aed"/>
 <path d="M702.0 307.2 L874.0 307.2" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
 <rect x="57.0" y="349.6" width="310" height="49.6" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="212.0" y="369.40000000000003" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">本地写完成</text>
+<text x="212.0" y="369.40000000000003" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">本地发完</text>
 <text x="212.0" y="391.40000000000003" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">还不能算发送成功</text>
 <rect x="727.0" y="349.6" width="310" height="49.6" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="882.0" y="369.40000000000003" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">④ PopInboundTransferStatus</text>
+<text x="882.0" y="369.40000000000003" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">④ 收齐并核对</text>
 <text x="882.0" y="391.40000000000003" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">全部到达后，才拷到用户缓冲</text>
 <polygon points="212.0,423.2 223.0,418.2 223.0,428.2" fill="#2563eb"/>
 <path d="M882.0 423.2 L220.0 423.2" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
@@ -53,6 +53,6 @@
 <rect x="727.0" y="437.6" width="310" height="49.6" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="882.0" y="457.40000000000003" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Work 成功</text>
 <text x="882.0" y="479.40000000000003" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">新权重等整批成功才启用</text>
-<text x="40" y="512" font-size="16" fill="#dc2626" text-anchor="start" font-weight="normal">失败时：通知丢失、重复或 rank_epoch 不符，都不交付；暂存区先隔离，确认不会再被写才回收。</text>
-<text x="40" y="538" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">一批里有一个失败，整批权重作废。先只支持能按 peer 围栏的 RDMA，不悄悄换成别的路径。</text>
+<text x="40" y="512" font-size="16" fill="#dc2626" text-anchor="start" font-weight="normal">失败时：缺块、重复或 rank_epoch 不符，都不交付；关掉这条连接，暂存区就不会再被写。</text>
+<text x="40" y="538" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">一批里有一个失败，整批权重作废。同机以后可以改走 ccoDevComm，配对和确认不变。</text>
 </svg>

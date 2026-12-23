@@ -35,7 +35,7 @@
 <text x="730.0" y="214" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="normal">视图、裁决</text>
 <rect x="32" y="322" width="208" height="104" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="136.0" y="369.5" font-size="22" fill="#059669" text-anchor="middle" font-weight="bold">点对点匹配</text>
-<text x="136.0" y="396.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">匹配后交 MORI-IO</text>
+<text x="136.0" y="396.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">匹配后走主机 TCP</text>
 <rect x="424" y="322" width="242" height="104" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
 <text x="545.0" y="369.5" font-size="22" fill="#059669" text-anchor="middle" font-weight="bold">集合通信线程</text>
 <text x="545.0" y="396.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">暂存结果，放行才写回</text>
@@ -66,7 +66,7 @@
 <rect x="380" y="520" width="320" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="540.0" y="553.5" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="bold">PG 会话</text>
 <text x="540.0" y="580.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">G 组 · 座位 3 · 第 2 代</text>
-<rect x="728" y="520" width="320" height="76" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="888.0" y="553.5" font-size="22" fill="#7c3aed" text-anchor="middle" font-weight="bold">MORI-IO · EngineKey</text>
-<text x="888.0" y="580.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">仅点对点：W / G / 3 / 2</text>
+<rect x="728" y="520" width="320" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="888.0" y="553.5" font-size="22" fill="#059669" text-anchor="middle" font-weight="bold">CCO 端点</text>
+<text x="888.0" y="580.5" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">窗口和 QP：座位 3 · 第 2 代</text>
 </svg>

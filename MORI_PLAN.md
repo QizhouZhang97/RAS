@@ -16,7 +16,7 @@
 
 **边界：** 容量固定，超出要重建；跨节点按“同编号的一组卡”增减（见 3.3）；rank 0 不能缩掉，也不能单独替换，它那一组也要保留（见 2.4）；弹性只做 EP v2 的 hip 后端（见 3.1）。
 
-![每个进程里的 Coordinator、Agent、LinkManager、MoriBackend，以及由 MORI RAS、MORI-IO、CCO、EP 承担的部分](figures/moriplan/mp_components.svg)
+![每个进程里的 Coordinator、Agent、LinkManager、MoriBackend，下面一层是 Collective、p2p、dispatch / combine，再下面是主机 TCP 和 ccoDevComm 持有的 XGMI、SDMA、RDMA](figures/moriplan/mp_components.svg)
 
 - **Coordinator：** 只有它能改成员；每一步的放行也由它发（B.1、C.1），所以它在 forward 的路径上。
 - **MoriBackend 包住 `ccoComm`，** 和 MooncakeBackend 包 Communicator 一样。视图只从 MoriBackend 一处进，它带着名下的 `ccoComm` 一起换，换完回 ACK。一个 MoriBackend 可以包 0 到多个：CPU 组没有，名单就放在 MoriBackend 里。
@@ -46,11 +46,11 @@
 - **EP 仍按容量建。** 窗口和 kernel 不随 size 变。
 - **要查一处：** graph 里有没有形状依赖 size。有的话，尾部成员变化后要重新捕获。
 
-### 2.2 点对点：包一层 MORI-IO
+### 2.2 点对点：先走主机 TCP
 
 ![rank 1 给 rank 2 发权重：配对、写暂存区、确认、回执](figures/moriplan/mp_p2p.svg)
 
-主要给 EPLB 搬 expert 权重用。mori-pg 要补的是 MORI-IO 没有的部分：按 `tag` 配对、两端都确认、整批成败。只有用到点对点的组才需要建 IOEngine。细节见 B.2。
+主要给 EPLB 搬 expert 权重用。按 `tag` 配对、两端都确认、整批成败都自己写；传输第一版走主机 TCP，同机以后改走 `ccoDevComm`。**不用 MORI-IO：** 它要多一套 QP、围栏和引擎身份，RAS 也不用再跟 IOEngine 绑在一起。细节见 B.2。
 
 ### 2.3 集合通信：自己写
 
@@ -64,7 +64,7 @@
 
 ![三种传输做法，以及哪些通信需要全员收齐才写回](figures/moriplan/mp_transport.svg)
 
-**倾向先用 A，把传输留成可替换的一层。** 小张量用 A 就够；实测发现大张量慢，再给那些组加 C。B 介于两者之间，只有人数多、又不想碰 GPU 直传时才值得。
+**倾向先用 A，把传输留成可替换的一层。** 建 `ccoComm` 之前、CPU 组、故障处理时都只有 A 可用，所以 A 一直要有。 小张量用 A 就够；实测发现大张量慢，再给那些组加 C；C 可以参考 MORI 已有的 `mori.ccl`（SDMA 的 all_reduce、all_gather，建在 shmem 上，不支持空位）。B 介于两者之间，只有人数多、又不想碰 GPU 直传时才值得。
 
 **可疑 rank 从哪来：** 根知道谁没交输入；再加上 RAS 心跳和 EP 故障位。自己写的好处之一就是能直接指出是谁。
 
@@ -238,7 +238,7 @@ v2 / v2_ll 走 RAIL：跨节点的 QP 只连本地编号相同的卡（`cco_init
 | 模块 | 落点 |
 |---|---|
 | mori-pg | `src/pg/`、`include/mori/pg/`、`python/mori/pg/`（新增） |
-| RAS、MORI-IO | `src/ras/`、`include/mori/ras/`；必要时 `src/io/` |
+| RAS | `src/ras/`、`include/mori/ras/` |
 | CCO | `src/cco/cco_init.cpp`、`include/mori/cco/`、`src/application/bootstrap/` |
 | EP v2 | `src/ops/dispatch_combine_v2/`（kernel）、`python/mori/ops/dispatch_combine_v2/`（op、DevComm 创建） |
 | 框架 | SGLang `moriep.py` 等、vLLM `all2all.py` |
@@ -267,7 +267,7 @@ v2 / v2_ll 走 RAIL：跨节点的 QP 只连本地编号相同的卡（`cco_init
 | 张量统计 | 每组每步的操作、大小、次数，以及哪些在 forward 之外；TCP 根归约要多久 | 2.3 |
 | 非满员建组 | 容量 4 先到 2 个，后启动 2 个；`new_group`、非零根、批量点对点都正常；`ccoCommCreate`、窗口注册、DevComm 创建不等空位 | 2.1、3.1 |
 | 旧写隔离 | 暂停旧进程、装好新的 `rank_epoch`、再恢复旧进程，新数据不变 | 6.2 |
-| IO 的 RDMA | 通知乱序和重复、QP 出错、在途写排空；`PopInboundTransferStatus()` 的记录会不会一直增长 | 2.2 |
+| TCP 搬权重 | 一批 expert 权重走主机 TCP 要多久；慢的话同机先接 `ccoDevComm` | 2.2 |
 | CCO 的 RDMA / SDMA | 中止、断开后，延迟写和旧描述符不落到新窗口 | 6.2 |
 | 无 IO 的 RAS | 不建 IOEngine 也有心跳；接口对齐 RAS [RFC #811](https://github.com/ROCm/mori/issues/811) | 0 |
 
@@ -379,9 +379,9 @@ vLLM manager 对应的四个钩子是 `query_fault()`、`query_active_mask()`、
 ### B.2 点对点
 
 - **配对：** 按组、视图、两端座位和 `rank_epoch`、方向、`tag` 及顺序。整批先投递再等待，不能在第一个 `isend` 里等对端。
-- **传输：** 写进接收方的暂存区。接收方用 `EngineKey + id` 查 `PopInboundTransferStatus()`，确认全部到达后才拷到目标并回执。
-- **失败：** 通知丢失、重复或 `rank_epoch` 不符，都不交付。没确认的暂存区先隔离。
-- **选路：** `SelectBackend()` 对 CPU 缓冲区会跳过 XGMI 和 FABRIC。容错先限定在能按 peer 围栏的 RDMA，建引擎时只创建 RDMA 后端：否则它会落到 OFI、TCP，而它们的 `FenceRemoteEngine()` 是空实现（`include/mori/io/backend.hpp:227`）。
+- **传输：** 分块写进接收方的暂存区，每块带 `seq` 和长度。收齐并核对后才拷到目标并回执。
+- **失败：** 缺块、重复或 `rank_epoch` 不符，都不交付。关掉连接后暂存区才回收。
+- **选路：** 第一版只走主机 TCP。同机以后改走 `ccoDevComm`（flat VA 里拷一次），配对和确认不变。
 
 ## 附录 C. 故障细节
 
@@ -397,7 +397,7 @@ vLLM manager 对应的四个钩子是 `query_fault()`、`query_active_mask()`、
 ### C.2 判断谁能留下
 
 - 设备超时要通知所有线程块一起退出。设备卡死由主机看门狗报错，不能当作已排空。
-- 点对点的接收方没有请求可超时，所以 `PopPeerFailure()` 没事件不等于健康。RAS 目前也不能确认进程已退出。
+- 点对点的接收方没有请求可超时，所以没收到数据不等于对端健康。RAS 目前也不能确认进程已退出。
 - 区分单链路、整机、本地设备和控制面失联。链路恢复且旧操作能安全结束，可以原名单升 `epoch` 继续。
 - 证据不足就返回 `REBUILD_REQUIRED`，不猜。
 
@@ -405,16 +405,15 @@ vLLM manager 对应的四个钩子是 `query_fault()`、`query_active_mask()`、
 
 | 路径 | 怎么隔离 | 容易漏的 |
 |---|---|---|
-| PG 集合通信 | 关旧连接，丢旧消息 | 异步拷贝结束后才能释放暂存 |
-| MORI-IO | `FenceRemoteEngine()` 返回 `Ok()` | 只 `DeregisterRemoteEngine()` 不会断开连接 |
-| CCO 的 RDMA | 按 peer 断 QP，等在途写结束 | IO 的围栏管不到；要覆盖所有 comm |
+| 主机 TCP（集合通信、点对点） | 关旧连接，丢旧消息 | 异步拷贝结束后才能释放暂存 |
+| CCO 的 RDMA | 按 peer 断 QP，等在途写结束 | 要覆盖所有 comm 的所有 DevComm |
 | SDMA | 停止入队，核对完成信号 | 不能确认消费到哪里，队列和窗口都不能复用 |
 | 同机映射 | 确认旧进程退出，或换物理内存 | 信号和计数器也要换；`rank_epoch` 挡不住 `atomicAdd` |
 
-所有幸存者都确认后才提交。围栏切下的 IO 端点会一直保留，确认旧进程不能重连后再调 `UnfenceRemoteEngine()` 回收。
+所有幸存者都确认后才提交。
 
 ### C.4 原位替换
 
-- 旧 `rank_epoch` 已隔离，才分配原座位和新的 `rank_epoch`；换新的 RuntimeUuid、`EngineKey` 和 CCO 端点。
+- 旧 `rank_epoch` 已隔离，才分配原座位和新的 `rank_epoch`；换新的 RuntimeUuid 和 CCO 端点。
 - 跨节点时，rank 11 不用退出；停发后从旧的完整名单直接切到新的完整名单，中间不提交缺 rank 3 的名单。
 - 验收时注入旧 `rank_epoch` 的回执、故障报告和迟到写，都不能影响新数据。

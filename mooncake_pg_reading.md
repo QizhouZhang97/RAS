@@ -234,7 +234,7 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 
 **故障时 kernel 停多久。** 按常量推算（没有实测）：先等 10 s 超时，再排空 RDMA，然后等 Coordinator 答复 `syncAfterFailure`。上报会开一个 30 s 的对账窗口，窗口开着时 Coordinator 把答复挂起，到期才一起答（`src/control_plane/coordinator.cpp:722-726`、`611-625`）。所以 4.3 图里的情形大约是 10 s + 30 s。rank 3 的心跳超时（30 s）会更早把它摘掉并推新视图，但不放行挂起的答复。只有心跳超时先于上报发生时才会短：rank 3 已经是 Offline，上报不再开窗口，答复立刻回来。
 
-**谁决定摘人。** 4.3 的图是默认配置。谁决定摘人、失败的操作等不等裁决，有三种配置（`torch/src/mooncake_backend.cpp:390-401`）：
+**谁决定摘人。** 由两个环境变量控制，它们同时决定失败的操作等不等裁决。共三种配置，4.3 的图是默认的那种（`torch/src/mooncake_backend.cpp:390-401`）：
 
 | 配置 | `MOONCAKE_PG_AUTO_DEACTIVATE_ON_FAILURE` | `MOONCAKE_PG_AUTO_SYNC_ON_FAILURE` | 谁决定摘人 | 4.3 图的第 ⑥ 步 |
 |---|---|---|---|---|
@@ -323,11 +323,11 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 6. **只有 `all_reduce` 走这条路径**，其他 GPU 集合通信仍是 legacy；IBGDA 路由默认关；只支持 CUDA 加 mlx5。
 7. **建组被拒不报错。** Communicator 静默退化成只有自己的本地模式（`mooncake_communicator.cpp:792-805`）。
 8. **`joinGroup` 失败后这个 Communicator 就废了**，模式停在 Quiescing，只能销毁重建。
-10. **`joinGroup` 不排空 IBGDA kernel。** `drainTasks()` 只排空 legacy 的 Worker 和 P2PProxy（`src/mooncake_communicator.cpp:1732-1738`）。
 9. **回执超时不回滚。** 视图已经推出去，20 秒内没回执的 rank 被判 Offline，变更照样提交。这和提案准入超时是两回事：提案在队列里等了 20 秒仍不满足条件（比如目标还没 join），结果是拒绝，什么都不改。
 10. **创始成员缺一个，其他人等满 300 秒。** 建组时所有创始成员在注册之前就算 Active。
 11. **`unregisterGroup` 不通知其他成员**（`coordinator.cpp:469-472`）；Agent 正常退出也不改任何组的成员状态（`:332-334`）。
 12. **Agent 回调里不能调会阻塞的 Agent 接口**，它们用 `postAndWait`，会死锁。
+13. **`joinGroup` 不排空 IBGDA kernel。** `drainTasks()` 只排空 legacy 的 Worker 和 P2PProxy（`src/mooncake_communicator.cpp:1732-1738`）。
 
 **这一章哪些核实过，哪些没有**
 

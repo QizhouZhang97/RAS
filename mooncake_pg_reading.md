@@ -56,63 +56,71 @@ Coordinator 和 Agent 各拆成两个类：状态机只做判断，收到输入�
 
 ## 4. 角色怎么配合
 
+重点是 4.4，其余几节各看一张图即可，细节在第 5 章。
+
 ### 4.1 建组
 
 ![建组：NCCL 和 Mooncake PG 各做了什么](figures/pgreading/pgr_build.svg)
 
-看下面那一行即可，上面一行是 NCCL 的做法，放在一起是为了对比最后一格。
-
 ### 4.2 正常通信
 
-只走数据面，不经过 Coordinator，也不经过主机上的任何线程。各 rank 排成一个环，每份数据先沿环传 P−1 次做归约，再传 P−1 次把结果发下去：
-
-![Ring：数据怎么在环上算出 10](figures/pgreading/pgi_ring.svg)
+只走数据面，不经过 Coordinator，也不经过主机上的任何线程。怎么传、怎么算见 5.5。
 
 ### 4.3 故障摘除
 
 ![all_reduce 跑到一半，rank 3 挂了](figures/pgreading/pgi_failure.svg)
 
-kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时，再排空 RDMA，然后等 Coordinator 答复 `syncAfterFailure`。上报会开一个 30 s 的对账窗口，窗口开着时 Coordinator 把答复挂起，到期才一起答（`src/control_plane/coordinator.cpp:722-726`、`611-625`）。所以图里的情形大约是 10 s + 30 s。rank 3 的心跳超时（30 s）会更早把它摘掉并推新视图，但不放行挂起的答复。只有心跳超时先于上报发生时才会短：rank 3 已经是 Offline，上报不再开窗口，答复立刻回来。
-
-上图是默认配置。谁决定摘人、失败的操作等不等裁决，有三种配置（`torch/src/mooncake_backend.cpp:390-401`）：
-
-| 配置 | `MOONCAKE_PG_AUTO_DEACTIVATE_ON_FAILURE` | `MOONCAKE_PG_AUTO_SYNC_ON_FAILURE` | 谁决定摘人 | 上图的第 ⑥ 步 |
-|---|---|---|---|---|
-| PG 管，同步（默认） | 1 | 1 | Coordinator | 做：kernel 等到裁决才退出 |
-| PG 管，延后同步 | 1 | 0 | Coordinator | 不做：kernel 上报后就退出，成员表和 epoch 不变（传输计数照样清零）；Coordinator 仍会在窗口到期时摘人并推新视图，应用可以稍后自己调 `sync_after_failure` 等这个结果 |
-| 框架管 | 0 | 0 | 上层框架调 `deactivate_ranks` | 不做 |
-
-第四种组合（0 和 1）在建组时被拒绝。
+kernel 停多久、谁决定摘人（三种配置），见 5.9。
 
 ### 4.4 加入
 
-扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 还导出 `recover_ranks`，两者都调 C++ 的 `activateRanks`）。Coordinator 对提议者只检查会话有效，任何在岗 rank 都可以提（`src/control_plane/coordinator.cpp:1277-1285`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
+加入要两方各调一个函数，缺一个都不成：
 
-下面两张图按层画出两个调用各自一路调到哪：从 SGLang，经 `mooncake.pg` 和 torch 后端，到 `MooncakeCommunicator` 和 `AgentHost`，再跨进程到 Coordinator。每个框画在被调用的那一层上。
+- **加入方调 `join_group`**：声明“我准备好了”，然后一直等到被激活。
+- **现有成员调 `recover_ranks`**（或 `activate_ranks`，两者是同一个入口）：提议“让它进来”。
+
+谁先调都行。提议先到，就在 Coordinator 里排队等加入方就绪。
+
+下面两张图是这两个调用各自经过的层，框画在被调用的那一层上，橙色竖线右边是另一个进程。
+
+**加入方**
 
 ![加入方：join_group 一层层调到哪](figures/pgreading/pgt_call_join.svg)
 
+**现有成员**
+
 ![幸存者：recover_ranks 一层层调到哪](figures/pgreading/pgt_call_recover.svg)
 
-读图时注意三点：
+两张图在 Coordinator 那一列接上：现有成员的提议触发 `tryAdmitPendingProposals`，它推出的新视图同时发给两边。
 
-- **`recover_ranks` 到了核心层就是 `activateRanks`。** Python 的 `recover_ranks` 和 `activate_ranks` 在 `pg_py.cpp` 里都调 `MooncakeBackend::activateRanks`。
-- **两张图在 Coordinator 那一列接上。** 加入方图里的 `tryAdmitPendingProposals` 就是幸存者图里 `handleProposeViewUpdate` 触发的那一次；它推出的新视图同时发给两边，两边各自走 `postViewUpdate → applyGroupState`。
-- **SGLang 里每个幸存的 rank 都走一遍第二张图。** 第一个提案真正改成员，其余的发现目标已在岗，立即拿到 `Applied`。
+**Coordinator 什么时候放行。** 激活之后的每个在岗 rank（原来的加上新来的）都要满足（`src/control_plane/coordinator.cpp:1485-1537`）：
 
-`join_group` 的 `drainTasks()` 排空的是 legacy 的 Worker 和 P2PProxy（`src/mooncake_communicator.cpp:1732-1738`）；`joinGroup` 里没有针对 IBGDA kernel 的排空步骤。
+1. 状态是 Healthy；
+2. 和其他每个在岗 rank 双向连通；
+3. 已经是 Active，或者已声明就绪（AwaitingActivation）；
+4. 发布过本组的端点。
 
-三种情形只在开头不同：
+**等不到会怎样。**
+
+| 谁在等 | 最多等 | 到点的结果 |
+|---|---|---|
+| 提议在队列里等上面四条满足 | 20 s | 拒绝，成员不变 |
+| Coordinator 等各 rank 装好新视图的回执 | 20 s | 没回的 rank 判 Offline，变更照样提交 |
+| 加入方等自己被激活 | 300 s | `join_group` 报错，这个 Communicator 只能销毁重建 |
+
+**重复提议没有副作用。** SGLang 里每个幸存的 rank 都会调一次 `recover_ranks`：第一个提议真正改成员，后面的发现目标已在岗，直接返回 `Applied`。
+
+**扩容、替换、接回走同一条流程**，只有加入方的来历不同：
 
 | 情形 | 加入方是谁 |
 |---|---|
 | 扩容 | 新进程，占一个没用过的预留座位 |
 | 替换 | 新进程，用原来的 rank 重新注册；旧进程留下的链路记录和端点作废 |
-| 原位接回 | 原进程没死，链路恢复后直接调 `join_group`，不用重启 |
+| 原位接回 | 原进程没死，链路恢复后直接调 `join_group`；端点在摘除时被清掉了，所以要先重发一次 |
 
 ### 4.5 计划缩容
 
-任意在线 rank 调 `deactivate_ranks`，Coordinator 把目标从 `Active` 改成 `Inactive` 并下发新视图。被缩掉的进程没有被标成不健康，想回来就再走一遍 4.4。
+任意在线 rank 调 `deactivate_ranks`，Coordinator 把目标从 `Active` 改成 `Inactive` 并下发新视图。想回来就再走一遍 4.4。
 
 ## 5. 源码分析
 
@@ -178,6 +186,12 @@ dist.init_process_group(backend="mooncake")
 
 ### 5.5 一次 all_reduce：提交到哪，谁传，谁算
 
+各 rank 排成一个环，每份数据先沿环传 P−1 次做归约，再传 P−1 次把结果发下去：
+
+![Ring：数据怎么在环上算出 10](figures/pgreading/pgi_ring.svg)
+
+落到一块 GPU 上：
+
 ![一个 GPU 上的 all_reduce](figures/pgreading/pgi_task.svg)
 
 ### 5.6 GroupView：成员变化怎么下发、怎么落地
@@ -217,6 +231,18 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 健康集合是整个 world 一份，所以一个组里发现的故障会影响所有组：
 
 ![一个组出故障，会不会影响另一个组](figures/pgreading/pgc_world_vs_group.svg)
+
+**故障时 kernel 停多久。** 按常量推算（没有实测）：先等 10 s 超时，再排空 RDMA，然后等 Coordinator 答复 `syncAfterFailure`。上报会开一个 30 s 的对账窗口，窗口开着时 Coordinator 把答复挂起，到期才一起答（`src/control_plane/coordinator.cpp:722-726`、`611-625`）。所以 4.3 图里的情形大约是 10 s + 30 s。rank 3 的心跳超时（30 s）会更早把它摘掉并推新视图，但不放行挂起的答复。只有心跳超时先于上报发生时才会短：rank 3 已经是 Offline，上报不再开窗口，答复立刻回来。
+
+**谁决定摘人。** 4.3 的图是默认配置。谁决定摘人、失败的操作等不等裁决，有三种配置（`torch/src/mooncake_backend.cpp:390-401`）：
+
+| 配置 | `MOONCAKE_PG_AUTO_DEACTIVATE_ON_FAILURE` | `MOONCAKE_PG_AUTO_SYNC_ON_FAILURE` | 谁决定摘人 | 4.3 图的第 ⑥ 步 |
+|---|---|---|---|---|
+| PG 管，同步（默认） | 1 | 1 | Coordinator | 做：kernel 等到裁决才退出 |
+| PG 管，延后同步 | 1 | 0 | Coordinator | 不做：kernel 上报后就退出，成员表和 epoch 不变（传输计数照样清零）；Coordinator 仍会在窗口到期时摘人并推新视图，应用可以稍后自己调 `sync_after_failure` 等这个结果 |
+| 框架管 | 0 | 0 | 上层框架调 `deactivate_ranks` | 不做 |
+
+第四种组合（0 和 1）在建组时被拒绝。
 
 ### 5.10 四种编号：怎么认出“这是旧的”
 
@@ -267,10 +293,10 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 | 换计划时，没有 kernel 还在用旧计划 | kernel 读到换了一半的邻居表或地址 | 主机只往信箱里放；kernel 只在开头换；出故障时等所有线程块都结束，由最后一个来换；同一块 GPU 同一时刻只有一个 `all_reduce` kernel（5.6、4.3） |
 | 换 RDMA 连接时，没有 kernel 正在发 | WQE 写进正在重置的 QP | 暂停信箱：跑着的等它跑完，新来的停在入口，停在故障恢复里的也会应答暂停，换完再放行（5.6） |
 | 两边的传输计数从同一个起点数 | 互相等不到，或把上一片当成这一片 | 换视图和故障恢复时都清零；对上 epoch 才开始数（5.6、5.10） |
-| 对端没读完的数据不能被覆盖 | 结果算错且没有报错 | 每个槽一个“读完了”计数；写之前等它（4.2、5.4） |
+| 对端没读完的数据不能被覆盖 | 结果算错且没有报错 | 每个槽一个“读完了”计数；写之前等它（5.4、5.5） |
 | 换掉的进程、旧视图、旧连接、上一片的信号都要能认出来 | 新进程被旧证据摘掉，或 WQE 发给不存在的 QP | 四种编号各挡一类（5.10） |
 | 留下的成员两两互通 | 换一个视图，环上的邻居就变了，任何两个 rank 都可能相邻 | 健康集合算法（5.9）。“因为邻居会变所以要两两互通”是我的理解 |
-| 故障观察只是证据，不能本地改成员 | 各 rank 看法不同，成员表分叉 | kernel 和恢复线程只上报，Coordinator 等一个窗口后统一决定（4.3、5.9） |
+| 故障观察只是证据，不能本地改成员 | 各 rank 看法不同，成员表分叉 | kernel 和恢复线程只上报，Coordinator 等一个窗口后统一决定（5.9） |
 
 **二、Mooncake 的实现选择（可以换）**
 
@@ -297,6 +323,7 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 6. **只有 `all_reduce` 走这条路径**，其他 GPU 集合通信仍是 legacy；IBGDA 路由默认关；只支持 CUDA 加 mlx5。
 7. **建组被拒不报错。** Communicator 静默退化成只有自己的本地模式（`mooncake_communicator.cpp:792-805`）。
 8. **`joinGroup` 失败后这个 Communicator 就废了**，模式停在 Quiescing，只能销毁重建。
+10. **`joinGroup` 不排空 IBGDA kernel。** `drainTasks()` 只排空 legacy 的 Worker 和 P2PProxy（`src/mooncake_communicator.cpp:1732-1738`）。
 9. **回执超时不回滚。** 视图已经推出去，20 秒内没回执的 rank 被判 Offline，变更照样提交。这和提案准入超时是两回事：提案在队列里等了 20 秒仍不满足条件（比如目标还没 join），结果是拒绝，什么都不改。
 10. **创始成员缺一个，其他人等满 300 秒。** 建组时所有创始成员在注册之前就算 Active。
 11. **`unregisterGroup` 不通知其他成员**（`coordinator.cpp:469-472`）；Agent 正常退出也不改任何组的成员状态（`:332-334`）。
@@ -304,9 +331,9 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 
 **这一章哪些核实过，哪些没有**
 
-- IBGDA 路径（4.2、4.3、5.4–5.6）是这次对着上游 `3c1cfbf6` 的源码读出来的，读过的文件：`device_collective.cpp`、`device_collective_kernel.cuh`、`device_collective_recovery.cpp`、`transfer_service.cpp`、`transfer_lane.cuh`、`transfer_types.cuh`、`rdma_route.cpp`、`rdma_route.cuh`、`ring_all_reduce.cu`、`ring_all_reduce.cpp`、`simple_types.cuh`、`simple_primitives.cuh`、`simple_resources.cpp`、`payload_writer.cuh`，以及 `mooncake_communicator.cpp`、`coordinator.cpp` 里相关的段落。**一行都没有跑过**：手头没有 CUDA 加 mlx5 的环境。
+- IBGDA 路径（4.3、5.4–5.6、5.9 里的停顿时间）是这次对着上游 `3c1cfbf6` 的源码读出来的，读过的文件：`device_collective.cpp`、`device_collective_kernel.cuh`、`device_collective_recovery.cpp`、`transfer_service.cpp`、`transfer_lane.cuh`、`transfer_types.cuh`、`rdma_route.cpp`、`rdma_route.cuh`、`ring_all_reduce.cu`、`ring_all_reduce.cpp`、`simple_types.cuh`、`simple_primitives.cuh`、`simple_resources.cpp`、`payload_writer.cuh`，以及 `mooncake_communicator.cpp`、`coordinator.cpp` 里相关的段落。**一行都没有跑过**：手头没有 CUDA 加 mlx5 的环境。
 - 没有读的：Tree、oneshot、twoshot 三种算法，LL 协议，P2P 和主机代理两条路由，StrongStream 的实现（只读了头文件注释），IBGDA 在 Transfer Engine 里的实现（只看了接口）。
 - 图里的行号是用 grep 从源码取的函数起止行。图里的 epoch 数字（7、8、9）是举例，不是实测。
-- 4.3 里“kernel 停多久”是按常量（超时 10 s、对账窗口 30 s、心跳超时 30 s）和 Coordinator 挂起答复的代码推的，没有计时。
+- 5.9 里“kernel 停多久”是按常量（超时 10 s、对账窗口 30 s、心跳超时 30 s）和 Coordinator 挂起答复的代码推的，没有计时。
 - 控制面（5.7–5.9、5.11）沿用之前的核实结果：函数起止行用 grep 取过；裁决算法的例子是按 `extendHealthySet()` 手算的；“一个组出故障影响另一个组”的例子没有跑过；加入流程的 epoch 和两个 world 实验的输出一致。
 - 实验用的是 Mooncake-hip 分支（`pg-hip-rdma`，`11756277`），跑在 AMD GPU 上，数据面是 legacy。这个分支里也有 `device_comm/` 目录，但 new 后端的编译开关同样只认 `USE_CUDA`，所以在 AMD GPU 上 IBGDA 这条路径目前编不进去。它和上游 `3c1cfbf6` 在控制面上还有一处不同：`coordinator.cpp` 的 `resolveGroupId()` 允许已分配但未激活的旧座位以扩展方式重新注册，上游这一版只接受注册者落在新增后缀里（`coordinator.cpp:1861-1866`）。

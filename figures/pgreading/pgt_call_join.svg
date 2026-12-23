@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1570" height="1500" viewBox="0 0 1570 1500" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">加入方：join_group 一层层调到哪</title>
+<desc id="desc">每个框画在被调用的那一层上，框里是函数名。实线是调用，虚线是返回。时间从上往下。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1570" height="1500" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">加入方：join_group 一层层调到哪</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">每个框画在被调用的那一层上，框里是函数名。实线是调用，虚线是返回。时间从上往下。</text>
+<rect x="20.0" y="108" width="200.0" height="30" rx="8" fill="#eff6ff"/>
+<text x="120.0" y="129" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">框架</text>
+<rect x="230.0" y="108" width="410.0" height="30" rx="8" fill="#ecfdf5"/>
+<text x="435.0" y="129" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">PG 的 torch 接入层</text>
+<rect x="650.0" y="108" width="410.0" height="30" rx="8" fill="#f5f3ff"/>
+<text x="855.0" y="129" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="bold">PG 核心</text>
+<rect x="1070.0" y="108" width="200.0" height="30" rx="8" fill="#f9fafb"/>
+<text x="1170.0" y="129" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">通信库</text>
+<rect x="1295.0" y="108" width="250.0" height="30" rx="8" fill="#fffbeb"/>
+<text x="1420.0" y="129" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">rank 0 进程</text>
+<rect x="20.0" y="148" width="200" height="54" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="120.0" y="170.0" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">SGLang</text>
+<text x="120.0" y="189.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">model_runner.py、elastic_ep.py</text>
+<path d="M120 202 L120 1466" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="230.0" y="148" width="200" height="54" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="330.0" y="170.0" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">mooncake.pg</text>
+<text x="330.0" y="189.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">pg.py + pg_py.cpp（pybind）</text>
+<path d="M330 202 L330 1466" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="440.0" y="148" width="200" height="54" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="540.0" y="170.0" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">MooncakeBackend</text>
+<text x="540.0" y="189.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">torch 后端 + C 接口</text>
+<path d="M540 202 L540 1466" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="650.0" y="148" width="200" height="54" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="750.0" y="170.0" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">MooncakeCommunicator</text>
+<text x="750.0" y="189.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">mooncake_communicator.cpp</text>
+<path d="M750 202 L750 1466" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="860.0" y="148" width="200" height="54" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="960.0" y="170.0" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">AgentHost</text>
+<text x="960.0" y="189.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">agent_host.cpp、agent.cpp</text>
+<path d="M960 202 L960 1466" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="1070.0" y="148" width="200" height="54" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1170.0" y="170.0" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">数据面</text>
+<text x="1170.0" y="189.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">Worker、P2PProxy、TE</text>
+<path d="M1170 202 L1170 1466" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="1295.0" y="148" width="250" height="54" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1420.0" y="170.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator</text>
+<text x="1420.0" y="189.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">coordinator_host.cpp、coordinator.cpp</text>
+<path d="M1420 202 L1420 1466" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M1282.5 100 L1282.5 1466" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="1274.5" y="1486" font-size="13" fill="#6b7280" text-anchor="end" font-weight="normal">加入方进程</text>
+<text x="1290.5" y="1486" font-size="13" fill="#d97706" text-anchor="start" font-weight="normal">跨进程：coro_rpc</text>
+<rect x="20.0" y="240.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="120.0" y="262.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">join_process_groups()</text>
+<text x="120.0" y="282.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">加入方启动时调用</text>
+<rect x="230.0" y="326.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="330.0" y="348.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">join_group(pg)</text>
+<text x="330.0" y="368.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">pybind 到 joinGroup</text>
+<polygon points="230.0,354.0 219.0,359.0 219.0,349.0" fill="#2563eb"/>
+<path d="M120.0 354.0 L222.0 354.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="440.0" y="412.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="540.0" y="434.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">joinGroup()</text>
+<text x="540.0" y="454.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">经 C 接口转给核心</text>
+<polygon points="440.0,440.0 429.0,445.0 429.0,435.0" fill="#059669"/>
+<path d="M330.0 440.0 L432.0 440.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="650.0" y="498.0" width="200" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="750.0" y="520.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">joinGroup()</text>
+<text x="750.0" y="540.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">置 Quiescing，拒绝新操作</text>
+<polygon points="650.0,526.0 639.0,531.0 639.0,521.0" fill="#059669"/>
+<path d="M540.0 526.0 L642.0 526.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1070.0" y="584.0" width="200" height="56" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1170.0" y="606.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">drainTasks()</text>
+<text x="1170.0" y="626.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">排空 P2PProxy 和 Worker</text>
+<polygon points="1070.0,612.0 1059.0,617.0 1059.0,607.0" fill="#7c3aed"/>
+<path d="M750.0 612.0 L1062.0 612.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860.0" y="670.0" width="200" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="960.0" y="692.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">publishLocalEndpoint()</text>
+<text x="960.0" y="712.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">只在原位接回时</text>
+<polygon points="860.0,698.0 849.0,703.0 849.0,693.0" fill="#7c3aed"/>
+<path d="M750.0 698.0 L852.0 698.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1295.0" y="670.0" width="250" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1420.0" y="692.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">handlePublishEndpoint()</text>
+<text x="1420.0" y="712.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">存端点，epoch++，推视图</text>
+<polygon points="1295.0,698.0 1284.0,703.0 1284.0,693.0" fill="#7c3aed"/>
+<path d="M1060.0 698.0 L1287.0 698.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860.0" y="756.0" width="200" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="960.0" y="778.0" font-size="12" fill="#7c3aed" text-anchor="middle" font-weight="bold">confirmReadyForActivation()</text>
+<text x="960.0" y="798.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">同步 RPC</text>
+<polygon points="860.0,784.0 849.0,789.0 849.0,779.0" fill="#7c3aed"/>
+<path d="M750.0 784.0 L852.0 784.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1295.0" y="756.0" width="250" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1420.0" y="778.0" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">handleConfirmReadyForActivation()</text>
+<text x="1420.0" y="798.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Inactive → AwaitingActivation，推视图</text>
+<polygon points="1295.0,784.0 1284.0,789.0 1284.0,779.0" fill="#7c3aed"/>
+<path d="M1060.0 784.0 L1287.0 784.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860.0" y="842.0" width="200" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="960.0" y="864.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">waitUntilRankActive()</text>
+<text x="960.0" y="884.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">挂一个 promise，最多等 300 s</text>
+<polygon points="860.0,870.0 849.0,875.0 849.0,865.0" fill="#7c3aed"/>
+<path d="M750.0 870.0 L852.0 870.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1295.0" y="919.0" width="250" height="74" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1420.0" y="940.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">tryAdmitPendingProposals()</text>
+<text x="1420.0" y="960.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">幸存者的提案到了（见另一张图）</text>
+<text x="1420.0" y="980.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">加入方标 Active，建 barrier</text>
+<rect x="860.0" y="1024.0" width="200" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="960.0" y="1046.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">postViewUpdate()</text>
+<text x="960.0" y="1066.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">applyGroupView</text>
+<polygon points="1060.0,1052.0 1071.0,1047.0 1071.0,1057.0" fill="#d97706"/>
+<path d="M1420.0 1052.0 L1068.0 1052.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1240.0" y="1044" font-size="12" fill="#d97706" text-anchor="middle" font-weight="normal">onViewUpdate：新视图</text>
+<rect x="650.0" y="1110.0" width="200" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="750.0" y="1132.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">applyGroupState()</text>
+<text x="750.0" y="1152.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Quiescing → Normal</text>
+<polygon points="850.0,1138.0 861.0,1133.0 861.0,1143.0" fill="#7c3aed"/>
+<path d="M960.0 1138.0 L858.0 1138.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1070.0" y="1196.0" width="200" height="56" rx="12" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1170.0" y="1218.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">TransferGroupMeta</text>
+<text x="1170.0" y="1238.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">activeRanks 里有自己了</text>
+<polygon points="1070.0,1224.0 1059.0,1229.0 1059.0,1219.0" fill="#7c3aed"/>
+<path d="M750.0 1224.0 L1062.0 1224.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="860.0" y="1282.0" width="200" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="960.0" y="1304.5" font-size="13" fill="#7c3aed" text-anchor="middle" font-weight="bold">NotifyRanksActivated</text>
+<text x="960.0" y="1324.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">兑现 promise，再回 ACK</text>
+<polygon points="1420.0,1310.0 1409.0,1315.0 1409.0,1305.0" fill="#7c3aed"/>
+<path d="M1060.0 1310.0 L1412.0 1310.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="1240.0" y="1302" font-size="12" fill="#7c3aed" text-anchor="middle" font-weight="normal">ViewUpdateAck</text>
+<polygon points="120.0,1366.0 131.0,1361.0 131.0,1371.0" fill="#6b7280"/>
+<path d="M960.0 1366.0 L128.0 1366.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="540.0" y="1358" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">waitUntilRankActive 返回，joinGroup 逐层返回</text>
+<rect x="20.0" y="1398.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="120.0" y="1420.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">_refresh_ep_members()</text>
+<text x="120.0" y="1440.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">刷新 EP 成员</text>
+</svg>

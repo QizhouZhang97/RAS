@@ -16,7 +16,7 @@
 
 算法：默认值是 auto，即不超过 512 KiB 且组里每一对 rank 都走得了 P2P 时用 oneshot，否则用 Ring（`src/control_plane/coordinator.cpp:1625-1640`）。IBGDA 的前提是对端走不了 P2P，所以这条路径上默认就是 Ring。可以用 `MOONCAKE_PG_COLLECTIVE_ALGORITHM=tree` 换成 Tree，这个环境变量只有 rank 0（Coordinator 所在的进程）读。oneshot 和 twoshot 依赖 P2P，跨机用不了。本文只讲 Ring。
 
-图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）生成；`figures/survey/` 里的 `ep_pg_rejoin.svg` 复用自 [EP 调研](ep_fault_tolerance_elastic_ep_survey.md)。
+图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）、`mooncake_pg_call_figs.py`（`pgt_call_*`）生成。
 
 ## 1. PG 是什么
 
@@ -86,11 +86,21 @@ kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时�
 
 ### 4.4 加入
 
-扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 还导出 `recover_ranks`，两者都调 C++ 的 `activateRanks`）。图里由 rank 0 提议只是举例：Coordinator 对提议者只检查会话有效，任何 rank 都可以提（`src/control_plane/coordinator.cpp:1277-1285`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
+扩容、替换故障进程、原位接回，走的是同一条流程。分两步，由两方分别发起：加入方调 `join_group`，现有成员调 `activate_ranks`（Python 还导出 `recover_ranks`，两者都调 C++ 的 `activateRanks`）。Coordinator 对提议者只检查会话有效，任何在岗 rank 都可以提（`src/control_plane/coordinator.cpp:1277-1285`）。两个调用可以并发发起：激活的条件是目标已声明就绪，不是 `join_group` 已返回（它要等激活完成才返回），激活提案先到会在 Coordinator 里排队。
 
-![接回 rank 3：新进程顶替原来的 rank 3，各个角色做了什么](figures/survey/ep_pg_rejoin.svg)
+下面两张图按层画出两个调用各自一路调到哪：从 SGLang，经 `mooncake.pg` 和 torch 后端，到 `MooncakeCommunicator` 和 `AgentHost`，再跨进程到 Coordinator。每个框画在被调用的那一层上。
 
-这张图复用自 EP 调研，画的是控制面。图里 `join_group` 的 `drainTasks()` 排空的是 legacy 的 Worker 和 P2PProxy（`src/mooncake_communicator.cpp:1732-1738`）；`joinGroup` 里没有针对 IBGDA kernel 的排空步骤。
+![加入方：join_group 一层层调到哪](figures/pgreading/pgt_call_join.svg)
+
+![幸存者：recover_ranks 一层层调到哪](figures/pgreading/pgt_call_recover.svg)
+
+读图时注意三点：
+
+- **`recover_ranks` 到了核心层就是 `activateRanks`。** Python 的 `recover_ranks` 和 `activate_ranks` 在 `pg_py.cpp` 里都调 `MooncakeBackend::activateRanks`。
+- **两张图在 Coordinator 那一列接上。** 加入方图里的 `tryAdmitPendingProposals` 就是幸存者图里 `handleProposeViewUpdate` 触发的那一次；它推出的新视图同时发给两边，两边各自走 `postViewUpdate → applyGroupState`。
+- **SGLang 里每个幸存的 rank 都走一遍第二张图。** 第一个提案真正改成员，其余的发现目标已在岗，立即拿到 `Applied`。
+
+`join_group` 的 `drainTasks()` 排空的是 legacy 的 Worker 和 P2PProxy（`src/mooncake_communicator.cpp:1732-1738`）；`joinGroup` 里没有针对 IBGDA kernel 的排空步骤。
 
 三种情形只在开头不同：
 

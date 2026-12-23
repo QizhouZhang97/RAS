@@ -20,7 +20,7 @@
 <path d="M40 187 L1432 187" fill="none" stroke="#d1d5db" stroke-width="1.2"/>
 <text x="40" y="220" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">mori-pg</text>
 <rect x="170" y="196" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-<text x="180" y="217" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Coordinator、Agent、Backend 注册</text>
+<text x="180" y="217" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Coordinator、Agent、MoriBackend 注册</text>
 <text x="180" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">没有；照 Mooncake PG 写</text>
 <rect x="448" y="202" width="24" height="20" rx="5" fill="#dc2626"/>
 <text x="460" y="217" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>

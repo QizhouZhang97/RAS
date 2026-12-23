@@ -28,7 +28,7 @@
 <path d="M236.0 270.0 L236.0 250.0 L553.0 250.0 L553.0 258.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <text x="394" y="243" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">启动 RAS，登记 peer 端点（要补）</text>
 <rect x="218" y="396" width="402" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="338" y="419" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Backend</text>
+<text x="338" y="419" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">MoriBackend</text>
 <text x="338" y="441" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用，每组一个</text>
 <text x="338" y="463" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">主机名单和 epoch；包住 ccoComm</text>
 <rect x="464" y="404" width="150" height="60" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
@@ -36,7 +36,7 @@
 <text x="539.0" y="450.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Communicator，0 到多个</text>
 <polygon points="240.0,392.0 235.0,381.0 245.0,381.0" fill="#2563eb"/>
 <path d="M240.0 344.0 L240.0 384.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="252" y="370" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">GroupView：Backend 带着 ccoComm 一起换，换完回 ACK</text>
+<text x="252" y="370" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">GroupView：MoriBackend 带着 ccoComm 一起换，换完回 ACK</text>
 <rect x="90" y="396" width="118" height="298" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="149.0" y="518.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">恢复线程</text>
 <text x="149.0" y="540.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">收三处故障</text>
@@ -105,7 +105,7 @@
 <path d="M1174.0 270.0 L1174.0 250.0 L857.0 250.0 L857.0 258.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <text x="1016" y="243" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">启动 RAS，登记 peer 端点（要补）</text>
 <rect x="790" y="396" width="402" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1072" y="419" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Backend</text>
+<text x="1072" y="419" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">MoriBackend</text>
 <text x="1072" y="441" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用，每组一个</text>
 <text x="1072" y="463" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">主机名单和 epoch；包住 ccoComm</text>
 <rect x="796" y="404" width="150" height="60" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
@@ -113,7 +113,7 @@
 <text x="871.0" y="450.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Communicator，0 到多个</text>
 <polygon points="1170.0,392.0 1165.0,381.0 1175.0,381.0" fill="#2563eb"/>
 <path d="M1170.0 344.0 L1170.0 384.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1158" y="370" font-size="14" fill="#2563eb" text-anchor="end" font-weight="normal">GroupView：Backend 带着 ccoComm 一起换，换完回 ACK</text>
+<text x="1158" y="370" font-size="14" fill="#2563eb" text-anchor="end" font-weight="normal">GroupView：MoriBackend 带着 ccoComm 一起换，换完回 ACK</text>
 <rect x="1202" y="396" width="118" height="298" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1261.0" y="518.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">恢复线程</text>
 <text x="1261.0" y="540.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">收三处故障</text>
@@ -214,9 +214,9 @@
 <text x="580" y="974" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">现在只跟着 IOEngine 建链；补不靠引擎的 peer 登记</text>
 <text x="1130" y="974" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="normal">现有，要补 peer 登记</text>
 <rect x="40" y="986" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
-<text x="56" y="1005" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Backend</text>
+<text x="56" y="1005" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">MoriBackend</text>
 <text x="220" y="1005" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeBackend：包一个 Communicator</text>
-<text x="580" y="1005" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">照着写；包住 ccoComm；CPU 组没有它，名单放 Backend</text>
+<text x="580" y="1005" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">照着写；包住 ccoComm；CPU 组没有它，名单放 MoriBackend</text>
 <text x="1130" y="1005" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写，薄薄一层</text>
 <rect x="40" y="1017" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1036" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">Communicator</text>

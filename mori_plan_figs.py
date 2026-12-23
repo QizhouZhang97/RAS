@@ -87,12 +87,12 @@ def fig_components():
         text(354, 243, "启动 RAS，登记 peer 端点（要补）", size=14, fill=PURPLE, anchor="middle")
         # the Backend wraps its ccoComms, as MooncakeBackend wraps MooncakeCommunicator: the view enters once
         f.rect(X(178, 402), 396, 402, 76, stroke=BLUE, fill=SOFT[BLUE])
-        f.text(X(298), 419, "Backend", size=18, fill=BLUE, anchor="middle", bold=True)
+        f.text(X(298), 419, "MoriBackend", size=18, fill=BLUE, anchor="middle", bold=True)
         f.text(X(298), 441, "接 PyTorch 调用，每组一个", size=14, anchor="middle")
         f.text(X(298), 463, "主机名单和 epoch；包住 ccoComm", size=14, anchor="middle")
         box(424, 404, 150, 60, "ccoComm", ["Communicator，0 到多个"], color=GREEN, fill=SOFT[GREEN], head_size=16, line_size=12)
         arrow([(200, 344), (200, 392)], BLUE)
-        text(212, 370, "GroupView：Backend 带着 ccoComm 一起换，换完回 ACK", size=14, fill=BLUE)
+        text(212, 370, "GroupView：MoriBackend 带着 ccoComm 一起换，换完回 ACK", size=14, fill=BLUE)
         # the recovery thread is control plane: a column of its own beside the data stack, under the Agent
         box(50, 396, 118, 298, "恢复线程", ["收三处故障", "报给 Agent", "不改成员"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
         arrow([(109, 396), (109, 348)], RED)
@@ -138,7 +138,7 @@ def fig_components():
         ("Agent", "AgentHost + 状态机", "照着写；加停发请求和回执；启动 RAS 并登记 peer", "新写", BLUE),
         ("LinkManager", "经 Transfer Engine 写对端的签到表", "RAS 快照按 uuid 对到座位，再加 PG、CCO 的试通结果", "新写一层，底下用 RAS", PURPLE),
         ("MORI RAS", "没有对应模块", "现在只跟着 IOEngine 建链；补不靠引擎的 peer 登记", "现有，要补 peer 登记", PURPLE),
-        ("Backend", "MooncakeBackend：包一个 Communicator", "照着写；包住 ccoComm；CPU 组没有它，名单放 Backend", "新写，薄薄一层", BLUE),
+        ("MoriBackend", "MooncakeBackend：包一个 Communicator", "照着写；包住 ccoComm；CPU 组没有它，名单放 MoriBackend", "新写，薄薄一层", BLUE),
         ("Communicator", "MooncakeCommunicator", "ccoComm：窗口、LSA 已有；补 active_ranks、epoch、换视图", "现有，要改", GREEN),
         ("ccoDevComm", "并在 Communicator 里", "QP 在这里，一个 comm 可有多个；要登记到 comm 上才能换表", "现有，要改", GREEN),
         ("恢复线程", "只接 all_reduce kernel 的故障", "接 PG、MORI-IO、EP 三处的故障", "新写", BLUE),
@@ -159,8 +159,8 @@ def fig_pg_runtime():
     f = Fig("mp_pg_runtime", 1080, 616, "mori-pg 内部：谁传张量，谁做裁决？",
             "以 all_reduce 为例，根 rank 负责计算，Coordinator 只收回执、裁决本轮成败。两者是不同的线程。")
     path_legend(f)
-    component(f, 32, 118, 270, 108, BLUE, "Backend · 每组一个",
-              "mori / mori-cpu", "主机侧的 epoch 和名单")
+    component(f, 32, 118, 270, 108, BLUE, "MoriBackend",
+              "每组一个：mori / mori-cpu", "主机侧的 epoch 和名单")
     component(f, 424, 118, 242, 108, BLUE, "Agent · 每进程一个", "维护独立控制通道")
     component(f, 794, 118, 254, 108, ORANGE, "Coordinator", "每个 world 的 rank 0")
     for left, right, request, response in (
@@ -291,7 +291,7 @@ def fig_work():
     N, E = BLUE, GREEN  # N: 现在没有，新写；E: 现有，要改
     ROWS = [
         ("mori-pg", [
-            [("Coordinator、Agent、Backend 注册", "没有；照 Mooncake PG 写", "大", N),
+            [("Coordinator、Agent、MoriBackend 注册", "没有；照 Mooncake PG 写", "大", N),
              ("集合通信：主机 TCP，根归约", "没有", "大", N)],
             [("点对点：配对、确认", "传输和围栏用 MORI-IO 现成的", "中", N),
              ("停发、换视图、收 ACK", "没有", "中", N)],
@@ -776,8 +776,8 @@ def fig_join():
     f = Fig("mp_join", je.W, 1882, "例子：rank 3 加入正在跑的组 {0, 1, 2}",
             "和阅读笔记 4.4 是同一个例子：每个 rank 出 rank + 1，加入前 all_reduce = 6，加入后 = 10。容量 4，座位 3 空着。")
     tag_legend(f, 1390)
-    heads = [("SGLang", "elastic_ep.py"), ("PG + CCO", "Backend、ccoComm"), ("Agent", "每进程一个"), ("Coordinator", "成员的唯一裁决者"),
-             ("Agent", "每进程一个"), ("PG + CCO", "Backend、ccoComm"), ("SGLang", "调度器、model_runner")]
+    heads = [("SGLang", "elastic_ep.py"), ("PG + CCO", "MoriBackend、ccoComm"), ("Agent", "每进程一个"), ("Coordinator", "成员的唯一裁决者"),
+             ("Agent", "每进程一个"), ("PG + CCO", "MoriBackend、ccoComm"), ("SGLang", "调度器、model_runner")]
     for a, b, name, c in ((S3, A3, "rank 3 的进程（新启动）", BLUE), (CO, CO, "在 rank 0 的进程里", ORANGE),
                           (A0, S0, "rank 0、1、2 的进程（三个都一样）", GREEN)):
         x0, x1 = L[a] - je.bw(a) / 2, L[b] + je.bw(b) / 2
@@ -792,7 +792,7 @@ def fig_join():
     je.phase(f, 316, "一、rank 3 启动、登记、连好：组里多了一个名字，但还不参加通信")
     y = 394
     step(f, S3, y, "① init_process_group", ["rank=3，is_extension=True"])
-    step(f, C3, y, "建 Backend 和 ccoComm", ["都按容量 4 建"])
+    step(f, C3, y, "建 MoriBackend、ccoComm", ["都按容量 4 建"])
     step(f, A3, y, "registerAgent", ["我是 rank 3"])
     step(f, CO, y, "分配 rank_epoch", ["rank 3：Offline → Synced"])
     step(f, A0, y, "onPeerJoined", ["开始探测 rank 3"])

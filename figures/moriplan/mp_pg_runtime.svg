@@ -12,8 +12,8 @@
 <path d="M896.0 40.0 L936.0 40.0" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="7 5"/>
 <text x="954" y="46" font-size="17" fill="#1f2937" text-anchor="start" font-weight="normal">控制消息</text>
 <rect x="32" y="118" width="270" height="108" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="167.0" y="154.0" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="bold">Backend · 每组一个</text>
-<text x="167.0" y="181.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">mori / mori-cpu</text>
+<text x="167.0" y="154.0" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="bold">MoriBackend</text>
+<text x="167.0" y="181.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">每组一个：mori / mori-cpu</text>
 <text x="167.0" y="208.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="normal">主机侧的 epoch 和名单</text>
 <rect x="424" y="118" width="242" height="108" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="545.0" y="167.5" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent · 每进程一个</text>

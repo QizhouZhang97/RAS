@@ -16,10 +16,10 @@
 
 **边界：** 容量固定，超出要重建；跨节点按“同编号的一组卡”增减（见 3.3）；rank 0 不能缩掉，也不能单独替换，它那一组也要保留（见 2.4）；弹性只做 EP v2 的 hip 后端（见 3.1）。
 
-![每个进程里的 Coordinator、Agent、LinkManager、Backend，以及由 MORI RAS、MORI-IO、CCO、EP 承担的部分](figures/moriplan/mp_components.svg)
+![每个进程里的 Coordinator、Agent、LinkManager、MoriBackend，以及由 MORI RAS、MORI-IO、CCO、EP 承担的部分](figures/moriplan/mp_components.svg)
 
 - **Coordinator：** 只有它能改成员；每一步的放行也由它发（B.1、C.1），所以它在 forward 的路径上。
-- **Backend 包住 `ccoComm`，** 和 MooncakeBackend 包 Communicator 一样。视图只从 Backend 一处进，它带着名下的 `ccoComm` 一起换，换完回 ACK。一个 Backend 可以包 0 到多个：CPU 组没有，名单就放在 Backend 里。
+- **MoriBackend 包住 `ccoComm`，** 和 MooncakeBackend 包 Communicator 一样。视图只从 MoriBackend 一处进，它带着名下的 `ccoComm` 一起换，换完回 ACK。一个 MoriBackend 可以包 0 到多个：CPU 组没有，名单就放在 MoriBackend 里。
 - **Communicator 就是 `ccoComm`**（`include/mori/cco/cco.hpp:931`），不另写。QP 在它名下的 `ccoDevComm` 里（`cco.hpp:423`），现在 comm 找不到自己的 DevComm，要加登记表（3.1）。
 - **LinkManager 是新写的，** 和 RAS 里的同名类（`src/ras/link.hpp:84`）不是一个。它读 RAS 快照，按 uuid 对到座位，再加 PG、CCO 的试通结果。
 - **RAS 要改：** 现在只在 IOEngine 登记对端时建链（`src/io/engine.cpp:509`）。默认不编译、不启用；没开时 mori-pg 启动就报错。
@@ -83,10 +83,10 @@
 
 ## 3. CCO 和 EP
 
-`ccoComm` 对应 Mooncake 的 Communicator：Agent 把 `GroupView` 交给 Backend，Backend 让它换表、屏蔽、清计数，再回 ACK。EP 建在它上面，成员从它读，不单独收视图。
+`ccoComm` 对应 Mooncake 的 Communicator：Agent 把 `GroupView` 交给 MoriBackend，MoriBackend 让它换表、屏蔽、清计数，再回 ACK。EP 建在它上面，成员从它读，不单独收视图。
 
 - **登记是两层：** 一个组可能有多个 `ccoComm`，一个 `ccoComm` 可能有多个 `ccoDevComm`。全部换完才回 ACK。
-- **CCO 不依赖 mori-pg。** CCO 只提供“换视图”的函数，由 Backend 来调；不用 PG 的 vLLM 可以自己调。
+- **CCO 不依赖 mori-pg。** CCO 只提供“换视图”的函数，由 MoriBackend 来调；不用 PG 的 vLLM 可以自己调。
 
 ### 3.1 从全员一起做，改成对单个 peer 做
 
@@ -316,7 +316,7 @@ v2 / v2_ll 走 RAIL：跨节点的 QP 只连本地编号相同的卡（`cco_init
 |---|---|
 | `MoriBackendOptions(active_ranks, is_extension, max_group_size, …)` | 同时提供 `world_id`、稳定的 `group_key` 和初始成员 `initial_ranks`。`active_ranks` 是 PG 写入的连续 `int32` 镜像，1 表示在岗，框架只能读，改了也不会触发变更 |
 | `mori.pg.get_view(pg)`、`get_active_ranks(pg)`、`get_current_epoch(pg)` | `get_view` 一次返回已提交的成员、`rank_epoch`、版本和放行状态。后两者是单项查询，不能用两次独立查询拼一致快照 |
-| `mori.pg.attach_comm(pg, comm)`、`detach_comm(pg, comm)` | 新增。把 `ccoComm` 登记到 Backend 上，之后由 Backend 带着它换视图；没换完不回 ACK |
+| `mori.pg.attach_comm(pg, comm)`、`detach_comm(pg, comm)` | 新增。把 `ccoComm` 登记到 MoriBackend 上，之后由 MoriBackend 带着它换视图；没换完不回 ACK |
 | `mori.pg.get_peer_state(pg, ranks)` | 区分登记、就绪、在岗、隔离和已退出。就绪不等于在岗；本地 mask 清零也不证明对端已退出 |
 | `mori.pg.join_group(pg)`、`activate_ranks(pg, ranks)`、`deactivate_ranks(pg, ranks)` | `join_group` 声明就绪；另两个保留 Mooncake 的名字，但只是向 Coordinator 提请求。由它检查、补齐后发起，也可能拒绝。实际改了谁以新视图为准，可能比 `ranks` 多。`join_group` 等 ACK 收齐才返回。`ranks` 用组内编号 |
 | `mori.pg.recover_ranks(pg, ranks)` | 兼容 SGLang 的接回入口，同样只是请求，与 `activate_ranks` 共用接纳协议。替换时必须校验新的 `rank_epoch` 和旧写隔离证明 |

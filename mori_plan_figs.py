@@ -50,9 +50,25 @@ def component(f, x, y, w, h, color, title, *lines):
 
 def fig_components():
     f = Fig("mp_components", 1410, 1250, "每个进程里有什么，哪些由 MORI 现有模块来做",
-            "结构照 Mooncake PG（阅读笔记第 2 章）。每个进程都一样，只有 rank 0 多一个 Coordinator。")
+            "结构照 Mooncake PG（阅读笔记第 2 章）。每个进程都一样，只有 rank 0 多一个 Coordinator；rank 1 左右翻过来画，对端的模块正好相对。")
     PW = 600
     for i, x in enumerate((40, 770)):
+        flip = i == 1  # rank 1 is drawn mirrored, so RAS faces RAS and ccoDevComm faces ccoDevComm
+
+        def X(a, w=0):
+            return x + PW - a - w if flip else x + a
+
+        def box(a, y, w, h, *args, **kw):
+            f.box(X(a, w), y, w, h, *args, **kw)
+
+        def arrow(pts, *args, **kw):
+            f.arrow([(X(a), y) for a, y in pts], *args, **kw)
+
+        def text(a, y, t, anchor="start", **kw):
+            if flip:
+                anchor = {"start": "end", "end": "start"}.get(anchor, anchor)
+            f.text(X(a), y, t, anchor=anchor, **kw)
+
         f.rect(x, 108, PW, 644, fill="#f9fafb")
         f.text(x + 20, 138, f"rank {i} 进程", size=19, bold=True)
         if i == 0:
@@ -62,46 +78,47 @@ def fig_components():
         else:
             f.text(x + PW - 20, 138, "没有 Coordinator", size=15, fill=MUTED, anchor="end")
         # control plane: Agent <- LinkManager <- RAS; the Agent also tells RAS who the peers are
-        f.box(x + 50, 270, 170, 74, "Agent", ["注册、心跳、上报"], color=BLUE, fill=SOFT[BLUE])
-        f.box(x + 250, 270, 164, 74, "LinkManager", ["按 uuid 对到座位"], color=BLUE, fill=SOFT[BLUE], line_size=14)
-        f.box(x + 446, 270, 134, 74, "MORI RAS", ["进程间 TCP 心跳"], color=PURPLE, fill=SOFT[PURPLE], line_size=14)
-        f.arrow([(x + 250, 307), (x + 224, 307)], BLUE)
-        f.arrow([(x + 446, 307), (x + 418, 307)], PURPLE)
-        f.arrow([(x + 196, 270), (x + 196, 250), (x + 513, 250), (x + 513, 266)], PURPLE, dash=True)
-        f.text(x + 354, 243, "启动 RAS，登记 peer 端点（要补）", size=14, fill=PURPLE, anchor="middle")
+        box(50, 270, 170, 74, "Agent", ["注册、心跳、上报"], color=BLUE, fill=SOFT[BLUE])
+        box(250, 270, 164, 74, "LinkManager", ["按 uuid 对到座位"], color=BLUE, fill=SOFT[BLUE], line_size=14)
+        box(446, 270, 134, 74, "MORI RAS", ["进程间 TCP 心跳"], color=PURPLE, fill=SOFT[PURPLE], line_size=14)
+        arrow([(250, 307), (224, 307)], BLUE)
+        arrow([(446, 307), (418, 307)], PURPLE)
+        arrow([(196, 270), (196, 250), (513, 250), (513, 266)], PURPLE, dash=True)
+        text(354, 243, "启动 RAS，登记 peer 端点（要补）", size=14, fill=PURPLE, anchor="middle")
         # the view has two holders per group: the Backend and every ccoComm attached to it
-        f.box(x + 178, 396, 258, 76, "Backend", ["接 PyTorch 调用，每组一个", "主机侧的名单和 epoch"], color=BLUE, fill=SOFT[BLUE], line_size=14)
-        f.box(x + 446, 396, 134, 76, "ccoComm", ["就是 Communicator", "视图、窗口"], color=GREEN, fill=SOFT[GREEN], line_size=13)
-        f.arrow([(x + 200, 344), (x + 200, 392)], BLUE)
-        f.arrow([(x + 200, 370), (x + 513, 370), (x + 513, 392)], BLUE)
-        f.text(x + 212, 363, "GroupView：两处都换完才回 ACK", size=14, fill=BLUE)
+        box(178, 396, 258, 76, "Backend", ["接 PyTorch 调用，每组一个", "主机侧的名单和 epoch"], color=BLUE, fill=SOFT[BLUE], line_size=14)
+        box(446, 396, 134, 76, "ccoComm", ["就是 Communicator", "视图、窗口"], color=GREEN, fill=SOFT[GREEN], line_size=13)
+        arrow([(200, 344), (200, 392)], BLUE)
+        arrow([(200, 370), (513, 370), (513, 392)], BLUE)
+        text(212, 363, "GroupView：两处都换完才回 ACK", size=14, fill=BLUE)
         # the recovery thread is control plane: a column of its own beside the data stack, under the Agent
-        f.box(x + 50, 396, 118, 298, "恢复线程", ["收三处故障", "报给 Agent", "不改成员"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
-        f.arrow([(x + 109, 396), (x + 109, 348)], RED)
+        box(50, 396, 118, 298, "恢复线程", ["收三处故障", "报给 Agent", "不改成员"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
+        arrow([(109, 396), (109, 348)], RED)
         # data plane, one column per payload: op on top, its transport below
-        cols = [(x + 178, 124, "集合通信", "根归约", BLUE, "PG 专用 TCP", "主机收发", BLUE),
-                (x + 312, 124, "点对点", "配对、确认", BLUE, "MORI-IO", "RDMA 写", PURPLE),
-                (x + 446, 134, "EP v2", "dispatch、combine", GREEN, "ccoDevComm", "QP、GDA、SDMA", GREEN)]
-        for cx, w, h1, l1, c1, h2, l2, c2 in cols:
-            f.box(cx, 510, w, 70, h1, [l1], color=c1, fill=SOFT[c1], head_size=16, line_size=14)
-            f.box(cx, 628, w, 66, h2, [l2], color=c2, fill=SOFT[c2], head_size=16, line_size=14)
-            f.arrow([(cx + w / 2, 472), (cx + w / 2, 506)], MUTED)
-            f.arrow([(cx + w / 2, 580), (cx + w / 2, 624)], c2)
-            f.line([(cx + w / 2, 694), (cx + w / 2, 722)], RED, sw=2.2)
-        f.text(x + 248, 495, "all_reduce", size=14, fill=MUTED)
-        f.text(x + 382, 495, "isend / irecv", size=14, fill=MUTED)
+        cols = [(178, 124, "集合通信", "根归约", BLUE, "PG 专用 TCP", "主机收发", BLUE),
+                (312, 124, "点对点", "配对、确认", BLUE, "MORI-IO", "RDMA 写", PURPLE),
+                (446, 134, "EP v2", "dispatch、combine", GREEN, "ccoDevComm", "QP、GDA、SDMA", GREEN)]
+        for ca, w, h1, l1, c1, h2, l2, c2 in cols:
+            box(ca, 510, w, 70, h1, [l1], color=c1, fill=SOFT[c1], head_size=16, line_size=14)
+            box(ca, 628, w, 66, h2, [l2], color=c2, fill=SOFT[c2], head_size=16, line_size=14)
+            arrow([(ca + w / 2, 472), (ca + w / 2, 506)], MUTED)
+            arrow([(ca + w / 2, 580), (ca + w / 2, 624)], c2)
+            f.line([(X(ca + w / 2), 694), (X(ca + w / 2), 722)], RED, sw=2.2)
+        text(248, 495, "all_reduce", size=14, fill=MUTED)
+        text(382, 495, "isend / irecv", size=14, fill=MUTED)
         # ccoComm has to reach the DevComms built on it: that registry does not exist yet
-        f.arrow([(x + 580, 434), (x + 591, 434), (x + 591, 606), (x + 556, 606), (x + 556, 624)], GREEN, dash=True)
-        f.text(x + 585, 599, "换表", size=14, fill=GREEN, anchor="end")
-        f.arrow([(x + 513, 722), (x + 109, 722), (x + 109, 698)], RED)
-        f.text(x + 124, 742, "超时、报错", size=14, fill=RED)
+        arrow([(580, 434), (591, 434), (591, 606), (556, 606), (556, 624)], GREEN, dash=True)
+        text(585, 599, "换表", size=14, fill=GREEN, anchor="end")
+        arrow([(513, 722), (109, 722), (109, 698)], RED)
+        text(124, 742, "超时、报错", size=14, fill=RED)
 
+    # between the processes: Agent <-> Coordinator, RAS <-> RAS, ccoDevComm <-> ccoDevComm
     f.arrow([(175, 270), (175, 224)], BLUE, both=True)
-    f.arrow([(905, 270), (905, 185), (624, 185)], BLUE, both=True)
-    f.text(920, 176, "上行：注册、心跳、链路、停发回执、ACK、每步结果", size=14, fill=BLUE)
-    f.text(920, 200, "下行：GroupView、停发请求、放行或作废", size=14, fill=BLUE)
-    for y, c, t in ((307, PURPLE, "心跳"), (661, GREEN, "数据")):
-        f.arrow([(620, y), (770, y)], c, both=True)
+    f.arrow([(1235, 270), (1235, 165), (624, 165)], BLUE, both=True)
+    f.text(800, 188, "上行：注册、心跳、链路、停发回执、ACK、每步结果", size=14, fill=BLUE)
+    f.text(800, 210, "下行：GroupView、停发请求、放行或作废", size=14, fill=BLUE)
+    for y, c, t in ((307, PURPLE, "RAS 心跳"), (661, GREEN, "EP 数据")):
+        f.arrow([(620, y), (790, y)], c, both=True)
         f.text(705, y - 10, t, size=14, fill=c, anchor="middle")
 
     for x, c, t in ((40, BLUE, "mori-pg，新写（Coordinator 也是）"), (340, PURPLE, "MORI 现成的；RAS 要补 peer 登记"),

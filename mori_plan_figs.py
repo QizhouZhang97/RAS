@@ -166,6 +166,124 @@ def fig_components():
     f.save()
 
 
+def fig_components_v2():
+    """Candidate redraw of mp_components, not referenced by the plan yet."""
+    f = Fig("mp_components_v2", 1410, 1322, "候选：每个进程里有什么（按调用路径重画）",
+            "和现在的图相比：EP 由框架直接调；ccoComm 放到它持有的连接上；Collective 由根放行；RAS 标成可选。rank 1 左右翻过来画。")
+    PW = 600
+    for i, x in enumerate((40, 770)):
+        flip = i == 1
+
+        def X(a, w=0):
+            return x + PW - a - w if flip else x + a
+
+        def box(a, y, w, h, *args, **kw):
+            f.box(X(a, w), y, w, h, *args, **kw)
+
+        def arrow(pts, *args, **kw):
+            f.arrow([(X(a), y) for a, y in pts], *args, **kw)
+
+        def text(a, y, t, anchor="start", **kw):
+            if flip:
+                anchor = {"start": "end", "end": "start"}.get(anchor, anchor)
+            f.text(X(a), y, t, anchor=anchor, **kw)
+
+        f.rect(x, 108, PW, 708, fill="#f9fafb")
+        f.text(x + 20, 138, f"rank {i} 进程", size=19, bold=True)
+        if i == 0:
+            f.box(x + 50, 150, 530, 70, "Coordinator（全局唯一）",
+                  ["成员变更：自己发起、裁决、下发 GroupView", "每一步：收齐各 rank 的结果才放行（Collective 由根放行）"],
+                  color=ORANGE, fill=SOFT[ORANGE], line_size=14)
+        else:
+            f.text(x + PW - 20, 138, "没有 Coordinator", size=15, fill=MUTED, anchor="end")
+        # control plane
+        box(50, 270, 170, 74, "Agent", ["注册、心跳、上报"], color=BLUE, fill=SOFT[BLUE])
+        box(250, 270, 164, 74, "LinkManager", ["各 rank 的试通结果"], color=BLUE, fill=SOFT[BLUE], line_size=14)
+        box(446, 270, 134, 74, "MORI RAS", ["可选：主机心跳", "第一版可先不用"], color=PURPLE, fill=WHITE, dash=True, head_size=16, line_size=13)
+        arrow([(250, 307), (224, 307)], BLUE)
+        arrow([(446, 307), (418, 307)], PURPLE, dash=True)
+        # the framework is the caller of both paths, and the other end of the per-step protocol
+        box(236, 384, 344, 50, "框架（SGLang / vLLM）", ["停发、排空、暂存输出"], color=INK, fill=WHITE, head_size=16, line_size=13)
+        arrow([(250, 384), (250, 366), (210, 366), (210, 348)], BLUE, both=True)
+        text(258, 372, "停发请求和回执、每步结果和放行", size=13, fill=BLUE)
+        arrow([(300, 434), (300, 462)], MUTED)
+        text(308, 453, "dist.*", size=14, fill=MUTED)
+        arrow([(513, 434), (513, 570)], MUTED)
+        text(521, 500, "直接调", size=14, fill=MUTED)
+        # MoriBackend: only the PG operations go through it; it keeps a registry of ccoComms for view changes
+        box(178, 466, 258, 70, "MoriBackend", ["接 PyTorch 调用，每组一个", "名单、epoch；登记的 ccoComm"], color=BLUE, fill=SOFT[BLUE], line_size=14)
+        arrow([(185, 344), (185, 462)], BLUE)
+        text(177, 440, "GroupView", size=14, fill=BLUE, anchor="end")
+        # operations
+        for oa, w, h1, l1, c1, hs in ((178, 124, "Collective", "根归约、根放行", BLUE, 16), (312, 124, "p2p", "配对、确认", BLUE, 16),
+                                      (446, 134, "dispatch/combine", "EP v2", GREEN, 14)):
+            box(oa, 574, w, 66, h1, [l1], color=c1, fill=SOFT[c1], head_size=hs, line_size=14)
+        arrow([(240, 536), (240, 570)], MUTED)
+        arrow([(374, 536), (374, 570)], MUTED)
+        # routes
+        box(178, 688, 122, 76, "主机 TCP", ["PG 自己的连接", "一直都在"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=13)
+        f.rect(X(312, 268), 688, 268, 76, stroke=GREEN, fill=SOFT[GREEN])
+        text(322, 706, "ccoComm 和它的 ccoDevComm", size=13, fill=GREEN, bold=True)
+        for ra, h1, l1 in ((320, "XGMI", "comm 的窗口"), (406, "SDMA", "comm 的队列"), (492, "RDMA", "DevComm 的 QP")):
+            box(ra, 714, 80, 44, h1, [l1], color=GREEN, fill=WHITE, head_size=14, line_size=10)
+        f.line([(X(240), 640), (X(240), 660), (X(374), 660), (X(374), 640)], BLUE, sw=2.2)
+        arrow([(240, 660), (240, 684)], BLUE)
+        arrow([(374, 660), (374, 684)], BLUE, dash=True)
+        text(248, 678, "先走这条", size=12, fill=BLUE)
+        text(382, 678, "以后", size=12, fill=BLUE)
+        arrow([(513, 640), (513, 684)], GREEN)
+        # view change reaches the ccoComm through the registry: this path does not exist yet
+        arrow([(436, 501), (441, 501), (441, 684)], BLUE, dash=True)
+        text(447, 559, "换视图", size=13, fill=BLUE)
+        # recovery thread: a watchdog beside the data plane
+        box(50, 574, 118, 190, "恢复线程", ["看门狗", "收超时、报错", "报给 Agent"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
+        arrow([(80, 574), (80, 348)], RED)
+        for da in (239, 446):
+            f.line([(X(da), 764), (X(da), 786)], RED, sw=2.2)
+        arrow([(446, 786), (109, 786), (109, 768)], RED)
+        text(124, 806, "超时、报错", size=14, fill=RED)
+
+    f.arrow([(175, 270), (175, 224)], BLUE, both=True)
+    f.arrow([(1235, 270), (1235, 165), (624, 165)], BLUE, both=True)
+    f.text(800, 188, "上行：注册、心跳、链路、停发回执、ACK、每步结果", size=14, fill=BLUE)
+    f.text(800, 210, "下行：GroupView、停发请求、整步放行或作废", size=14, fill=BLUE)
+    f.arrow([(620, 307), (790, 307)], PURPLE, both=True, dash=True)
+    f.text(705, 297, "RAS 心跳（可选）", size=14, fill=PURPLE, anchor="middle")
+    f.arrow([(620, 726), (790, 726)], GREEN, both=True)
+    f.text(705, 716, "EP 数据", size=14, fill=GREEN, anchor="middle")
+
+    for x, c, t in ((40, BLUE, "mori-pg，新写（Coordinator 也是）"), (340, PURPLE, "MORI RAS：可选"),
+                    (500, GREEN, "MORI 现有的，要改"), (690, RED, "故障只上报，不改成员"), (900, MUTED, "虚线：现在没有，要补，或可选"),
+                    (1160, INK, "灰箭头：调用路径")):
+        f.rect(x, 834, 14, 14, stroke=None, fill=c, rx=3)
+        f.text(x + 22, 847, t, size=15)
+
+    f.text(40, 890, "和 Mooncake PG 逐个对照", size=18, bold=True)
+    X4 = (56, 220, 580, 1130)
+    for x, t in zip(X4, ("模块", "Mooncake 怎么做", "MORI 怎么做", "从哪来")):
+        f.text(x, 916, t, size=14, fill=MUTED)
+    rows = [
+        ("Coordinator", "CoordinatorHost + 状态机", "成员变更和整步放行；Collective 的放行交给根", "新写", ORANGE),
+        ("Agent", "AgentHost + 状态机", "照着写；加停发请求和回执、每步结果", "新写", BLUE),
+        ("LinkManager", "经 Transfer Engine 写对端的签到表", "汇总 PG、CCO 的试通结果；有 RAS 时再加它的快照", "新写", BLUE),
+        ("MORI RAS", "没有对应模块", "可选。进程死活 Agent 心跳已能发现；要用就补 peer 登记", "现有，可先不用", PURPLE),
+        ("MoriBackend", "MooncakeBackend：创建并拥有 Communicator", "只接 dist.*；持有名单；登记框架建的 ccoComm", "新写", BLUE),
+        ("Communicator", "MooncakeCommunicator", "ccoComm：管窗口和 SDMA 队列；补 active_ranks、epoch、换视图", "现有，要改", GREEN),
+        ("ccoDevComm", "并在 Communicator 里", "RDMA 的 QP 在这里；要登记到 comm 上才能换表", "现有，要改", GREEN),
+        ("恢复线程", "只接 all_reduce kernel 的故障", "看门狗；收主机 TCP 和 CCO 的超时、报错", "新写", BLUE),
+        ("Collective", "集合通信：GPU kernel 自己发 RDMA", "先走主机 TCP；根归约，也由根放行（2.3）", "新写", BLUE),
+        ("p2p", "点对点：主机线程经 Transfer Engine", "配对和确认自己写；先走主机 TCP，先不用 MORI-IO（2.2）", "新写", BLUE),
+        ("dispatch / combine", "Mooncake EP，不在 PG 里", "框架直接调，不经过 PG；成员从 ccoComm 读（第 3 章）", "现有，要改", GREEN),
+        ("框架", "停发、排空、搬 expert", "同左；再加暂存输出，整步放行才发 token", "SGLang、vLLM 要改", INK),
+    ]
+    for r, (m, a, b, src, c) in enumerate(rows):
+        y = 926 + r * 31
+        f.rect(40, y, 1330, 27, rx=6, sw=1.4)
+        for x, t, col in zip(X4, (m, a, b, src), (c, INK, INK, c)):
+            f.text(x, y + 19, t, size=15, fill=col, bold=x == X4[0])
+    f.save()
+
+
 def fig_pg_runtime():
     f = Fig("mp_pg_runtime", 1080, 616, "mori-pg 内部：谁传张量，谁做裁决？",
             "以 all_reduce 为例，根 rank 负责计算，Coordinator 只收回执、裁决本轮成败。两者是不同的线程。")

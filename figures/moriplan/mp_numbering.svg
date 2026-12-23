@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="388" viewBox="0 0 1000 388" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">size = 最大在岗座位号 + 1</title>
+<desc id="desc">容量 4，rank i 出 i + 1。座位号始终不变，变的只有掩码和 size；两者跟着视图一起切换。</desc>
+<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
+<rect width="1000" height="388" rx="14" fill="#f0f1f3"/>
+<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">size = 最大在岗座位号 + 1</text>
+<text x="20" y="61" font-size="15.5" fill="#737b89">容量 4，rank i 出 i + 1。座位号始终不变，变的只有掩码和 size；两者跟着视图一起切换。</text>
+<g transform="translate(-20 -30)">
+<rect x="40" y="108" width="960" height="260" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<text x="58" y="130" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">成员变化</text>
+<text x="262" y="130" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">座位（灰色是空位，补 0）</text>
+<text x="668" y="130" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">size</text>
+<text x="744" y="130" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">人数</text>
+<text x="814" y="130" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">求和</text>
+<text x="860" y="130" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">all_gather</text>
+<text x="58" y="161" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">启动 0、1</text>
+<text x="58" y="182" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">还有两个空位</text>
+<rect x="257" y="140" width="187" height="50" rx="10" fill="#f5f5f7" stroke="#8683b8" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="262" y="145" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="280" y="171" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">0</text>
+<text x="314" y="173" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">1</text>
+<rect x="354" y="145" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="372" y="171" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">1</text>
+<text x="406" y="173" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">2</text>
+<rect x="446" y="145" width="86" height="40" rx="8" fill="#eaecef"/>
+<text x="464" y="171" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">2</text>
+<text x="498" y="173" font-size="21" fill="#737b89" text-anchor="middle" font-weight="500">0</text>
+<rect x="538" y="145" width="86" height="40" rx="8" fill="#eaecef"/>
+<text x="556" y="171" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">3</text>
+<text x="590" y="173" font-size="21" fill="#737b89" text-anchor="middle" font-weight="500">0</text>
+<text x="668" y="173" font-size="22" fill="#5a5690" text-anchor="middle" font-weight="500">2</text>
+<text x="744" y="173" font-size="20" fill="#434a58" text-anchor="middle" font-weight="400">2</text>
+<text x="814" y="173" font-size="20" fill="#434a58" text-anchor="middle" font-weight="400">3</text>
+<text x="860" y="172" font-size="18" fill="#434a58" text-anchor="start" font-weight="400">[1, 2]</text>
+<text x="58" y="217" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">扩容 2、3</text>
+<text x="58" y="238" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">尾部增加，size 变大</text>
+<rect x="257" y="196" width="371" height="50" rx="10" fill="#f5f5f7" stroke="#8683b8" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="262" y="201" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="280" y="227" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">0</text>
+<text x="314" y="229" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">1</text>
+<rect x="354" y="201" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="372" y="227" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">1</text>
+<text x="406" y="229" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">2</text>
+<rect x="446" y="201" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="464" y="227" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">2</text>
+<text x="498" y="229" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">3</text>
+<rect x="538" y="201" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="556" y="227" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">3</text>
+<text x="590" y="229" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">4</text>
+<text x="668" y="229" font-size="22" fill="#5a5690" text-anchor="middle" font-weight="500">4</text>
+<text x="744" y="229" font-size="20" fill="#434a58" text-anchor="middle" font-weight="400">4</text>
+<text x="814" y="229" font-size="20" fill="#434a58" text-anchor="middle" font-weight="400">10</text>
+<text x="860" y="228" font-size="18" fill="#434a58" text-anchor="start" font-weight="400">[1, 2, 3, 4]</text>
+<text x="58" y="273" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">rank 1 退出</text>
+<text x="58" y="294" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">中间空一个，size 不变</text>
+<rect x="257" y="252" width="371" height="50" rx="10" fill="#f5f5f7" stroke="#8683b8" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="262" y="257" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="280" y="283" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">0</text>
+<text x="314" y="285" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">1</text>
+<rect x="354" y="257" width="86" height="40" rx="8" fill="#eaecef"/>
+<text x="372" y="283" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">1</text>
+<text x="406" y="285" font-size="21" fill="#737b89" text-anchor="middle" font-weight="500">0</text>
+<rect x="446" y="257" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="464" y="283" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">2</text>
+<text x="498" y="285" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">3</text>
+<rect x="538" y="257" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="556" y="283" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">3</text>
+<text x="590" y="285" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">4</text>
+<text x="668" y="285" font-size="22" fill="#5a5690" text-anchor="middle" font-weight="500">4</text>
+<text x="744" y="285" font-size="20" fill="#434a58" text-anchor="middle" font-weight="400">3</text>
+<text x="814" y="285" font-size="20" fill="#434a58" text-anchor="middle" font-weight="400">8</text>
+<text x="860" y="284" font-size="18" fill="#434a58" text-anchor="start" font-weight="400">[1, 0, 3, 4]</text>
+<text x="58" y="329" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">rank 3 也退出</text>
+<text x="58" y="350" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">尾部减少，size 变小</text>
+<rect x="257" y="308" width="279" height="50" rx="10" fill="#f5f5f7" stroke="#8683b8" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="262" y="313" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="280" y="339" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">0</text>
+<text x="314" y="341" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">1</text>
+<rect x="354" y="313" width="86" height="40" rx="8" fill="#eaecef"/>
+<text x="372" y="339" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">1</text>
+<text x="406" y="341" font-size="21" fill="#737b89" text-anchor="middle" font-weight="500">0</text>
+<rect x="446" y="313" width="86" height="40" rx="8" fill="#e3eee9"/>
+<text x="464" y="339" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">2</text>
+<text x="498" y="341" font-size="21" fill="#3d6f60" text-anchor="middle" font-weight="500">3</text>
+<rect x="538" y="313" width="86" height="40" rx="8" fill="#eaecef"/>
+<text x="556" y="339" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">3</text>
+<text x="590" y="341" font-size="21" fill="#737b89" text-anchor="middle" font-weight="500">0</text>
+<text x="668" y="341" font-size="22" fill="#5a5690" text-anchor="middle" font-weight="500">3</text>
+<text x="744" y="341" font-size="20" fill="#434a58" text-anchor="middle" font-weight="400">2</text>
+<text x="814" y="341" font-size="20" fill="#434a58" text-anchor="middle" font-weight="400">4</text>
+<text x="860" y="340" font-size="18" fill="#434a58" text-anchor="start" font-weight="400">[1, 0, 3]</text>
+<text x="40" y="394" font-size="16" fill="#94505b" text-anchor="start" font-weight="400">size 不是人数：第三、四行都比人数大。判断谁在岗看 active_ranks，数人数时数其中的 1。</text>
+</g>
+</svg>

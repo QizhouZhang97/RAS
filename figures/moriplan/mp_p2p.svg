@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1037" height="522" viewBox="0 0 1037 522" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">点对点：mori-pg 管配对和确认，MORI-IO 管传输</title>
+<desc id="desc">rank 1 把一块 expert 权重发给 rank 2。只有这两个 rank 参加，不经过 Coordinator。</desc>
+<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
+<rect width="1037" height="522" rx="14" fill="#f0f1f3"/>
+<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">点对点：mori-pg 管配对和确认，MORI-IO 管传输</text>
+<text x="20" y="61" font-size="15.5" fill="#737b89">rank 1 把一块 expert 权重发给 rank 2。只有这两个 rank 参加，不经过 Coordinator。</text>
+<g transform="translate(-20 -30)">
+<rect x="757" y="50" width="14" height="14" rx="7" fill="#8683b8"/>
+<text x="779" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">mori-pg</text>
+<rect x="897" y="50" width="14" height="14" rx="7" fill="#5f9a88"/>
+<text x="919" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">MORI-IO</text>
+<rect x="57" y="108" width="310" height="34" rx="12" fill="#d9dde5"/>
+<text x="212" y="131" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">rank 1（发送方）</text>
+<path d="M212 142 L212 482.4" fill="none" stroke="#c3cad8" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="392" y="108" width="310" height="34" rx="12" fill="#d9dde5"/>
+<text x="547" y="131" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">MORI-IO</text>
+<path d="M547 142 L547 482.4" fill="none" stroke="#c3cad8" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="727" y="108" width="310" height="34" rx="12" fill="#d9dde5"/>
+<text x="882" y="131" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">rank 2（接收方）</text>
+<path d="M882 142 L882 482.4" fill="none" stroke="#c3cad8" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="57" y="157.6" width="310" height="49.6" rx="12" fill="#e8e7f1"/>
+<text x="212" y="177.4" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">dist.isend(权重, dst=2)</text>
+<text x="212" y="199.4" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">登记请求，立即返回 Work</text>
+<rect x="727" y="157.6" width="310" height="49.6" rx="12" fill="#e8e7f1"/>
+<text x="882" y="177.4" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">dist.irecv(缓冲, src=1)</text>
+<text x="882" y="199.4" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">登记请求，准备暂存区</text>
+<path d="M873.0 235.7 L882.0 231.2 L873.0 226.7Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M221.0 226.7 L212.0 231.2 L221.0 235.7Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M220 231.2 L874 231.2" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="547" y="224.2" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">① 配对：组、视图、座位、世代、tag、顺序；核对长度和类型</text>
+<path d="M221.0 260.3 L212.0 264.8 L221.0 269.3Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M882 264.8 L220 264.8" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="547" y="257.8" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">② 暂存区的 MemoryDesc</text>
+<rect x="392" y="282.4" width="310" height="49.6" rx="12" fill="#e3eee9"/>
+<text x="547" y="302.2" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">③ RDMA 写入暂存区</text>
+<text x="547" y="324.2" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">带 TransferUniqueId 的完成通知</text>
+<path d="M379.0 311.7 L388.0 307.2 L379.0 302.7Z" fill="#5f9a88" stroke="#5f9a88" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M212 307.2 L380 307.2" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M873.0 311.7 L882.0 307.2 L873.0 302.7Z" fill="#5f9a88" stroke="#5f9a88" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M702 307.2 L874 307.2" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="57" y="349.6" width="310" height="49.6" rx="12" fill="#e3eee9"/>
+<text x="212" y="369.4" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">本地写完成</text>
+<text x="212" y="391.4" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">还不能算发送成功</text>
+<rect x="727" y="349.6" width="310" height="49.6" rx="12" fill="#e3eee9"/>
+<text x="882" y="369.4" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">④ PopInboundTransferStatus</text>
+<text x="882" y="391.4" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">全部到达后，才拷到用户缓冲</text>
+<path d="M221.0 418.7 L212.0 423.2 L221.0 427.7Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M882 423.2 L220 423.2" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="547" y="416.2" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">⑤ 回执</text>
+<rect x="57" y="437.6" width="310" height="49.6" rx="12" fill="#e8e7f1"/>
+<text x="212" y="457.4" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">Work 成功</text>
+<text x="212" y="479.4" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">双方都确认过</text>
+<rect x="727" y="437.6" width="310" height="49.6" rx="12" fill="#e8e7f1"/>
+<text x="882" y="457.4" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">Work 成功</text>
+<text x="882" y="479.4" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">新权重等整批成功才启用</text>
+<text x="40" y="512" font-size="16" fill="#94505b" text-anchor="start" font-weight="400">失败时：通知丢失、重复或世代不符，都不交付；暂存区先隔离，确认不会再被写才回收。</text>
+<text x="40" y="538" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">一批里有一个失败，整批权重作废。先只支持能按 peer 围栏的 RDMA，不悄悄换成别的路径。</text>
+</g>
+</svg>

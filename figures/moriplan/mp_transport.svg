@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="586" viewBox="0 0 1240 586" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">自己写集合通信，数据怎么传？</title>
+<desc id="desc">以 4 个 rank 的 all_reduce 为例。接口、配对和裁决都一样，只换中间的传输，可以按组、按大小选。</desc>
+<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
+<rect width="1240" height="586" rx="14" fill="#f0f1f3"/>
+<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">自己写集合通信，数据怎么传？</text>
+<text x="20" y="61" font-size="15.5" fill="#737b89">以 4 个 rank 的 all_reduce 为例。接口、配对和裁决都一样，只换中间的传输，可以按组、按大小选。</text>
+<g transform="translate(-20 -30)">
+<rect x="40" y="116" width="389.333" height="296" rx="12" fill="#f9f9f8" stroke="#8683b8" stroke-width="2.2" filter="url(#card)"/>
+<text x="54" y="146" font-size="18" fill="#5a5690" text-anchor="start" font-weight="500">A. 主机 TCP，根归约</text>
+<rect x="367.333" y="103" width="50" height="26" rx="13" fill="#d6d4e8"/>
+<text x="392.333" y="122" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">倾向</text>
+<rect x="445.333" y="116" width="389.333" height="296" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<text x="459.333" y="146" font-size="18" fill="#434a58" text-anchor="start" font-weight="500">B. 主机 TCP，环形</text>
+<rect x="850.667" y="116" width="389.333" height="296" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<text x="864.667" y="146" font-size="18" fill="#434a58" text-anchor="start" font-weight="500">C. GPU 直传（XGMI / RDMA）</text>
+<rect x="185" y="160" width="100" height="36" rx="7" fill="#e8e7f1"/>
+<text x="235" y="183.4" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">rank 0 根</text>
+<rect x="64" y="236" width="98" height="36" rx="7" fill="#eaecef"/>
+<text x="113" y="259.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 1</text>
+<path d="M119.7 226.5 L113.0 234.0 L123.0 234.9Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M198.3 205.5 L205.0 198.0 L195.0 197.1Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M197.55 200.915 L120.45 231.085" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="186" y="236" width="98" height="36" rx="7" fill="#eaecef"/>
+<text x="235" y="259.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 2</text>
+<path d="M230.5 225.0 L235.0 234.0 L239.5 225.0Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M239.5 207.0 L235.0 198.0 L230.5 207.0Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M235 206 L235 226" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="308" y="236" width="98" height="36" rx="7" fill="#eaecef"/>
+<text x="357" y="259.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 3</text>
+<path d="M347.0 234.9 L357.0 234.0 L350.3 226.5Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M275.0 197.1 L265.0 198.0 L271.7 205.5Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M272.45 200.915 L349.55 231.085" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="234.667" y="294" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">GPU → 主机暂存 → TCP → GPU</text>
+<rect x="56" y="319" width="8" height="8" rx="4" fill="#5f9a88"/>
+<text x="72" y="328" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">好处</text>
+<text x="112" y="328" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">最简单；只和新人建连接，超时自己定</text>
+<rect x="56" y="347" width="8" height="8" rx="4" fill="#bd7580"/>
+<text x="72" y="356" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">代价</text>
+<text x="112" y="356" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">根要收发全部数据，张量或人数一大就慢</text>
+<rect x="56" y="375" width="8" height="8" rx="4" fill="#737b89"/>
+<text x="72" y="384" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">适合</text>
+<text x="112" y="384" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">调度同步、统计这类小张量</text>
+<rect x="505.333" y="160" width="100" height="36" rx="7" fill="#eaecef"/>
+<text x="555.333" y="183.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 0</text>
+<rect x="675.333" y="160" width="100" height="36" rx="7" fill="#eaecef"/>
+<text x="725.333" y="183.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 1</text>
+<rect x="675.333" y="236" width="100" height="36" rx="7" fill="#eaecef"/>
+<text x="725.333" y="259.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 2</text>
+<rect x="505.333" y="236" width="100" height="36" rx="7" fill="#eaecef"/>
+<text x="555.333" y="259.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 3</text>
+<path d="M662.3 182.5 L671.3 178.0 L662.3 173.5Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M605.333 178 L663.333 178" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M720.8 225.0 L725.3 234.0 L729.8 225.0Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M725.333 196 L725.333 226" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M618.3 249.5 L609.3 254.0 L618.3 258.5Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M675.333 254 L617.333 254" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M559.8 209.0 L555.3 200.0 L550.8 209.0Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M555.333 236 L555.333 208" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="640" y="294" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">GPU → 主机暂存 → TCP → GPU</text>
+<rect x="461.333" y="319" width="8" height="8" rx="4" fill="#5f9a88"/>
+<text x="477.333" y="328" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">好处</text>
+<text x="517.333" y="328" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">流量平摊到每个 rank，不需要新硬件路径</text>
+<rect x="461.333" y="347" width="8" height="8" rx="4" fill="#bd7580"/>
+<text x="477.333" y="356" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">代价</text>
+<text x="517.333" y="356" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">一个 rank 卡住，整环都停；换人要重排环</text>
+<rect x="461.333" y="375" width="8" height="8" rx="4" fill="#737b89"/>
+<text x="477.333" y="384" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">适合</text>
+<text x="517.333" y="384" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">中等张量，或人数较多</text>
+<rect x="910.667" y="160" width="100" height="36" rx="7" fill="#f3eadf"/>
+<text x="960.667" y="183.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">GPU 0</text>
+<rect x="1080.67" y="160" width="100" height="36" rx="7" fill="#f3eadf"/>
+<text x="1130.67" y="183.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">GPU 1</text>
+<rect x="910.667" y="236" width="100" height="36" rx="7" fill="#f3eadf"/>
+<text x="960.667" y="259.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">GPU 2</text>
+<rect x="1080.67" y="236" width="100" height="36" rx="7" fill="#f3eadf"/>
+<text x="1130.67" y="259.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">GPU 3</text>
+<path d="M1071.7 182.5 L1080.7 178.0 L1071.7 173.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1019.7 173.5 L1010.7 178.0 L1019.7 182.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1018.67 178 L1072.67 178" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M1071.7 258.5 L1080.7 254.0 L1071.7 249.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1019.7 249.5 L1010.7 254.0 L1019.7 258.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1018.67 254 L1072.67 254" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M956.2 227.0 L960.7 236.0 L965.2 227.0Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M965.2 205.0 L960.7 196.0 L956.2 205.0Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M960.667 204 L960.667 228" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M1126.2 227.0 L1130.7 236.0 L1135.2 227.0Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1135.2 205.0 L1130.7 196.0 L1126.2 205.0Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M1130.67 204 L1130.67 228" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
+<text x="1045.33" y="294" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">GPU → 对端 GPU 工作区</text>
+<rect x="866.667" y="319" width="8" height="8" rx="4" fill="#5f9a88"/>
+<text x="882.667" y="328" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">好处</text>
+<text x="922.667" y="328" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">不经主机，大张量快；Mooncake 也是这样做</text>
+<rect x="866.667" y="347" width="8" height="8" rx="4" fill="#bd7580"/>
+<text x="882.667" y="356" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">代价</text>
+<text x="922.667" y="356" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">旧写隔离、flush、超时都要再做一遍</text>
+<rect x="866.667" y="375" width="8" height="8" rx="4" fill="#737b89"/>
+<text x="882.667" y="384" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">适合</text>
+<text x="922.667" y="384" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">TP 组这类每步都有的大张量</text>
+<text x="40" y="446" font-size="18" fill="#434a58" text-anchor="start" font-weight="500">每次都要“全员收齐才写回”吗？看失败时有没有别人兜底</text>
+<rect x="40" y="460" width="288" height="104" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="40" y="474" width="4" height="22" rx="2" fill="#5f9a88"/>
+<text x="58" y="491" font-size="18" fill="#3d6f60" text-anchor="start" font-weight="500">启动</text>
+<text x="58" y="517" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">求最小显存、分发 CCO ID</text>
+<text x="58" y="544" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">要。失败就启动失败</text>
+<rect x="344" y="460" width="288" height="104" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="344" y="474" width="4" height="22" rx="2" fill="#8683b8"/>
+<text x="362" y="491" font-size="18" fill="#5a5690" text-anchor="start" font-weight="500">forward 内</text>
+<text x="362" y="517" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">MLP 同步、DP attention</text>
+<text x="362" y="544" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">可以省。整步裁决会作废失败步</text>
+<rect x="648" y="460" width="288" height="104" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="648" y="474" width="4" height="22" rx="2" fill="#8683b8"/>
+<text x="666" y="491" font-size="18" fill="#5a5690" text-anchor="start" font-weight="500">扩缩容 / 恢复</text>
+<text x="666" y="517" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">分发位置表、元数据、权重</text>
+<text x="666" y="544" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">可以省。不回 APPLIED 就不放行</text>
+<rect x="952" y="460" width="288" height="104" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="952" y="474" width="4" height="22" rx="2" fill="#bd7580"/>
+<text x="970" y="491" font-size="18" fill="#94505b" text-anchor="start" font-weight="500">其他时候</text>
+<text x="970" y="517" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">EPLB 统计、在线更新权重</text>
+<text x="970" y="544" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">一定要。没有别的兜底，最容易漏</text>
+<text x="40" y="594" font-size="16" fill="#737b89" text-anchor="start" font-weight="400">省掉这一轮，每次少一次到 Coordinator 的往返；代价是有的 rank 已写回、有的没有，只能靠上层作废。</text>
+</g>
+</svg>

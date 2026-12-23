@@ -1,44 +1,164 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="550" viewBox="0 0 1280 550" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">跨节点 EP：摘掉一个 rank 会断哪条路？</title>
-<desc id="desc">v2 / v2_ll 走 RAIL。两台机器各 8 张卡，rank 11 有一个 token 要交给 rank 0 的 expert。</desc>
-<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1280" height="550" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">跨节点 EP：摘掉一个 rank 会断哪条路？</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">v2 / v2_ll 走 RAIL。两台机器各 8 张卡，rank 11 有一个 token 要交给 rank 0 的 expert。</text>
-<rect x="40" y="108" width="320" height="328" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="62" y="144" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">节点 1（rank 8–15）</text>
-<path d="M60 290 L340 290" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
-<rect x="560" y="108" width="680" height="328" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="582" y="144" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">节点 0（rank 0–7）</text>
-<path d="M580 290 L1220 290" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
-<rect x="64" y="174" width="272" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="200.0" y="211.5" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">rank 11</text>
-<text x="200.0" y="234.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">发送方，本地编号 3</text>
-<polygon points="580.0,216.0 569.0,221.0 569.0,211.0" fill="#d97706"/>
-<path d="M336.0 216.0 L572.0 216.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="460" y="205" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">① RDMA（同一条 rail）</text>
-<rect x="584" y="174" width="262" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="715.0" y="211.5" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">rank 3</text>
-<text x="715.0" y="234.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">中继，本地编号 3</text>
-<polygon points="950.0,216.0 939.0,221.0 939.0,211.0" fill="#d97706"/>
-<path d="M846.0 216.0 L942.0 216.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="900" y="205" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">② XGMI</text>
-<rect x="954" y="174" width="262" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1085.0" y="211.5" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">rank 0</text>
-<text x="1085.0" y="234.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">目标 expert 在这里</text>
-<rect x="64" y="320" width="272" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="200.0" y="357.5" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">rank 11</text>
-<text x="200.0" y="380.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">仍然在岗</text>
-<polygon points="580.0,362.0 569.0,367.0 569.0,357.0" fill="#dc2626"/>
-<path d="M336.0 362.0 L572.0 362.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="460" y="351" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="normal">没有同编号的中继</text>
-<rect x="584" y="320" width="262" height="84" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="6 5"/>
-<text x="715.0" y="357.5" font-size="18" fill="#dc2626" text-anchor="middle" font-weight="bold">rank 3 被摘除</text>
-<text x="715.0" y="380.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">这条路径断了</text>
-<text x="900" y="370" font-size="26" fill="#dc2626" text-anchor="middle" font-weight="bold">×</text>
-<rect x="954" y="320" width="262" height="84" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1085.0" y="357.5" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">rank 0</text>
-<text x="1085.0" y="380.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">仍在岗，收不到这个 token</text>
-<text x="40" y="480" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">中继座位号 = 目标节点号 × 每节点卡数 + 发送方本地编号 = 0 × 8 + 3 = 3</text>
-<text x="40" y="514" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">只屏蔽 rank 3 不会让 rank 11 改走直连。第一版跨节点按整节点增减。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="446" viewBox="0 0 1240 446" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">跨节点 EP：少一张卡，为什么要删同编号的一对？</title>
+<desc id="desc">v2 / v2_ll 走 RAIL：跨节点只连本地编号相同的卡，再由它在节点内转发。两节点各 8 卡。</desc>
+<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
+<rect width="1240" height="446" rx="14" fill="#f0f1f3"/>
+<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">跨节点 EP：少一张卡，为什么要删同编号的一对？</text>
+<text x="20" y="61" font-size="15.5" fill="#737b89">v2 / v2_ll 走 RAIL：跨节点只连本地编号相同的卡，再由它在节点内转发。两节点各 8 卡。</text>
+<g transform="translate(-20 -30)">
+<rect x="40" y="108" width="390" height="244" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<text x="54" y="134" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">平时：rank 11 → rank 3 → rank 0</text>
+<text x="54" y="160" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">节点 1</text>
+<text x="416" y="300" font-size="14" fill="#737b89" text-anchor="end" font-weight="400">节点 0</text>
+<rect x="54" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="74" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">8</text>
+<rect x="54" y="244" width="40" height="36" rx="7" fill="#e8e7f1"/>
+<text x="74" y="268" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">0</text>
+<path d="M74 206 L74 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="100" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="120" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">9</text>
+<rect x="100" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="120" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">1</text>
+<path d="M120 206 L120 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="146" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="166" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">10</text>
+<rect x="146" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="166" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">2</text>
+<path d="M166 206 L166 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="192" y="168" width="40" height="36" rx="7" fill="#e8e7f1"/>
+<text x="212" y="192" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">11</text>
+<rect x="192" y="244" width="40" height="36" rx="7" fill="#e8e7f1"/>
+<text x="212" y="268" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">3</text>
+<path d="M207.5 233.0 L212.0 242.0 L216.5 233.0Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M212 205 L212 234" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="238" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="258" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">12</text>
+<rect x="238" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="258" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">4</text>
+<path d="M258 206 L258 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="284" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="304" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">13</text>
+<rect x="284" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="304" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">5</text>
+<path d="M304 206 L304 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="330" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="350" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">14</text>
+<rect x="330" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="350" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">6</text>
+<path d="M350 206 L350 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="376" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="396" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">15</text>
+<rect x="376" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="396" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">7</text>
+<path d="M396 206 L396 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M78.5 292.0 L74.0 283.0 L69.5 292.0Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M212 282 L212 288 Q212 294 200 294 L86 294 Q74 294 74 292.5 L74 291" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="54" y="322" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">11 先发给同编号的 3，3 再转给 0。</text>
+<text x="54" y="342" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">8 条跨节点路径都通。</text>
+<rect x="445" y="108" width="390" height="244" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<text x="459" y="134" font-size="17" fill="#94505b" text-anchor="start" font-weight="500">rank 3 挂了：只删它，路就断</text>
+<text x="459" y="160" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">节点 1</text>
+<text x="459" y="300" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">节点 0</text>
+<rect x="459" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="479" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">8</text>
+<rect x="459" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="479" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">0</text>
+<path d="M479 206 L479 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="505" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="525" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">9</text>
+<rect x="505" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="525" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">1</text>
+<path d="M525 206 L525 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="551" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="571" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">10</text>
+<rect x="551" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="571" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">2</text>
+<path d="M571 206 L571 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="597" y="168" width="40" height="36" rx="7" fill="#f3eadf"/>
+<text x="617" y="192" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">11</text>
+<rect x="597" y="244" width="40" height="36" rx="7" fill="#f9f9f8" stroke="#bd7580" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="617" y="268" font-size="16" fill="#94505b" text-anchor="middle" font-weight="500">3</text>
+<path d="M617 206 L617 242" fill="none" stroke="#bd7580" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="631" y="231" font-size="22" fill="#94505b" text-anchor="middle" font-weight="500">×</text>
+<rect x="643" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="663" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">12</text>
+<rect x="643" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="663" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">4</text>
+<path d="M663 206 L663 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="689" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="709" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">13</text>
+<rect x="689" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="709" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">5</text>
+<path d="M709 206 L709 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="735" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="755" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">14</text>
+<rect x="735" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="755" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">6</text>
+<path d="M755 206 L755 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="781" y="168" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="801" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">15</text>
+<rect x="781" y="244" width="40" height="36" rx="7" fill="#eaecef"/>
+<text x="801" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">7</text>
+<path d="M801 206 L801 242" fill="none" stroke="#c3cad8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="459" y="322" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">11 没有中继，到不了节点 0 的任何卡。</text>
+<text x="459" y="342" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">只屏蔽 3，11 不会改走直连。</text>
+<rect x="850" y="108" width="390" height="244" rx="12" fill="#f9f9f8" stroke="#5f9a88" stroke-width="2.2" filter="url(#card)"/>
+<text x="864" y="134" font-size="17" fill="#3d6f60" text-anchor="start" font-weight="500">3 和 11 一起删：剩下的都通</text>
+<text x="864" y="160" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">节点 1</text>
+<text x="864" y="300" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">节点 0</text>
+<rect x="864" y="168" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="884" y="192" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">8</text>
+<rect x="864" y="244" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="884" y="268" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">0</text>
+<path d="M884 206 L884 242" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="910" y="168" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="930" y="192" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">9</text>
+<rect x="910" y="244" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="930" y="268" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">1</text>
+<path d="M930 206 L930 242" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="956" y="168" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="976" y="192" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">10</text>
+<rect x="956" y="244" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="976" y="268" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">2</text>
+<path d="M976 206 L976 242" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="1002" y="168" width="40" height="36" rx="7" fill="#f9f9f8" stroke="#737b89" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="1022" y="192" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">11</text>
+<rect x="1002" y="244" width="40" height="36" rx="7" fill="#f9f9f8" stroke="#737b89" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="1022" y="268" font-size="16" fill="#737b89" text-anchor="middle" font-weight="400">3</text>
+<rect x="1048" y="168" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="1068" y="192" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">12</text>
+<rect x="1048" y="244" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="1068" y="268" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">4</text>
+<path d="M1068 206 L1068 242" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="1094" y="168" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="1114" y="192" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">13</text>
+<rect x="1094" y="244" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="1114" y="268" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">5</text>
+<path d="M1114 206 L1114 242" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="1140" y="168" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="1160" y="192" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">14</text>
+<rect x="1140" y="244" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="1160" y="268" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">6</text>
+<path d="M1160 206 L1160 242" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="1186" y="168" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="1206" y="192" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">15</text>
+<rect x="1186" y="244" width="40" height="36" rx="7" fill="#e3eee9"/>
+<text x="1206" y="268" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">7</text>
+<path d="M1206 206 L1206 242" fill="none" stroke="#5f9a88" stroke-width="1.8" stroke-linecap="round"/>
+<text x="864" y="322" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">其余 7 条路径不经过这两张卡，</text>
+<text x="864" y="342" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">每边剩 7 张，照常互通。</text>
+<text x="40" y="384" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">三种做法各少几张卡？</text>
+<rect x="40" y="394" width="390" height="62" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="40" y="408" width="4" height="22" rx="2" fill="#5f9a88"/>
+<text x="58" y="425" font-size="16" fill="#3d6f60" text-anchor="start" font-weight="500">删同编号的一组</text>
+<text x="58" y="446" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">每节点少 1 张：2 节点少 2，N 节点少 N</text>
+<rect x="445" y="394" width="390" height="62" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="445" y="408" width="4" height="22" rx="2" fill="#b98a5c"/>
+<text x="463" y="425" font-size="16" fill="#85602f" text-anchor="start" font-weight="500">删整个节点</text>
+<text x="463" y="446" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">少 8 张。节点数超过 8 时才更划算</text>
+<rect x="850" y="394" width="390" height="62" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="850" y="408" width="4" height="22" rx="2" fill="#8683b8"/>
+<text x="868" y="425" font-size="16" fill="#5a5690" text-anchor="start" font-weight="500">换掉 rank 3</text>
+<text x="868" y="446" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">不少，但要有备用卡，并隔离旧写</text>
+</g>
 </svg>

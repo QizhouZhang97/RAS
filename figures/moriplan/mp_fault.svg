@@ -1,89 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">故障摘除：什么时候可以继续？</title>
-<desc id="desc">超时是证据。Coordinator 先提出候选名单，等幸存者确认旧写已隔离，才能提交新视图。</desc>
-<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
-<rect width="1280" height="680" fill="#ffffff"/>
-<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">故障摘除：什么时候可以继续？</text>
-<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">超时是证据。Coordinator 先提出候选名单，等幸存者确认旧写已隔离，才能提交新视图。</text>
-<rect x="760" y="34" width="18" height="18" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="786" y="49" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">RAS / MORI-IO</text>
-<rect x="930" y="34" width="18" height="18" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="956" y="49" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">CCO / EP</text>
-<rect x="1100" y="34" width="18" height="18" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1126" y="49" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">mori-pg</text>
-<text x="40" y="136" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">证据来源</text>
-<text x="470" y="136" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">每个进程</text>
-<text x="720" y="136" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">rank 0 进程</text>
-<text x="990" y="136" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">每个幸存进程都要确认</text>
-<rect x="40" y="150" width="360" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="220.0" y="173.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">RAS</text>
-<text x="220.0" y="195.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">链路断开，或心跳超时</text>
-<polygon points="466.0,178.0 455.0,183.0 455.0,173.0" fill="#dc2626"/>
-<path d="M400.0 178.0 L458.0 178.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="40" y="224" width="360" height="56" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="220.0" y="247.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">PG 集合通信</text>
-<text x="220.0" y="269.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">输入或回执超时，数据连接断开</text>
-<polygon points="466.0,252.0 455.0,257.0 455.0,247.0" fill="#dc2626"/>
-<path d="M400.0 252.0 L458.0 252.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="40" y="298" width="360" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="220.0" y="321.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">MORI-IO 点对点</text>
-<text x="220.0" y="343.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">PopPeerFailure 或传输出错</text>
-<polygon points="466.0,326.0 455.0,331.0 455.0,321.0" fill="#dc2626"/>
-<path d="M400.0 326.0 L458.0 326.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="40" y="372" width="360" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="220.0" y="395.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">CCO / EP</text>
-<text x="220.0" y="417.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">发送、接收、flush 或 barrier 超时</text>
-<polygon points="466.0,400.0 455.0,405.0 455.0,395.0" fill="#dc2626"/>
-<path d="M400.0 400.0 L458.0 400.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="470" y="150" width="170" height="278" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="555.0" y="261.5" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">Agent</text>
-<text x="555.0" y="284.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">记录步号和世代</text>
-<text x="555.0" y="307.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">暂停新任务</text>
-<text x="555.0" y="330.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">上报，不改成员</text>
-<polygon points="716.0,289.0 705.0,294.0 705.0,284.0" fill="#dc2626"/>
-<path d="M640.0 289.0 L708.0 289.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="678" y="279" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="normal">证据</text>
-<rect x="720" y="150" width="210" height="278" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="825.0" y="238.5" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">Coordinator</text>
-<text x="825.0" y="261.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">失败步 STEP_ABORT</text>
-<text x="825.0" y="284.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">汇总各方证据</text>
-<text x="825.0" y="307.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">检查中继和容量</text>
-<text x="825.0" y="330.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">提出候选名单</text>
-<text x="825.0" y="353.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">暂不提交</text>
-<polygon points="986.0,289.0 975.0,294.0 975.0,284.0" fill="#7c3aed"/>
-<path d="M930.0 289.0 L978.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="960" y="279" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">通知</text>
-<rect x="990" y="150" width="250" height="278" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
-<rect x="1000" y="162" width="230" height="54" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1115.0" y="184.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">PG 集合通信</text>
-<text x="1115.0" y="206.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">关闭旧连接，丢弃过期消息</text>
-<rect x="1000" y="229" width="230" height="54" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1115.0" y="251.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">点对点（启用时）</text>
-<text x="1115.0" y="273.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">旧 IO key 的围栏须返回 Ok()</text>
-<rect x="1000" y="296" width="230" height="54" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1115.0" y="318.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">EP</text>
-<text x="1115.0" y="340.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">失败步作废，排空或中止</text>
-<rect x="1000" y="363" width="230" height="54" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
-<text x="1115.0" y="385.0" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">CCO</text>
-<text x="1115.0" y="407.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">隔离旧 QP、SDMA 队列和映射</text>
-<polygon points="640.0,500.0 635.0,489.0 645.0,489.0" fill="#7c3aed"/>
-<path d="M1115.0 428.0 L1115.0 468.0 L640.0 468.0 L640.0 492.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="882" y="458" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">回报排空和隔离结果</text>
-<rect x="450" y="504" width="380" height="80" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="640.0" y="539.5" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">所有幸存者都确认安全？</text>
-<text x="640.0" y="562.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">已排空、旧写已隔离、新路径可用</text>
-<polygon points="354.0,544.0 365.0,539.0 365.0,549.0" fill="#dc2626"/>
-<path d="M450.0 544.0 L362.0 544.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="400" y="534" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="normal">否</text>
-<rect x="40" y="504" width="310" height="80" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-<text x="195.0" y="539.5" font-size="18" fill="#dc2626" text-anchor="middle" font-weight="bold">禁止复用旧窗口</text>
-<text x="195.0" y="562.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">限时失败，交由上层重建</text>
-<polygon points="926.0,544.0 915.0,549.0 915.0,539.0" fill="#7c3aed"/>
-<path d="M830.0 544.0 L918.0 544.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="880" y="534" font-size="15" fill="#7c3aed" text-anchor="middle" font-weight="normal">是</text>
-<rect x="930" y="504" width="310" height="80" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
-<text x="1085.0" y="539.5" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">按第 4 节提交新视图</text>
-<text x="1085.0" y="562.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">收齐 APPLIED 后再放行</text>
-<path d="M40 614 L1240 614" fill="none" stroke="#d1d5db" stroke-width="1.8"/>
-<text x="40" y="648" font-size="15" fill="#dc2626" text-anchor="start" font-weight="normal">心跳超时不能证明进程退出。只给 token 加世代号，也挡不住旧进程写共享计数器。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="494" viewBox="0 0 1140 494" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">故障后，什么时候可以继续？</title>
+<desc id="desc">超时是证据，不是判决。Coordinator 先自动停发，等旧写隔离好了，再改名单。</desc>
+<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
+<rect width="1140" height="494" rx="14" fill="#f0f1f3"/>
+<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">故障后，什么时候可以继续？</text>
+<text x="20" y="61" font-size="15.5" fill="#737b89">超时是证据，不是判决。Coordinator 先自动停发，等旧写隔离好了，再改名单。</text>
+<g transform="translate(-20 -30)">
+<rect x="720" y="50" width="14" height="14" rx="7" fill="#5f9a88"/>
+<text x="742" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">RAS / MORI-IO</text>
+<rect x="860" y="50" width="14" height="14" rx="7" fill="#b98a5c"/>
+<text x="882" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">CCO / EP</text>
+<rect x="1000" y="50" width="14" height="14" rx="7" fill="#8683b8"/>
+<text x="1022" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">mori-pg</text>
+<text x="40" y="122" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">证据来源</text>
+<text x="372" y="122" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">每个进程</text>
+<text x="584" y="122" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">rank 0 进程</text>
+<text x="858" y="122" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">每个幸存进程都要确认</text>
+<rect x="40" y="132" width="280" height="52" rx="12" fill="#e3eee9"/>
+<text x="180" y="153" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">RAS</text>
+<text x="180" y="175" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">链路断开，或心跳超时</text>
+<path d="M359.0 162.5 L368.0 158.0 L359.0 153.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M320 158 L360 158" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="40" y="192" width="280" height="52" rx="12" fill="#e8e7f1"/>
+<text x="180" y="213" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">PG 集合通信</text>
+<text x="180" y="235" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">输入或回执超时，连接断开</text>
+<path d="M359.0 222.5 L368.0 218.0 L359.0 213.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M320 218 L360 218" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="40" y="252" width="280" height="52" rx="12" fill="#e3eee9"/>
+<text x="180" y="273" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">MORI-IO 点对点</text>
+<text x="180" y="295" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">PopPeerFailure 或传输出错</text>
+<path d="M359.0 282.5 L368.0 278.0 L359.0 273.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M320 278 L360 278" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="40" y="312" width="280" height="52" rx="12" fill="#f3eadf"/>
+<text x="180" y="333" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">CCO / EP</text>
+<text x="180" y="355" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">发送、接收、flush 或 barrier 超时</text>
+<path d="M359.0 342.5 L368.0 338.0 L359.0 333.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M320 338 L360 338" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="372" y="132" width="150" height="232" rx="12" fill="#e8e7f1"/>
+<text x="447" y="220.5" font-size="18" fill="#5a5690" text-anchor="middle" font-weight="500">Agent</text>
+<text x="447" y="243.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">记录步号和世代</text>
+<text x="447" y="266.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">暂停新任务</text>
+<text x="447" y="289.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">上报，不改成员</text>
+<path d="M571.0 252.5 L580.0 248.0 L571.0 243.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M522 248 L572 248" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
+<text x="551" y="239" font-size="14" fill="#94505b" text-anchor="middle" font-weight="400">证据</text>
+<rect x="584" y="132" width="212" height="232" rx="12" fill="#e8e7f1"/>
+<text x="690" y="197.5" font-size="18" fill="#5a5690" text-anchor="middle" font-weight="500">Coordinator</text>
+<text x="690" y="220.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">失败步作废，自动停发</text>
+<text x="690" y="243.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">汇总各方证据</text>
+<text x="690" y="266.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">算出新名单</text>
+<text x="690" y="289.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">补齐同编号的一组</text>
+<text x="690" y="312.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">检查 expert 来源</text>
+<path d="M845.0 252.5 L854.0 248.0 L845.0 243.5Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M796 248 L846 248" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="825" y="239" font-size="14" fill="#5a5690" text-anchor="middle" font-weight="400">通知</text>
+<rect x="858" y="132" width="282" height="52" rx="12" fill="#e8e7f1"/>
+<text x="999" y="153" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">PG 集合通信</text>
+<text x="999" y="175" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">关闭旧连接，丢弃过期消息</text>
+<rect x="858" y="192" width="282" height="52" rx="12" fill="#e3eee9"/>
+<text x="999" y="213" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">点对点（启用时）</text>
+<text x="999" y="235" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">旧 IO key 的围栏须返回 Ok()</text>
+<rect x="858" y="252" width="282" height="52" rx="12" fill="#f3eadf"/>
+<text x="999" y="273" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">EP</text>
+<text x="999" y="295" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">失败步作废，排空或中止</text>
+<rect x="858" y="312" width="282" height="52" rx="12" fill="#f3eadf"/>
+<text x="999" y="333" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">CCO</text>
+<text x="999" y="355" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">隔离旧 QP、SDMA 队列和映射</text>
+<path d="M585.5 399.0 L590.0 408.0 L594.5 399.0Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M999 364 L999 374 Q999 384 987 384 L602 384 Q590 384 590 392 L590 400" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="790" y="402" font-size="14" fill="#5a5690" text-anchor="middle" font-weight="400">回报排空和隔离结果</text>
+<rect x="430" y="412" width="320" height="62" rx="12" fill="#e8e7f1"/>
+<text x="590" y="438.5" font-size="17" fill="#5a5690" text-anchor="middle" font-weight="500">所有幸存者都确认安全？</text>
+<text x="590" y="460.5" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">已排空、旧写已隔离、新路径可用</text>
+<path d="M373.0 438.5 L364.0 443.0 L373.0 447.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M430 443 L372 443" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
+<text x="397" y="435" font-size="15" fill="#94505b" text-anchor="middle" font-weight="400">否</text>
+<rect x="40" y="412" width="320" height="62" rx="12" fill="#f3e5e6"/>
+<text x="200" y="438.5" font-size="17" fill="#94505b" text-anchor="middle" font-weight="500">禁止复用旧窗口</text>
+<text x="200" y="460.5" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">C 换新窗口重建组，或 D 全部重启</text>
+<path d="M807.0 447.5 L816.0 443.0 L807.0 438.5Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M750 443 L808 443" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
+<text x="783" y="435" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">是</text>
+<rect x="820" y="412" width="320" height="62" rx="12" fill="#e3eee9"/>
+<text x="980" y="438.5" font-size="17" fill="#3d6f60" text-anchor="middle" font-weight="500">A 降级 或 B 原位替换</text>
+<text x="980" y="460.5" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">按预设策略选，提交后收齐 APPLIED 才放行</text>
+<text x="40" y="508" font-size="15" fill="#94505b" text-anchor="start" font-weight="400">心跳超时不能证明进程退出。只给 token 加世代号，也挡不住旧进程写共享计数器。</text>
+</g>
 </svg>

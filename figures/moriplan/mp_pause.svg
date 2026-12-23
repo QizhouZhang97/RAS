@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="438" viewBox="0 0 1200 438" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">切换时停多久？</title>
+<desc id="desc">红色底是业务停顿。长度只表示先后和包含关系，不是实测时间。</desc>
+<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
+<rect width="1200" height="438" rx="14" fill="#f0f1f3"/>
+<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">切换时停多久？</text>
+<text x="20" y="61" font-size="15.5" fill="#737b89">红色底是业务停顿。长度只表示先后和包含关系，不是实测时间。</text>
+<g transform="translate(-20 -30)">
+<rect x="40" y="108" width="1160" height="228" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="322" y="118" width="678" height="46" rx="8" fill="#f3e5e6"/>
+<text x="54" y="144" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">A. 从头停到尾</text>
+<text x="54" y="165" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">最容易做对</text>
+<rect x="200" y="125" width="114" height="32" rx="7" fill="#e3eee9"/>
+<text x="257" y="146.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">旧步</text>
+<rect x="328" y="125" width="250" height="32" rx="7" fill="#f3eadf"/>
+<text x="453" y="146.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">建连、加载权重</text>
+<rect x="586" y="125" width="80" height="32" rx="7" fill="#e8e7f1"/>
+<text x="626" y="146.4" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">排空</text>
+<rect x="674" y="125" width="120" height="32" rx="7" fill="#e8e7f1"/>
+<text x="734" y="146.4" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">换表、确认</text>
+<rect x="802" y="125" width="192" height="32" rx="7" fill="#f3eadf"/>
+<text x="898" y="146.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">重捕获 graph</text>
+<rect x="1008" y="125" width="180" height="32" rx="7" fill="#e3eee9"/>
+<text x="1098" y="146.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">新步</text>
+<rect x="580" y="178" width="220" height="74" rx="8" fill="#f3e5e6"/>
+<text x="54" y="204" font-size="17" fill="#5a5690" text-anchor="start" font-weight="500">B. 只停换表</text>
+<text x="54" y="225" font-size="15" fill="#5a5690" text-anchor="start" font-weight="400">倾向</text>
+<rect x="200" y="185" width="374" height="32" rx="7" fill="#e3eee9"/>
+<text x="387" y="206.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">旧步照常</text>
+<rect x="586" y="185" width="80" height="32" rx="7" fill="#e8e7f1"/>
+<text x="626" y="206.4" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">排空</text>
+<rect x="674" y="185" width="120" height="32" rx="7" fill="#e8e7f1"/>
+<text x="734" y="206.4" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">换表、确认</text>
+<rect x="808" y="185" width="186" height="32" rx="7" fill="#e3eee9"/>
+<text x="901" y="206.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">新步（先用 eager）</text>
+<rect x="1002" y="185" width="186" height="32" rx="7" fill="#e3eee9"/>
+<text x="1095" y="206.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">新步</text>
+<rect x="328" y="219" width="246" height="28" rx="7" fill="#f3eadf" stroke="#b98a5c" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="451" y="238.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">建连、加载权重</text>
+<rect x="808" y="219" width="186" height="28" rx="7" fill="#f3eadf" stroke="#b98a5c" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="901" y="238.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">重捕获 graph，若需要</text>
+<text x="54" y="288" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">C. 新旧并存</text>
+<text x="54" y="309" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">窗口、计数器各两份</text>
+<rect x="200" y="269" width="466" height="32" rx="7" fill="#e3eee9"/>
+<text x="433" y="290.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">旧步用旧视图</text>
+<rect x="328" y="303" width="246" height="28" rx="7" fill="#f3eadf" stroke="#b98a5c" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="451" y="322.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">建连、加载权重</text>
+<rect x="630" y="303" width="558" height="28" rx="7" fill="#e3eee9"/>
+<text x="909" y="322.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">新步直接用新视图</text>
+<text x="1188" y="290" font-size="15" fill="#737b89" text-anchor="end" font-weight="400">几乎不停，但仍要约定切换步</text>
+<rect x="40" y="350" width="380" height="98" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="40" y="364" width="4" height="22" rx="2" fill="#5f9a88"/>
+<text x="58" y="381" font-size="17" fill="#3d6f60" text-anchor="start" font-weight="500">能提前做</text>
+<text x="58" y="407" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">PG 和 EP 建连、试通、注册窗口</text>
+<text x="58" y="431" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">新人从磁盘或备份加载权重</text>
+<rect x="430" y="350" width="380" height="98" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="430" y="364" width="4" height="22" rx="2" fill="#b98a5c"/>
+<text x="448" y="381" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">有条件才能提前</text>
+<text x="448" y="407" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">保留方接手 expert：要有备用槽</text>
+<text x="448" y="431" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">graph：换表后能重放就不用重捕获</text>
+<rect x="820" y="350" width="380" height="98" rx="12" fill="#f9f9f8" filter="url(#card)"/>
+<rect x="820" y="364" width="4" height="22" rx="2" fill="#bd7580"/>
+<text x="838" y="381" font-size="17" fill="#94505b" text-anchor="start" font-weight="500">只能停着做</text>
+<text x="838" y="407" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">排空、换表、清计数</text>
+<text x="838" y="431" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">全员确认</text>
+</g>
+</svg>

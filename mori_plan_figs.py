@@ -70,31 +70,31 @@ def fig_components():
         f.arrow([(x + 196, 270), (x + 196, 250), (x + 513, 250), (x + 513, 266)], PURPLE, dash=True)
         f.text(x + 354, 243, "启动 RAS，登记 peer 端点（要补）", size=14, fill=PURPLE, anchor="middle")
         # the view has two holders per group: the Backend and every ccoComm attached to it
-        f.box(x + 50, 396, 300, 76, "Backend", ["接 PyTorch 调用，每组一个", "主机侧的名单和 epoch"], color=BLUE, fill=SOFT[BLUE], line_size=14)
-        f.box(x + 386, 396, 194, 76, "ccoComm", ["就是 Communicator", "窗口、active_ranks、epoch"], color=GREEN, fill=SOFT[GREEN], line_size=14)
-        f.arrow([(x + 100, 344), (x + 100, 392)], BLUE)
-        f.arrow([(x + 160, 344), (x + 160, 370), (x + 483, 370), (x + 483, 392)], BLUE)
-        f.text(x + 176, 363, "GroupView：两处都换完才回 ACK", size=14, fill=BLUE)
-        # data plane, one column per payload
-        f.box(x + 50, 510, 118, 70, "恢复线程", ["收三处故障"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
+        f.box(x + 178, 396, 258, 76, "Backend", ["接 PyTorch 调用，每组一个", "主机侧的名单和 epoch"], color=BLUE, fill=SOFT[BLUE], line_size=14)
+        f.box(x + 446, 396, 134, 76, "ccoComm", ["就是 Communicator", "视图、窗口"], color=GREEN, fill=SOFT[GREEN], line_size=13)
+        f.arrow([(x + 200, 344), (x + 200, 392)], BLUE)
+        f.arrow([(x + 200, 370), (x + 513, 370), (x + 513, 392)], BLUE)
+        f.text(x + 212, 363, "GroupView：两处都换完才回 ACK", size=14, fill=BLUE)
+        # the recovery thread is control plane: a column of its own beside the data stack, under the Agent
+        f.box(x + 50, 396, 118, 298, "恢复线程", ["收三处故障", "报给 Agent", "不改成员"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
+        f.arrow([(x + 109, 396), (x + 109, 348)], RED)
+        # data plane, one column per payload: op on top, its transport below
         cols = [(x + 178, 124, "集合通信", "根归约", BLUE, "PG 专用 TCP", "主机收发", BLUE),
                 (x + 312, 124, "点对点", "配对、确认", BLUE, "MORI-IO", "RDMA 写", PURPLE),
                 (x + 446, 134, "EP v2", "dispatch、combine", GREEN, "ccoDevComm", "QP、GDA、SDMA", GREEN)]
-        for k, (cx, w, h1, l1, c1, h2, l2, c2) in enumerate(cols):
+        for cx, w, h1, l1, c1, h2, l2, c2 in cols:
             f.box(cx, 510, w, 70, h1, [l1], color=c1, fill=SOFT[c1], head_size=16, line_size=14)
             f.box(cx, 628, w, 66, h2, [l2], color=c2, fill=SOFT[c2], head_size=16, line_size=14)
-            mid = cx + w / 2 if k != 1 else x + 332
-            f.arrow([(mid, 472), (mid, 506)], MUTED)
+            f.arrow([(cx + w / 2, 472), (cx + w / 2, 506)], MUTED)
             f.arrow([(cx + w / 2, 580), (cx + w / 2, 624)], c2)
             f.line([(cx + w / 2, 694), (cx + w / 2, 722)], RED, sw=2.2)
-        f.text(x + 230, 495, "all_reduce", size=14, fill=MUTED, anchor="end")
-        f.text(x + 342, 495, "isend / irecv", size=14, fill=MUTED)
+        f.text(x + 248, 495, "all_reduce", size=14, fill=MUTED)
+        f.text(x + 382, 495, "isend / irecv", size=14, fill=MUTED)
         # ccoComm has to reach the DevComms built on it: that registry does not exist yet
         f.arrow([(x + 580, 434), (x + 591, 434), (x + 591, 606), (x + 556, 606), (x + 556, 624)], GREEN, dash=True)
         f.text(x + 585, 599, "换表", size=14, fill=GREEN, anchor="end")
-        f.arrow([(x + 513, 722), (x + 109, 722), (x + 109, 584)], RED)
-        f.text(x + 62, 742, "超时、报错", size=14, fill=RED)
-        f.arrow([(x + 50, 545), (x + 26, 545), (x + 26, 307), (x + 46, 307)], RED)
+        f.arrow([(x + 513, 722), (x + 109, 722), (x + 109, 698)], RED)
+        f.text(x + 124, 742, "超时、报错", size=14, fill=RED)
 
     f.arrow([(175, 270), (175, 224)], BLUE, both=True)
     f.arrow([(905, 270), (905, 185), (624, 185)], BLUE, both=True)

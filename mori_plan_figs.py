@@ -85,12 +85,14 @@ def fig_components():
         arrow([(446, 307), (418, 307)], PURPLE)
         arrow([(196, 270), (196, 250), (513, 250), (513, 266)], PURPLE, dash=True)
         text(354, 243, "启动 RAS，登记 peer 端点（要补）", size=14, fill=PURPLE, anchor="middle")
-        # the view has two holders per group: the Backend and every ccoComm attached to it
-        box(178, 396, 258, 76, "Backend", ["接 PyTorch 调用，每组一个", "主机侧的名单和 epoch"], color=BLUE, fill=SOFT[BLUE], line_size=14)
-        box(446, 396, 134, 76, "ccoComm", ["就是 Communicator", "视图、窗口"], color=GREEN, fill=SOFT[GREEN], line_size=13)
+        # the Backend wraps its ccoComms, as MooncakeBackend wraps MooncakeCommunicator: the view enters once
+        f.rect(X(178, 402), 396, 402, 76, stroke=BLUE, fill=SOFT[BLUE])
+        f.text(X(298), 419, "Backend", size=18, fill=BLUE, anchor="middle", bold=True)
+        f.text(X(298), 441, "接 PyTorch 调用，每组一个", size=14, anchor="middle")
+        f.text(X(298), 463, "主机名单和 epoch；包住 ccoComm", size=14, anchor="middle")
+        box(424, 404, 150, 60, "ccoComm", ["Communicator，0 到多个"], color=GREEN, fill=SOFT[GREEN], head_size=16, line_size=12)
         arrow([(200, 344), (200, 392)], BLUE)
-        arrow([(200, 370), (513, 370), (513, 392)], BLUE)
-        text(212, 363, "GroupView：两处都换完才回 ACK", size=14, fill=BLUE)
+        text(212, 370, "GroupView：Backend 带着 ccoComm 一起换，换完回 ACK", size=14, fill=BLUE)
         # the recovery thread is control plane: a column of its own beside the data stack, under the Agent
         box(50, 396, 118, 298, "恢复线程", ["收三处故障", "报给 Agent", "不改成员"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
         arrow([(109, 396), (109, 348)], RED)
@@ -136,7 +138,7 @@ def fig_components():
         ("Agent", "AgentHost + 状态机", "照着写；加停发请求和回执；启动 RAS 并登记 peer", "新写", BLUE),
         ("LinkManager", "经 Transfer Engine 写对端的签到表", "RAS 快照按 uuid 对到座位，再加 PG、CCO 的试通结果", "新写一层，底下用 RAS", PURPLE),
         ("MORI RAS", "没有对应模块", "现在只跟着 IOEngine 建链；补不靠引擎的 peer 登记", "现有，要补 peer 登记", PURPLE),
-        ("Backend", "MooncakeBackend", "照着写；接 PyTorch 调用；持有主机侧名单，也要回 ACK", "新写，薄薄一层", BLUE),
+        ("Backend", "MooncakeBackend：包一个 Communicator", "照着写；包住 ccoComm；CPU 组没有它，名单放 Backend", "新写，薄薄一层", BLUE),
         ("Communicator", "MooncakeCommunicator", "ccoComm：窗口、LSA 已有；补 active_ranks、epoch、换视图", "现有，要改", GREEN),
         ("ccoDevComm", "并在 Communicator 里", "QP 在这里，一个 comm 可有多个；要登记到 comm 上才能换表", "现有，要改", GREEN),
         ("恢复线程", "只接 all_reduce kernel 的故障", "接 PG、MORI-IO、EP 三处的故障", "新写", BLUE),

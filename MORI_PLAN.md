@@ -16,7 +16,7 @@
 
 **边界：** 容量固定，超出要重建；跨节点按“同编号的一组卡”增减（见 3.3）；rank 0 不能缩掉，也不能单独替换，它那一组也要保留（见 2.4）；弹性只做 EP v2 的 hip 后端（见 3.1）。
 
-![每个进程里的 Coordinator、Agent、LinkManager、MoriBackend，下面一层是 Collective、p2p、dispatch / combine，再下面是主机 TCP 和 ccoDevComm 持有的 XGMI、SDMA、RDMA](figures/moriplan/mp_components.svg)
+![每个进程里的 Coordinator、Agent、LinkManager、MoriBackend 和框架；框架经 MoriBackend 调 Collective、p2p，直接调 dispatch / combine；下面是主机 TCP 和 ccoComm 持有的 XGMI、SDMA、RDMA](figures/moriplan/mp_components.svg)
 
 - **Coordinator：** 只有它能改成员；每一步的放行也由它发（B.1、C.1），所以它在 forward 的路径上。
 - **MoriBackend 包住 `ccoComm`，** 和 MooncakeBackend 包 Communicator 一样。视图只从 MoriBackend 一处进，它带着名下的 `ccoComm` 一起换，换完回 ACK。一个 MoriBackend 可以包 0 到多个：CPU 组没有，名单就放在 MoriBackend 里。

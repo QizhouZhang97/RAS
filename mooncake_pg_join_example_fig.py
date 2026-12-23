@@ -116,7 +116,7 @@ def main():
     for a, b in ((C3, A3), (A3, CO), (CO, A0), (A0, C0)):
         go(f, a, b, y)
     snapshot(f, 712, 4, ("Inactive", False), ([0, 0, 0, 1], ["Isolated：只有自己", "all_reduce = 4"]),
-             ([1, 1, 1, 0], ["照常跑", "all_reduce = 6"]))
+             ([1, 1, 1, 0], ["成员不变，epoch 变了", "all_reduce = 6（见正文）"]))
 
     # ---- phase 2: rank 3 declares itself ready ----------------------------
     phase(f, 824, "二、rank 3 说“我准备好了”，然后停下来等")
@@ -133,7 +133,7 @@ def main():
     box(f, A3, y, "waitUntilRankActive", ["开始等，最多 300 s"])
     go(f, C3, A3, y, start_edge=False)
     snapshot(f, 1040, 5, ("等待激活", False), ([0, 0, 0, 1], ["Quiescing", "all_reduce 会被拒绝"]),
-             ([1, 1, 1, 0], ["照常跑", "all_reduce = 6"]))
+             ([1, 1, 1, 0], ["成员不变，epoch 变了", "all_reduce = 6（见正文）"]))
 
     # ---- phase 3: ranks 0-2 let it in -------------------------------------
     phase(f, 1152, "三、rank 0、1、2 说“让它进来”，Coordinator 把四个 rank 切到新名单")

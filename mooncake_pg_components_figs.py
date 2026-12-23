@@ -817,7 +817,7 @@ def fig_agent_host():
         ("⑤ 换地址句柄", ["① 里对端的 segment ID"], MUTED),
         ("⑥ 回执", ["告诉 Coordinator"], ORANGE),
     ], 127, h=56, gap=13, head_size=13, line_size=11) + 28
-    y = note(f, x, y, "所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。")
+    y = note(f, x, y, "所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好（前提是装视图没出错，见 5.12）。")
 
     y = head(f, x, y + 26, 3, "单线程执行：状态机的输入排进一个队列")
     ins = [("Coordinator 的推送", BLUE), ("应用线程的调用", GREEN), ("LinkManager 的回调", MUTED), ("恢复线程的上报", RED)]

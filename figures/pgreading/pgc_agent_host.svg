@@ -120,7 +120,7 @@
 <text x="1373.5" y="498.0" font-size="11" fill="#1f2937" text-anchor="middle" font-weight="normal">告诉 Coordinator</text>
 <polygon points="1310.0,484.0 1299.0,489.0 1299.0,479.0" fill="#6b7280"/>
 <path d="M1297.0 484.0 L1302.0 484.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="610" y="540" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好。</text>
+<text x="610" y="540" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">所以 Coordinator 收齐回执时，每个 rank 的数据面都已经换好（前提是装视图没出错，见 5.12）。</text>
 <circle cx="623" cy="582" r="13" fill="#1f2937"/>
 <text x="623" y="587" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
 <text x="646" y="588" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">单线程执行：状态机的输入排进一个队列</text>

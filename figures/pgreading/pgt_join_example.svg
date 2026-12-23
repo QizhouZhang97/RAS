@@ -181,8 +181,8 @@
 <text x="1287" y="772" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="1310" y="750" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1327" y="772" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
-<text x="1362" y="762" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">照常跑</text>
-<text x="1362" y="782" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 6</text>
+<text x="1362" y="762" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">成员不变，epoch 变了</text>
+<text x="1362" y="782" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 6（见正文）</text>
 <rect x="24" y="824" width="1592" height="34" rx="6" fill="#e5e7eb"/>
 <text x="40" y="847" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">二、rank 3 说“我准备好了”，然后停下来等</text>
 <rect x="24.0" y="880.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
@@ -252,8 +252,8 @@
 <text x="1287" y="1100" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
 <rect x="1310" y="1078" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
 <text x="1327" y="1100" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
-<text x="1362" y="1090" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">照常跑</text>
-<text x="1362" y="1110" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 6</text>
+<text x="1362" y="1090" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">成员不变，epoch 变了</text>
+<text x="1362" y="1110" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 6（见正文）</text>
 <rect x="24" y="1152" width="1592" height="34" rx="6" fill="#e5e7eb"/>
 <text x="40" y="1175" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">三、rank 0、1、2 说“让它进来”，Coordinator 把四个 rank 切到新名单</text>
 <rect x="1416.0" y="1206.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>

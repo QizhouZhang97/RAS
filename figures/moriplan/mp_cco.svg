@@ -1,60 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="468" viewBox="0 0 1000 468" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="498" viewBox="0 0 1040 498" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">CCO 和 EP：从“全员一起做”到“对单个 peer 做”</title>
 <desc id="desc">按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。</desc>
-<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
-<rect width="1000" height="468" rx="14" fill="#f0f1f3"/>
-<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">CCO 和 EP：从“全员一起做”到“对单个 peer 做”</text>
-<text x="20" y="61" font-size="15.5" fill="#737b89">按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。</text>
-<g transform="translate(-20 -30)">
-<text x="40" y="126" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">现在</text>
-<text x="560" y="126" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">要补</text>
-<rect x="40" y="136" width="460" height="50" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="270" y="156" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">ccoCommCreate(nRanks, rank)</text>
-<text x="270" y="178" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">拓扑靠在场 rank 的 Allgather</text>
-<rect x="560" y="136" width="440" height="50" rx="12" fill="#f3eadf"/>
-<text x="780" y="156" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">ccoCommCreate(maxRanks, 座位布局)</text>
-<text x="780" y="178" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">按容量固定 LSA 布局，空座位不参加初始化</text>
-<path d="M547.0 165.5 L556.0 161.0 L547.0 156.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M500 161 L548 161" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="40" y="194" width="460" height="50" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="270" y="214" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">ccoWindowRegister</text>
-<text x="270" y="236" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">句柄和 rkey：全员 Allgather</text>
-<rect x="560" y="194" width="440" height="50" rx="12" fill="#f3eadf"/>
-<text x="780" y="214" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">attach_peer / detach_peer</text>
-<text x="780" y="236" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">按座位和世代维护映射、rkey 和窗口目录</text>
-<path d="M547.0 223.5 L556.0 219.0 L547.0 214.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M500 219 L548 219" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="40" y="252" width="460" height="50" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="270" y="272" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">ccoDevCommCreate</text>
-<text x="270" y="294" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">QP 句柄：全员 AllToAll</text>
-<rect x="560" y="252" width="440" height="50" rx="12" fill="#f3eadf"/>
-<text x="780" y="272" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">connect_peer(seat)</text>
-<text x="780" y="294" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">经元数据通道交换句柄；独立建 QP，排空后才换 endpoints</text>
-<path d="M547.0 281.5 L556.0 277.0 L547.0 272.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M500 277 L548 277" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="40" y="310" width="460" height="50" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="270" y="330" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">EP 构造和 reset</text>
-<text x="270" y="352" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">隐含 comm.barrier()，部分配置检查还用默认组</text>
-<rect x="560" y="310" width="440" height="50" rx="12" fill="#f3eadf"/>
-<text x="780" y="330" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">按实际参与者校验配置、确认清零完成</text>
-<text x="780" y="352" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">只启动 2 人即可运行；晚到者不拉原成员重建</text>
-<path d="M547.0 339.5 L556.0 335.0 L547.0 330.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M500 335 L548 335" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="40" y="368" width="460" height="50" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="270" y="388" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">ccoDevComm 按值传进 kernel</text>
-<text x="270" y="410" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">worldSize 是快照，没有 epoch</text>
-<rect x="560" y="368" width="440" height="50" rx="12" fill="#f3eadf"/>
-<text x="780" y="388" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">设备内存里的视图块</text>
-<text x="780" y="410" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">一对 dispatch / combine 共用同一份 epoch 和掩码</text>
-<path d="M547.0 397.5 L556.0 393.0 L547.0 388.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M500 393 L548 393" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="40" y="426" width="460" height="50" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="270" y="446" font-size="16" fill="#434a58" text-anchor="middle" font-weight="500">waitSqSpaceUntil / quietUntil</text>
-<text x="270" y="468" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">可能无限等待，部分 CQE 错误触发断言</text>
-<rect x="560" y="426" width="440" height="50" rx="12" fill="#f3eadf"/>
-<text x="780" y="446" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">发送、接收、flush 和 barrier 都有超时</text>
-<text x="780" y="468" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">出错时各线程块协同退出，向上层报告失败</text>
-<path d="M547.0 455.5 L556.0 451.0 L547.0 446.5Z" fill="#b98a5c" stroke="#b98a5c" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M500 451 L548 451" fill="none" stroke="#b98a5c" stroke-width="1.8" stroke-linecap="round"/>
-</g>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1040" height="498" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">CCO 和 EP：从“全员一起做”到“对单个 peer 做”</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">按座位准备资源，旧操作排空后才能换表。设备上的收发和等待也要能退出。</text>
+<text x="40" y="126" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">现在</text>
+<text x="560" y="126" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">要补</text>
+<rect x="40" y="136" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="270.0" y="156.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">ccoCommCreate(nRanks, rank)</text>
+<text x="270.0" y="178.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 0 等齐全员后关闭监听；拓扑靠 Allgather</text>
+<rect x="560" y="136" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="780.0" y="156.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">ccoCommCreate(maxRanks, 座位布局)</text>
+<text x="780.0" y="178.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">不走 bootstrap，元数据经 Agent；空座位不参加</text>
+<polygon points="556.0,161.0 545.0,166.0 545.0,156.0" fill="#059669"/>
+<path d="M500.0 161.0 L548.0 161.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="194" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="270.0" y="214.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">ccoWindowRegister</text>
+<text x="270.0" y="236.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">句柄和 rkey：全员 Allgather</text>
+<rect x="560" y="194" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="780.0" y="214.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">attach_peer / detach_peer</text>
+<text x="780.0" y="236.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">按座位和 rank_epoch 维护映射、rkey 和窗口目录</text>
+<polygon points="556.0,219.0 545.0,224.0 545.0,214.0" fill="#059669"/>
+<path d="M500.0 219.0 L548.0 219.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="252" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="270.0" y="272.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">ccoDevCommCreate</text>
+<text x="270.0" y="294.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">QP 句柄：全员交换；comm 不记录建出的 DevComm</text>
+<rect x="560" y="252" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="780.0" y="272.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">DevComm 登记表 + connect_peer(seat)</text>
+<text x="780.0" y="294.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">逐个建 QP；排空后原地改表，kernel 下次启动生效</text>
+<polygon points="556.0,277.0 545.0,282.0 545.0,272.0" fill="#059669"/>
+<path d="M500.0 277.0 L548.0 277.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="310" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="270.0" y="330.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">EP 构造和 reset</text>
+<text x="270.0" y="352.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">隐含 comm.barrier()，部分配置检查还用默认组</text>
+<rect x="560" y="310" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="780.0" y="330.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">按实际参与者校验配置、确认清零完成</text>
+<text x="780.0" y="352.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">只启动 2 人即可运行；晚到者不拉原成员重建</text>
+<polygon points="556.0,335.0 545.0,340.0 545.0,330.0" fill="#059669"/>
+<path d="M500.0 335.0 L548.0 335.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="368" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="270.0" y="388.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">ccoDevComm 按值传进 kernel</text>
+<text x="270.0" y="410.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">里面是指针；没有 epoch，也不知道谁在岗</text>
+<rect x="560" y="368" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="780.0" y="388.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">设备内存里的视图块</text>
+<text x="780.0" y="410.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">一对 dispatch / combine 共用同一份 epoch 和掩码</text>
+<polygon points="556.0,393.0 545.0,398.0 545.0,388.0" fill="#059669"/>
+<path d="M500.0 393.0 L548.0 393.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="40" y="426" width="460" height="50" rx="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.8"/>
+<text x="270.0" y="446.0" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="bold">EP kernel 的自旋、waitSqSpaceUntil / quietUntil</text>
+<text x="270.0" y="468.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">都没有超时，部分 CQE 错误触发断言</text>
+<rect x="560" y="426" width="440" height="50" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="780.0" y="446.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">发送、接收、flush 和 barrier 都有超时</text>
+<text x="780.0" y="468.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">出错时各线程块协同退出，向上层报告失败</text>
+<polygon points="556.0,451.0 545.0,456.0 545.0,446.0" fill="#059669"/>
+<path d="M500.0 451.0 L548.0 451.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
 </svg>

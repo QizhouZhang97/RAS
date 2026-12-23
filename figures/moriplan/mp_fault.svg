@@ -1,89 +1,148 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="494" viewBox="0 0 1140 494" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
-<title id="title">故障后，什么时候可以继续？</title>
-<desc id="desc">超时是证据，不是判决。Coordinator 先自动停发，等旧写隔离好了，再改名单。</desc>
-<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
-<rect width="1140" height="494" rx="14" fill="#f0f1f3"/>
-<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">故障后，什么时候可以继续？</text>
-<text x="20" y="61" font-size="15.5" fill="#737b89">超时是证据，不是判决。Coordinator 先自动停发，等旧写隔离好了，再改名单。</text>
-<g transform="translate(-20 -30)">
-<rect x="720" y="50" width="14" height="14" rx="7" fill="#5f9a88"/>
-<text x="742" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">RAS / MORI-IO</text>
-<rect x="860" y="50" width="14" height="14" rx="7" fill="#b98a5c"/>
-<text x="882" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">CCO / EP</text>
-<rect x="1000" y="50" width="14" height="14" rx="7" fill="#8683b8"/>
-<text x="1022" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">mori-pg</text>
-<text x="40" y="122" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">证据来源</text>
-<text x="372" y="122" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">每个进程</text>
-<text x="584" y="122" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">rank 0 进程</text>
-<text x="858" y="122" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">每个幸存进程都要确认</text>
-<rect x="40" y="132" width="280" height="52" rx="12" fill="#e3eee9"/>
-<text x="180" y="153" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">RAS</text>
-<text x="180" y="175" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">链路断开，或心跳超时</text>
-<path d="M359.0 162.5 L368.0 158.0 L359.0 153.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M320 158 L360 158" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="40" y="192" width="280" height="52" rx="12" fill="#e8e7f1"/>
-<text x="180" y="213" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">PG 集合通信</text>
-<text x="180" y="235" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">输入或回执超时，连接断开</text>
-<path d="M359.0 222.5 L368.0 218.0 L359.0 213.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M320 218 L360 218" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="40" y="252" width="280" height="52" rx="12" fill="#e3eee9"/>
-<text x="180" y="273" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">MORI-IO 点对点</text>
-<text x="180" y="295" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">PopPeerFailure 或传输出错</text>
-<path d="M359.0 282.5 L368.0 278.0 L359.0 273.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M320 278 L360 278" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="40" y="312" width="280" height="52" rx="12" fill="#f3eadf"/>
-<text x="180" y="333" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">CCO / EP</text>
-<text x="180" y="355" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">发送、接收、flush 或 barrier 超时</text>
-<path d="M359.0 342.5 L368.0 338.0 L359.0 333.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M320 338 L360 338" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="372" y="132" width="150" height="232" rx="12" fill="#e8e7f1"/>
-<text x="447" y="220.5" font-size="18" fill="#5a5690" text-anchor="middle" font-weight="500">Agent</text>
-<text x="447" y="243.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">记录步号和世代</text>
-<text x="447" y="266.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">暂停新任务</text>
-<text x="447" y="289.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">上报，不改成员</text>
-<path d="M571.0 252.5 L580.0 248.0 L571.0 243.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M522 248 L572 248" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
-<text x="551" y="239" font-size="14" fill="#94505b" text-anchor="middle" font-weight="400">证据</text>
-<rect x="584" y="132" width="212" height="232" rx="12" fill="#e8e7f1"/>
-<text x="690" y="197.5" font-size="18" fill="#5a5690" text-anchor="middle" font-weight="500">Coordinator</text>
-<text x="690" y="220.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">失败步作废，自动停发</text>
-<text x="690" y="243.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">汇总各方证据</text>
-<text x="690" y="266.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">算出新名单</text>
-<text x="690" y="289.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">补齐同编号的一组</text>
-<text x="690" y="312.5" font-size="15" fill="#555d6b" text-anchor="middle" font-weight="400">检查 expert 来源</text>
-<path d="M845.0 252.5 L854.0 248.0 L845.0 243.5Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M796 248 L846 248" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
-<text x="825" y="239" font-size="14" fill="#5a5690" text-anchor="middle" font-weight="400">通知</text>
-<rect x="858" y="132" width="282" height="52" rx="12" fill="#e8e7f1"/>
-<text x="999" y="153" font-size="16" fill="#5a5690" text-anchor="middle" font-weight="500">PG 集合通信</text>
-<text x="999" y="175" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">关闭旧连接，丢弃过期消息</text>
-<rect x="858" y="192" width="282" height="52" rx="12" fill="#e3eee9"/>
-<text x="999" y="213" font-size="16" fill="#3d6f60" text-anchor="middle" font-weight="500">点对点（启用时）</text>
-<text x="999" y="235" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">旧 IO key 的围栏须返回 Ok()</text>
-<rect x="858" y="252" width="282" height="52" rx="12" fill="#f3eadf"/>
-<text x="999" y="273" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">EP</text>
-<text x="999" y="295" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">失败步作废，排空或中止</text>
-<rect x="858" y="312" width="282" height="52" rx="12" fill="#f3eadf"/>
-<text x="999" y="333" font-size="16" fill="#85602f" text-anchor="middle" font-weight="500">CCO</text>
-<text x="999" y="355" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">隔离旧 QP、SDMA 队列和映射</text>
-<path d="M585.5 399.0 L590.0 408.0 L594.5 399.0Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M999 364 L999 374 Q999 384 987 384 L602 384 Q590 384 590 392 L590 400" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
-<text x="790" y="402" font-size="14" fill="#5a5690" text-anchor="middle" font-weight="400">回报排空和隔离结果</text>
-<rect x="430" y="412" width="320" height="62" rx="12" fill="#e8e7f1"/>
-<text x="590" y="438.5" font-size="17" fill="#5a5690" text-anchor="middle" font-weight="500">所有幸存者都确认安全？</text>
-<text x="590" y="460.5" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">已排空、旧写已隔离、新路径可用</text>
-<path d="M373.0 438.5 L364.0 443.0 L373.0 447.5Z" fill="#bd7580" stroke="#bd7580" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M430 443 L372 443" fill="none" stroke="#bd7580" stroke-width="1.8" stroke-linecap="round"/>
-<text x="397" y="435" font-size="15" fill="#94505b" text-anchor="middle" font-weight="400">否</text>
-<rect x="40" y="412" width="320" height="62" rx="12" fill="#f3e5e6"/>
-<text x="200" y="438.5" font-size="17" fill="#94505b" text-anchor="middle" font-weight="500">禁止复用旧窗口</text>
-<text x="200" y="460.5" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">C 换新窗口重建组，或 D 全部重启</text>
-<path d="M807.0 447.5 L816.0 443.0 L807.0 438.5Z" fill="#8683b8" stroke="#8683b8" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M750 443 L808 443" fill="none" stroke="#8683b8" stroke-width="1.8" stroke-linecap="round"/>
-<text x="783" y="435" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">是</text>
-<rect x="820" y="412" width="320" height="62" rx="12" fill="#e3eee9"/>
-<text x="980" y="438.5" font-size="17" fill="#3d6f60" text-anchor="middle" font-weight="500">A 降级 或 B 原位替换</text>
-<text x="980" y="460.5" font-size="14" fill="#555d6b" text-anchor="middle" font-weight="400">按预设策略选，提交后收齐 APPLIED 才放行</text>
-<text x="40" y="508" font-size="15" fill="#94505b" text-anchor="start" font-weight="400">心跳超时不能证明进程退出。只给 token 加世代号，也挡不住旧进程写共享计数器。</text>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1080" viewBox="0 0 1480 1080" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">dispatch 跑到一半，rank 3 挂了</title>
+<desc id="desc">和阅读笔记 4.3 是同一个例子，换成 EP。单机 4 个 rank，epoch 6；这里画 A 降级：摘掉 rank 3，剩下的继续。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="1080" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">dispatch 跑到一半，rank 3 挂了</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">和阅读笔记 4.3 是同一个例子，换成 EP。单机 4 个 rank，epoch 6；这里画 A 降级：摘掉 rank 3，剩下的继续。</text>
+<rect x="1214" y="36" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="1237" y="50" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<text x="1270" y="50" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">= 和 Mooncake 不同的地方</text>
+<rect x="40" y="104" width="1400" height="66" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="60" y="143" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">Coordinator 的成员表，epoch 6</text>
+<rect x="320" y="113" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="370.0" y="133" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 0</text>
+<text x="370.0" y="152" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="426" y="113" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="476.0" y="133" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 1</text>
+<text x="476.0" y="152" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="532" y="113" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="582.0" y="133" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="582.0" y="152" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="638" y="113" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="688.0" y="133" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="688.0" y="152" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
+<text x="780" y="143" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">本地 active_ranks</text>
+<rect x="910" y="122" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="925.5" y="143" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="946" y="122" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="961.5" y="143" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="982" y="122" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="997.5" y="143" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1018" y="122" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1033.5" y="143" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="1080" y="143" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 10</text>
+<path d="M230.0 236 L230.0 876" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="40" y="184" width="380" height="52" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="230.0" y="205.5" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">GPU：dispatch / combine kernel</text>
+<text x="230.0" y="226.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 2，正在等 rank 3</text>
+<path d="M710.0 236 L710.0 876" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="520" y="184" width="380" height="52" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="710.0" y="205.5" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">主机：恢复线程和框架</text>
+<text x="710.0" y="226.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">每个幸存 rank 都一样</text>
+<path d="M1220.0 236 L1220.0 876" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="1000" y="184" width="440" height="52" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1220.0" y="205.5" font-size="16" fill="#d97706" text-anchor="middle" font-weight="bold">Agent 和 Coordinator</text>
+<text x="1220.0" y="226.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">控制面</text>
+<rect x="40" y="250" width="380" height="66" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<text x="230.0" y="278.0" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">① 等不到</text>
+<text x="230.0" y="299.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">等 rank 3 的信号超过 peer_wait_timeout_ms</text>
+<rect x="40" y="328" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="230.0" y="356.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">② 所有线程块一起退出</text>
+<text x="230.0" y="377.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">记下 rank 3；kernel 直接返回，不停在 GPU 上等</text>
+<rect x="34" y="319" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="57" y="333" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<rect x="520" y="328" width="380" height="66" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="710.0" y="356.0" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">③ 这一步作废</text>
+<text x="710.0" y="377.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">停发；token 不发给用户，等着重算</text>
+<rect x="514" y="319" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="537" y="333" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<polygon points="520.0,361.0 509.0,366.0 509.0,356.0" fill="#059669"/>
+<path d="M420.0 361.0 L512.0 361.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="470.0" y="353" font-size="13" fill="#059669" text-anchor="middle" font-weight="normal">报告</text>
+<rect x="520" y="406" width="380" height="66" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="710.0" y="434.0" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">④ 上报链路故障</text>
+<text x="710.0" y="455.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">只是证据：rank 2 → rank 3 不通</text>
+<rect x="1000" y="406" width="440" height="66" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1220.0" y="434.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">记下证据，开对账窗口</text>
+<text x="1220.0" y="455.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">等其他 rank 的报告；RAS 的心跳也算证据</text>
+<polygon points="1000.0,439.0 989.0,444.0 989.0,434.0" fill="#2563eb"/>
+<path d="M900.0 439.0 L992.0 439.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="950.0" y="431" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">上报</text>
+<rect x="1000" y="484" width="440" height="66" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1220.0" y="512.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">⑤ 裁决：rank 3 Healthy → Offline</text>
+<text x="1220.0" y="533.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">定要摘谁：单机是 3；跨节点是 3 和 11</text>
+<rect x="994" y="475" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="1017" y="489" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<rect x="520" y="562" width="380" height="66" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="710.0" y="590.0" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">⑥ 隔离 rank 3 的旧写</text>
+<text x="710.0" y="611.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">断 QP，排空 SDMA；同机映射要确认进程已退出</text>
+<rect x="514" y="553" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="537" y="567" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<polygon points="900.0,595.0 911.0,590.0 911.0,600.0" fill="#d97706"/>
+<path d="M1060.0 550.0 L1060.0 595.0 L908.0 595.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="980" y="587" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">要求隔离</text>
+<rect x="1000" y="640" width="440" height="66" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1220.0" y="668.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">⑦ 收齐隔离回执，改 GroupView</text>
+<text x="1220.0" y="689.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：Active → Inactive，epoch 7</text>
+<rect x="994" y="631" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="1017" y="645" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<polygon points="1000.0,673.0 989.0,678.0 989.0,668.0" fill="#2563eb"/>
+<path d="M840.0 628.0 L840.0 673.0 L992.0 673.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="920" y="665" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">已隔离</text>
+<rect x="520" y="718" width="380" height="66" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="710.0" y="746.0" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">⑧ applyGroupState</text>
+<text x="710.0" y="767.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">ccoComm 屏蔽 rank 3、换表、清计数</text>
+<rect x="514" y="709" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="537" y="723" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<polygon points="900.0,751.0 911.0,746.0 911.0,756.0" fill="#d97706"/>
+<path d="M1060.0 706.0 L1060.0 751.0 L908.0 751.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="980" y="743" font-size="13" fill="#d97706" text-anchor="middle" font-weight="normal">新视图</text>
+<rect x="1000" y="796" width="440" height="66" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="1220.0" y="824.0" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">commitBarrier</text>
+<text x="1220.0" y="845.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 0–2 的 ViewUpdateAck 收齐，放行</text>
+<polygon points="1000.0,829.0 989.0,834.0 989.0,824.0" fill="#2563eb"/>
+<path d="M840.0 784.0 L840.0 829.0 L992.0 829.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="920" y="821" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">ACK</text>
+<rect x="40" y="796" width="380" height="66" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="230.0" y="824.0" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">⑨ 重算这一步</text>
+<text x="230.0" y="845.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">框架先补 rank 3 的 expert，再用 epoch 7 发</text>
+<rect x="34" y="787" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="57" y="801" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<rect x="40" y="886" width="1400" height="66" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="60" y="925" font-size="14" fill="#d97706" text-anchor="start" font-weight="bold">Coordinator 的成员表，epoch 7</text>
+<rect x="320" y="895" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="370.0" y="915" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 0</text>
+<text x="370.0" y="934" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="426" y="895" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="476.0" y="915" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 1</text>
+<text x="476.0" y="934" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="532" y="895" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="582.0" y="915" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 2</text>
+<text x="582.0" y="934" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Active</text>
+<rect x="638" y="895" width="100" height="48" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+<text x="688.0" y="915" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">rank 3</text>
+<text x="688.0" y="934" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Inactive</text>
+<text x="780" y="925" font-size="14" fill="#059669" text-anchor="start" font-weight="bold">本地 active_ranks</text>
+<rect x="910" y="904" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="925.5" y="925" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="946" y="904" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="961.5" y="925" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="982" y="904" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="997.5" y="925" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1018" y="904" width="31" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1033.5" y="925" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1080" y="925" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 6</text>
+<rect x="40" y="966" width="450" height="94" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<text x="58" y="997" font-size="17" fill="#dc2626" text-anchor="start" font-weight="bold">隔离回执收不齐</text>
+<text x="56" y="1020" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">说明旧进程可能还会写进来。</text>
+<text x="56" y="1044" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">不改视图，走 C 重建组或 D 全部重启。</text>
+<rect x="515" y="966" width="450" height="94" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="533" y="997" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">rank 3 只是慢</text>
+<text x="531" y="1020" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">对账窗口内又通了，就不摘人。</text>
+<text x="531" y="1044" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">epoch 加 1，清掉残留再重算。</text>
+<rect x="990" y="966" width="450" height="94" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<text x="1008" y="997" font-size="17" fill="#dc2626" text-anchor="start" font-weight="bold">挂的是 rank 0</text>
+<text x="1006" y="1020" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">Coordinator 也没了，没人能裁决。</text>
+<text x="1006" y="1044" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">各 Agent 自己计时停发，全部重启。</text>
 </svg>

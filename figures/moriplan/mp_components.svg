@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1410" height="1250" viewBox="0 0 1410 1250" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">每个进程里有什么，哪些由 MORI 现有模块来做</title>
+<desc id="desc">结构照 Mooncake PG（阅读笔记第 2 章）。每个进程都一样，只有 rank 0 多一个 Coordinator。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1410" height="1250" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">每个进程里有什么，哪些由 MORI 现有模块来做</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">结构照 Mooncake PG（阅读笔记第 2 章）。每个进程都一样，只有 rank 0 多一个 Coordinator。</text>
+<rect x="40" y="108" width="600" height="644" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="60" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 0 进程</text>
+<rect x="90" y="150" width="530" height="70" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="355.0" y="170.0" font-size="18" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator（全局唯一）</text>
+<text x="355.0" y="192.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">成员变更：自己发起、裁决、下发 GroupView</text>
+<text x="355.0" y="214.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">每一步、每次集合通信：收齐回执才放行</text>
+<rect x="90" y="270" width="170" height="74" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="175.0" y="302.5" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<text x="175.0" y="325.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">注册、心跳、上报</text>
+<rect x="290" y="270" width="164" height="74" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="372.0" y="303.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">LinkManager</text>
+<text x="372.0" y="325.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">按 uuid 对到座位</text>
+<rect x="486" y="270" width="134" height="74" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="553.0" y="303.0" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">MORI RAS</text>
+<text x="553.0" y="325.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">进程间 TCP 心跳</text>
+<polygon points="264.0,307.0 275.0,302.0 275.0,312.0" fill="#2563eb"/>
+<path d="M290.0 307.0 L272.0 307.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="458.0,307.0 469.0,302.0 469.0,312.0" fill="#7c3aed"/>
+<path d="M486.0 307.0 L466.0 307.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="553.0,266.0 548.0,255.0 558.0,255.0" fill="#7c3aed"/>
+<path d="M236.0 270.0 L236.0 250.0 L553.0 250.0 L553.0 258.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="394" y="243" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">启动 RAS，登记 peer 端点（要补）</text>
+<rect x="90" y="396" width="300" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="240.0" y="419.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Backend</text>
+<text x="240.0" y="441.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用，每组一个</text>
+<text x="240.0" y="463.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">主机侧的名单和 epoch</text>
+<rect x="426" y="396" width="194" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="523.0" y="419.0" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">ccoComm</text>
+<text x="523.0" y="441.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">就是 Communicator</text>
+<text x="523.0" y="463.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">窗口、active_ranks、epoch</text>
+<polygon points="140.0,392.0 135.0,381.0 145.0,381.0" fill="#2563eb"/>
+<path d="M140.0 344.0 L140.0 384.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="523.0,392.0 518.0,381.0 528.0,381.0" fill="#2563eb"/>
+<path d="M200.0 344.0 L200.0 370.0 L523.0 370.0 L523.0 384.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="216" y="363" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">GroupView：两处都换完才回 ACK</text>
+<rect x="90" y="510" width="118" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="149.0" y="540.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">恢复线程</text>
+<text x="149.0" y="562.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">收三处故障</text>
+<rect x="218" y="510" width="124" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="280.0" y="540.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">集合通信</text>
+<text x="280.0" y="562.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">根归约</text>
+<rect x="218" y="628" width="124" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="280.0" y="656.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">PG 专用 TCP</text>
+<text x="280.0" y="678.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">主机收发</text>
+<polygon points="280.0,506.0 275.0,495.0 285.0,495.0" fill="#6b7280"/>
+<path d="M280.0 472.0 L280.0 498.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="280.0,624.0 275.0,613.0 285.0,613.0" fill="#2563eb"/>
+<path d="M280.0 580.0 L280.0 616.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M280.0 694 L280.0 722" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<rect x="352" y="510" width="124" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="414.0" y="540.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">点对点</text>
+<text x="414.0" y="562.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">配对、确认</text>
+<rect x="352" y="628" width="124" height="66" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="414.0" y="656.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">MORI-IO</text>
+<text x="414.0" y="678.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">RDMA 写</text>
+<polygon points="372.0,506.0 367.0,495.0 377.0,495.0" fill="#6b7280"/>
+<path d="M372.0 472.0 L372.0 498.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="414.0,624.0 409.0,613.0 419.0,613.0" fill="#7c3aed"/>
+<path d="M414.0 580.0 L414.0 616.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M414.0 694 L414.0 722" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<rect x="486" y="510" width="134" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="553.0" y="540.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">EP v2</text>
+<text x="553.0" y="562.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">dispatch、combine</text>
+<rect x="486" y="628" width="134" height="66" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="553.0" y="656.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">ccoDevComm</text>
+<text x="553.0" y="678.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">QP、GDA、SDMA</text>
+<polygon points="553.0,506.0 548.0,495.0 558.0,495.0" fill="#6b7280"/>
+<path d="M553.0 472.0 L553.0 498.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="553.0,624.0 548.0,613.0 558.0,613.0" fill="#059669"/>
+<path d="M553.0 580.0 L553.0 616.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M553.0 694 L553.0 722" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<text x="270" y="495" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">all_reduce</text>
+<text x="382" y="495" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">isend / irecv</text>
+<polygon points="596.0,624.0 591.0,613.0 601.0,613.0" fill="#059669"/>
+<path d="M620.0 434.0 L631.0 434.0 L631.0 606.0 L596.0 606.0 L596.0 616.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="625" y="599" font-size="14" fill="#059669" text-anchor="end" font-weight="normal">换表</text>
+<polygon points="149.0,584.0 154.0,595.0 144.0,595.0" fill="#dc2626"/>
+<path d="M553.0 722.0 L149.0 722.0 L149.0 592.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="102" y="742" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">超时、报错</text>
+<polygon points="86.0,307.0 75.0,312.0 75.0,302.0" fill="#dc2626"/>
+<path d="M90.0 545.0 L66.0 545.0 L66.0 307.0 L78.0 307.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="770" y="108" width="600" height="644" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="790" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 进程</text>
+<text x="1350" y="138" font-size="15" fill="#6b7280" text-anchor="end" font-weight="normal">没有 Coordinator</text>
+<rect x="820" y="270" width="170" height="74" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="905.0" y="302.5" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<text x="905.0" y="325.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">注册、心跳、上报</text>
+<rect x="1020" y="270" width="164" height="74" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1102.0" y="303.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">LinkManager</text>
+<text x="1102.0" y="325.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">按 uuid 对到座位</text>
+<rect x="1216" y="270" width="134" height="74" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1283.0" y="303.0" font-size="18" fill="#7c3aed" text-anchor="middle" font-weight="bold">MORI RAS</text>
+<text x="1283.0" y="325.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">进程间 TCP 心跳</text>
+<polygon points="994.0,307.0 1005.0,302.0 1005.0,312.0" fill="#2563eb"/>
+<path d="M1020.0 307.0 L1002.0 307.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1188.0,307.0 1199.0,302.0 1199.0,312.0" fill="#7c3aed"/>
+<path d="M1216.0 307.0 L1196.0 307.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1283.0,266.0 1278.0,255.0 1288.0,255.0" fill="#7c3aed"/>
+<path d="M966.0 270.0 L966.0 250.0 L1283.0 250.0 L1283.0 258.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="1124" y="243" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">启动 RAS，登记 peer 端点（要补）</text>
+<rect x="820" y="396" width="300" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="970.0" y="419.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Backend</text>
+<text x="970.0" y="441.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用，每组一个</text>
+<text x="970.0" y="463.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">主机侧的名单和 epoch</text>
+<rect x="1156" y="396" width="194" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1253.0" y="419.0" font-size="18" fill="#059669" text-anchor="middle" font-weight="bold">ccoComm</text>
+<text x="1253.0" y="441.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">就是 Communicator</text>
+<text x="1253.0" y="463.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">窗口、active_ranks、epoch</text>
+<polygon points="870.0,392.0 865.0,381.0 875.0,381.0" fill="#2563eb"/>
+<path d="M870.0 344.0 L870.0 384.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1253.0,392.0 1248.0,381.0 1258.0,381.0" fill="#2563eb"/>
+<path d="M930.0 344.0 L930.0 370.0 L1253.0 370.0 L1253.0 384.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="946" y="363" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">GroupView：两处都换完才回 ACK</text>
+<rect x="820" y="510" width="118" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="879.0" y="540.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">恢复线程</text>
+<text x="879.0" y="562.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">收三处故障</text>
+<rect x="948" y="510" width="124" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1010.0" y="540.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">集合通信</text>
+<text x="1010.0" y="562.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">根归约</text>
+<rect x="948" y="628" width="124" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1010.0" y="656.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">PG 专用 TCP</text>
+<text x="1010.0" y="678.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">主机收发</text>
+<polygon points="1010.0,506.0 1005.0,495.0 1015.0,495.0" fill="#6b7280"/>
+<path d="M1010.0 472.0 L1010.0 498.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1010.0,624.0 1005.0,613.0 1015.0,613.0" fill="#2563eb"/>
+<path d="M1010.0 580.0 L1010.0 616.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1010.0 694 L1010.0 722" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<rect x="1082" y="510" width="124" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1144.0" y="540.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">点对点</text>
+<text x="1144.0" y="562.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">配对、确认</text>
+<rect x="1082" y="628" width="124" height="66" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="1144.0" y="656.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">MORI-IO</text>
+<text x="1144.0" y="678.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">RDMA 写</text>
+<polygon points="1102.0,506.0 1097.0,495.0 1107.0,495.0" fill="#6b7280"/>
+<path d="M1102.0 472.0 L1102.0 498.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1144.0,624.0 1139.0,613.0 1149.0,613.0" fill="#7c3aed"/>
+<path d="M1144.0 580.0 L1144.0 616.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1144.0 694 L1144.0 722" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<rect x="1216" y="510" width="134" height="70" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1283.0" y="540.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">EP v2</text>
+<text x="1283.0" y="562.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">dispatch、combine</text>
+<rect x="1216" y="628" width="134" height="66" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1283.0" y="656.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">ccoDevComm</text>
+<text x="1283.0" y="678.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">QP、GDA、SDMA</text>
+<polygon points="1283.0,506.0 1278.0,495.0 1288.0,495.0" fill="#6b7280"/>
+<path d="M1283.0 472.0 L1283.0 498.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1283.0,624.0 1278.0,613.0 1288.0,613.0" fill="#059669"/>
+<path d="M1283.0 580.0 L1283.0 616.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M1283.0 694 L1283.0 722" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<text x="1000" y="495" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">all_reduce</text>
+<text x="1112" y="495" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">isend / irecv</text>
+<polygon points="1326.0,624.0 1321.0,613.0 1331.0,613.0" fill="#059669"/>
+<path d="M1350.0 434.0 L1361.0 434.0 L1361.0 606.0 L1326.0 606.0 L1326.0 616.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="1355" y="599" font-size="14" fill="#059669" text-anchor="end" font-weight="normal">换表</text>
+<polygon points="879.0,584.0 884.0,595.0 874.0,595.0" fill="#dc2626"/>
+<path d="M1283.0 722.0 L879.0 722.0 L879.0 592.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="832" y="742" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">超时、报错</text>
+<polygon points="816.0,307.0 805.0,312.0 805.0,302.0" fill="#dc2626"/>
+<path d="M820.0 545.0 L796.0 545.0 L796.0 307.0 L808.0 307.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="175.0,224.0 180.0,235.0 170.0,235.0" fill="#2563eb"/>
+<polygon points="175.0,270.0 170.0,259.0 180.0,259.0" fill="#2563eb"/>
+<path d="M175.0 262.0 L175.0 232.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="624.0,185.0 635.0,180.0 635.0,190.0" fill="#2563eb"/>
+<polygon points="905.0,270.0 900.0,259.0 910.0,259.0" fill="#2563eb"/>
+<path d="M905.0 262.0 L905.0 185.0 L632.0 185.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="920" y="176" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">上行：注册、心跳、链路、停发回执、ACK、每步结果</text>
+<text x="920" y="200" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">下行：GroupView、停发请求、放行或作废</text>
+<polygon points="770.0,307.0 759.0,312.0 759.0,302.0" fill="#7c3aed"/>
+<polygon points="620.0,307.0 631.0,302.0 631.0,312.0" fill="#7c3aed"/>
+<path d="M628.0 307.0 L762.0 307.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="705" y="297" font-size="14" fill="#7c3aed" text-anchor="middle" font-weight="normal">心跳</text>
+<polygon points="770.0,661.0 759.0,666.0 759.0,656.0" fill="#059669"/>
+<polygon points="620.0,661.0 631.0,656.0 631.0,666.0" fill="#059669"/>
+<path d="M628.0 661.0 L762.0 661.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="705" y="651" font-size="14" fill="#059669" text-anchor="middle" font-weight="normal">数据</text>
+<rect x="40" y="770" width="14" height="14" rx="3" fill="#2563eb"/>
+<text x="62" y="783" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">mori-pg，新写（Coordinator 也是）</text>
+<rect x="340" y="770" width="14" height="14" rx="3" fill="#7c3aed"/>
+<text x="362" y="783" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MORI 现成的；RAS 要补 peer 登记</text>
+<rect x="660" y="770" width="14" height="14" rx="3" fill="#059669"/>
+<text x="682" y="783" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MORI 现有的，要改</text>
+<rect x="870" y="770" width="14" height="14" rx="3" fill="#dc2626"/>
+<text x="892" y="783" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">故障只上报，不改成员</text>
+<rect x="1090" y="770" width="14" height="14" rx="3" fill="#6b7280"/>
+<text x="1112" y="783" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">虚线：现在没有，要补</text>
+<text x="40" y="826" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">和 Mooncake PG 逐个对照</text>
+<text x="56" y="852" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">模块</text>
+<text x="220" y="852" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">Mooncake 怎么做</text>
+<text x="580" y="852" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">MORI 怎么做</text>
+<text x="1130" y="852" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">从哪来</text>
+<rect x="40" y="862" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="881" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">Coordinator</text>
+<text x="220" y="881" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">CoordinatorHost + 状态机</text>
+<text x="580" y="881" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">照着写；加自己发起、停发、同编号一起删、每步放行</text>
+<text x="1130" y="881" font-size="15" fill="#d97706" text-anchor="start" font-weight="normal">新写</text>
+<rect x="40" y="893" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="912" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Agent</text>
+<text x="220" y="912" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">AgentHost + 状态机</text>
+<text x="580" y="912" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">照着写；加停发请求和回执；启动 RAS 并登记 peer</text>
+<text x="1130" y="912" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写</text>
+<rect x="40" y="924" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="943" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">LinkManager</text>
+<text x="220" y="943" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">经 Transfer Engine 写对端的签到表</text>
+<text x="580" y="943" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">RAS 快照按 uuid 对到座位，再加 PG、CCO 的试通结果</text>
+<text x="1130" y="943" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="normal">新写一层，底下用 RAS</text>
+<rect x="40" y="955" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="974" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">MORI RAS</text>
+<text x="220" y="974" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">没有对应模块</text>
+<text x="580" y="974" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">现在只跟着 IOEngine 建链；补不靠引擎的 peer 登记</text>
+<text x="1130" y="974" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="normal">现有，要补 peer 登记</text>
+<rect x="40" y="986" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="1005" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Backend</text>
+<text x="220" y="1005" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeBackend</text>
+<text x="580" y="1005" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">照着写；接 PyTorch 调用；持有主机侧名单，也要回 ACK</text>
+<text x="1130" y="1005" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写，薄薄一层</text>
+<rect x="40" y="1017" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="1036" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">Communicator</text>
+<text x="220" y="1036" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeCommunicator</text>
+<text x="580" y="1036" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">ccoComm：窗口、LSA 已有；补 active_ranks、epoch、换视图</text>
+<text x="1130" y="1036" font-size="15" fill="#059669" text-anchor="start" font-weight="normal">现有，要改</text>
+<rect x="40" y="1048" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="1067" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">ccoDevComm</text>
+<text x="220" y="1067" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">并在 Communicator 里</text>
+<text x="580" y="1067" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">QP 在这里，一个 comm 可有多个；要登记到 comm 上才能换表</text>
+<text x="1130" y="1067" font-size="15" fill="#059669" text-anchor="start" font-weight="normal">现有，要改</text>
+<rect x="40" y="1079" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="1098" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">恢复线程</text>
+<text x="220" y="1098" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">只接 all_reduce kernel 的故障</text>
+<text x="580" y="1098" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">接 PG、MORI-IO、EP 三处的故障</text>
+<text x="1130" y="1098" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写</text>
+<rect x="40" y="1110" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="1129" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">集合通信</text>
+<text x="220" y="1129" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">GPU kernel 自己发 RDMA（IBGDA）</text>
+<text x="580" y="1129" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">先做主机 TCP，根归约（2.3）</text>
+<text x="1130" y="1129" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写</text>
+<rect x="40" y="1141" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="1160" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">点对点</text>
+<text x="220" y="1160" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">主机线程经 Transfer Engine</text>
+<text x="580" y="1160" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">配对和确认自己写，传输交给 MORI-IO（2.2）</text>
+<text x="1130" y="1160" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="normal">新写一层，底下用 MORI-IO</text>
+<rect x="40" y="1172" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="1191" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">EP</text>
+<text x="220" y="1191" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">Mooncake EP，不在 PG 里</text>
+<text x="580" y="1191" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MORI EP v2，成员从 ccoComm 读；补屏蔽和超时（第 3 章）</text>
+<text x="1130" y="1191" font-size="15" fill="#059669" text-anchor="start" font-weight="normal">现有，要改</text>
+<rect x="40" y="1203" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
+<text x="56" y="1222" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">框架</text>
+<text x="220" y="1222" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">停发、排空、搬 expert</text>
+<text x="580" y="1222" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">同左；再加暂存输出，整步放行才发 token（图里没画）</text>
+<text x="1130" y="1222" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">SGLang、vLLM 要改</text>
+</svg>

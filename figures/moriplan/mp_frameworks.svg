@@ -1,78 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="522" viewBox="0 0 1140 522" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="552" viewBox="0 0 1180 552" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">两套框架各改哪些文件？</title>
 <desc id="desc">SGLang 换掉 Mooncake PG；vLLM 保留自己的换组和编排，只复用 MORI EP。</desc>
-<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
-<rect width="1140" height="522" rx="14" fill="#f0f1f3"/>
-<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">两套框架各改哪些文件？</text>
-<text x="20" y="61" font-size="15.5" fill="#737b89">SGLang 换掉 Mooncake PG；vLLM 保留自己的换组和编排，只复用 MORI EP。</text>
-<g transform="translate(-20 -30)">
-<rect x="860" y="50" width="14" height="14" rx="7" fill="#b98a5c"/>
-<text x="882" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">CCO / EP</text>
-<rect x="1000" y="50" width="14" height="14" rx="7" fill="#8683b8"/>
-<text x="1022" y="63" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">mori-pg</text>
-<text x="40" y="122" font-size="17" fill="#5a5690" text-anchor="start" font-weight="500">SGLang（python/sglang/srt/）</text>
-<rect x="40" y="132" width="582" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="40" y="145" width="4" height="29" rx="2" fill="#8683b8"/>
-<text x="60" y="166" font-size="17" fill="#5a5690" text-anchor="start" font-weight="500">启动</text>
-<text x="144" y="154" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">parallel_hook.py · bootstrap.py · parallel_state.py</text>
-<text x="144" y="177" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">加 mori / mori-cpu 选项和独立 Store；去掉 Mooncake 硬依赖</text>
-<rect x="40" y="194" width="582" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="40" y="207" width="4" height="29" rx="2" fill="#8683b8"/>
-<text x="60" y="228" font-size="17" fill="#5a5690" text-anchor="start" font-weight="500">调度同步</text>
-<text x="144" y="216" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">dp_attn.py · dp_attention.py</text>
-<text x="144" y="239" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">空位填 IDLE；graph 配置只比较在岗行</text>
-<rect x="40" y="256" width="582" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="40" y="269" width="4" height="29" rx="2" fill="#b98a5c"/>
-<text x="60" y="290" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">EP</text>
-<text x="144" y="278" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">moriep.py</text>
-<text x="144" y="301" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">复用同一个 EP 对象，绑定布局版本</text>
-<rect x="40" y="318" width="582" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="40" y="331" width="4" height="29" rx="2" fill="#8683b8"/>
-<text x="60" y="352" font-size="17" fill="#5a5690" text-anchor="start" font-weight="500">扩缩容</text>
-<text x="144" y="340" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">elastic_ep.py · model_runner.py</text>
-<text x="144" y="363" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">改用 Change；以 Coordinator 快照为准，不再本地改位</text>
-<rect x="40" y="380" width="582" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="40" y="393" width="4" height="29" rx="2" fill="#8683b8"/>
-<text x="60" y="414" font-size="17" fill="#5a5690" text-anchor="start" font-weight="500">EPLB</text>
-<text x="144" y="402" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">expert_distribution.py · expert_location_updater.py</text>
-<text x="144" y="425" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">先写备用槽，整批成功才发布；按座位表找节点</text>
-<rect x="40" y="442" width="582" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="40" y="455" width="4" height="29" rx="2" fill="#8683b8"/>
-<text x="60" y="476" font-size="17" fill="#5a5690" text-anchor="start" font-weight="500">输出</text>
-<text x="144" y="464" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">调度器输出队列</text>
-<text x="144" y="487" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">等整步裁决后才发 token</text>
-<text x="636" y="122" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">vLLM（vllm/）</text>
-<rect x="636" y="132" width="504" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="636" y="145" width="4" height="29" rx="2" fill="#b98a5c"/>
-<text x="656" y="166" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">生命周期</text>
-<text x="740" y="154" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">all2all.py</text>
-<text x="740" y="177" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">窗口、op、连接从 manager 里拿出来长期持有</text>
-<rect x="636" y="194" width="504" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="636" y="207" width="4" height="29" rx="2" fill="#b98a5c"/>
-<text x="656" y="228" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">能力检查</text>
-<text x="740" y="216" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">config/parallel.py</text>
-<text x="740" y="239" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">没验证的拓扑报错，不退回 v1</text>
-<rect x="636" y="256" width="504" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="636" y="269" width="4" height="29" rx="2" fill="#b98a5c"/>
-<text x="656" y="290" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">扩缩容</text>
-<text x="740" y="278" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">elastic_execute.py</text>
-<text x="740" y="301" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">预连 → 隔离预热 → 排空 → 换表</text>
-<rect x="636" y="318" width="504" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="636" y="331" width="4" height="29" rx="2" fill="#b98a5c"/>
-<text x="656" y="352" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">graph</text>
-<text x="740" y="340" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">can_reuse_fused_moe_kernel</text>
-<text x="740" y="363" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">重放测试通过才复用，否则重捕获</text>
-<rect x="636" y="380" width="504" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="636" y="393" width="4" height="29" rx="2" fill="#b98a5c"/>
-<text x="656" y="414" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">故障</text>
-<text x="740" y="402" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">gpu_worker_sentinel.py</text>
-<text x="740" y="425" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">接 mask 四个钩子，声明 v2 支持容错</text>
-<rect x="636" y="442" width="504" height="55" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<rect x="636" y="455" width="4" height="29" rx="2" fill="#434a58"/>
-<text x="656" y="476" font-size="17" fill="#434a58" text-anchor="start" font-weight="500">编排器</text>
-<text x="740" y="464" font-size="14" fill="#737b89" text-anchor="start" font-weight="400">retry / scale_down</text>
-<text x="740" y="487" font-size="16" fill="#434a58" text-anchor="start" font-weight="400">补整步裁决和旧写隔离</text>
-<text x="40" y="526" font-size="16" fill="#737b89" text-anchor="start" font-weight="400">SGLang 先按 PP=1、attention DP 验收；缩容先用 attn_tp_size=1。</text>
-<text x="636" y="526" font-size="16" fill="#737b89" text-anchor="start" font-weight="400">vLLM 按 Ray DP、PP=1、开 EPLB 验收；原位接回只在 SGLang 验收。</text>
-</g>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1180" height="552" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">两套框架各改哪些文件？</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">SGLang 换掉 Mooncake PG；vLLM 保留自己的换组和编排，只复用 MORI EP。</text>
+<rect x="860" y="50" width="14" height="14" rx="3" fill="#059669"/>
+<text x="882" y="63" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">CCO / EP</text>
+<rect x="1000" y="50" width="14" height="14" rx="3" fill="#2563eb"/>
+<text x="1022" y="63" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">mori-pg</text>
+<text x="40" y="122" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">SGLang（python/sglang/srt/）</text>
+<rect x="40" y="132" width="582" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="40" y="145" width="4" height="29" rx="2" fill="#2563eb"/>
+<text x="60" y="166" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">启动</text>
+<text x="144" y="154" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">parallel_hook.py · bootstrap.py · parallel_state.py</text>
+<text x="144" y="177" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">加 mori / mori-cpu 选项和独立 Store；去掉 Mooncake 硬依赖</text>
+<rect x="40" y="194" width="582" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="40" y="207" width="4" height="29" rx="2" fill="#2563eb"/>
+<text x="60" y="228" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">调度同步</text>
+<text x="144" y="216" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">dp_attn.py · dp_attention.py</text>
+<text x="144" y="239" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">空位填 IDLE；graph 配置只比较在岗行</text>
+<rect x="40" y="256" width="582" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="40" y="269" width="4" height="29" rx="2" fill="#059669"/>
+<text x="60" y="290" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">EP</text>
+<text x="144" y="278" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">moriep.py</text>
+<text x="144" y="301" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">复用同一个 EP 对象，换视图时更新连接和屏蔽位</text>
+<rect x="40" y="318" width="582" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="40" y="331" width="4" height="29" rx="2" fill="#2563eb"/>
+<text x="60" y="352" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">扩缩容</text>
+<text x="144" y="340" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">elastic_ep.py · model_runner.py</text>
+<text x="144" y="363" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">不再提议激活；停发标志走 mlp_sync，名单以视图为准</text>
+<rect x="40" y="380" width="582" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="40" y="393" width="4" height="29" rx="2" fill="#2563eb"/>
+<text x="60" y="414" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">EPLB</text>
+<text x="144" y="402" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">expert_distribution.py · expert_location_updater.py</text>
+<text x="144" y="425" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">先写备用槽，整批成功才发布；按座位表找节点</text>
+<rect x="40" y="442" width="582" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="40" y="455" width="4" height="29" rx="2" fill="#2563eb"/>
+<text x="60" y="476" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">输出</text>
+<text x="144" y="464" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">调度器输出队列</text>
+<text x="144" y="487" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">等整步裁决后才发 token</text>
+<text x="636" y="122" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">vLLM（vllm/）</text>
+<rect x="636" y="132" width="504" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="636" y="145" width="4" height="29" rx="2" fill="#059669"/>
+<text x="656" y="166" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">生命周期</text>
+<text x="740" y="154" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">all2all.py</text>
+<text x="740" y="177" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">窗口、op、连接从 manager 里拿出来长期持有</text>
+<rect x="636" y="194" width="504" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="636" y="207" width="4" height="29" rx="2" fill="#059669"/>
+<text x="656" y="228" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">能力检查</text>
+<text x="740" y="216" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">config/parallel.py</text>
+<text x="740" y="239" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">没验证的拓扑报错，不退回 v1</text>
+<rect x="636" y="256" width="504" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="636" y="269" width="4" height="29" rx="2" fill="#059669"/>
+<text x="656" y="290" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">扩缩容</text>
+<text x="740" y="278" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">elastic_execute.py</text>
+<text x="740" y="301" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">预连 → 隔离预热 → 排空 → 换表</text>
+<rect x="636" y="318" width="504" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="636" y="331" width="4" height="29" rx="2" fill="#059669"/>
+<text x="656" y="352" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">graph</text>
+<text x="740" y="340" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">can_reuse_fused_moe_kernel</text>
+<text x="740" y="363" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">重放测试通过才复用，否则重捕获</text>
+<rect x="636" y="380" width="504" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="636" y="393" width="4" height="29" rx="2" fill="#059669"/>
+<text x="656" y="414" font-size="17" fill="#059669" text-anchor="start" font-weight="bold">故障</text>
+<text x="740" y="402" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">gpu_worker_sentinel.py</text>
+<text x="740" y="425" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">接 mask 四个钩子，声明 v2 支持容错</text>
+<rect x="636" y="442" width="504" height="55" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<rect x="636" y="455" width="4" height="29" rx="2" fill="#1f2937"/>
+<text x="656" y="476" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">编排器</text>
+<text x="740" y="464" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">retry / scale_down</text>
+<text x="740" y="487" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">补整步裁决和旧写隔离</text>
+<text x="40" y="526" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">SGLang 先按 PP=1、attention DP 验收；缩容先用 attn_tp_size=1。</text>
+<text x="636" y="526" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">vLLM 按 Ray DP、PP=1、开 EPLB 验收；原位接回只在 SGLang 验收。</text>
 </svg>

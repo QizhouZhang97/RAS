@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="560" viewBox="0 0 1480 560" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">计划缩容：rank 3 离开，视图怎么变</title>
+<desc id="desc">接着上一章：四个 rank 都在岗，epoch 6。和阅读笔记 5.6 一样，每行是一步，粗框是这一步改动的那一格。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1480" height="560" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">计划缩容：rank 3 离开，视图怎么变</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">接着上一章：四个 rank 都在岗，epoch 6。和阅读笔记 5.6 一样，每行是一步，粗框是这一步改动的那一格。</text>
+<rect x="1214" y="36" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="1237" y="50" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<text x="1270" y="50" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">= 和 Mooncake 不同的地方</text>
+<text x="60" y="124" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">epoch</text>
+<text x="130" y="124" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">谁做了什么</text>
+<text x="520" y="124" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">Coordinator 做什么</text>
+<text x="866" y="124" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">成员表 rank 0–3</text>
+<text x="1306" y="124" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">active_ranks</text>
+<rect x="40" y="136" width="1400" height="62" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="76" y="176" font-size="24" fill="#d97706" text-anchor="middle" font-weight="bold">6</text>
+<text x="130" y="163" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">框架请求退出 rank 3</text>
+<text x="130" y="184" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">deactivate_ranks([3]) 现在只是请求</text>
+<text x="520" y="163" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">先检查，不改视图</text>
+<text x="520" y="184" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">剩余容量够；3 的 expert 都有来源</text>
+<rect x="866" y="143" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="916.0" y="172" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="972" y="143" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1022.0" y="172" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1078" y="143" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1128.0" y="172" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1184" y="143" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1234.0" y="172" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1294" y="152" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1309.5" y="173" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1330" y="152" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1345.5" y="173" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1366" y="152" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1381.5" y="173" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1402" y="152" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1417.5" y="173" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="440" y="158" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="463" y="172" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<rect x="40" y="206" width="1400" height="62" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="76" y="246" font-size="24" fill="#d97706" text-anchor="middle" font-weight="bold">6</text>
+<text x="130" y="233" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">搬走 rank 3 的 expert</text>
+<text x="130" y="254" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">还在服务；没有备用槽就留到停发后做</text>
+<text x="520" y="233" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">发停发请求</text>
+<text x="520" y="254" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">全员同一步停，等 4 份停发回执</text>
+<rect x="866" y="213" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="916.0" y="242" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="972" y="213" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1022.0" y="242" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1078" y="213" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1128.0" y="242" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1184" y="213" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1234.0" y="242" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1294" y="222" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1309.5" y="243" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1330" y="222" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1345.5" y="243" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1366" y="222" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1381.5" y="243" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1402" y="222" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1417.5" y="243" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="440" y="228" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="463" y="242" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<rect x="40" y="276" width="1400" height="62" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="76" y="316" font-size="24" fill="#d97706" text-anchor="middle" font-weight="bold">7</text>
+<text x="130" y="303" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">四个 rank 停发、排空</text>
+<text x="130" y="324" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 做完最后一步</text>
+<text x="520" y="303" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">回执收齐，改 GroupView</text>
+<text x="520" y="324" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3：Active → Inactive</text>
+<rect x="866" y="283" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="916.0" y="312" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="972" y="283" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1022.0" y="312" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1078" y="283" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1128.0" y="312" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1184" y="283" width="100" height="48" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+<text x="1234.0" y="303" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">Inactive</text>
+<text x="1234.0" y="322" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">进程还在</text>
+<rect x="1294" y="292" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1309.5" y="313" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1330" y="292" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1345.5" y="313" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1366" y="292" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1381.5" y="313" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1402" y="292" width="31" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1417.5" y="313" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="440" y="298" width="46" height="18" rx="9" fill="#1f2937"/>
+<text x="463" y="312" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="bold">MORI</text>
+<rect x="40" y="346" width="1400" height="62" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="76" y="386" font-size="24" fill="#d97706" text-anchor="middle" font-weight="bold">7</text>
+<text x="130" y="373" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">各 rank 回 ViewUpdateAck</text>
+<text x="130" y="394" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">EP 已屏蔽 rank 3，计数已清</text>
+<text x="520" y="373" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">commitBarrier：收齐才放行</text>
+<text x="520" y="394" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank 0–2 恢复，all_reduce = 6</text>
+<rect x="866" y="353" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="916.0" y="382" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="972" y="353" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1022.0" y="382" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1078" y="353" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1128.0" y="382" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1184" y="353" width="100" height="48" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1234.0" y="373" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">Inactive</text>
+<text x="1234.0" y="392" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">进程还在</text>
+<rect x="1294" y="362" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1309.5" y="383" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1330" y="362" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1345.5" y="383" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1366" y="362" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1381.5" y="383" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1402" y="362" width="31" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1417.5" y="383" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="40" y="416" width="1400" height="62" rx="8" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="76" y="456" font-size="24" fill="#d97706" text-anchor="middle" font-weight="bold">7</text>
+<text x="130" y="443" font-size="15" fill="#1f2937" text-anchor="start" font-weight="bold">断开 rank 3，它的进程退出</text>
+<text x="130" y="464" font-size="13" fill="#6b7280" text-anchor="start" font-weight="normal">disconnect_ranks([3])，释放窗口</text>
+<text x="520" y="443" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">只改进程状态，视图不变</text>
+<text x="520" y="464" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">rank 3：Healthy → Offline</text>
+<rect x="866" y="423" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="916.0" y="452" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="972" y="423" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1022.0" y="452" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1078" y="423" width="100" height="48" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1128.0" y="452" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="1184" y="423" width="100" height="48" rx="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1234.0" y="443" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="bold">Inactive</text>
+<text x="1234.0" y="462" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Offline</text>
+<rect x="1294" y="432" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1309.5" y="453" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1330" y="432" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1345.5" y="453" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1366" y="432" width="31" height="30" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1381.5" y="453" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1402" y="432" width="31" height="30" rx="5" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1417.5" y="453" font-size="16" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="40" y="512" font-size="16" fill="#1f2937" text-anchor="start" font-weight="normal">跨节点时（两节点各 8 卡），epoch 7 里 rank 3 和 rank 11 一起改成 Inactive，见 3.3。</text>
+<text x="40" y="538" font-size="16" fill="#6b7280" text-anchor="start" font-weight="normal">中途 rank 3 失联，就按下一章的故障处理；停发回执迟迟收不齐，就取消，继续用 epoch 6。</text>
+</svg>

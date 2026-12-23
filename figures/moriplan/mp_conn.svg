@@ -1,143 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="474" viewBox="0 0 1240 474" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="512" viewBox="0 0 1280 512" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
 <title id="title">rank 3 加入时，rank 0 要新建哪些连接？</title>
 <desc id="desc">rank 0 有两个 comm（两种 EP 配置），已连 rank 1、2。橙线是这次新建的，灰线不动。假设每个 comm 对每个 peer 一条 QP。</desc>
-<defs><filter id="card" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#27324f" flood-opacity=".06"/></filter></defs>
-<rect width="1240" height="474" rx="14" fill="#f0f1f3"/>
-<text x="20" y="36" font-size="25" font-weight="500" fill="#434a58">rank 3 加入时，rank 0 要新建哪些连接？</text>
-<text x="20" y="61" font-size="15.5" fill="#737b89">rank 0 有两个 comm（两种 EP 配置），已连 rank 1、2。橙线是这次新建的，灰线不动。假设每个 comm 对每个 peer 一条 QP。</text>
-<g transform="translate(-20 -30)">
-<rect x="40" y="116" width="288" height="376" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="54" y="146" font-size="18" fill="#434a58" text-anchor="start" font-weight="500">A. 重建 comm</text>
-<rect x="344" y="116" width="288" height="376" rx="12" fill="#f9f9f8" stroke="#8683b8" stroke-width="2.2" filter="url(#card)"/>
-<text x="358" y="146" font-size="18" fill="#5a5690" text-anchor="start" font-weight="500">B. 随 comm 逐个挂接</text>
-<rect x="570" y="103" width="50" height="26" rx="13" fill="#d6d4e8"/>
-<text x="595" y="122" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">倾向</text>
-<rect x="648" y="116" width="288" height="376" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="662" y="146" font-size="18" fill="#434a58" text-anchor="start" font-weight="500">C. 归进程，QP 独占</text>
-<rect x="952" y="116" width="288" height="376" rx="12" fill="#f9f9f8" filter="url(#card)"/>
-<text x="966" y="146" font-size="18" fill="#434a58" text-anchor="start" font-weight="500">D. 归进程，QP 共用</text>
-<rect x="52" y="160" width="118" height="186" rx="12" fill="#eaecef"/>
-<text x="111" y="340" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 0</text>
-<rect x="60" y="180" width="102" height="34" rx="7" fill="#f3eadf"/>
-<text x="111" y="202.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">comm 1</text>
-<rect x="60" y="254" width="102" height="34" rx="7" fill="#f3eadf"/>
-<text x="111" y="276.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">comm 2</text>
-<rect x="250" y="169" width="66" height="34" rx="7" fill="#eaecef"/>
-<text x="283" y="191.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 1</text>
-<path d="M162 191 L250 180" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M162 265 L250 192" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<rect x="250" y="225" width="66" height="34" rx="7" fill="#eaecef"/>
-<text x="283" y="247.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 2</text>
-<path d="M162 196 L250 236" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M162 270 L250 248" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<rect x="250" y="281" width="66" height="34" rx="7" fill="#e3eee9"/>
-<text x="283" y="303.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">rank 3</text>
-<path d="M162 201 L250 292" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M162 275 L250 304" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<text x="54" y="376" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">新建 6 条</text>
-<rect x="56" y="397" width="8" height="8" rx="4" fill="#5f9a88"/>
-<text x="72" y="406" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">好处</text>
-<text x="112" y="406" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">CCO 几乎不改</text>
-<rect x="56" y="425" width="8" height="8" rx="4" fill="#bd7580"/>
-<text x="72" y="434" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">代价</text>
-<text x="112" y="434" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">保留方也重建窗口和 EP，显</text>
-<text x="112" y="455" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">存短时翻倍</text>
-<rect x="56" y="474" width="8" height="8" rx="4" fill="#737b89"/>
-<text x="72" y="483" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">适合</text>
-<text x="112" y="483" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">只用于故障后重建组</text>
-<rect x="356" y="160" width="118" height="186" rx="12" fill="#eaecef"/>
-<text x="415" y="340" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 0</text>
-<rect x="364" y="180" width="102" height="34" rx="7" fill="#f3eadf"/>
-<text x="415" y="202.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">comm 1</text>
-<rect x="364" y="254" width="102" height="34" rx="7" fill="#f3eadf"/>
-<text x="415" y="276.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">comm 2</text>
-<rect x="554" y="169" width="66" height="34" rx="7" fill="#eaecef"/>
-<text x="587" y="191.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 1</text>
-<path d="M466 191 L554 180" fill="none" stroke="#b6bcc6" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M466 265 L554 192" fill="none" stroke="#b6bcc6" stroke-width="2.4" stroke-linecap="round"/>
-<rect x="554" y="225" width="66" height="34" rx="7" fill="#eaecef"/>
-<text x="587" y="247.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 2</text>
-<path d="M466 196 L554 236" fill="none" stroke="#b6bcc6" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M466 270 L554 248" fill="none" stroke="#b6bcc6" stroke-width="2.4" stroke-linecap="round"/>
-<rect x="554" y="281" width="66" height="34" rx="7" fill="#e3eee9"/>
-<text x="587" y="303.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">rank 3</text>
-<path d="M466 201 L554 292" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M466 275 L554 304" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<text x="358" y="376" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">新建 2 条</text>
-<rect x="360" y="397" width="8" height="8" rx="4" fill="#5f9a88"/>
-<text x="376" y="406" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">好处</text>
-<text x="416" y="406" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">comm 互不影响，行为不变</text>
-<rect x="360" y="425" width="8" height="8" rx="4" fill="#bd7580"/>
-<text x="376" y="434" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">代价</text>
-<text x="416" y="434" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">每个 comm 挂一次；断开时漏</text>
-<text x="416" y="455" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">一个就留下旧写入口</text>
-<rect x="360" y="474" width="8" height="8" rx="4" fill="#737b89"/>
-<text x="376" y="483" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">适合</text>
-<text x="416" y="483" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">comm 少，建连够快</text>
-<rect x="660" y="160" width="118" height="186" rx="12" fill="#eaecef"/>
-<text x="719" y="340" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 0</text>
-<rect x="668" y="180" width="62" height="34" rx="7" fill="#f3eadf"/>
-<text x="699" y="202.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">comm 1</text>
-<rect x="668" y="254" width="62" height="34" rx="7" fill="#f3eadf"/>
-<text x="699" y="276.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">comm 2</text>
-<rect x="740" y="172" width="32" height="142" rx="6" fill="#e8e7f1"/>
-<text x="756" y="204" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">连</text>
-<text x="756" y="230" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">接</text>
-<text x="756" y="256" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">管</text>
-<text x="756" y="282" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">理</text>
-<rect x="858" y="169" width="66" height="34" rx="7" fill="#eaecef"/>
-<text x="891" y="191.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 1</text>
-<path d="M772 180 L858 180" fill="none" stroke="#b6bcc6" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M772 192 L858 192" fill="none" stroke="#b6bcc6" stroke-width="2.4" stroke-linecap="round"/>
-<rect x="858" y="225" width="66" height="34" rx="7" fill="#eaecef"/>
-<text x="891" y="247.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 2</text>
-<path d="M772 236 L858 236" fill="none" stroke="#b6bcc6" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M772 248 L858 248" fill="none" stroke="#b6bcc6" stroke-width="2.4" stroke-linecap="round"/>
-<rect x="858" y="281" width="66" height="34" rx="7" fill="#e3eee9"/>
-<text x="891" y="303.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">rank 3</text>
-<path d="M772 292 L858 292" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M772 304 L858 304" fill="none" stroke="#b98a5c" stroke-width="2.4" stroke-linecap="round"/>
-<text x="662" y="376" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">新建 2 条</text>
-<rect x="664" y="397" width="8" height="8" rx="4" fill="#5f9a88"/>
-<text x="680" y="406" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">好处</text>
-<text x="720" y="406" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">断开只有一个入口，不漏</text>
-<rect x="664" y="425" width="8" height="8" rx="4" fill="#bd7580"/>
-<text x="680" y="434" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">代价</text>
-<text x="720" y="434" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">新增进程级对象和引用计数，</text>
-<text x="720" y="455" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">QP 数不减</text>
-<rect x="664" y="474" width="8" height="8" rx="4" fill="#737b89"/>
-<text x="680" y="483" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">适合</text>
-<text x="720" y="483" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">comm 多，或更看重隔离</text>
-<rect x="964" y="160" width="118" height="186" rx="12" fill="#eaecef"/>
-<text x="1023" y="340" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 0</text>
-<rect x="972" y="180" width="62" height="34" rx="7" fill="#f3eadf"/>
-<text x="1003" y="202.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">comm 1</text>
-<rect x="972" y="254" width="62" height="34" rx="7" fill="#f3eadf"/>
-<text x="1003" y="276.4" font-size="15" fill="#85602f" text-anchor="middle" font-weight="400">comm 2</text>
-<rect x="1044" y="172" width="32" height="142" rx="6" fill="#e8e7f1"/>
-<text x="1060" y="204" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">连</text>
-<text x="1060" y="230" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">接</text>
-<text x="1060" y="256" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">管</text>
-<text x="1060" y="282" font-size="15" fill="#5a5690" text-anchor="middle" font-weight="400">理</text>
-<rect x="1162" y="169" width="66" height="34" rx="7" fill="#eaecef"/>
-<text x="1195" y="191.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 1</text>
-<path d="M1076 186 L1162 186" fill="none" stroke="#737b89" stroke-width="3.6" stroke-linecap="round"/>
-<rect x="1162" y="225" width="66" height="34" rx="7" fill="#eaecef"/>
-<text x="1195" y="247.4" font-size="15" fill="#737b89" text-anchor="middle" font-weight="400">rank 2</text>
-<path d="M1076 242 L1162 242" fill="none" stroke="#737b89" stroke-width="3.6" stroke-linecap="round"/>
-<rect x="1162" y="281" width="66" height="34" rx="7" fill="#e3eee9"/>
-<text x="1195" y="303.4" font-size="15" fill="#3d6f60" text-anchor="middle" font-weight="400">rank 3</text>
-<path d="M1076 298 L1162 298" fill="none" stroke="#b98a5c" stroke-width="3.6" stroke-linecap="round"/>
-<text x="966" y="376" font-size="17" fill="#85602f" text-anchor="start" font-weight="500">新建 1 条（或按池大小）</text>
-<rect x="968" y="397" width="8" height="8" rx="4" fill="#5f9a88"/>
-<text x="984" y="406" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">好处</text>
-<text x="1024" y="406" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">新建 comm 不用重连</text>
-<rect x="968" y="425" width="8" height="8" rx="4" fill="#bd7580"/>
-<text x="984" y="434" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">代价</text>
-<text x="1024" y="434" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">发送队列和 flush 要重做，</text>
-<text x="1024" y="455" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">一条出错波及多个 comm</text>
-<rect x="968" y="474" width="8" height="8" rx="4" fill="#737b89"/>
-<text x="984" y="483" font-size="15" fill="#737b89" text-anchor="start" font-weight="400">适合</text>
-<text x="1024" y="483" font-size="15" fill="#434a58" text-anchor="start" font-weight="400">频繁建销毁 comm</text>
-</g>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1280" height="512" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">rank 3 加入时，rank 0 要新建哪些连接？</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">rank 0 有两个 comm（两种 EP 配置），已连 rank 1、2。橙线是这次新建的，灰线不动。假设每个 comm 对每个 peer 一条 QP。</text>
+<rect x="40.0" y="116" width="288.0" height="376" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="54.0" y="146" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">A. 重建 comm</text>
+<rect x="344.0" y="116" width="288.0" height="376" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+<text x="358.0" y="146" font-size="18" fill="#2563eb" text-anchor="start" font-weight="bold">B. 随 comm 逐个挂接</text>
+<rect x="570.0" y="103" width="50" height="26" rx="13" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="595.0" y="122" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">倾向</text>
+<rect x="648.0" y="116" width="288.0" height="376" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="662.0" y="146" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">C. 归进程，QP 独占</text>
+<rect x="952.0" y="116" width="288.0" height="376" rx="12" fill="#ffffff" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="966.0" y="146" font-size="18" fill="#1f2937" text-anchor="start" font-weight="bold">D. 归进程，QP 共用</text>
+<rect x="52.0" y="160" width="118" height="186" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="111.0" y="340" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<rect x="60.0" y="180" width="102" height="34" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="111.0" y="202.4" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">comm 1</text>
+<rect x="60.0" y="254" width="102" height="34" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="111.0" y="276.4" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">comm 2</text>
+<rect x="250.0" y="169" width="66" height="34" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="283.0" y="191.4" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<path d="M162.0 191 L250.0 180" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<path d="M162.0 265 L250.0 192" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<rect x="250.0" y="225" width="66" height="34" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="283.0" y="247.4" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<path d="M162.0 196 L250.0 236" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<path d="M162.0 270 L250.0 248" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<rect x="250.0" y="281" width="66" height="34" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="283.0" y="303.4" font-size="15" fill="#059669" text-anchor="middle" font-weight="normal">rank 3</text>
+<path d="M162.0 201 L250.0 292" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<path d="M162.0 275 L250.0 304" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<text x="54.0" y="376" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">新建 6 条</text>
+<rect x="56.0" y="397" width="8" height="8" rx="4" fill="#059669"/>
+<text x="72.0" y="406" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">好处</text>
+<text x="112.0" y="406" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">CCO 几乎不改</text>
+<rect x="56.0" y="425" width="8" height="8" rx="4" fill="#dc2626"/>
+<text x="72.0" y="434" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">代价</text>
+<text x="112.0" y="434" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">保留方也重建窗口和 EP，显</text>
+<text x="112.0" y="455" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">存短时翻倍</text>
+<rect x="56.0" y="474" width="8" height="8" rx="4" fill="#6b7280"/>
+<text x="72.0" y="483" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">适合</text>
+<text x="112.0" y="483" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">只用于故障后重建组</text>
+<rect x="356.0" y="160" width="118" height="186" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="415.0" y="340" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<rect x="364.0" y="180" width="102" height="34" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="415.0" y="202.4" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">comm 1</text>
+<rect x="364.0" y="254" width="102" height="34" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="415.0" y="276.4" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">comm 2</text>
+<rect x="554.0" y="169" width="66" height="34" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="587.0" y="191.4" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<path d="M466.0 191 L554.0 180" fill="none" stroke="#d1d5db" stroke-width="2.4"/>
+<path d="M466.0 265 L554.0 192" fill="none" stroke="#d1d5db" stroke-width="2.4"/>
+<rect x="554.0" y="225" width="66" height="34" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="587.0" y="247.4" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<path d="M466.0 196 L554.0 236" fill="none" stroke="#d1d5db" stroke-width="2.4"/>
+<path d="M466.0 270 L554.0 248" fill="none" stroke="#d1d5db" stroke-width="2.4"/>
+<rect x="554.0" y="281" width="66" height="34" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="587.0" y="303.4" font-size="15" fill="#059669" text-anchor="middle" font-weight="normal">rank 3</text>
+<path d="M466.0 201 L554.0 292" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<path d="M466.0 275 L554.0 304" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<text x="358.0" y="376" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">新建 2 条</text>
+<rect x="360.0" y="397" width="8" height="8" rx="4" fill="#059669"/>
+<text x="376.0" y="406" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">好处</text>
+<text x="416.0" y="406" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">comm 互不影响，行为不变</text>
+<rect x="360.0" y="425" width="8" height="8" rx="4" fill="#dc2626"/>
+<text x="376.0" y="434" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">代价</text>
+<text x="416.0" y="434" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">每个 comm 挂一次；断开时漏</text>
+<text x="416.0" y="455" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">一个就留下旧写入口</text>
+<rect x="360.0" y="474" width="8" height="8" rx="4" fill="#6b7280"/>
+<text x="376.0" y="483" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">适合</text>
+<text x="416.0" y="483" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">comm 少，建连够快</text>
+<rect x="660.0" y="160" width="118" height="186" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="719.0" y="340" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<rect x="668.0" y="180" width="62" height="34" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="699.0" y="202.4" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">comm 1</text>
+<rect x="668.0" y="254" width="62" height="34" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="699.0" y="276.4" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">comm 2</text>
+<rect x="740.0" y="172" width="32" height="142" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="756.0" y="204" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">连</text>
+<text x="756.0" y="230" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">接</text>
+<text x="756.0" y="256" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">管</text>
+<text x="756.0" y="282" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">理</text>
+<rect x="858.0" y="169" width="66" height="34" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="891.0" y="191.4" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<path d="M772.0 180 L858.0 180" fill="none" stroke="#d1d5db" stroke-width="2.4"/>
+<path d="M772.0 192 L858.0 192" fill="none" stroke="#d1d5db" stroke-width="2.4"/>
+<rect x="858.0" y="225" width="66" height="34" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="891.0" y="247.4" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<path d="M772.0 236 L858.0 236" fill="none" stroke="#d1d5db" stroke-width="2.4"/>
+<path d="M772.0 248 L858.0 248" fill="none" stroke="#d1d5db" stroke-width="2.4"/>
+<rect x="858.0" y="281" width="66" height="34" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="891.0" y="303.4" font-size="15" fill="#059669" text-anchor="middle" font-weight="normal">rank 3</text>
+<path d="M772.0 292 L858.0 292" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<path d="M772.0 304 L858.0 304" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<text x="662.0" y="376" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">新建 2 条</text>
+<rect x="664.0" y="397" width="8" height="8" rx="4" fill="#059669"/>
+<text x="680.0" y="406" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">好处</text>
+<text x="720.0" y="406" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">断开只有一个入口，不漏</text>
+<rect x="664.0" y="425" width="8" height="8" rx="4" fill="#dc2626"/>
+<text x="680.0" y="434" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">代价</text>
+<text x="720.0" y="434" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">新增进程级对象和引用计数，</text>
+<text x="720.0" y="455" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">QP 数不减</text>
+<rect x="664.0" y="474" width="8" height="8" rx="4" fill="#6b7280"/>
+<text x="680.0" y="483" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">适合</text>
+<text x="720.0" y="483" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">comm 多，或更看重隔离</text>
+<rect x="964.0" y="160" width="118" height="186" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
+<text x="1023.0" y="340" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<rect x="972.0" y="180" width="62" height="34" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1003.0" y="202.4" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">comm 1</text>
+<rect x="972.0" y="254" width="62" height="34" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="1003.0" y="276.4" font-size="15" fill="#d97706" text-anchor="middle" font-weight="normal">comm 2</text>
+<rect x="1044.0" y="172" width="32" height="142" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1060.0" y="204" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">连</text>
+<text x="1060.0" y="230" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">接</text>
+<text x="1060.0" y="256" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">管</text>
+<text x="1060.0" y="282" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="normal">理</text>
+<rect x="1162.0" y="169" width="66" height="34" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1195.0" y="191.4" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<path d="M1076.0 186 L1162.0 186" fill="none" stroke="#6b7280" stroke-width="3.6"/>
+<rect x="1162.0" y="225" width="66" height="34" rx="7" fill="#f9fafb" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1195.0" y="247.4" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<path d="M1076.0 242 L1162.0 242" fill="none" stroke="#6b7280" stroke-width="3.6"/>
+<rect x="1162.0" y="281" width="66" height="34" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1195.0" y="303.4" font-size="15" fill="#059669" text-anchor="middle" font-weight="normal">rank 3</text>
+<path d="M1076.0 298 L1162.0 298" fill="none" stroke="#d97706" stroke-width="3.6"/>
+<text x="966.0" y="376" font-size="17" fill="#d97706" text-anchor="start" font-weight="bold">新建 1 条（或按池大小）</text>
+<rect x="968.0" y="397" width="8" height="8" rx="4" fill="#059669"/>
+<text x="984.0" y="406" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">好处</text>
+<text x="1024.0" y="406" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">新建 comm 不用重连</text>
+<rect x="968.0" y="425" width="8" height="8" rx="4" fill="#dc2626"/>
+<text x="984.0" y="434" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">代价</text>
+<text x="1024.0" y="434" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">发送队列和 flush 要重做，</text>
+<text x="1024.0" y="455" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">一条出错波及多个 comm</text>
+<rect x="968.0" y="474" width="8" height="8" rx="4" fill="#6b7280"/>
+<text x="984.0" y="483" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">适合</text>
+<text x="1024.0" y="483" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">频繁建销毁 comm</text>
 </svg>

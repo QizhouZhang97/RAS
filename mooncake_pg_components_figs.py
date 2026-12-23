@@ -1244,8 +1244,9 @@ def fig_flow_fault():
 
 # fig_apply, fig_group_meta, fig_worker, fig_p2p and fig_flow_fault describe the legacy data path (MooncakeWorker,
 # P2PProxy); the notes now cover only the IBGDA path, so they are no longer generated.
+# fig_flow_join repeats the join sequence of section 4.4 (figures/survey/ep_pg_rejoin.svg), so it is not generated either.
 FIGS = [fig_create, fig_communicator, fig_group_view, fig_link_manager, fig_agent_host, fig_coordinator_host, fig_healthy_set,
-        fig_world_vs_group, fig_epochs, fig_flow_join, fig_demos]
+        fig_world_vs_group, fig_epochs, fig_demos]
 
 if __name__ == "__main__":
     for old in OUT.glob("pgc_*.svg"):

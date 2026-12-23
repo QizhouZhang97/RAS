@@ -108,7 +108,7 @@ kernel 一共停多久，按常量推算（没有实测）：先等 10 s 超时�
 
 行号对应上游 `main`（`3c1cfbf6`），路径相对 `mooncake-pg/`。红字只标异常和关键限制。
 
-顺序是从应用往下：对象怎么建起来（5.1–5.2）；一个组内部：Communicator（5.3）、内存（5.4）、一次 `all_reduce`（5.5）、GroupView（5.6）；然后是控制面（5.7–5.9）；5.10 讲四种编号，5.11 是加入的完整流程，5.12 是复刻指南。
+顺序是从应用往下：对象怎么建起来（5.1–5.2）；一个组内部：Communicator（5.3）、内存（5.4）、一次 `all_reduce`（5.5）、GroupView（5.6）；然后是控制面（5.7–5.9）；5.10 讲四种编号，5.11 是加入流程的实跑对照，5.12 是复刻指南。
 
 图里的例子：rank 0–3 的组，每个 rank 出 rank + 1，结果是 10；讲故障和接回时是 rank 3。
 
@@ -212,13 +212,9 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 
 ![四种编号](figures/pgreading/pgc_epochs.svg)
 
-### 5.11 一条完整流程：加入
+### 5.11 加入流程的实跑对照（可以跳过）
 
-![一次加入，从头到尾](figures/pgreading/pgc_flow_join.svg)
-
-**实跑对照（可以跳过）**
-
-这条流程有一个可以跑的实验：[mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 是上图的 rank 0，X 是 rank 1）。实验是在 AMD GPU 上用 Mooncake-hip 分支跑的，数据面走的是 legacy 路径，不是 IBGDA；能对照的只有控制面，也就是组 epoch 怎么变。
+加入的时序图在 4.4。这条流程有一个可以跑的实验：[mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 是现有成员，X 是加入方）。实验是在 AMD GPU 上用 Mooncake-hip 分支跑的，数据面走的是 legacy 路径，不是 IBGDA；能对照的只有控制面，也就是组 epoch 怎么变。
 
 ![一个可以实跑的实验：两个 world](figures/pgreading/pgc_demos.svg)
 

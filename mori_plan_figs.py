@@ -154,7 +154,7 @@ def fig_components():
         ("ccoDevComm", "并在 Communicator 里", "持有 XGMI、SDMA、RDMA 的连接；要登记到 comm 上才能换表", "现有，要改", GREEN),
         ("恢复线程", "只接 all_reduce kernel 的故障", "接主机 TCP 和 ccoDevComm 两层的故障", "新写", BLUE),
         ("Collective", "集合通信：GPU kernel 自己发 RDMA", "先走主机 TCP，根归约；大张量以后走 ccoDevComm（2.3）", "新写", BLUE),
-        ("p2p", "点对点：主机线程经 Transfer Engine", "配对和确认自己写；先走主机 TCP，不用 MORI-IO（2.2）", "新写", BLUE),
+        ("p2p", "点对点：主机线程经 Transfer Engine", "配对和确认自己写；先走主机 TCP，先不用 MORI-IO（2.2）", "新写", BLUE),
         ("dispatch / combine", "Mooncake EP，不在 PG 里", "MORI EP v2，成员从 ccoComm 读；补屏蔽和超时（第 3 章）", "现有，要改", GREEN),
         ("框架", "停发、排空、搬 expert", "同左；再加暂存输出，整步放行才发 token（图里没画）", "SGLang、vLLM 要改", INK),
     ]
@@ -304,7 +304,7 @@ def fig_work():
         ("mori-pg", [
             [("Coordinator、Agent、MoriBackend 注册", "没有；照 Mooncake PG 写", "大", N),
              ("集合通信：主机 TCP，根归约", "没有", "大", N)],
-            [("点对点：配对、确认、分块传", "先走主机 TCP，不用 MORI-IO", "中", N),
+            [("点对点：配对、确认、分块传", "先走主机 TCP，先不用 MORI-IO", "中", N),
              ("停发、换视图、收 ACK", "没有", "中", N)],
             [("整步裁决、全部重启", "没有", "大", N)],
             [("按拓扑补齐同编号的一组", "没有；拓扑在注册时上报", "小", N)],

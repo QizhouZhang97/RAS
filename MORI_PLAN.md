@@ -50,7 +50,7 @@
 
 ![rank 1 给 rank 2 发权重：配对、写暂存区、确认、回执](figures/moriplan/mp_p2p.svg)
 
-主要给 EPLB 搬 expert 权重用。按 `tag` 配对、两端都确认、整批成败都自己写；传输第一版走主机 TCP，同机以后改走 `ccoDevComm`。**不用 MORI-IO：** 它要多一套 QP、围栏和引擎身份，RAS 也不用再跟 IOEngine 绑在一起。细节见 B.2。
+主要给 EPLB 搬 expert 权重用。按 `tag` 配对、两端都确认、整批成败都自己写；传输第一版走主机 TCP，同机以后改走 `ccoDevComm`。**先不用 MORI-IO：** 它要多一套 QP、围栏和引擎身份，RAS 也不用再跟 IOEngine 绑在一起。细节见 B.2。
 
 ### 2.3 集合通信：自己写
 

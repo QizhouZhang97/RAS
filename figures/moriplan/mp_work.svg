@@ -31,7 +31,7 @@
 <text x="460" y="275" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">大</text>
 <rect x="488" y="196" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
 <text x="498" y="217" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">点对点：配对、确认、分块传</text>
-<text x="498" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">先走主机 TCP，不用 MORI-IO</text>
+<text x="498" y="237" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">先走主机 TCP，先不用 MORI-IO</text>
 <rect x="766" y="202" width="24" height="20" rx="5" fill="#d97706"/>
 <text x="778" y="217" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">中</text>
 <rect x="488" y="254" width="308" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>

@@ -257,7 +257,7 @@
 <rect x="40" y="1141" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1160" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">p2p</text>
 <text x="220" y="1160" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">点对点：主机线程经 Transfer Engine</text>
-<text x="580" y="1160" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">配对和确认自己写；先走主机 TCP，不用 MORI-IO（2.2）</text>
+<text x="580" y="1160" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">配对和确认自己写；先走主机 TCP，先不用 MORI-IO（2.2）</text>
 <text x="1130" y="1160" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写</text>
 <rect x="40" y="1172" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1191" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">dispatch / combine</text>

@@ -16,7 +16,7 @@
 
 算法：默认值是 auto，即不超过 512 KiB 且组里每一对 rank 都走得了 P2P 时用 oneshot，否则用 Ring（`src/control_plane/coordinator.cpp:1625-1640`）。IBGDA 的前提是对端走不了 P2P，所以这条路径上默认就是 Ring。可以用 `MOONCAKE_PG_COLLECTIVE_ALGORITHM=tree` 换成 Tree，这个环境变量只有 rank 0（Coordinator 所在的进程）读。oneshot 和 twoshot 依赖 P2P，跨机用不了。本文只讲 Ring。
 
-图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）、`mooncake_pg_call_figs.py`（`pgt_call_*`）生成。
+图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）、`mooncake_pg_join_example_fig.py`（`pgt_join_example`）生成。
 
 ## 1. PG 是什么
 
@@ -81,17 +81,20 @@ kernel 停多久、谁决定摘人（三种配置），见 5.9。
 
 谁先调都行。提议先到，就在 Coordinator 里排队等加入方就绪。
 
-下面两张图是这两个调用各自经过的层，框画在被调用的那一层上，橙色竖线右边是另一个进程。
+下面是一个完整的例子：组里有 rank 0、1、2 在跑，新启动的 rank 3 加进来。左右两边是两方各自的调用层，中间是 Coordinator；虚线框是每个阶段结束时的状态。
 
-**加入方**
+![例子：rank 3 加入正在跑的组](figures/pgreading/pgt_join_example.svg)
 
-![加入方：join_group 一层层调到哪](figures/pgreading/pgt_call_join.svg)
+看虚线框就能抓住主线：
 
-**现有成员**
+- **阶段一、二里 rank 0、1、2 不受影响。** 视图从 epoch 2 走到 5，但它们的 `active_ranks` 一直是 `[1,1,1,0]`，`all_reduce` 一直是 6。
+- **只有 epoch 6 这一次改了参加通信的人。** 四个 rank 装上视图 6 的先后不保证一致，所以要等四份 ACK 收齐，`recover_ranks` 才返回。
 
-![幸存者：recover_ranks 一层层调到哪](figures/pgreading/pgt_call_recover.svg)
+图里省略了三处：
 
-两张图在 Coordinator 那一列接上：现有成员的提议触发 `tryAdmitPendingProposals`，它推出的新视图同时发给两边。
+- PG 一列把两层合在一起画。完整的链是 `recover_ranks`（`pg_py.cpp`）→ `MooncakeBackend::activateRanks` → C 接口 `mooncakePgCommActivateRanks` → `MooncakeCommunicator::activateRanks` → `AgentHost::proposeActivate`。
+- 视图 3、4、5 也会推给 rank 3，图里只画了推给 rank 0、1、2 的。
+- CUDA 构建还要先给 rank 3 装好设备端点，它才能变成 Healthy。
 
 **Coordinator 什么时候放行。** 激活之后的每个在岗 rank（原来的加上新来的）都要满足（`src/control_plane/coordinator.cpp:1485-1537`）：
 
@@ -334,6 +337,7 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 - IBGDA 路径（4.3、5.4–5.6、5.9 里的停顿时间）是这次对着上游 `3c1cfbf6` 的源码读出来的，读过的文件：`device_collective.cpp`、`device_collective_kernel.cuh`、`device_collective_recovery.cpp`、`transfer_service.cpp`、`transfer_lane.cuh`、`transfer_types.cuh`、`rdma_route.cpp`、`rdma_route.cuh`、`ring_all_reduce.cu`、`ring_all_reduce.cpp`、`simple_types.cuh`、`simple_primitives.cuh`、`simple_resources.cpp`、`payload_writer.cuh`，以及 `mooncake_communicator.cpp`、`coordinator.cpp` 里相关的段落。**一行都没有跑过**：手头没有 CUDA 加 mlx5 的环境。
 - 没有读的：Tree、oneshot、twoshot 三种算法，LL 协议，P2P 和主机代理两条路由，StrongStream 的实现（只读了头文件注释），IBGDA 在 Transfer Engine 里的实现（只看了接口）。
 - 图里的行号是用 grep 从源码取的函数起止行。图里的 epoch 数字（7、8、9）是举例，不是实测。
+- 4.4 的例子是按源码推出来的，没有照原样跑过。
 - 5.9 里“kernel 停多久”是按常量（超时 10 s、对账窗口 30 s、心跳超时 30 s）和 Coordinator 挂起答复的代码推的，没有计时。
 - 控制面（5.7–5.9、5.11）沿用之前的核实结果：函数起止行用 grep 取过；裁决算法的例子是按 `extendHealthySet()` 手算的；“一个组出故障影响另一个组”的例子没有跑过；加入流程的 epoch 和两个 world 实验的输出一致。
 - 实验用的是 Mooncake-hip 分支（`pg-hip-rdma`，`11756277`），跑在 AMD GPU 上，数据面是 legacy。这个分支里也有 `device_comm/` 目录，但 new 后端的编译开关同样只认 `USE_CUDA`，所以在 AMD GPU 上 IBGDA 这条路径目前编不进去。它和上游 `3c1cfbf6` 在控制面上还有一处不同：`coordinator.cpp` 的 `resolveGroupId()` 允许已分配但未激活的旧座位以扩展方式重新注册，上游这一版只接受注册者落在新增后缀里（`coordinator.cpp:1861-1866`）。

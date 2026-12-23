@@ -1,0 +1,365 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1690" viewBox="0 0 1640 1690" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">例子：rank 3 加入正在跑的组 {0, 1, 2}</title>
+<desc id="desc">all_reduce 里每个 rank 出 rank + 1：加入前 1+2+3 = 6，加入后 1+2+3+4 = 10。组的容量是 4，座位 3 一直空着。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1640" height="1690" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">例子：rank 3 加入正在跑的组 {0, 1, 2}</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">all_reduce 里每个 rank 出 rank + 1：加入前 1+2+3 = 6，加入后 1+2+3+4 = 10。组的容量是 4，座位 3 一直空着。</text>
+<rect x="24.0" y="104" width="652.0" height="30" rx="8" fill="#eff6ff"/>
+<text x="350.0" y="125" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">rank 3 的进程（新启动）</text>
+<rect x="692.0" y="104" width="256.0" height="30" rx="8" fill="#fffbeb"/>
+<text x="820.0" y="125" font-size="14" fill="#d97706" text-anchor="middle" font-weight="bold">在 rank 0 的进程里</text>
+<rect x="964.0" y="104" width="652.0" height="30" rx="8" fill="#ecfdf5"/>
+<text x="1290.0" y="125" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">rank 0、1、2 的进程（三个都一样）</text>
+<path d="M124 196 L124 1660" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="24.0" y="142" width="200" height="54" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="124.0" y="164.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">SGLang</text>
+<text x="124.0" y="184.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">elastic_ep.py</text>
+<path d="M350 196 L350 1660" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="250.0" y="142" width="200" height="54" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="350.0" y="164.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">PG</text>
+<text x="350.0" y="184.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Backend + Communicator</text>
+<path d="M576 196 L576 1660" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="476.0" y="142" width="200" height="54" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="164.5" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
+<text x="576.0" y="184.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">agent_host.cpp</text>
+<path d="M820 196 L820 1660" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="692.0" y="142" width="256" height="54" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="164.5" font-size="15" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator</text>
+<text x="820.0" y="184.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">coordinator.cpp</text>
+<path d="M1064 196 L1064 1660" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="964.0" y="142" width="200" height="54" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="164.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">Agent</text>
+<text x="1064.0" y="184.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">agent_host.cpp</text>
+<path d="M1290 196 L1290 1660" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="1190.0" y="142" width="200" height="54" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1290.0" y="164.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">PG</text>
+<text x="1290.0" y="184.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Backend + Communicator</text>
+<path d="M1516 196 L1516 1660" fill="none" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<rect x="1416.0" y="142" width="200" height="54" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="1516.0" y="164.5" font-size="15" fill="#059669" text-anchor="middle" font-weight="bold">SGLang</text>
+<text x="1516.0" y="184.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">model_runner.py</text>
+<rect x="24" y="214" width="1592" height="92" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="40" y="266" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3 的进程还没启动</text>
+<text x="820" y="240" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator 的成员表，epoch 2</text>
+<rect x="615" y="250" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="664.0" y="268" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<text x="664.0" y="287" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="719" y="250" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="768.0" y="268" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<text x="768.0" y="287" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="823" y="250" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="872.0" y="268" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<text x="872.0" y="287" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="927" y="250" width="98" height="46" rx="6" fill="#f3f4f6" stroke="#d97706" stroke-width="3"/>
+<text x="976.0" y="268" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
+<text x="976.0" y="287" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="bold">空</text>
+<text x="1190" y="242" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0、1、2 本地的 active_ranks</text>
+<rect x="1190" y="252" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1207" y="274" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1230" y="252" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1247" y="274" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1270" y="252" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1287" y="274" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1310" y="252" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1327" y="274" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1362" y="264" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 6</text>
+<rect x="24" y="326" width="1592" height="34" rx="6" fill="#e5e7eb"/>
+<text x="40" y="349" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">一、rank 3 启动并登记：组里多了一个名字，但还不参加通信</text>
+<rect x="24.0" y="380.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="124.0" y="402.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">① init_process_group</text>
+<text x="124.0" y="422.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">rank=3，is_extension=True</text>
+<rect x="250.0" y="380.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="350.0" y="402.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">建 Backend</text>
+<text x="350.0" y="422.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">再建 Communicator</text>
+<rect x="476.0" y="380.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="402.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">registerAgent</text>
+<text x="576.0" y="422.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我是 rank 3</text>
+<rect x="692.0" y="380.0" width="256" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="402.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">handleRegisterAgent</text>
+<text x="820.0" y="422.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：Offline → Synced</text>
+<rect x="964.0" y="380.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="402.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">onPeerJoined</text>
+<text x="1064.0" y="422.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">开始探测 rank 3</text>
+<polygon points="250.0,408.0 239.0,413.0 239.0,403.0" fill="#2563eb"/>
+<path d="M224.0 408.0 L242.0 408.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="476.0,408.0 465.0,413.0 465.0,403.0" fill="#2563eb"/>
+<path d="M450.0 408.0 L468.0 408.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="692.0,408.0 681.0,413.0 681.0,403.0" fill="#2563eb"/>
+<path d="M676.0 408.0 L684.0 408.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="964.0,408.0 953.0,413.0 953.0,403.0" fill="#d97706"/>
+<path d="M948.0 408.0 L956.0 408.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="476.0" y="466.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="488.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">② 上报链路</text>
+<text x="576.0" y="508.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">到 rank 0、1、2 都通</text>
+<rect x="692.0" y="466.0" width="256" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="488.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">updateRankStates</text>
+<text x="820.0" y="508.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">两边都说通：Synced → Healthy</text>
+<rect x="964.0" y="466.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="488.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">上报链路</text>
+<text x="1064.0" y="508.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">到 rank 3 通</text>
+<polygon points="692.0,494.0 681.0,499.0 681.0,489.0" fill="#2563eb"/>
+<path d="M676.0 494.0 L684.0 494.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="948.0,494.0 959.0,489.0 959.0,499.0" fill="#059669"/>
+<path d="M964.0 494.0 L956.0 494.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="350" y="499" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="normal">和 ③④ 同时进行</text>
+<rect x="250.0" y="552.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="350.0" y="574.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">③ 注册到组</text>
+<text x="350.0" y="594.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">rank_order = [0,1,2,3]</text>
+<rect x="476.0" y="552.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="584.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">registerGroup</text>
+<rect x="692.0" y="552.0" width="256" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="574.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">processGroupRegistration</text>
+<text x="820.0" y="594.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：空 → Inactive，epoch 3</text>
+<rect x="964.0" y="552.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="574.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">postViewUpdate</text>
+<text x="1064.0" y="594.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收到视图 3</text>
+<rect x="1190.0" y="552.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1290.0" y="574.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">applyGroupState</text>
+<text x="1290.0" y="594.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">active_ranks 不变</text>
+<polygon points="476.0,580.0 465.0,585.0 465.0,575.0" fill="#2563eb"/>
+<path d="M450.0 580.0 L468.0 580.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="692.0,580.0 681.0,585.0 681.0,575.0" fill="#2563eb"/>
+<path d="M676.0 580.0 L684.0 580.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="964.0,580.0 953.0,585.0 953.0,575.0" fill="#d97706"/>
+<path d="M948.0 580.0 L956.0 580.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1190.0,580.0 1179.0,585.0 1179.0,575.0" fill="#059669"/>
+<path d="M1164.0 580.0 L1182.0 580.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="250.0" y="638.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="350.0" y="660.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">④ 发布端点</text>
+<text x="350.0" y="680.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">我的收发缓冲在哪</text>
+<rect x="476.0" y="638.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="670.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">publishLocalEndpoint</text>
+<rect x="692.0" y="638.0" width="256" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="660.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">handlePublishEndpoint</text>
+<text x="820.0" y="680.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">记下 rank 3 的端点，epoch 4</text>
+<rect x="964.0" y="638.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="660.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">postViewUpdate</text>
+<text x="1064.0" y="680.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收到视图 4</text>
+<rect x="1190.0" y="638.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1290.0" y="660.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">applyGroupState</text>
+<text x="1290.0" y="680.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">记下 rank 3 的地址</text>
+<polygon points="476.0,666.0 465.0,671.0 465.0,661.0" fill="#2563eb"/>
+<path d="M450.0 666.0 L468.0 666.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="692.0,666.0 681.0,671.0 681.0,661.0" fill="#2563eb"/>
+<path d="M676.0 666.0 L684.0 666.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="964.0,666.0 953.0,671.0 953.0,661.0" fill="#d97706"/>
+<path d="M948.0 666.0 L956.0 666.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1190.0,666.0 1179.0,671.0 1179.0,661.0" fill="#059669"/>
+<path d="M1164.0 666.0 L1182.0 666.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="24" y="712" width="1592" height="92" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="40" y="740" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold">rank 3 本地的 active_ranks</text>
+<rect x="40" y="750" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="57" y="772" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="80" y="750" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="97" y="772" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="120" y="750" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="137" y="772" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="160" y="750" width="34" height="32" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="177" y="772" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<text x="212" y="762" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Isolated：只有自己</text>
+<text x="212" y="782" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 4</text>
+<text x="820" y="738" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator 的成员表，epoch 4</text>
+<rect x="615" y="748" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="664.0" y="766" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<text x="664.0" y="785" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="719" y="748" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="768.0" y="766" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<text x="768.0" y="785" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="823" y="748" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="872.0" y="766" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<text x="872.0" y="785" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="927" y="748" width="98" height="46" rx="6" fill="#f3f4f6" stroke="#d97706" stroke-width="3"/>
+<text x="976.0" y="766" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
+<text x="976.0" y="785" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="bold">Inactive</text>
+<text x="1190" y="740" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0、1、2 本地的 active_ranks</text>
+<rect x="1190" y="750" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1207" y="772" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1230" y="750" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1247" y="772" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1270" y="750" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1287" y="772" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1310" y="750" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1327" y="772" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1362" y="762" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">照常跑</text>
+<text x="1362" y="782" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 6</text>
+<rect x="24" y="824" width="1592" height="34" rx="6" fill="#e5e7eb"/>
+<text x="40" y="847" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">二、rank 3 说“我准备好了”，然后停下来等</text>
+<rect x="24.0" y="880.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="124.0" y="912.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">⑤ join_group(world)</text>
+<rect x="250.0" y="870.0" width="200" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="350.0" y="892.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">joinGroup</text>
+<text x="350.0" y="912.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Isolated → Quiescing</text>
+<text x="350.0" y="932.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">排空自己的旧任务</text>
+<rect x="476.0" y="880.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="912.0" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">confirmReadyForActivation</text>
+<rect x="692.0" y="870.0" width="256" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="892.0" font-size="12" fill="#d97706" text-anchor="middle" font-weight="bold">handleConfirmReadyForActivation</text>
+<text x="820.0" y="912.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3：Inactive →</text>
+<text x="820.0" y="932.0" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">AwaitingActivation，epoch 5</text>
+<rect x="964.0" y="880.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="902.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">postViewUpdate</text>
+<text x="1064.0" y="922.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收到视图 5</text>
+<rect x="1190.0" y="880.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1290.0" y="902.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">applyGroupState</text>
+<text x="1290.0" y="922.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">maybeActivatable[3] = true</text>
+<polygon points="250.0,908.0 239.0,913.0 239.0,903.0" fill="#2563eb"/>
+<path d="M224.0 908.0 L242.0 908.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="476.0,908.0 465.0,913.0 465.0,903.0" fill="#2563eb"/>
+<path d="M450.0 908.0 L468.0 908.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="692.0,908.0 681.0,913.0 681.0,903.0" fill="#2563eb"/>
+<path d="M676.0 908.0 L684.0 908.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="964.0,908.0 953.0,913.0 953.0,903.0" fill="#d97706"/>
+<path d="M948.0 908.0 L956.0 908.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1190.0,908.0 1179.0,913.0 1179.0,903.0" fill="#059669"/>
+<path d="M1164.0 908.0 L1182.0 908.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="476.0" y="966.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="988.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">waitUntilRankActive</text>
+<text x="576.0" y="1008.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">开始等，最多 300 s</text>
+<polygon points="476.0,994.0 465.0,999.0 465.0,989.0" fill="#2563eb"/>
+<path d="M350.0 994.0 L468.0 994.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="24" y="1040" width="1592" height="92" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="40" y="1068" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold">rank 3 本地的 active_ranks</text>
+<rect x="40" y="1078" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="57" y="1100" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="80" y="1078" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="97" y="1100" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="120" y="1078" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="137" y="1100" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<rect x="160" y="1078" width="34" height="32" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="177" y="1100" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<text x="212" y="1090" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Quiescing</text>
+<text x="212" y="1110" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce 会被拒绝</text>
+<text x="820" y="1066" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator 的成员表，epoch 5</text>
+<rect x="615" y="1076" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="664.0" y="1094" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<text x="664.0" y="1113" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="719" y="1076" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="768.0" y="1094" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<text x="768.0" y="1113" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="823" y="1076" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="872.0" y="1094" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<text x="872.0" y="1113" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="927" y="1076" width="98" height="46" rx="6" fill="#f3f4f6" stroke="#d97706" stroke-width="3"/>
+<text x="976.0" y="1094" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
+<text x="976.0" y="1113" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="bold">等待激活</text>
+<text x="1190" y="1068" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0、1、2 本地的 active_ranks</text>
+<rect x="1190" y="1078" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1207" y="1100" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1230" y="1078" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1247" y="1100" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1270" y="1078" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1287" y="1100" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1310" y="1078" width="34" height="32" rx="5" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.8"/>
+<text x="1327" y="1100" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="bold">0</text>
+<text x="1362" y="1090" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">照常跑</text>
+<text x="1362" y="1110" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 6</text>
+<rect x="24" y="1152" width="1592" height="34" rx="6" fill="#e5e7eb"/>
+<text x="40" y="1175" font-size="16" fill="#1f2937" text-anchor="start" font-weight="bold">三、rank 0、1、2 说“让它进来”，Coordinator 把四个 rank 切到新名单</text>
+<rect x="1416.0" y="1206.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1516.0" y="1228.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">⑥ get_peer_state([3])</text>
+<text x="1516.0" y="1248.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">每次 forward 后问一次</text>
+<rect x="1190.0" y="1206.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1290.0" y="1228.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">getPeerState</text>
+<text x="1290.0" y="1248.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">读本地标记：True</text>
+<polygon points="1390.0,1234.0 1401.0,1229.0 1401.0,1239.0" fill="#059669"/>
+<path d="M1416.0 1234.0 L1398.0 1234.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="1416.0" y="1298.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1516.0" y="1320.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">⑦ recover_ranks([3])</text>
+<text x="1516.0" y="1340.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">三个 rank 各调一次</text>
+<rect x="1190.0" y="1298.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1290.0" y="1330.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">activateRanks([3])</text>
+<rect x="964.0" y="1298.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="1320.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">proposeActivate([3])</text>
+<text x="1064.0" y="1340.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">阻塞等结果</text>
+<rect x="692.0" y="1288.0" width="256" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="1310.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">tryAdmitPendingProposals</text>
+<text x="820.0" y="1330.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">四个 rank 健康且两两互通</text>
+<text x="820.0" y="1350.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">rank 3 → Active，epoch 6</text>
+<polygon points="1390.0,1326.0 1401.0,1321.0 1401.0,1331.0" fill="#059669"/>
+<path d="M1416.0 1326.0 L1398.0 1326.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1164.0,1326.0 1175.0,1321.0 1175.0,1331.0" fill="#059669"/>
+<path d="M1190.0 1326.0 L1172.0 1326.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="948.0,1326.0 959.0,1321.0 959.0,1331.0" fill="#059669"/>
+<path d="M964.0 1326.0 L956.0 1326.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="692.0" y="1390.0" width="256" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="1422.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">⑧ 把视图 6 推给四个 rank</text>
+<rect x="476.0" y="1390.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="1412.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">postViewUpdate</text>
+<text x="576.0" y="1432.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收到视图 6</text>
+<rect x="250.0" y="1380.0" width="200" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="350.0" y="1402.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">applyGroupState</text>
+<text x="350.0" y="1422.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Quiescing → Normal</text>
+<text x="350.0" y="1442.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">[0,0,0,1] → [1,1,1,1]</text>
+<rect x="964.0" y="1390.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="1412.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">postViewUpdate</text>
+<text x="1064.0" y="1432.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">收到视图 6</text>
+<rect x="1190.0" y="1390.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1290.0" y="1412.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">applyGroupState</text>
+<text x="1290.0" y="1432.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">[1,1,1,0] → [1,1,1,1]</text>
+<polygon points="676.0,1418.0 687.0,1413.0 687.0,1423.0" fill="#d97706"/>
+<path d="M692.0 1418.0 L684.0 1418.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="450.0,1418.0 461.0,1413.0 461.0,1423.0" fill="#2563eb"/>
+<path d="M476.0 1418.0 L458.0 1418.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="964.0,1418.0 953.0,1423.0 953.0,1413.0" fill="#d97706"/>
+<path d="M948.0 1418.0 L956.0 1418.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1190.0,1418.0 1179.0,1423.0 1179.0,1413.0" fill="#059669"/>
+<path d="M1164.0 1418.0 L1182.0 1418.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="476.0" y="1482.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="576.0" y="1514.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">⑨ ViewUpdateAck</text>
+<rect x="692.0" y="1482.0" width="256" height="56" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="820.0" y="1504.5" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">commitBarrier</text>
+<text x="820.0" y="1524.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">四份 ACK 收齐，提议完成</text>
+<rect x="964.0" y="1482.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1064.0" y="1504.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">ViewUpdateAck</text>
+<text x="1064.0" y="1524.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">三个 rank 各一份</text>
+<rect x="24.0" y="1482.0" width="200" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="124.0" y="1514.5" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">join_group 返回</text>
+<rect x="1416.0" y="1482.0" width="200" height="56" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1516.0" y="1504.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">recover_ranks 返回</text>
+<text x="1516.0" y="1524.5" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Applied</text>
+<polygon points="692.0,1510.0 681.0,1515.0 681.0,1505.0" fill="#2563eb"/>
+<path d="M676.0 1510.0 L684.0 1510.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="948.0,1510.0 959.0,1505.0 959.0,1515.0" fill="#059669"/>
+<path d="M964.0 1510.0 L956.0 1510.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="224.0,1510.0 235.0,1505.0 235.0,1515.0" fill="#6b7280"/>
+<path d="M476.0 1510.0 L232.0 1510.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polygon points="1516.0,1540.0 1521.0,1551.0 1511.0,1551.0" fill="#6b7280"/>
+<path d="M820.0 1538.0 L820.0 1552.0 L1516.0 1552.0 L1516.0 1548.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="24" y="1570" width="1592" height="92" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="40" y="1598" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold">rank 3 本地的 active_ranks</text>
+<rect x="40" y="1608" width="34" height="32" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="57" y="1630" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<rect x="80" y="1608" width="34" height="32" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="97" y="1630" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<rect x="120" y="1608" width="34" height="32" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="137" y="1630" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<rect x="160" y="1608" width="34" height="32" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="177" y="1630" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">1</text>
+<text x="212" y="1620" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Normal</text>
+<text x="212" y="1640" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 10</text>
+<text x="820" y="1596" font-size="13" fill="#d97706" text-anchor="middle" font-weight="bold">Coordinator 的成员表，epoch 6</text>
+<rect x="615" y="1606" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="664.0" y="1624" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 0</text>
+<text x="664.0" y="1643" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="719" y="1606" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="768.0" y="1624" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 1</text>
+<text x="768.0" y="1643" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="823" y="1606" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="872.0" y="1624" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 2</text>
+<text x="872.0" y="1643" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<rect x="927" y="1606" width="98" height="46" rx="6" fill="#ecfdf5" stroke="#d97706" stroke-width="3"/>
+<text x="976.0" y="1624" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">rank 3</text>
+<text x="976.0" y="1643" font-size="12" fill="#059669" text-anchor="middle" font-weight="bold">Active</text>
+<text x="1190" y="1598" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">rank 0、1、2 本地的 active_ranks</text>
+<rect x="1190" y="1608" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1207" y="1630" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1230" y="1608" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1247" y="1630" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1270" y="1608" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1287" y="1630" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<rect x="1310" y="1608" width="34" height="32" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="1327" y="1630" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">1</text>
+<text x="1362" y="1620" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">Normal</text>
+<text x="1362" y="1640" font-size="13" fill="#1f2937" text-anchor="start" font-weight="normal">all_reduce = 10</text>
+</svg>

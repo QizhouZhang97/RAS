@@ -49,7 +49,7 @@ def component(f, x, y, w, h, color, title, *lines):
 
 
 def fig_components():
-    f = Fig("mp_components", 1410, 1322, "每个进程里有什么，哪些由 MORI 现有模块来做",
+    f = Fig("mp_components", 1410, 1353, "每个进程里有什么，哪些由 MORI 现有模块来做",
             "结构照 Mooncake PG（阅读笔记第 2 章）。灰箭头是调用路径。每个进程都一样，只有 rank 0 多一个 Coordinator；rank 1 左右翻过来画。")
     PW = 600
     for i, x in enumerate((40, 770)):
@@ -88,17 +88,22 @@ def fig_components():
         arrow([(250, 384), (250, 366), (210, 366), (210, 348)], BLUE, both=True)
         text(258, 372, "停发请求和回执、每步结果和放行", size=13, fill=BLUE)
         arrow([(300, 434), (300, 462)], MUTED)
-        text(308, 453, "dist.*", size=14, fill=MUTED)
+        text(308, 453, "dist.*、mori.pg.*", size=14, fill=MUTED)
         arrow([(513, 434), (513, 570)], MUTED)
         text(521, 500, "直接调", size=14, fill=MUTED)
         # MoriBackend: only the PG operations go through it; it keeps a registry of ccoComms for view changes
-        box(178, 466, 258, 70, "MoriBackend", ["接 PyTorch 调用，每组一个", "名单、epoch；登记的 ccoComm"], color=BLUE, fill=SOFT[BLUE], line_size=14)
+        box(50, 466, 386, 70, "MoriBackend", ["接 PyTorch 调用和成员接口，每组一个", "名单、epoch；登记的 ccoComm"], color=BLUE, fill=SOFT[BLUE], line_size=14)
         arrow([(185, 344), (185, 462)], BLUE)
         text(177, 440, "GroupView", size=14, fill=BLUE, anchor="end")
-        # operations
-        for oa, w, h1, l1, c1, hs in ((178, 124, "Collective", "根归约、根放行", BLUE, 16), (312, 124, "p2p", "配对、确认", BLUE, 16),
-                                      (446, 134, "dispatch/combine", "EP v2", GREEN, 14)):
-            box(oa, 574, w, 66, h1, [l1], color=c1, fill=SOFT[c1], head_size=hs, line_size=14)
+        # operations: membership requests go up to the Agent, the other two go down to a route
+        for oa, w, h1, ls, c1, hs, lsz in ((50, 118, "Membership", ["join、activate", "查视图、停发"], BLUE, 16, 13),
+                                           (178, 124, "Collective", ["根归约、根放行"], BLUE, 16, 14),
+                                           (312, 124, "p2p", ["配对、确认"], BLUE, 16, 14),
+                                           (446, 134, "dispatch/combine", ["EP v2"], GREEN, 14, 14)):
+            box(oa, 574, w, 66, h1, ls, color=c1, fill=SOFT[c1], head_size=hs, line_size=lsz)
+        arrow([(109, 536), (109, 570)], MUTED)
+        arrow([(50, 607), (32, 607), (32, 320), (46, 320)], BLUE)
+        text(38, 424, "只是请求", size=13, fill=BLUE)
         arrow([(240, 536), (240, 570)], MUTED)
         arrow([(374, 536), (374, 570)], MUTED)
         # routes
@@ -117,8 +122,8 @@ def fig_components():
         arrow([(436, 501), (441, 501), (441, 684)], BLUE, dash=True)
         text(447, 559, "换视图", size=13, fill=BLUE)
         # recovery thread: a watchdog beside the data plane
-        box(50, 574, 118, 190, "恢复线程", ["看门狗", "收超时、报错", "报给 Agent"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
-        arrow([(80, 574), (80, 348)], RED)
+        box(50, 688, 118, 76, "恢复线程", ["看门狗", "收超时、报错"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=13)
+        arrow([(50, 726), (16, 726), (16, 294), (46, 294)], RED)
         for da in (239, 446):
             f.line([(X(da), 764), (X(da), 786)], RED, sw=2.2)
         arrow([(446, 786), (109, 786), (109, 768)], RED)
@@ -148,10 +153,11 @@ def fig_components():
         ("Agent", "AgentHost + 状态机", "照着写；加停发请求和回执、每步结果", "新写", BLUE),
         ("DataPathManager", "LinkManager：经 Transfer Engine 建连、试通", "让 CCO 逐个 peer 建连、试通，按 (rank, rank_epoch) 记结果", "新写", BLUE),
         ("MORI RAS", "没有对应模块", "可选。进程死活 Agent 心跳已能发现；要用就补 peer 登记", "现有，可先不用", PURPLE),
-        ("MoriBackend", "MooncakeBackend：创建并拥有 Communicator", "只接 dist.*；持有名单；登记框架建的 ccoComm", "新写", BLUE),
+        ("MoriBackend", "MooncakeBackend：创建并拥有 Communicator", "接 dist.* 和成员接口；持有名单；登记框架建的 ccoComm", "新写", BLUE),
         ("Communicator", "MooncakeCommunicator", "ccoComm：管窗口和 SDMA 队列；补 active_ranks、epoch、换视图", "现有，要改", GREEN),
         ("ccoDevComm", "并在 Communicator 里", "RDMA 的 QP 在这里；要登记到 comm 上才能换表", "现有，要改", GREEN),
         ("恢复线程", "只接 all_reduce kernel 的故障", "看门狗；收主机 TCP 和 CCO 的超时、报错", "新写", BLUE),
+        ("Membership", "Backend 上的 joinGroup、activateRanks 等", "mori.pg.*：只向 Coordinator 提请求，改了谁以新视图为准（A.2）", "新写", BLUE),
         ("Collective", "集合通信：GPU kernel 自己发 RDMA", "先走主机 TCP；根归约，也由根放行（2.3）", "新写", BLUE),
         ("p2p", "点对点：主机线程经 Transfer Engine", "配对和确认自己写；先走主机 TCP，先不用 MORI-IO（2.2）", "新写", BLUE),
         ("dispatch / combine", "Mooncake EP，不在 PG 里", "框架直接调，不经过 PG；成员从 ccoComm 读（第 3 章）", "现有，要改", GREEN),

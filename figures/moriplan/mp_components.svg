@@ -35,13 +35,13 @@
 <polygon points="340.0,462.0 335.0,451.0 345.0,451.0" fill="#6b7280"/>
 <path d="M340.0 434.0 L340.0 454.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="348" y="453" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">dist.*、mori.pg.*</text>
-<polygon points="553.0,570.0 548.0,559.0 558.0,559.0" fill="#6b7280"/>
-<path d="M553.0 434.0 L553.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="561" y="500" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">直接调</text>
-<rect x="90" y="466" width="386" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="283.0" y="486.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">MoriBackend</text>
-<text x="283.0" y="508.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用和成员接口，每组一个</text>
-<text x="283.0" y="530.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">名单、epoch；登记的 ccoComm</text>
+<polygon points="532.0,570.0 527.0,559.0 537.0,559.0" fill="#6b7280"/>
+<path d="M532.0 434.0 L532.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="540" y="500" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">直接调</text>
+<rect x="90" y="466" width="344" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="262.0" y="486.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">MoriBackend</text>
+<text x="262.0" y="508.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用和成员接口，每组一个</text>
+<text x="262.0" y="530.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">名单、epoch；登记的 ccoComm</text>
 <polygon points="225.0,462.0 220.0,451.0 230.0,451.0" fill="#2563eb"/>
 <path d="M225.0 344.0 L225.0 454.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="217" y="440" font-size="14" fill="#2563eb" text-anchor="end" font-weight="normal">GroupView</text>
@@ -49,61 +49,55 @@
 <text x="149.0" y="592.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Membership</text>
 <text x="149.0" y="613.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">join、activate</text>
 <text x="149.0" y="634.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">查视图、停发</text>
-<rect x="218" y="574" width="124" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="280.0" y="602.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Collective</text>
-<text x="280.0" y="624.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">根归约、根放行</text>
-<rect x="352" y="574" width="124" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="414.0" y="602.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">p2p</text>
-<text x="414.0" y="624.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">配对、确认</text>
-<rect x="486" y="574" width="134" height="66" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="553.0" y="601.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">dispatch/combine</text>
-<text x="553.0" y="623.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">EP v2</text>
+<rect x="218" y="574" width="104" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="270.0" y="602.5" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Collective</text>
+<text x="270.0" y="623.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">根归约、根放行</text>
+<rect x="330" y="574" width="104" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="382.0" y="602.5" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">p2p</text>
+<text x="382.0" y="623.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">配对、确认</text>
+<rect x="444" y="574" width="176" height="66" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="532.0" y="602.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">dispatch / combine</text>
+<text x="532.0" y="624.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">EP v2</text>
 <polygon points="149.0,570.0 144.0,559.0 154.0,559.0" fill="#6b7280"/>
 <path d="M149.0 536.0 L149.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="270.0,570.0 265.0,559.0 275.0,559.0" fill="#6b7280"/>
+<path d="M270.0 536.0 L270.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="382.0,570.0 377.0,559.0 387.0,559.0" fill="#6b7280"/>
+<path d="M382.0 536.0 L382.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="86.0,320.0 75.0,325.0 75.0,315.0" fill="#2563eb"/>
 <path d="M90.0 607.0 L72.0 607.0 L72.0 320.0 L78.0 320.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="78" y="424" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">只是请求</text>
-<polygon points="280.0,570.0 275.0,559.0 285.0,559.0" fill="#6b7280"/>
-<path d="M280.0 536.0 L280.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="414.0,570.0 409.0,559.0 419.0,559.0" fill="#6b7280"/>
-<path d="M414.0 536.0 L414.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="218" y="688" width="122" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="279.0" y="711.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">主机 TCP</text>
-<text x="279.0" y="732.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">PG 自己的连接</text>
-<text x="279.0" y="753.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">一直都在</text>
-<rect x="352" y="688" width="268" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="362" y="706" font-size="13" fill="#059669" text-anchor="start" font-weight="bold">ccoComm 和它的 ccoDevComm</text>
-<rect x="360" y="714" width="80" height="44" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="400.0" y="732.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">XGMI</text>
-<text x="400.0" y="750.0" font-size="10" fill="#1f2937" text-anchor="middle" font-weight="normal">comm 的窗口</text>
-<rect x="446" y="714" width="80" height="44" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="486.0" y="732.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">SDMA</text>
-<text x="486.0" y="750.0" font-size="10" fill="#1f2937" text-anchor="middle" font-weight="normal">comm 的队列</text>
-<rect x="532" y="714" width="80" height="44" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="572.0" y="732.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">RDMA</text>
-<text x="572.0" y="750.0" font-size="10" fill="#1f2937" text-anchor="middle" font-weight="normal">DevComm 的 QP</text>
-<path d="M280 640 L280 660 L414 660 L414 640" fill="none" stroke="#2563eb" stroke-width="2.2"/>
-<polygon points="280.0,684.0 275.0,673.0 285.0,673.0" fill="#2563eb"/>
-<path d="M280.0 660.0 L280.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="414.0,684.0 409.0,673.0 419.0,673.0" fill="#2563eb"/>
-<path d="M414.0 660.0 L414.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="288" y="678" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal">先走这条</text>
-<text x="422" y="678" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal">以后</text>
-<polygon points="553.0,684.0 548.0,673.0 558.0,673.0" fill="#059669"/>
-<path d="M553.0 640.0 L553.0 676.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="481.0,684.0 476.0,673.0 486.0,673.0" fill="#2563eb"/>
-<path d="M476.0 501.0 L481.0 501.0 L481.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="487" y="559" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">换视图</text>
+<rect x="218" y="688" width="216" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="326.0" y="711.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">主机 TCP</text>
+<text x="326.0" y="732.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">PG 自己的连接，一直都在</text>
+<text x="326.0" y="753.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">大张量以后可改走 CCO</text>
+<rect x="444" y="688" width="176" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="532" y="708" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">CCO 的连接</text>
+<rect x="450" y="720" width="52" height="34" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="476.0" y="741.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">XGMI</text>
+<rect x="506" y="720" width="52" height="34" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="532.0" y="741.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">SDMA</text>
+<rect x="562" y="720" width="52" height="34" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="588.0" y="741.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">RDMA</text>
+<polygon points="270.0,684.0 265.0,673.0 275.0,673.0" fill="#2563eb"/>
+<path d="M270.0 640.0 L270.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="382.0,684.0 377.0,673.0 387.0,673.0" fill="#2563eb"/>
+<path d="M382.0 640.0 L382.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="532.0,684.0 527.0,673.0 537.0,673.0" fill="#059669"/>
+<path d="M532.0 640.0 L532.0 676.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="464.0,684.0 459.0,673.0 469.0,673.0" fill="#2563eb"/>
+<path d="M434.0 501.0 L439.0 501.0 L439.0 664.0 L464.0 664.0 L464.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="445" y="559" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">换视图</text>
 <rect x="90" y="688" width="118" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="149.0" y="711.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">恢复线程</text>
 <text x="149.0" y="732.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">看门狗</text>
 <text x="149.0" y="753.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">收超时、报错</text>
 <polygon points="86.0,294.0 75.0,299.0 75.0,289.0" fill="#dc2626"/>
 <path d="M90.0 726.0 L56.0 726.0 L56.0 294.0 L78.0 294.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M279 764 L279 786" fill="none" stroke="#dc2626" stroke-width="2.2"/>
-<path d="M486 764 L486 786" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<path d="M326 764 L326 786" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<path d="M532 764 L532 786" fill="none" stroke="#dc2626" stroke-width="2.2"/>
 <polygon points="149.0,768.0 154.0,779.0 144.0,779.0" fill="#dc2626"/>
-<path d="M486.0 786.0 L149.0 786.0 L149.0 776.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M532.0 786.0 L149.0 786.0 L149.0 776.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="164" y="806" font-size="14" fill="#dc2626" text-anchor="start" font-weight="normal">超时、报错</text>
 <rect x="770" y="108" width="600" height="708" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8"/>
 <text x="790" y="138" font-size="19" fill="#1f2937" text-anchor="start" font-weight="bold">rank 1 进程</text>
@@ -132,13 +126,13 @@
 <polygon points="1070.0,462.0 1065.0,451.0 1075.0,451.0" fill="#6b7280"/>
 <path d="M1070.0 434.0 L1070.0 454.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="1062" y="453" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">dist.*、mori.pg.*</text>
-<polygon points="857.0,570.0 852.0,559.0 862.0,559.0" fill="#6b7280"/>
-<path d="M857.0 434.0 L857.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="849" y="500" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">直接调</text>
-<rect x="934" y="466" width="386" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1127.0" y="486.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">MoriBackend</text>
-<text x="1127.0" y="508.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用和成员接口，每组一个</text>
-<text x="1127.0" y="530.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">名单、epoch；登记的 ccoComm</text>
+<polygon points="878.0,570.0 873.0,559.0 883.0,559.0" fill="#6b7280"/>
+<path d="M878.0 434.0 L878.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="870" y="500" font-size="14" fill="#6b7280" text-anchor="end" font-weight="normal">直接调</text>
+<rect x="976" y="466" width="344" height="70" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1148.0" y="486.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">MoriBackend</text>
+<text x="1148.0" y="508.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">接 PyTorch 调用和成员接口，每组一个</text>
+<text x="1148.0" y="530.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">名单、epoch；登记的 ccoComm</text>
 <polygon points="1185.0,462.0 1180.0,451.0 1190.0,451.0" fill="#2563eb"/>
 <path d="M1185.0 344.0 L1185.0 454.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="1193" y="440" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">GroupView</text>
@@ -146,61 +140,55 @@
 <text x="1261.0" y="592.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Membership</text>
 <text x="1261.0" y="613.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">join、activate</text>
 <text x="1261.0" y="634.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">查视图、停发</text>
-<rect x="1068" y="574" width="124" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1130.0" y="602.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Collective</text>
-<text x="1130.0" y="624.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">根归约、根放行</text>
-<rect x="934" y="574" width="124" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="996.0" y="602.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">p2p</text>
-<text x="996.0" y="624.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">配对、确认</text>
-<rect x="790" y="574" width="134" height="66" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="857.0" y="601.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">dispatch/combine</text>
-<text x="857.0" y="623.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">EP v2</text>
+<rect x="1088" y="574" width="104" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1140.0" y="602.5" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Collective</text>
+<text x="1140.0" y="623.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">根归约、根放行</text>
+<rect x="976" y="574" width="104" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1028.0" y="602.5" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">p2p</text>
+<text x="1028.0" y="623.5" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">配对、确认</text>
+<rect x="790" y="574" width="176" height="66" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="878.0" y="602.0" font-size="16" fill="#059669" text-anchor="middle" font-weight="bold">dispatch / combine</text>
+<text x="878.0" y="624.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">EP v2</text>
 <polygon points="1261.0,570.0 1256.0,559.0 1266.0,559.0" fill="#6b7280"/>
 <path d="M1261.0 536.0 L1261.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1140.0,570.0 1135.0,559.0 1145.0,559.0" fill="#6b7280"/>
+<path d="M1140.0 536.0 L1140.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1028.0,570.0 1023.0,559.0 1033.0,559.0" fill="#6b7280"/>
+<path d="M1028.0 536.0 L1028.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1324.0,320.0 1335.0,315.0 1335.0,325.0" fill="#2563eb"/>
 <path d="M1320.0 607.0 L1338.0 607.0 L1338.0 320.0 L1332.0 320.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="1332" y="424" font-size="13" fill="#2563eb" text-anchor="end" font-weight="normal">只是请求</text>
-<polygon points="1130.0,570.0 1125.0,559.0 1135.0,559.0" fill="#6b7280"/>
-<path d="M1130.0 536.0 L1130.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="996.0,570.0 991.0,559.0 1001.0,559.0" fill="#6b7280"/>
-<path d="M996.0 536.0 L996.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
-<rect x="1070" y="688" width="122" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1131.0" y="711.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">主机 TCP</text>
-<text x="1131.0" y="732.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">PG 自己的连接</text>
-<text x="1131.0" y="753.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">一直都在</text>
-<rect x="790" y="688" width="268" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
-<text x="1048" y="706" font-size="13" fill="#059669" text-anchor="end" font-weight="bold">ccoComm 和它的 ccoDevComm</text>
-<rect x="970" y="714" width="80" height="44" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="1010.0" y="732.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">XGMI</text>
-<text x="1010.0" y="750.0" font-size="10" fill="#1f2937" text-anchor="middle" font-weight="normal">comm 的窗口</text>
-<rect x="884" y="714" width="80" height="44" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="924.0" y="732.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">SDMA</text>
-<text x="924.0" y="750.0" font-size="10" fill="#1f2937" text-anchor="middle" font-weight="normal">comm 的队列</text>
-<rect x="798" y="714" width="80" height="44" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
-<text x="838.0" y="732.0" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">RDMA</text>
-<text x="838.0" y="750.0" font-size="10" fill="#1f2937" text-anchor="middle" font-weight="normal">DevComm 的 QP</text>
-<path d="M1130 640 L1130 660 L996 660 L996 640" fill="none" stroke="#2563eb" stroke-width="2.2"/>
-<polygon points="1130.0,684.0 1125.0,673.0 1135.0,673.0" fill="#2563eb"/>
-<path d="M1130.0 660.0 L1130.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="996.0,684.0 991.0,673.0 1001.0,673.0" fill="#2563eb"/>
-<path d="M996.0 660.0 L996.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="1122" y="678" font-size="12" fill="#2563eb" text-anchor="end" font-weight="normal">先走这条</text>
-<text x="988" y="678" font-size="12" fill="#2563eb" text-anchor="end" font-weight="normal">以后</text>
-<polygon points="857.0,684.0 852.0,673.0 862.0,673.0" fill="#059669"/>
-<path d="M857.0 640.0 L857.0 676.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
-<polygon points="929.0,684.0 924.0,673.0 934.0,673.0" fill="#2563eb"/>
-<path d="M934.0 501.0 L929.0 501.0 L929.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="923" y="559" font-size="13" fill="#2563eb" text-anchor="end" font-weight="normal">换视图</text>
+<rect x="976" y="688" width="216" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="1084.0" y="711.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">主机 TCP</text>
+<text x="1084.0" y="732.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">PG 自己的连接，一直都在</text>
+<text x="1084.0" y="753.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">大张量以后可改走 CCO</text>
+<rect x="790" y="688" width="176" height="76" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="878" y="708" font-size="14" fill="#059669" text-anchor="middle" font-weight="bold">CCO 的连接</text>
+<rect x="908" y="720" width="52" height="34" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="934.0" y="741.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">XGMI</text>
+<rect x="852" y="720" width="52" height="34" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="878.0" y="741.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">SDMA</text>
+<rect x="796" y="720" width="52" height="34" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="822.0" y="741.5" font-size="13" fill="#059669" text-anchor="middle" font-weight="bold">RDMA</text>
+<polygon points="1140.0,684.0 1135.0,673.0 1145.0,673.0" fill="#2563eb"/>
+<path d="M1140.0 640.0 L1140.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="1028.0,684.0 1023.0,673.0 1033.0,673.0" fill="#2563eb"/>
+<path d="M1028.0 640.0 L1028.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="878.0,684.0 873.0,673.0 883.0,673.0" fill="#059669"/>
+<path d="M878.0 640.0 L878.0 676.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="946.0,684.0 941.0,673.0 951.0,673.0" fill="#2563eb"/>
+<path d="M976.0 501.0 L971.0 501.0 L971.0 664.0 L946.0 664.0 L946.0 676.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="965" y="559" font-size="13" fill="#2563eb" text-anchor="end" font-weight="normal">换视图</text>
 <rect x="1202" y="688" width="118" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1261.0" y="711.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">恢复线程</text>
 <text x="1261.0" y="732.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">看门狗</text>
 <text x="1261.0" y="753.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">收超时、报错</text>
 <polygon points="1324.0,294.0 1335.0,289.0 1335.0,299.0" fill="#dc2626"/>
 <path d="M1320.0 726.0 L1354.0 726.0 L1354.0 294.0 L1332.0 294.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
-<path d="M1131 764 L1131 786" fill="none" stroke="#dc2626" stroke-width="2.2"/>
-<path d="M924 764 L924 786" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<path d="M1084 764 L1084 786" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+<path d="M878 764 L878 786" fill="none" stroke="#dc2626" stroke-width="2.2"/>
 <polygon points="1261.0,768.0 1266.0,779.0 1256.0,779.0" fill="#dc2626"/>
-<path d="M924.0 786.0 L1261.0 786.0 L1261.0 776.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M878.0 786.0 L1261.0 786.0 L1261.0 776.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
 <text x="1246" y="806" font-size="14" fill="#dc2626" text-anchor="end" font-weight="normal">超时、报错</text>
 <polygon points="175.0,224.0 180.0,235.0 170.0,235.0" fill="#2563eb"/>
 <polygon points="175.0,270.0 170.0,259.0 180.0,259.0" fill="#2563eb"/>
@@ -263,7 +251,7 @@
 <rect x="40" y="1081" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1100" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">Communicator</text>
 <text x="220" y="1100" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">MooncakeCommunicator</text>
-<text x="580" y="1100" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">ccoComm：管窗口和 SDMA 队列；补 active_ranks、epoch、换视图</text>
+<text x="580" y="1100" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">ccoComm：XGMI 的窗口、SDMA 的队列在这里；补 active_ranks、epoch、换视图</text>
 <text x="1130" y="1100" font-size="15" fill="#059669" text-anchor="start" font-weight="normal">现有，要改</text>
 <rect x="40" y="1112" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1131" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">ccoDevComm</text>
@@ -283,7 +271,7 @@
 <rect x="40" y="1205" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1224" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Collective</text>
 <text x="220" y="1224" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">集合通信：GPU kernel 自己发 RDMA</text>
-<text x="580" y="1224" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">先走主机 TCP；根归约，也由根放行（2.3）</text>
+<text x="580" y="1224" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">先走主机 TCP；根归约，也由根放行；大张量以后可改走 CCO（2.3）</text>
 <text x="1130" y="1224" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写</text>
 <rect x="40" y="1236" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1255" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">p2p</text>

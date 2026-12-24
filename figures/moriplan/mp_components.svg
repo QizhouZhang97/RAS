@@ -15,8 +15,8 @@
 <text x="175.0" y="302.5" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
 <text x="175.0" y="325.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">注册、心跳、上报</text>
 <rect x="290" y="270" width="164" height="74" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="372.0" y="303.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">LinkManager</text>
-<text x="372.0" y="325.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">各 rank 的试通结果</text>
+<text x="372.0" y="302.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">DataPathManager</text>
+<text x="372.0" y="324.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">逐个 peer 建连、试通</text>
 <rect x="486" y="270" width="134" height="74" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 5"/>
 <text x="553.0" y="292.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">MORI RAS</text>
 <text x="553.0" y="313.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">可选：主机心跳</text>
@@ -104,8 +104,8 @@
 <text x="1235.0" y="302.5" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Agent</text>
 <text x="1235.0" y="325.5" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">注册、心跳、上报</text>
 <rect x="956" y="270" width="164" height="74" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-<text x="1038.0" y="303.0" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">LinkManager</text>
-<text x="1038.0" y="325.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">各 rank 的试通结果</text>
+<text x="1038.0" y="302.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">DataPathManager</text>
+<text x="1038.0" y="324.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">逐个 peer 建连、试通</text>
 <rect x="790" y="270" width="134" height="74" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="6 5"/>
 <text x="857.0" y="292.0" font-size="16" fill="#7c3aed" text-anchor="middle" font-weight="bold">MORI RAS</text>
 <text x="857.0" y="313.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">可选：主机心跳</text>
@@ -230,9 +230,9 @@
 <text x="580" y="976" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">照着写；加停发请求和回执、每步结果</text>
 <text x="1130" y="976" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写</text>
 <rect x="40" y="988" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
-<text x="56" y="1007" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">LinkManager</text>
-<text x="220" y="1007" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">经 Transfer Engine 写对端的签到表</text>
-<text x="580" y="1007" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">汇总 PG、CCO 的试通结果；有 RAS 时再加它的快照</text>
+<text x="56" y="1007" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">DataPathManager</text>
+<text x="220" y="1007" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">LinkManager：经 Transfer Engine 建连、试通</text>
+<text x="580" y="1007" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">让 CCO 逐个 peer 建连、试通，按 (rank, rank_epoch) 记结果</text>
 <text x="1130" y="1007" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写</text>
 <rect x="40" y="1019" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1038" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">MORI RAS</text>

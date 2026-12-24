@@ -16,12 +16,12 @@
 
 **边界：** 容量固定，超出要重建；跨节点按“同编号的一组卡”增减（见 3.3）；rank 0 不能缩掉，也不能单独替换，它那一组也要保留（见 2.4）；弹性只做 EP v2 的 hip 后端（见 3.1）。
 
-![每个进程里的 Coordinator、Agent、LinkManager、MoriBackend 和框架；框架经 MoriBackend 调 Collective、p2p，直接调 dispatch / combine；下面是主机 TCP 和 ccoComm 持有的 XGMI、SDMA、RDMA](figures/moriplan/mp_components.svg)
+![每个进程里的 Coordinator、Agent、DataPathManager、MoriBackend 和框架；框架经 MoriBackend 调 Collective、p2p，直接调 dispatch / combine；下面是主机 TCP 和 ccoComm 持有的 XGMI、SDMA、RDMA](figures/moriplan/mp_components.svg)
 
 - **Coordinator：** 只有它能改成员；每一步的放行也由它发（B.1、C.1），所以它在 forward 的路径上。
 - **MoriBackend 包住 `ccoComm`，** 和 MooncakeBackend 包 Communicator 一样。视图只从 MoriBackend 一处进，它带着名下的 `ccoComm` 一起换，换完回 ACK。一个 MoriBackend 可以包 0 到多个：CPU 组没有，名单就放在 MoriBackend 里。
 - **Communicator 就是 `ccoComm`**（`include/mori/cco/cco.hpp:931`），不另写。QP 在它名下的 `ccoDevComm` 里（`cco.hpp:423`），现在 comm 找不到自己的 DevComm，要加登记表（3.1）。
-- **LinkManager 是新写的，** 和 RAS 里的同名类（`src/ras/link.hpp:84`）不是一个。它读 RAS 快照，按 uuid 对到座位，再加 PG、CCO 的试通结果。
+- **DataPathManager：** 对应 Mooncake 的 LinkManager，改名是因为它管的是数据路径（主机 TCP、XGMI、SDMA、RDMA），也避免和 RAS 里的 `LinkManager`（`src/ras/link.hpp:84`）重名。它让 CCO 逐个 peer 建连、试通，按 `(rank, rank_epoch)` 记结果，报给 Agent。RAS 的心跳只是补充。
 - **RAS 要改：** 现在只在 IOEngine 登记对端时建链（`src/io/engine.cpp:509`）。默认不编译、不启用；没开时 mori-pg 启动就报错。
 - **框架：** 停发和排空、搬 expert、暂存输出，决定失败请求是否重算；没准备好就不调 `join_group`、不回停发回执。
 

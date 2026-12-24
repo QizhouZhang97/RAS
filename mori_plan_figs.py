@@ -79,7 +79,7 @@ def fig_components():
             f.text(x + PW - 20, 138, "没有 Coordinator", size=15, fill=MUTED, anchor="end")
         # control plane
         box(50, 270, 170, 74, "Agent", ["注册、心跳、上报"], color=BLUE, fill=SOFT[BLUE])
-        box(250, 270, 164, 74, "LinkManager", ["各 rank 的试通结果"], color=BLUE, fill=SOFT[BLUE], line_size=14)
+        box(250, 270, 164, 74, "DataPathManager", ["逐个 peer 建连、试通"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=14)
         box(446, 270, 134, 74, "MORI RAS", ["可选：主机心跳", "第一版可先不用"], color=PURPLE, fill=WHITE, dash=True, head_size=16, line_size=13)
         arrow([(250, 307), (224, 307)], BLUE)
         arrow([(446, 307), (418, 307)], PURPLE, dash=True)
@@ -146,7 +146,7 @@ def fig_components():
     rows = [
         ("Coordinator", "CoordinatorHost + 状态机", "成员变更和整步放行；Collective 的放行交给根", "新写", ORANGE),
         ("Agent", "AgentHost + 状态机", "照着写；加停发请求和回执、每步结果", "新写", BLUE),
-        ("LinkManager", "经 Transfer Engine 写对端的签到表", "汇总 PG、CCO 的试通结果；有 RAS 时再加它的快照", "新写", BLUE),
+        ("DataPathManager", "LinkManager：经 Transfer Engine 建连、试通", "让 CCO 逐个 peer 建连、试通，按 (rank, rank_epoch) 记结果", "新写", BLUE),
         ("MORI RAS", "没有对应模块", "可选。进程死活 Agent 心跳已能发现；要用就补 peer 登记", "现有，可先不用", PURPLE),
         ("MoriBackend", "MooncakeBackend：创建并拥有 Communicator", "只接 dist.*；持有名单；登记框架建的 ccoComm", "新写", BLUE),
         ("Communicator", "MooncakeCommunicator", "ccoComm：管窗口和 SDMA 队列；补 active_ranks、epoch、换视图", "现有，要改", GREEN),

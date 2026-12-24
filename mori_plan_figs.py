@@ -94,7 +94,7 @@ def fig_components():
         # MoriBackend: only the PG operations go through it; it keeps a registry of ccoComms for view changes
         box(50, 466, 344, 70, "MoriBackend", ["接 PyTorch 调用和成员接口，每组一个", "名单、epoch；登记的 ccoComm"], color=BLUE, fill=SOFT[BLUE], line_size=14)
         arrow([(185, 344), (185, 462)], BLUE)
-        text(177, 440, "GroupView", size=14, fill=BLUE, anchor="end")
+        text(193, 453, "GroupView", size=13, fill=BLUE)
         # operations: membership requests go up to the Agent; each of the others sits right above its route
         for oa, w, h1, ls, c1, lsz in ((50, 118, "Membership", ["join、activate", "查视图、停发"], BLUE, 13),
                                        (178, 104, "Collective", ["根归约、根放行"], BLUE, 13),
@@ -104,7 +104,9 @@ def fig_components():
         for oa in (109, 230, 342):
             arrow([(oa, 536), (oa, 570)], MUTED)
         arrow([(50, 607), (32, 607), (32, 320), (46, 320)], BLUE)
-        text(38, 424, "只是请求", size=13, fill=BLUE)
+        text(38, 408, "RPC call", size=13, fill=BLUE, bold=True)
+        text(38, 426, "经 Agent 到", size=12, fill=BLUE)
+        text(38, 442, "Coordinator", size=12, fill=BLUE)
         # routes: one box per owner, straight under the operations that use it
         box(178, 688, 216, 76, "主机 TCP", ["PG 自己的连接，一直都在", "大张量以后可改走 CCO"], color=BLUE, fill=SOFT[BLUE], head_size=16, line_size=13)
         f.rect(X(404, 176), 688, 176, 76, stroke=GREEN, fill=SOFT[GREEN])
@@ -153,7 +155,7 @@ def fig_components():
         ("Communicator", "MooncakeCommunicator", "ccoComm：XGMI 的窗口、SDMA 的队列在这里；补 active_ranks、epoch、换视图", "现有，要改", GREEN),
         ("ccoDevComm", "并在 Communicator 里", "RDMA 的 QP 在这里；要登记到 comm 上才能换表", "现有，要改", GREEN),
         ("恢复线程", "只接 all_reduce kernel 的故障", "看门狗；收主机 TCP 和 CCO 的超时、报错", "新写", BLUE),
-        ("Membership", "Backend 上的 joinGroup、activateRanks 等", "mori.pg.*：只向 Coordinator 提请求，改了谁以新视图为准（A.2）", "新写", BLUE),
+        ("Membership", "Backend 上的 joinGroup、activateRanks 等", "mori.pg.*：RPC 到 Coordinator，只是请求；改了谁以新视图为准（A.2）", "新写", BLUE),
         ("Collective", "集合通信：GPU kernel 自己发 RDMA", "先走主机 TCP；根归约，也由根放行；大张量以后可改走 CCO（2.3）", "新写", BLUE),
         ("p2p", "点对点：主机线程经 Transfer Engine", "配对和确认自己写；先走主机 TCP，先不用 MORI-IO（2.2）", "新写", BLUE),
         ("dispatch / combine", "Mooncake EP，不在 PG 里", "框架直接调，不经过 PG；成员从 ccoComm 读（第 3 章）", "现有，要改", GREEN),

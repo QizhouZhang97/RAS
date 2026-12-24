@@ -44,7 +44,7 @@
 <text x="262.0" y="530.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">名单、epoch；登记的 ccoComm</text>
 <polygon points="225.0,462.0 220.0,451.0 230.0,451.0" fill="#2563eb"/>
 <path d="M225.0 344.0 L225.0 454.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="217" y="440" font-size="14" fill="#2563eb" text-anchor="end" font-weight="normal">GroupView</text>
+<text x="233" y="453" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">GroupView</text>
 <rect x="90" y="574" width="118" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="149.0" y="592.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Membership</text>
 <text x="149.0" y="613.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">join、activate</text>
@@ -66,7 +66,9 @@
 <path d="M382.0 536.0 L382.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="86.0,320.0 75.0,325.0 75.0,315.0" fill="#2563eb"/>
 <path d="M90.0 607.0 L72.0 607.0 L72.0 320.0 L78.0 320.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="78" y="424" font-size="13" fill="#2563eb" text-anchor="start" font-weight="normal">只是请求</text>
+<text x="78" y="408" font-size="13" fill="#2563eb" text-anchor="start" font-weight="bold">RPC call</text>
+<text x="78" y="426" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal">经 Agent 到</text>
+<text x="78" y="442" font-size="12" fill="#2563eb" text-anchor="start" font-weight="normal">Coordinator</text>
 <rect x="218" y="688" width="216" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="326.0" y="711.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">主机 TCP</text>
 <text x="326.0" y="732.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">PG 自己的连接，一直都在</text>
@@ -135,7 +137,7 @@
 <text x="1148.0" y="530.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">名单、epoch；登记的 ccoComm</text>
 <polygon points="1185.0,462.0 1180.0,451.0 1190.0,451.0" fill="#2563eb"/>
 <path d="M1185.0 344.0 L1185.0 454.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1193" y="440" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">GroupView</text>
+<text x="1177" y="453" font-size="13" fill="#2563eb" text-anchor="end" font-weight="normal">GroupView</text>
 <rect x="1202" y="574" width="118" height="66" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1261.0" y="592.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">Membership</text>
 <text x="1261.0" y="613.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">join、activate</text>
@@ -157,7 +159,9 @@
 <path d="M1028.0 536.0 L1028.0 562.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
 <polygon points="1324.0,320.0 1335.0,315.0 1335.0,325.0" fill="#2563eb"/>
 <path d="M1320.0 607.0 L1338.0 607.0 L1338.0 320.0 L1332.0 320.0" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="1332" y="424" font-size="13" fill="#2563eb" text-anchor="end" font-weight="normal">只是请求</text>
+<text x="1332" y="408" font-size="13" fill="#2563eb" text-anchor="end" font-weight="bold">RPC call</text>
+<text x="1332" y="426" font-size="12" fill="#2563eb" text-anchor="end" font-weight="normal">经 Agent 到</text>
+<text x="1332" y="442" font-size="12" fill="#2563eb" text-anchor="end" font-weight="normal">Coordinator</text>
 <rect x="976" y="688" width="216" height="76" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
 <text x="1084.0" y="711.0" font-size="16" fill="#2563eb" text-anchor="middle" font-weight="bold">主机 TCP</text>
 <text x="1084.0" y="732.0" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">PG 自己的连接，一直都在</text>
@@ -266,7 +270,7 @@
 <rect x="40" y="1174" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1193" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Membership</text>
 <text x="220" y="1193" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">Backend 上的 joinGroup、activateRanks 等</text>
-<text x="580" y="1193" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">mori.pg.*：只向 Coordinator 提请求，改了谁以新视图为准（A.2）</text>
+<text x="580" y="1193" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">mori.pg.*：RPC 到 Coordinator，只是请求；改了谁以新视图为准（A.2）</text>
 <text x="1130" y="1193" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">新写</text>
 <rect x="40" y="1205" width="1330" height="27" rx="6" fill="#ffffff" stroke="#d1d5db" stroke-width="1.4"/>
 <text x="56" y="1224" font-size="15" fill="#2563eb" text-anchor="start" font-weight="bold">Collective</text>

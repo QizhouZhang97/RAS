@@ -9,8 +9,9 @@ from pathlib import Path
 
 import markdown
 
-SRC = Path(__file__).with_name("ep_fault_tolerance_elastic_ep_survey.md")
-DST = SRC.with_suffix(".html")
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "ep_fault_tolerance_elastic_ep_survey.md"
+DST = ROOT / "html" / "ep_fault_tolerance_elastic_ep_survey.html"
 
 CSS = """
 :root { --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --soft:#f6f8fa; --accent:#0969da; }

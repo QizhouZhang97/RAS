@@ -16,7 +16,7 @@
 
 算法：默认值是 auto，即不超过 512 KiB 且组里每一对 rank 都走得了 P2P 时用 oneshot，否则用 Ring（`src/control_plane/coordinator.cpp:1625-1640`）。IBGDA 的前提是对端走不了 P2P，所以这条路径上默认就是 Ring。可以用 `MOONCAKE_PG_COLLECTIVE_ALGORITHM=tree` 换成 Tree，这个环境变量只有 rank 0（Coordinator 所在的进程）读。oneshot 和 twoshot 依赖 P2P，跨机用不了。本文只讲 Ring。
 
-图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）、`mooncake_pg_join_example_fig.py`（`pgt_join_example`）、`mooncake_pg_device_comm_fig.py`（`pgd_device_comm`）生成。
+图在 `figures/pgreading/`，由 `scripts/pgreading/` 下的 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）、`mooncake_pg_join_example_fig.py`（`pgt_join_example`）、`mooncake_pg_device_comm_fig.py`（`pgd_device_comm`）生成。
 
 ## 1. PG 是什么
 
@@ -255,7 +255,7 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 
 ### 5.11 加入流程的实跑对照（可以跳过）
 
-加入的时序图在 4.4。这条流程有一个可以跑的实验：[mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 是现有成员，X 是加入方）。实验是在一台 AMD GPU 机器上用 Mooncake-hip 分支跑的，但用的是 CPU communicator，`all_reduce` 的是 CPU 张量，没有走任何 GPU 数据面；能对照的只有控制面，也就是组 epoch 怎么变。
+加入的时序图在 4.4。这条流程有一个可以跑的实验：[mooncake_pg_two_worlds/](scripts/demos/mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 是现有成员，X 是加入方）。实验是在一台 AMD GPU 机器上用 Mooncake-hip 分支跑的，但用的是 CPU communicator，`all_reduce` 的是 CPU 张量，没有走任何 GPU 数据面；能对照的只有控制面，也就是组 epoch 怎么变。
 
 ![一个可以实跑的实验：两个 world](figures/pgreading/pgc_demos.svg)
 

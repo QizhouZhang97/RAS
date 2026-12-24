@@ -2,19 +2,22 @@
 
 Usage: python3 mori_plan_figs.py   (no dependencies; writes figures/moriplan/)
 
-The look (white page, outlined boxes, pale fills) and the drawing class come from mooncake_pg_reading_figs.py, so
+The look (white page, outlined boxes, pale fills) and the drawing class come from ../pgreading/mooncake_pg_reading_figs.py, so
 these figures match the survey and the reading notes. Colours: orange = Coordinator, blue = Agent / mori-pg,
 green = EP / CCO and running members, purple = RAS / MORI-IO, red = faults. In option figures blue marks the leaning.
 """
 
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pgreading"))
 
 import mooncake_pg_join_example_fig as je
 import mooncake_pg_reading_figs as base
 from mooncake_pg_reading_figs import BLUE, GREEN, INK, LINE, MUTED, ORANGE, PURPLE, RED, SOFT
 
-OUT = Path(__file__).parent / "figures" / "moriplan"
+OUT = Path(__file__).resolve().parents[2] / "figures" / "moriplan"
 WHITE, BODY = "#ffffff", INK
 
 

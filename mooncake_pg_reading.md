@@ -16,7 +16,7 @@
 
 算法：默认值是 auto，即不超过 512 KiB 且组里每一对 rank 都走得了 P2P 时用 oneshot，否则用 Ring（`src/control_plane/coordinator.cpp:1625-1640`）。IBGDA 的前提是对端走不了 P2P，所以这条路径上默认就是 Ring。可以用 `MOONCAKE_PG_COLLECTIVE_ALGORITHM=tree` 换成 Tree，这个环境变量只有 rank 0（Coordinator 所在的进程）读。oneshot 和 twoshot 依赖 P2P，跨机用不了。本文只讲 Ring。
 
-图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）、`mooncake_pg_join_example_fig.py`（`pgt_join_example`）生成。
+图在 `figures/pgreading/`，由 `mooncake_pg_reading_figs.py`（`pgr_*`）、`mooncake_pg_components_figs.py`（`pgc_*`）、`mooncake_pg_ibgda_figs.py`（`pgi_*`）、`mooncake_pg_join_example_fig.py`（`pgt_join_example`）、`mooncake_pg_device_comm_fig.py`（`pgd_device_comm`）生成。
 
 ## 1. PG 是什么
 
@@ -129,7 +129,7 @@ kernel 停多久、谁决定摘人（三种配置），见 5.9。
 
 行号对应上游 `main`（`3c1cfbf6`），路径相对 `mooncake-pg/`。红字只标异常和关键限制。
 
-顺序是从应用往下：对象怎么建起来（5.1–5.2）；一个组内部：Communicator（5.3）、内存（5.4）、一次 `all_reduce`（5.5）、GroupView（5.6）；然后是控制面（5.7–5.9）；5.10 讲四种编号，5.11 是加入流程的实跑对照，5.12 是复刻指南。
+顺序是从应用往下：对象怎么建起来（5.1–5.2）；一个组内部：Communicator（5.3）、内存（5.4）、一次 `all_reduce`（5.5）、GroupView（5.6）；然后是控制面（5.7–5.9）；5.10 讲四种编号，5.11 是加入流程的实跑对照，5.12 把 `device_comm` 的传输层整个讲一遍，5.13 是复刻指南。
 
 图里的例子：rank 0–3 的组，每个 rank 出 rank + 1，结果是 10；讲故障和接回时是 rank 3。
 
@@ -286,7 +286,67 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 | 7 | X 调 `CommJoin` |
 | 8 | A 激活 X |
 
-### 5.12 复刻指南
+### 5.12 device_comm：设备传输服务和三条路由
+
+`include/device_comm/` 分两层。上层 `device_collective/` 是 `all_reduce` 的 kernel 和它的运行时（5.5、5.6 讲过）。下层 `device_transfer/` 是每块 GPU 一个的设备传输服务（DTS），kernel 通过它把数据送到对端。前面只讲了 RDMA 这一条路由，这一节把 DTS 整个讲一遍。
+
+![device_comm：kernel 怎么把数据送到对端](figures/pgreading/pgd_device_comm.svg)
+
+**目录**
+
+| 目录 | 内容 | 行数（头文件 + 实现） |
+|---|---|---|
+| `device_transfer/` | DTS、显存区域、`TransferLane`、设备上的类型 | 673 + 1012 |
+| `device_transfer/routes/` | 路由接口和三条路由：P2P、RDMA、主机代理 | 886 + 1105 |
+| `device_collective/` | 运行时、kernel 公共部分、恢复线程、工作区、StrongStream | 1229 + 1289 |
+| `device_collective/algorithms/` | Ring、Tree、oneshot、twoshot | 652 + 1739 |
+| `device_collective/protocols/` | Simple、LL 两种协议 | 1586 + 285 |
+| `device_primitives/`、`device_utils/` | 按值拷贝、超时、主机和设备之间的请求槽位 | 1063 + 0 |
+
+**kernel 看到的接口**（`transfer_lane.cuh:109-222`）。只有三个操作，都以对端的 global rank 为参数，都带超时（`timeout_ticks`，0 表示一直等）：
+
+| 操作 | 做什么 | 返回 |
+|---|---|---|
+| `put` | 把本地一段数据写进对端的区域，可以顺带改一个信号。看到信号，就说明这段数据已经到了 | 一张票（`TransferTicket`），`wait()` 只证明本地这一侧做完了 |
+| `signal` | 只改对端区域里的一个 64 位计数：加一个数，或设成某个值 | 同上 |
+| `waitSignal` | 等本地区域里的一个计数涨到某个值 | `Reached` 或 `TimedOut` |
+
+`put` 的源地址必须落在 DTS 管的两块显存里：对端能写的区域，或本地暂存区。结果有四种：`Succeeded`、`RouteUnavailable`、`TimedOut`、`Failed`（`transfer_types.cuh:31-36`）。
+
+**路由表**（`transfer_types.cuh:55-62`）。设备上有一张按 global rank 索引的表，每格记这个对端走哪条路由和该路由要用的地址。对端不在时这一格是 `Unreachable`，`put` 什么都不发，`wait()` 返回 `RouteUnavailable`。
+
+**三条路由**
+
+| | P2P | RDMA | 主机代理 |
+|---|---|---|---|
+| 默认 | 开 | 关 | 开 |
+| 数据怎么走 | 对端显存映射进本进程，kernel 直接写 | kernel 自己写 WQE、敲 doorbell | kernel 把命令写进槽位，主机线程经 Transfer Engine 代发 |
+| 信号怎么改 | 一次 store | 加：RDMA 原子加；设：inline 写 | 加：先读回来再写；设：直接写 |
+| 并发 | 不排队 | 每个对端最多 8 个 QP，lane 号取模选一个 | 每条 lane 一个命令槽位，共 32 个 |
+| 故障后排空 | 不需要 | 等每个 QP 的完成队列，最多 5 s | 等每个槽位空闲，合计最多 5 s |
+| 代码 | `routes/p2p_route/p2p_route.cuh:52-66` | `routes/rdma_route/rdma_route.cuh:119-183` | `routes/host_proxy_route/host_proxy_route.cuh:48-76` |
+
+- 选哪条：加载顺序是 P2P、RDMA、主机代理（`transfer_service.cpp:227-237`），每个对端取第一条通的（`:258-279`）。
+- 主机代理的线程每 50 µs 轮询一次（`host_transfer_proxy.h:39`）。Transfer Engine 没有远端原子加，所以“加”是读一次再写一次，靠“每个计数只有一个写的人”保证不出错（`host_transfer_proxy.cpp:262-265`）。
+- 排空是尽力而为：超时只打印一行，不拦着恢复（`rdma_route.cuh:214-221`）。
+
+**端点变了怎么换**（`transfer_service.cpp:679-723`）。Coordinator 推一份端点快照，带一个只增不减的版本号。Agent 调 `installEndpoints()`，里面分五步：
+
+1. 各条路由按快照备好新资源，旧路由照常能用。有一条路由失败，就把它摘掉，其余路由继续（`:239-256`）。
+2. 暂停。主机往暂停信箱写请求，然后等 kernel 回执，或等已提交的 kernel 跑完，最多 30 s（`:386-415`）。kernel 只在两处看信箱：每次 `all_reduce` 开头，和报故障后等答复的循环里（`device_collective_kernel.cuh:95`、`:155`）。
+3. 换路由表。RDMA 路由在这一步给新来的或重启过的对端重置 QP、建连。
+4. 把新表拷到设备上。
+5. 恢复（`:416-428`）。
+
+换下来的那一版不马上释放。P2P 路由手里有当前和备用两版，下一次安装时才把上上版释放掉，而且要先确认它的版本号低于 Coordinator 给的回收水位（`p2p_route.cpp:83-87`；水位取上一次全员装好的版本，`coordinator.cpp:1082-1086`）。
+
+**这一层没有管的事**
+
+- 路由表按 world 的最大 rank 数建，不按组建。组里有谁，是上层的计划决定的。
+- 没有设备侧的探测。一个对端的端点被大家装好，就算设备链路通（5.7）。
+- 没有重试。超时和失败原样返回给 kernel，kernel 报给恢复线程（4.3）。
+
+### 5.13 复刻指南
 
 分三类：不管怎么设计都必须保证的；Mooncake 选的实现方式，可以换；Mooncake 自己没做好、可以改进的。分类是我的判断。
 
@@ -339,7 +399,8 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 **这一章哪些核实过，哪些没有**
 
 - IBGDA 路径（4.3、5.4–5.6、5.9 里的停顿时间）是这次对着上游 `3c1cfbf6` 的源码读出来的，读过的文件：`device_collective.cpp`、`device_collective_kernel.cuh`、`device_collective_recovery.cpp`、`transfer_service.cpp`、`transfer_lane.cuh`、`transfer_types.cuh`、`rdma_route.cpp`、`rdma_route.cuh`、`ring_all_reduce.cu`、`ring_all_reduce.cpp`、`simple_types.cuh`、`simple_primitives.cuh`、`simple_resources.cpp`、`payload_writer.cuh`，以及 `mooncake_communicator.cpp`、`coordinator.cpp` 里相关的段落。**一行都没有跑过**：手头没有 CUDA 加 mlx5 的环境。
-- 没有读的：Tree、oneshot、twoshot 三种算法，LL 协议，主机代理路由（P2P 路由只看了怎么判断通不通），StrongStream 的实现（只读了头文件注释），IBGDA 在 Transfer Engine 里的实现（只看了接口）。
+- 5.12 是后来补读的：`transfer_lane.cuh`、`transfer_types.cuh`、三条路由的 `.cuh` 是整份读的；`transfer_service.cpp`、`p2p_route.cpp`、`rdma_route.cpp` 读了选路、暂停、安装这几段；主机代理的主机侧（`host_transfer_proxy.cpp`）只看了函数列表和注释。行数用 `wc -l` 数的。都没有跑过。
+- 没有读的：Tree、oneshot、twoshot 三种算法，LL 协议，StrongStream 的实现（只读了头文件注释），IBGDA 在 Transfer Engine 里的实现（只看了接口）。
 - 图里的行号是用 grep 从源码取的函数起止行。图里的 epoch 数字（7、8、9）是举例，不是实测。
 - 4.4 的例子是按源码推出来的，没有照原样跑过。
 - 5.9 里“kernel 停多久”是按常量（超时 10 s、对账窗口 30 s、心跳超时 30 s）和 Coordinator 挂起答复的代码推的，没有计时。

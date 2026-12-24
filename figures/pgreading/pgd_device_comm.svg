@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="800" viewBox="0 0 1300 800" font-family="'Noto Sans CJK SC','Microsoft YaHei','PingFang SC','WenQuanYi Zen Hei',sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">device_comm：kernel 怎么把数据送到对端</title>
+<desc id="desc">左边是一次传输从上到下经过的三层；右边是端点变了以后，路由表怎么换。</desc>
+<defs><marker id="a6b7280" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a059669" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#059669"/></marker><marker id="ad97706" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker><marker id="adc2626" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="a7c3aed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>
+<rect width="1300" height="800" fill="#ffffff"/>
+<text x="40" y="50" font-size="26" fill="#1f2937" text-anchor="start" font-weight="bold">device_comm：kernel 怎么把数据送到对端</text>
+<text x="40" y="82" font-size="17" fill="#6b7280" text-anchor="start" font-weight="normal">左边是一次传输从上到下经过的三层；右边是端点变了以后，路由表怎么换。</text>
+<text x="40" y="128" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">device_collective/</text>
+<rect x="40" y="138" width="800" height="62" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="440.0" y="164.5" font-size="17" fill="#059669" text-anchor="middle" font-weight="bold">all_reduce 的 kernel（Ring、Tree、oneshot、twoshot）</text>
+<text x="440.0" y="186.5" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">只说“发给 rank r”，不关心走哪条路</text>
+<polygon points="440.0,246.0 435.0,235.0 445.0,235.0" fill="#6b7280"/>
+<path d="M440.0 200.0 L440.0 238.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="452" y="229" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">put / signal / waitSignal，每个都带超时</text>
+<text x="40" y="240" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">device_transfer/</text>
+<rect x="40" y="250" width="800" height="118" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="56" y="278" font-size="17" fill="#2563eb" text-anchor="start" font-weight="bold">TransferLane（每块 GPU 32 条）</text>
+<text x="56" y="304" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">put</text>
+<text x="150" y="304" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">把本地一段数据写进对端的区域，可以顺带改一个信号</text>
+<text x="56" y="328" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">signal</text>
+<text x="150" y="328" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">只改对端区域里的一个 64 位计数（加一个数，或设成某个值）</text>
+<text x="56" y="352" font-size="14" fill="#2563eb" text-anchor="start" font-weight="bold">waitSignal</text>
+<text x="150" y="352" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">等本地的一个计数涨到某个值；超时就返回 TimedOut</text>
+<polygon points="440.0,410.0 435.0,399.0 445.0,399.0" fill="#6b7280"/>
+<path d="M440.0 368.0 L440.0 402.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="452" y="394" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">按对端的 global rank 查表</text>
+<text x="40" y="430" font-size="15" fill="#6b7280" text-anchor="start" font-weight="normal">路由表</text>
+<rect x="40" y="440" width="200" height="46" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+<text x="52" y="469" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">rank 1</text>
+<text x="228" y="469" font-size="15" fill="#059669" text-anchor="end" font-weight="bold">P2p</text>
+<polygon points="140.0,526.0 135.0,515.0 145.0,515.0" fill="#059669"/>
+<path d="M140.0 486.0 L140.0 518.0" fill="none" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="240" y="440" width="200" height="46" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="252" y="469" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">rank 2</text>
+<text x="428" y="469" font-size="15" fill="#7c3aed" text-anchor="end" font-weight="bold">Rdma</text>
+<polygon points="340.0,526.0 335.0,515.0 345.0,515.0" fill="#7c3aed"/>
+<path d="M340.0 486.0 L340.0 518.0" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="440" y="440" width="200" height="46" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+<text x="452" y="469" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">rank 3</text>
+<text x="628" y="469" font-size="15" fill="#d97706" text-anchor="end" font-weight="bold">HostProxy</text>
+<polygon points="540.0,526.0 535.0,515.0 545.0,515.0" fill="#d97706"/>
+<path d="M540.0 486.0 L540.0 518.0" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="640" y="440" width="200" height="46" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+<text x="652" y="469" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">rank 4</text>
+<text x="828" y="469" font-size="15" fill="#dc2626" text-anchor="end" font-weight="bold">Unreachable</text>
+<polygon points="740.0,526.0 735.0,515.0 745.0,515.0" fill="#dc2626"/>
+<path d="M740.0 486.0 L740.0 518.0" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="46" y="530" width="188" height="140" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="58" y="558" font-size="15" fill="#059669" text-anchor="start" font-weight="bold">P2pRoute</text>
+<text x="224" y="558" font-size="12" fill="#6b7280" text-anchor="end" font-weight="normal">默认开</text>
+<text x="60" y="590" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">把对端的显存映射进来</text>
+<text x="60" y="616" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 直接往里写</text>
+<text x="60" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">信号：一次 store</text>
+<rect x="246" y="530" width="188" height="140" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="258" y="558" font-size="15" fill="#7c3aed" text-anchor="start" font-weight="bold">RdmaRoute</text>
+<text x="424" y="558" font-size="12" fill="#6b7280" text-anchor="end" font-weight="normal">默认关</text>
+<text x="260" y="590" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">每个对端最多 8 个 QP</text>
+<text x="260" y="616" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 自己写 WQE</text>
+<text x="260" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">信号：RDMA 原子加</text>
+<rect x="446" y="530" width="188" height="140" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<text x="458" y="558" font-size="15" fill="#d97706" text-anchor="start" font-weight="bold">HostProxyRoute</text>
+<text x="624" y="558" font-size="12" fill="#6b7280" text-anchor="end" font-weight="normal">默认开</text>
+<text x="460" y="590" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">kernel 把命令写进槽位</text>
+<text x="460" y="616" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">主机线程 50 µs 轮询一次</text>
+<text x="460" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">经 Transfer Engine 代发</text>
+<rect x="646" y="530" width="188" height="140" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<text x="658" y="558" font-size="15" fill="#dc2626" text-anchor="start" font-weight="bold">没有路由</text>
+<text x="660" y="590" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">什么都不发</text>
+<text x="660" y="616" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">wait() 返回</text>
+<text x="660" y="642" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">RouteUnavailable</text>
+<text x="40" y="700" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">三条路都通时选最靠左的：P2P &gt; RDMA &gt; 主机代理。</text>
+<text x="40" y="726" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">表按 world 的最大 rank 数建，对端不在也留着这一格。</text>
+<rect x="880" y="110" width="380" height="620" rx="12" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="900" y="142" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">端点变了：installEndpoints()</text>
+<rect x="900" y="166" width="340" height="76" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="1.8"/>
+<text x="916" y="196" font-size="18" fill="#6b7280" text-anchor="start" font-weight="bold">①</text>
+<text x="946" y="196" font-size="16" fill="#6b7280" text-anchor="start" font-weight="bold">Coordinator 推一份新快照</text>
+<text x="946" y="222" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">版本号只增不减</text>
+<polygon points="1070.0,262.0 1065.0,251.0 1075.0,251.0" fill="#6b7280"/>
+<path d="M1070.0 242.0 L1070.0 254.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="900" y="264" width="340" height="76" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="916" y="294" font-size="18" fill="#2563eb" text-anchor="start" font-weight="bold">②</text>
+<text x="946" y="294" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">各条路由先备好新资源</text>
+<text x="946" y="320" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">旧路由这时照常能用</text>
+<polygon points="1070.0,360.0 1065.0,349.0 1075.0,349.0" fill="#6b7280"/>
+<path d="M1070.0 340.0 L1070.0 352.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="900" y="362" width="340" height="98" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<text x="916" y="392" font-size="18" fill="#dc2626" text-anchor="start" font-weight="bold">③</text>
+<text x="946" y="392" font-size="16" fill="#dc2626" text-anchor="start" font-weight="bold">暂停</text>
+<text x="946" y="418" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">主机写暂停信箱，kernel 在</text>
+<text x="946" y="440" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">安全点回执；最多等 30 s</text>
+<polygon points="1070.0,480.0 1065.0,469.0 1075.0,469.0" fill="#6b7280"/>
+<path d="M1070.0 460.0 L1070.0 472.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="900" y="482" width="340" height="76" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="916" y="512" font-size="18" fill="#2563eb" text-anchor="start" font-weight="bold">④</text>
+<text x="946" y="512" font-size="16" fill="#2563eb" text-anchor="start" font-weight="bold">换路由表，拷到设备上</text>
+<text x="946" y="538" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">RDMA 在这一步建连、重置 QP</text>
+<polygon points="1070.0,578.0 1065.0,567.0 1075.0,567.0" fill="#6b7280"/>
+<path d="M1070.0 558.0 L1070.0 570.0" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="900" y="580" width="340" height="98" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="916" y="610" font-size="18" fill="#059669" text-anchor="start" font-weight="bold">⑤</text>
+<text x="946" y="610" font-size="16" fill="#059669" text-anchor="start" font-weight="bold">恢复</text>
+<text x="946" y="636" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">换下来的那一版先留着，</text>
+<text x="946" y="658" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">下一次安装时才回收</text>
+<text x="40" y="772" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">入口：transfer_lane.cuh、transfer_types.cuh、transfer_service.cpp、routes/*/*.cuh</text>
+</svg>

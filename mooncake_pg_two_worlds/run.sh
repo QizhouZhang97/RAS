@@ -1,7 +1,7 @@
 #!/bin/bash
 # 编译并运行 two_worlds.c。
 # 用法：bash run.sh [Mooncake 源码目录] [build 目录]
-# 需要一份已经编好的 libmooncake_pg.so（带 PG 的 Mooncake，见 ../mooncake_pg_demo/build_rocm.sh）。
+# 需要一份已经编好的 libmooncake_pg.so（带 PG 的 Mooncake，见 ../scripts/demos/mooncake_pg_demo/build_rocm.sh）。
 set -euo pipefail
 cd "$(dirname "$0")"
 

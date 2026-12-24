@@ -255,7 +255,7 @@ LinkManager 探测的是主机之间经 Transfer Engine 的链路。GPU 到对�
 
 ### 5.11 加入流程的实跑对照（可以跳过）
 
-加入的时序图在 4.4。这条流程有一个可以跑的实验：[mooncake_pg_two_worlds/](scripts/demos/mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 是现有成员，X 是加入方）。实验是在一台 AMD GPU 机器上用 Mooncake-hip 分支跑的，但用的是 CPU communicator，`all_reduce` 的是 CPU 张量，没有走任何 GPU 数据面；能对照的只有控制面，也就是组 epoch 怎么变。
+加入的时序图在 4.4。这条流程有一个可以跑的实验：[mooncake_pg_two_worlds/](mooncake_pg_two_worlds/) 的第 2、3 步（进程 B 是现有成员，X 是加入方）。实验是在一台 AMD GPU 机器上用 Mooncake-hip 分支跑的，但用的是 CPU communicator，`all_reduce` 的是 CPU 张量，没有走任何 GPU 数据面；能对照的只有控制面，也就是组 epoch 怎么变。
 
 ![一个可以实跑的实验：两个 world](figures/pgreading/pgc_demos.svg)
 

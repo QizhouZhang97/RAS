@@ -51,7 +51,7 @@ bash run.sh                       # 默认用 /apps/qizzhang/Mooncake-hip 和它
 bash run.sh <Mooncake 源码目录> <build 目录>
 ```
 
-需要一份编好的 `libmooncake_pg.so`（编译方法见 [../mooncake_pg_demo/build_rocm.sh](../mooncake_pg_demo/build_rocm.sh)）。
+需要一份编好的 `libmooncake_pg.so`（编译方法见 [../scripts/demos/mooncake_pg_demo/build_rocm.sh](../scripts/demos/mooncake_pg_demo/build_rocm.sh)）。
 脚本会在系统缺 glog / gflags 时把 deb 下载解压到 `deps/`，不需要 root。
 HIP 版的库要求 `MC_HIP_HOST_TRANSPORT=1`，脚本已经设好。
 Mooncake 自己的日志写在 `logs/A.log`、`logs/B.log`、`logs/X.log`。
